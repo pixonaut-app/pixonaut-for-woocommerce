@@ -751,6 +751,10 @@ for (const { viewport, swatches } of [
 		theme,
 		baseURL,
 	}) => {
+		// A variable product with a variation per size, its page read twice:
+		// about 5 s on an idle machine, and past the default 30 s while the
+		// host's disk was saturated.
+		test.slow();
 		await page.setViewportSize(viewport);
 		if (swatches) {
 			await page.context().addCookies([
