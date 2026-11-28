@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-11-28T16:54:54+00:00\n"
+"POT-Creation-Date: 2026-11-28T17:43:35+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -4424,11 +4424,11 @@ msgstr ""
 "oder lassen Sie sie mit set-product-setup wieder ihrem Produkt folgen."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/SetVariationsSetup.php:58
+#: src/Abilities/SetVariationsSetup.php:61
 msgid "Set up many variations for Pixonaut"
 msgstr "Viele Varianten für Pixonaut einrichten"
 
-#: src/Abilities/SetVariationsSetup.php:59
+#: src/Abilities/SetVariationsSetup.php:62
 msgid ""
 "Sets the same setup on many variations of one variable product, each as `set-"
 "product-setup` sets one variation: a field left out keeps what that "
@@ -4438,21 +4438,21 @@ msgid ""
 "the order given."
 msgstr "Richtet viele Varianten eines variablen Produkts gleich ein, jede so, wie `set-product-setup` eine Variante einrichtet: Ein weggelassenes Feld behält, was die Variante hat, sodass jede ihre eigene Blank-Variante behält und ihren eigenen Blank, sofern `blank_id` nicht angegeben ist. Jede ID muss eine Variante des Produkts sein, sonst wird nichts gespeichert. Die Antwort nennt die Einrichtung jeder Variante oder warum sie abgelehnt wurde, in der angegebenen Reihenfolge."
 
-#: src/Abilities/SetVariationsSetup.php:65
+#: src/Abilities/SetVariationsSetup.php:68
 msgid "The variable product."
 msgstr "Das variable Produkt."
 
-#: src/Abilities/SetVariationsSetup.php:70
+#: src/Abilities/SetVariationsSetup.php:73
 msgid "Its variations to set up, each once."
 msgstr "Die einzurichtenden Varianten des Produkts, jede einmal."
 
 #. translators: %s: the ids given, comma-separated.
-#: src/Abilities/SetVariationsSetup.php:114
+#: src/Abilities/SetVariationsSetup.php:117
 #, php-format
 msgid "These are not variations of the product: %s. Nothing was saved."
 msgstr "Dies sind keine Varianten des Produkts: %s. Es wurde nichts gespeichert."
 
-#: src/Abilities/SetVariationsSetup.php:166
+#: src/Abilities/SetVariationsSetup.php:215
 msgid ""
 "Why this variation was refused, which leaves it as it was; absent once it is "
 "set up."
@@ -11295,7 +11295,7 @@ msgid "Options"
 msgstr "Optionen"
 
 #. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
-#: src/Storefront/KeptDesignerLinks.php:775
+#: src/Storefront/KeptDesignerLinks.php:776
 msgid ""
 "one of the print sizes it offers does not fit its template or its position "
 "on the blank. Change the sizes in its Pixonaut tab."
@@ -11305,7 +11305,7 @@ msgstr ""
 "Produkts."
 
 #. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
-#: src/Storefront/KeptDesignerLinks.php:777
+#: src/Storefront/KeptDesignerLinks.php:778
 msgid ""
 "its blank no longer has a position one of its sides prints on. Pick the "
 "positions again in its Pixonaut tab."
@@ -11314,13 +11314,13 @@ msgstr ""
 "druckt. Wählen Sie die Druckpositionen im Pixonaut-Tab des Produkts erneut."
 
 #. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
-#: src/Storefront/KeptDesignerLinks.php:779
+#: src/Storefront/KeptDesignerLinks.php:780
 #, php-format
 msgid "Pixonaut answered %s."
 msgstr "Pixonaut antwortete %s."
 
 #. translators: 1: the product's name, 2: why Pixonaut refused its link.
-#: src/Storefront/KeptDesignerLinks.php:783
+#: src/Storefront/KeptDesignerLinks.php:784
 #, php-format
 msgid "Customers cannot open the designer for %1$s: %2$s"
 msgstr "Kunden können den Designer für %1$s nicht öffnen: %2$s"
