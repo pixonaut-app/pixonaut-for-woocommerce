@@ -166,6 +166,47 @@ final class VariationsSetupShopToolsTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->recorder->requests, 'no call to Pixonaut' );
 	}
 
+	public function test_sides_set_alike_keep_each_variations_own_print_size_on_the_same_template(): void {
+		$product = $this->poster();
+		$small   = $this->variation( $product, 'Small' );
+		$large   = $this->variation( $product, 'Large' );
+		$sizes   = array(
+			$small->get_id() => new PrintSize( self::OWN_WIDTH_MM / 2, self::OWN_HEIGHT_MM / 2, '' ),
+			$large->get_id() => new PrintSize( self::OWN_WIDTH_MM, self::OWN_HEIGHT_MM, '' ),
+		);
+		foreach ( array( $small, $large ) as $variation ) {
+			$side = new Side( 'front', 'Front', null, null, 'mini-tee', 2, null, 'Mini tee', array( $sizes[ $variation->get_id() ] ) );
+			( new ProductConfig( personalise: true, override: true, sides: array( $side ) ) )->save_to( $variation );
+		}
+		// Each size is its own question; the template is read once.
+		$this->recorder->json( 200, array( 'verdicts' => array( VerdictAnswers::LEGAL ) ) );
+		$this->recorder->raw( 200, OpenApiAssert::example( 'GET', '/v1/templates/{id}', 200, array( 'status' => Catalogue::LIVE ) ), 'application/json' );
+		$this->recorder->json( 200, array( 'verdicts' => array( VerdictAnswers::LEGAL ) ) );
+
+		$this->succeed(
+			array(
+				'product_id'    => $product->get_id(),
+				'variation_ids' => array( $small->get_id(), $large->get_id() ),
+				'own_setup'     => true,
+				'sides'         => array(
+					array(
+						'key'         => 'front',
+						'template_id' => self::OWN_TEMPLATE_ID,
+						'label'       => 'Front',
+					),
+				),
+			)
+		);
+
+		foreach ( array( $small, $large ) as $variation ) {
+			$kept = ProductConfig::stored_on( $this->reload( $variation ) )->sides[0]->print_sizes[0] ?? null;
+			$this->assertInstanceOf( PrintSize::class, $kept );
+			$this->assertSame( $sizes[ $variation->get_id() ]->width_mm, $kept->width_mm, 'each keeps its own size' );
+			$this->assertSame( $sizes[ $variation->get_id() ]->height_mm, $kept->height_mm );
+		}
+		$this->assertCount( 3, $this->recorder->requests );
+	}
+
 	public function test_an_id_that_is_not_a_variation_of_the_product_saves_nothing(): void {
 		$product = $this->poster();
 		$small   = $this->variation( $product, 'Small' );

@@ -376,7 +376,9 @@ one call: `product_id`, `variation_ids` (at most 100, each once) and the
 setup fields `set-product-setup` takes, without `variant`, `option_groups`
 and `group_numbers`. Each variation is set up as `set-product-setup` sets
 it, so a field left out keeps what that variation has: each keeps its own
-blank variant, and its own blank unless `blank_id` is given. Pixonaut is
+blank variant, and its own blank unless `blank_id` is given. A side given
+without `print_sizes` keeps the sizes that variation sells it at, its own
+size first, while it stays on the same template. Pixonaut is
 asked each question the variations' checks share once, so sides set alike
 are checked once. An id that is not a variation of the product refuses the
 call (`pixonaut_wc_ability_not_its_variation`) and saves nothing. The answer
