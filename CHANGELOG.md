@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.42.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.41.0...v1.42.0) (2026-11-28)
+
+
+### Features
+
+* **abilities:** set many variations of one product up alike in one call ([#460](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/460)) ([b058352](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/b05835274825a3d1edf3644899d613d875a837d6))
+
 ## [1.41.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.40.1...v1.41.0) (2026-11-28)
 
 
