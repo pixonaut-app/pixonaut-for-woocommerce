@@ -10365,6 +10365,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -10389,6 +10391,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -10749,6 +10753,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -11133,6 +11139,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -11157,6 +11165,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -11364,6 +11374,16 @@ export interface components {
             fallbackFamily?: string;
             /** @description How the artwork sits in a print box of another shape: contain, cover or fill. */
             fit: string;
+            flows?: {
+                /** @description What stays put: start (top/left), centre, end. */
+                align: string;
+                /** @description vertical: stacked; horizontal: side by side. */
+                axis: string;
+                /** @description The flow's id. */
+                id: string;
+                /** @description Two or more layers, in no other flow. */
+                layerIds: string[];
+            }[];
             fonts?: {
                 [key: string]: {
                     hash: string;
@@ -11569,6 +11589,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -11593,6 +11615,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -11953,6 +11977,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -12337,6 +12363,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -12361,6 +12389,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -17611,6 +17641,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -17638,6 +17670,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18034,6 +18068,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18433,6 +18469,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18460,6 +18498,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18690,6 +18730,22 @@ export interface components {
              * @enum {string}
              */
             fit: "contain" | "cover" | "fill";
+            flows?: {
+                /**
+                 * @description What stays put: start (top/left), centre, end.
+                 * @enum {string}
+                 */
+                align: "start" | "centre" | "end";
+                /**
+                 * @description vertical: stacked; horizontal: side by side.
+                 * @enum {string}
+                 */
+                axis: "vertical" | "horizontal";
+                /** @description The flow's id. */
+                id: string;
+                /** @description Two or more layers, in no other flow. */
+                layerIds: string[];
+            }[];
             form?: {
                 /** @enum {string} */
                 layout?: "page" | "steps";
@@ -18907,6 +18963,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -18934,6 +18992,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -19330,6 +19390,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -19729,6 +19791,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -19756,6 +19820,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -58189,6 +58255,13 @@ export interface operations {
                     }[];
                     /** @description The link's new name; null removes it. Unique among the workspace's working links, case aside. */
                     name?: string | null;
+                    /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                    pageTemplates?: {
+                        /** @description The template's base id: the page is designed on its live version. */
+                        templateId: string;
+                        /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                        valueSet?: string;
+                    }[];
                     /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
                     pages?: {
                         /** @description Most pages the shopper may pick; equal to `min` for a fixed count. */
@@ -58333,6 +58406,13 @@ export interface operations {
                                  */
                                 kind: "cylinder";
                             } | null;
+                        }[];
+                        /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                        pageTemplates?: {
+                            /** @description The template's base id: the page is designed on its live version. */
+                            templateId: string;
+                            /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                            valueSet?: string;
                         }[];
                         /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
                         pages?: {
@@ -58781,6 +58861,13 @@ export interface operations {
                         }[];
                         /** @description The workspace's name for the link. */
                         name: string | null;
+                        /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                        pageTemplates?: {
+                            /** @description The template's base id: the page is designed on its live version. */
+                            templateId: string;
+                            /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                            valueSet?: string;
+                        }[];
                         /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
                         pages?: {
                             /** @description Most pages the shopper may pick; equal to `min` for a fixed count. */
@@ -58919,6 +59006,13 @@ export interface operations {
                                     /** @description The one kind of wrap: an upright round product. */
                                     kind: string;
                                 } | null;
+                            }[];
+                            /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                            pageTemplates?: {
+                                /** @description The template's base id: the page is designed on its live version. */
+                                templateId: string;
+                                /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                                valueSet?: string;
                             }[];
                             /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
                             pages?: {
@@ -60356,6 +60450,13 @@ export interface operations {
                     }[];
                     /** @description The workspace's own name for the link (`Spring market stand`), at most 80 characters, never shown on its page. Trimmed, inner spaces made one; empty is no name. Unique among the workspace's working links, case aside: one another holds is refused `share_link_name_taken` naming the holder, a longer one `share_link_name_too_long`. A withdrawn or expired link frees its name. */
                     name?: string;
+                    /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                    pageTemplates?: {
+                        /** @description The template's base id: the page is designed on its live version. */
+                        templateId: string;
+                        /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                        valueSet?: string;
+                    }[];
                     /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
                     pages?: {
                         /** @description Most pages the shopper may pick; equal to `min` for a fixed count. */
@@ -60500,6 +60601,13 @@ export interface operations {
                                  */
                                 kind: "cylinder";
                             } | null;
+                        }[];
+                        /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                        pageTemplates?: {
+                            /** @description The template's base id: the page is designed on its live version. */
+                            templateId: string;
+                            /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                            valueSet?: string;
                         }[];
                         /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
                         pages?: {
