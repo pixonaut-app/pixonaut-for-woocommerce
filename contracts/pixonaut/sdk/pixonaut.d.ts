@@ -776,9 +776,15 @@ declare const FLOW_ALIGNS: readonly ["start", "centre", "end"];
 /** The axes a flow runs along. */
 declare const FLOW_AXES: readonly ["vertical", "horizontal"];
 
+/** What a flow measures its text members by: their declared boxes, or the
+ *  lines each draws. Images and shapes keep their boxes. */
+declare const FLOW_MEASURES: readonly ["box", "lines"];
+
 declare type FlowAlign = (typeof FLOW_ALIGNS)[number];
 
 declare type FlowAxis = (typeof FLOW_AXES)[number];
+
+declare type FlowMeasure = (typeof FLOW_MEASURES)[number];
 
 /** A flow as `layerFlowShifts` reads it. Structural, so this leaf stays
  *  zod-free. */
@@ -786,6 +792,7 @@ declare interface FlowOfLayers {
     layerIds: readonly string[];
     axis: FlowAxis;
     align: FlowAlign;
+    measure?: FlowMeasure;
 }
 
 /** A print area printed edge to edge on a product that folds, such as a

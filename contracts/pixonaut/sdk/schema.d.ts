@@ -11383,6 +11383,8 @@ export interface components {
                 id: string;
                 /** @description Two or more layers, in no other flow. */
                 layerIds: string[];
+                /** @description box (default): texts by their boxes; lines: by their lines. */
+                measure?: string;
             }[];
             fonts?: {
                 [key: string]: {
@@ -18745,6 +18747,11 @@ export interface components {
                 id: string;
                 /** @description Two or more layers, in no other flow. */
                 layerIds: string[];
+                /**
+                 * @description box (default): texts by their boxes; lines: by their lines.
+                 * @enum {string}
+                 */
+                measure?: "box" | "lines";
             }[];
             form?: {
                 /** @enum {string} */
