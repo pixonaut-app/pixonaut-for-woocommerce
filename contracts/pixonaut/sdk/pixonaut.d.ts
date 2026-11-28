@@ -769,6 +769,25 @@ declare interface FlatLayoutPart {
     up: QuarterTurns;
 }
 
+/** The point of the flow's members' combined extent that stays put while
+ *  members drop out. */
+declare const FLOW_ALIGNS: readonly ["start", "centre", "end"];
+
+/** The axes a flow runs along. */
+declare const FLOW_AXES: readonly ["vertical", "horizontal"];
+
+declare type FlowAlign = (typeof FLOW_ALIGNS)[number];
+
+declare type FlowAxis = (typeof FLOW_AXES)[number];
+
+/** A flow as `layerFlowShifts` reads it. Structural, so this leaf stays
+ *  zod-free. */
+declare interface FlowOfLayers {
+    layerIds: readonly string[];
+    axis: FlowAxis;
+    align: FlowAlign;
+}
+
 /** A print area printed edge to edge on a product that folds, such as a
  *  canvas round its frame: its size, and how far in from each edge the
  *  product folds. What lies inside the fold is seen from the front. */
@@ -3882,6 +3901,8 @@ declare interface TemplateDoc {
     snap?: SnapConfig;
     layers: LayerSpec[];
     groups?: GroupSpec[];
+    /** Layers that close up around one printing nothing (context/flow.md). */
+    flows?: FlowOfLayers[];
     /** The palettes the document offers, by name. Only the RESOLVED document
      *  carries them — what the SDK is served and the studio's canvas draws,
      *  once `resolveReferences` has written each offered palette out. An
