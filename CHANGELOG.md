@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.42.2](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.42.1...v1.42.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **catalogue:** a link checks at most two variations before it answers ([#458](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/458)) ([a56c097](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/a56c097e6229e555ff5abafa0ad0789f15f97265))
+
 ## [1.42.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.42.0...v1.42.1) (2026-11-28)
 
 
