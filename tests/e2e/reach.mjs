@@ -169,6 +169,7 @@ export const NO_SPEC = [
 	'src/Abilities/SetProductSplitListing.php',
 	'src/Abilities/SetVariationPrintSize.php',
 	'src/Abilities/SetVariationVariants.php',
+	'src/Abilities/SetVariationsSetup.php',
 	'src/Abilities/UnlinkProduct.php',
 	'src/Abilities/UpdatePricingSettings.php',
 	'src/Abilities/UseProductPicture.php',
