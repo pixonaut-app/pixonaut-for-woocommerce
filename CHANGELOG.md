@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.42.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.42.0...v1.42.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **storefront:** a proof opened just after a page count is picked shows that count ([#457](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/457)) ([0a13639](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/0a13639c11a8f47b155711f029d90fec165f83e1))
+
 ## [1.42.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.41.0...v1.42.0) (2026-11-28)
 
 
