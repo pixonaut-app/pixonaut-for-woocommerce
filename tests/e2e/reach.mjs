@@ -537,6 +537,7 @@ export const REACH = {
 		'src/Fulfilment/Fulfiller.php',
 		'assets/src/storefront/tabs.ts',
 		'assets/src/storefront/side-preload.ts',
+		'assets/src/storefront/keyed-carry.ts',
 	],
 	'inline-personaliser.spec.ts': [
 		'src/Storefront/Storefront.php',
