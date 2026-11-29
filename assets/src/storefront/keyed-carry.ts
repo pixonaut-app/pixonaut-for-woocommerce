@@ -89,12 +89,12 @@ export class KeyedCarry {
 			const held = JSON.stringify(value);
 			// Seen before it is written, so the change it tells of carries nothing back.
 			seen?.set(key, held);
-			for (const { layerId, prop } of sites) {
-				if (JSON.stringify(designer.getValue(layerId, prop)) === held) {
+			for (const site of sites) {
+				if (heldAt(designer, site) === held) {
 					continue;
 				}
 				try {
-					designer.setValue(layerId, prop, value);
+					designer.setValue(site.layerId, site.prop, value);
 				} catch (error) {
 					// The side's template refuses the value: it keeps its own.
 					console.error(
@@ -102,6 +102,12 @@ export class KeyedCarry {
 						error,
 					);
 				}
+			}
+			// What the side holds now, so a value it refused is not taken for
+			// the customer's at its next change.
+			const [first] = sites;
+			if (first !== undefined) {
+				seen?.set(key, heldAt(designer, first));
 			}
 		}
 	}
@@ -125,11 +131,13 @@ function heldBy(designer: PixonautDesigner): Map<string, Held> {
 	const held = new Map<string, Held>();
 	for (const [key, [first]] of sitesByKey(designer)) {
 		if (first !== undefined) {
-			held.set(
-				key,
-				JSON.stringify(designer.getValue(first.layerId, first.prop) ?? null),
-			);
+			held.set(key, heldAt(designer, first));
 		}
 	}
 	return held;
+}
+
+/** The value a field holds, as values are compared. */
+function heldAt(designer: PixonautDesigner, { layerId, prop }: Site): Held {
+	return JSON.stringify(designer.getValue(layerId, prop) ?? null);
 }

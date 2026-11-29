@@ -139,6 +139,29 @@ describe('KeyedCarry', () => {
 		error.mockRestore();
 	});
 
+	it("does not take a value a side refused for the customer's at its next change", () => {
+		const back = side(
+			[motif('back-motif'), { id: 'name', props: { content: {} } }],
+			{ 'back-motif:src': 'sloth' },
+		);
+		const { front, mount } = twoSides(undefined, back);
+		mount('front', front);
+		mount('back', back);
+		back.designer.setValue.mockImplementationOnce(() => {
+			throw new TypeError('setValue');
+		});
+		const error = vi
+			.spyOn(console, 'error')
+			.mockImplementation(() => undefined);
+
+		front.type('front-motif', 'src', 'dinosaur');
+		back.type('name', 'content', 'Alva');
+
+		expect(front.value('front-motif', 'src')).toBe('dinosaur');
+		expect(front.designer.setValue).not.toHaveBeenCalled();
+		error.mockRestore();
+	});
+
 	it('compares values by what they hold, not by identity', () => {
 		const picture = { assetId: 'up_1' };
 		const front = side([motif('front-motif')], { 'front-motif:src': picture });
