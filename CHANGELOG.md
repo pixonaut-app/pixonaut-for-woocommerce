@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.46.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.45.0...v1.46.0) (2026-11-29)
+
+
+### Features
+
+* **storefront:** an attribute's values show as picture tiles once they carry pictures ([#489](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/489)) ([b9de79c](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/b9de79c28030aab8f85b8a879f9347e249ebc0f9))
+
 ## [1.45.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.44.0...v1.45.0) (2026-11-29)
 
 
