@@ -8856,6 +8856,26 @@ export interface components {
                                 /** @description The attribute's value, as the template stores it. */
                                 value: number;
                             };
+                            /** @description What becomes of the paper a photographed drawing or line art was drawn on: keep (the photo as uploaded) or remove (the paper made transparent and the strokes kept in their colours, its lighting evened out first so a phone's shadow goes too). Removed before every other adjustment, so a recolour draws only the strokes and an outline round the picture follows them. Free: no model is run. Absent is keep. */
+                            paper?: {
+                                /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                constraints?: {
+                                    /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                    oneOf?: string[];
+                                };
+                                /** @description A hint shown to the customer under the attribute's field. */
+                                description?: string;
+                                /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                editable: boolean;
+                                /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                fieldKey?: string;
+                                /** @description What a customer reads the attribute as, when editable. */
+                                label?: string;
+                                /** @description The value on a dark product colour, in place of `value`. A value the customer sets is used over both. */
+                                onDark?: string;
+                                /** @description The attribute's value, as the template stores it. */
+                                value: string;
+                            };
                             /** @description The one colour or ink a recolour draws every visible pixel of the photo in, keeping its alpha; absent is paper white. It prints as that ink, a spot on its own plate (a spot's edge is held solid at half coverage). The author's: it is never offered to the customer. */
                             recolourColor?: {
                                 /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -10364,6 +10384,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -10388,6 +10410,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -10748,6 +10772,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -11132,6 +11158,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -11156,6 +11184,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -11363,6 +11393,18 @@ export interface components {
             fallbackFamily?: string;
             /** @description How the artwork sits in a print box of another shape: contain, cover or fill. */
             fit: string;
+            flows?: {
+                /** @description What stays put: start (top/left), centre, end. */
+                align: string;
+                /** @description vertical: stacked; horizontal: side by side. */
+                axis: string;
+                /** @description The flow's id. */
+                id: string;
+                /** @description Two or more layers, in no other flow. */
+                layerIds: string[];
+                /** @description box (default): texts by their boxes; lines: by their lines. */
+                measure?: string;
+            }[];
             fonts?: {
                 [key: string]: {
                     hash: string;
@@ -11568,6 +11610,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -11592,6 +11636,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -11952,6 +11998,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -12336,6 +12384,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -12360,6 +12410,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -13233,6 +13285,26 @@ export interface components {
                         label?: string;
                         /** @description The attribute's value, as the template stores it. */
                         value: number;
+                    };
+                    /** @description What becomes of the paper a photographed drawing or line art was drawn on: keep (the photo as uploaded) or remove (the paper made transparent and the strokes kept in their colours, its lighting evened out first so a phone's shadow goes too). Removed before every other adjustment, so a recolour draws only the strokes and an outline round the picture follows them. Free: no model is run. Absent is keep. */
+                    paper?: {
+                        /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                        constraints?: {
+                            /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                            oneOf?: string[];
+                        };
+                        /** @description A hint shown to the customer under the attribute's field. */
+                        description?: string;
+                        /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                        editable: boolean;
+                        /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                        fieldKey?: string;
+                        /** @description What a customer reads the attribute as, when editable. */
+                        label?: string;
+                        /** @description The value on a dark product colour, in place of `value`. A value the customer sets is used over both. */
+                        onDark?: string;
+                        /** @description The attribute's value, as the template stores it. */
+                        value: string;
                     };
                     /** @description The one colour or ink a recolour draws every visible pixel of the photo in, keeping its alpha; absent is paper white. It prints as that ink, a spot on its own plate (a spot's edge is held solid at half coverage). The author's: it is never offered to the customer. */
                     recolourColor?: {
@@ -15995,6 +16067,32 @@ export interface components {
                                 /** @description The attribute's value, as the template stores it. */
                                 value: number;
                             };
+                            /** @description What becomes of the paper a photographed drawing or line art was drawn on: keep (the photo as uploaded) or remove (the paper made transparent and the strokes kept in their colours, its lighting evened out first so a phone's shadow goes too). Removed before every other adjustment, so a recolour draws only the strokes and an outline round the picture follows them. Free: no model is run. Absent is keep. */
+                            paper?: {
+                                /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                constraints?: {
+                                    /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                    oneOf?: string[];
+                                };
+                                /** @description A hint shown to the customer under the attribute's field. */
+                                description?: string;
+                                /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                editable: boolean;
+                                /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                fieldKey?: string;
+                                /** @description What a customer reads the attribute as, when editable. */
+                                label?: string;
+                                /**
+                                 * @description The value on a dark product colour, in place of `value`. A value the customer sets is used over both.
+                                 * @enum {string}
+                                 */
+                                onDark?: "keep" | "remove";
+                                /**
+                                 * @description The attribute's value, as the template stores it.
+                                 * @enum {string}
+                                 */
+                                value: "keep" | "remove";
+                            };
                             /** @description The one colour or ink a recolour draws every visible pixel of the photo in, keeping its alpha; absent is paper white. It prints as that ink, a spot on its own plate (a spot's edge is held solid at half coverage). The author's: it is never offered to the customer. */
                             recolourColor?: {
                                 /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -17610,6 +17708,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -17637,6 +17737,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18033,6 +18135,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18432,6 +18536,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18459,6 +18565,8 @@ export interface components {
                                     oneOf?: string[];
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
+                                    /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                    required?: boolean;
                                 };
                                 /** @description A hint shown to the customer under the attribute's field. */
                                 description?: string;
@@ -18689,6 +18797,27 @@ export interface components {
              * @enum {string}
              */
             fit: "contain" | "cover" | "fill";
+            flows?: {
+                /**
+                 * @description What stays put: start (top/left), centre, end.
+                 * @enum {string}
+                 */
+                align: "start" | "centre" | "end";
+                /**
+                 * @description vertical: stacked; horizontal: side by side.
+                 * @enum {string}
+                 */
+                axis: "vertical" | "horizontal";
+                /** @description The flow's id. */
+                id: string;
+                /** @description Two or more layers, in no other flow. */
+                layerIds: string[];
+                /**
+                 * @description box (default): texts by their boxes; lines: by their lines.
+                 * @enum {string}
+                 */
+                measure?: "box" | "lines";
+            }[];
             form?: {
                 /** @enum {string} */
                 layout?: "page" | "steps";
@@ -18906,6 +19035,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -18933,6 +19064,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -19329,6 +19462,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -19728,6 +19863,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -19755,6 +19892,8 @@ export interface components {
                             oneOf?: string[];
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
+                            /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                            required?: boolean;
                         };
                         /** @description A hint shown to the customer under the attribute's field. */
                         description?: string;
@@ -20703,6 +20842,32 @@ export interface components {
                         label?: string;
                         /** @description The attribute's value, as the template stores it. */
                         value: number;
+                    };
+                    /** @description What becomes of the paper a photographed drawing or line art was drawn on: keep (the photo as uploaded) or remove (the paper made transparent and the strokes kept in their colours, its lighting evened out first so a phone's shadow goes too). Removed before every other adjustment, so a recolour draws only the strokes and an outline round the picture follows them. Free: no model is run. Absent is keep. */
+                    paper?: {
+                        /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                        constraints?: {
+                            /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                            oneOf?: string[];
+                        };
+                        /** @description A hint shown to the customer under the attribute's field. */
+                        description?: string;
+                        /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                        editable: boolean;
+                        /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                        fieldKey?: string;
+                        /** @description What a customer reads the attribute as, when editable. */
+                        label?: string;
+                        /**
+                         * @description The value on a dark product colour, in place of `value`. A value the customer sets is used over both.
+                         * @enum {string}
+                         */
+                        onDark?: "keep" | "remove";
+                        /**
+                         * @description The attribute's value, as the template stores it.
+                         * @enum {string}
+                         */
+                        value: "keep" | "remove";
                     };
                     /** @description The one colour or ink a recolour draws every visible pixel of the photo in, keeping its alpha; absent is paper white. It prints as that ink, a spot on its own plate (a spot's edge is held solid at half coverage). The author's: it is never offered to the customer. */
                     recolourColor?: {
