@@ -295,6 +295,45 @@ final class ShopToolRouteTest extends WP_UnitTestCase {
 		$this->assertFalse( wc_get_product( $id ) );
 	}
 
+	public function test_a_new_slug_keeps_the_products_old_address_leading_to_it(): void {
+		$created = $this->call(
+			'create-product',
+			array(
+				'fields' => array(
+					'name'   => 'Sengångare – kalasinbjudan med foto, 10 st',
+					'slug'   => 'sengangare-kalasinbjudan-med-foto-10-st',
+					'status' => 'publish',
+				),
+			)
+		);
+		$id      = $created->get_data()['result']['id'];
+		$before  = (string) get_permalink( $id );
+
+		$updated = $this->call(
+			'update-product',
+			array(
+				'id'     => $id,
+				'fields' => array( 'slug' => 'kalasinbjudan-med-foto-10-st' ),
+			)
+		);
+
+		$this->assertSame( 200, $updated->get_status() );
+		$this->assertSame( 'kalasinbjudan-med-foto-10-st', $updated->get_data()['result']['slug'] );
+		$this->assertContains( 'sengangare-kalasinbjudan-med-foto-10-st', get_post_meta( $id, '_wp_old_slug', false ) );
+		$this->assertNotFalse( has_action( 'template_redirect', 'wp_old_slug_redirect' ), 'WordPress redirects old addresses on each request' );
+		$this->go_to( $before );
+		$redirect = null;
+		$keep     = static function ( string $link ) use ( &$redirect ): bool {
+			$redirect = $link;
+			// The test reads where it would go; redirecting would end the run.
+			return false;
+		};
+		add_filter( 'old_slug_redirect_url', $keep );
+		wp_old_slug_redirect();
+		remove_filter( 'old_slug_redirect_url', $keep );
+		$this->assertSame( get_permalink( $id ), $redirect, 'the old address leads to the product' );
+	}
+
 	public function test_it_sets_and_reads_the_default_attributes_a_product_opens_on(): void {
 		$created = $this->call(
 			'create-product',
