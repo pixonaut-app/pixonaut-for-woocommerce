@@ -386,6 +386,90 @@ final class ProductFormShopToolsTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $this->recorder->requests );
 	}
 
+	public function test_a_side_only_variations_have_is_read_with_them_and_arranged_on_each(): void {
+		$poster  = $this->poster( null );
+		$first   = $this->own_setup_variation( $poster, true );
+		$second  = $this->own_setup_variation( $poster, true );
+		$without = $this->own_setup_variation( $poster );
+		$product = ProductConfig::document_on( $poster );
+		$plain   = ProductConfig::document_on( $without );
+		$this->answer_template();
+
+		$read = $this->succeed( self::GET, array( 'product_id' => $poster->get_id() ) );
+
+		$this->assertSame( array( 'front', 'back' ), array_column( $read['sides'], 'key' ) );
+		$this->assertSame( array(), $read['sides'][0]['variation_ids'] );
+		$this->assertSame( array( $first->get_id(), $second->get_id() ), $read['sides'][1]['variation_ids'] );
+		$this->assertSame( array( self::MOTIF_GROUP, self::TEXT_GROUP ), array_column( $read['sides'][1]['template_groups'], 'id' ) );
+
+		$arrangement = array(
+			'groups' => array(
+				array(
+					'id'    => self::TEXT_GROUP,
+					'items' => array(
+						array(
+							'field' => self::SLOGAN,
+							'label' => 'Hälsning',
+						),
+					),
+				),
+			),
+		);
+		$set         = $this->succeed(
+			self::SET,
+			array(
+				'product_id' => $poster->get_id(),
+				'sides'      => array(
+					array(
+						'key'         => 'back',
+						'form_groups' => $arrangement,
+					),
+				),
+			)
+		);
+
+		$this->assertSame( $arrangement['groups'], $set['sides'][1]['form_groups']['groups'] );
+		foreach ( array( $first, $second ) as $variation ) {
+			$sides = ProductConfig::stored_on( $this->reload( $variation ) )->sides;
+			$this->assertNull( $sides[0]->form_groups, 'the variation\'s front is kept' );
+			$this->assertSame( $arrangement['groups'], $sides[1]->form_groups?->groups );
+		}
+		$this->assertSame( $product, ProductConfig::document_on( $this->reload( $poster ) ), 'the product\'s own setup is kept' );
+		$this->assertSame( $plain, ProductConfig::document_on( $this->reload( $without ) ), 'a variation without the side is kept' );
+		$this->assertCount( 1, $this->recorder->requests, 'the backs\' one template is read once' );
+	}
+
+	public function test_a_side_only_variations_have_is_refused_for_what_their_template_lacks(): void {
+		$poster    = $this->poster( null );
+		$variation = $this->own_setup_variation( $poster, true );
+		$before    = ProductConfig::document_on( $variation );
+		$this->answer_template();
+
+		$refused = $this->call(
+			self::SET,
+			array(
+				'product_id' => $poster->get_id(),
+				'sides'      => array(
+					array(
+						'key'         => 'back',
+						'form_groups' => array(
+							'groups' => array(
+								array(
+									'id'    => self::TEXT_GROUP,
+									'items' => array( array( 'field' => 'motif:nothing' ) ),
+								),
+							),
+						),
+					),
+				),
+			)
+		);
+
+		$this->assertSame( self::UNPROCESSABLE, $refused->get_status() );
+		$this->assertStringContainsString( '`motif:nothing`', (string) $refused->get_data()['message'] );
+		$this->assertSame( $before, ProductConfig::document_on( $this->reload( $variation ) ) );
+	}
+
 	public function test_a_variation_is_refused_for_it_follows_its_product(): void {
 		$variation = $this->own_setup_variation( $this->poster( null ) );
 
@@ -436,16 +520,19 @@ final class ProductFormShopToolsTest extends WP_UnitTestCase {
 	/**
 	 * A variation of the poster with a setup of its own.
 	 *
-	 * @param WC_Product_Variable $poster The poster.
+	 * @param WC_Product_Variable $poster   The poster.
+	 * @param bool                $two_side Whether it also prints a back, which the poster does not.
 	 */
-	private function own_setup_variation( WC_Product_Variable $poster ): WC_Product_Variation {
+	private function own_setup_variation( WC_Product_Variable $poster, bool $two_side = false ): WC_Product_Variation {
 		$variation = new WC_Product_Variation();
 		$variation->set_parent_id( $poster->get_id() );
 		$variation->set_attributes( array( 'posterstorlek' => 'A' ) );
 		$variation->set_regular_price( '199' );
 		$variation->save();
-		$side = new Side( 'front', 'Front', null, null, 'mini-tee', 2, null, 'Mini tee', array( new PrintSize( 210, 297, 'A4' ) ) );
-		( new ProductConfig( personalise: true, override: true, sides: array( $side ) ) )->save_to( $variation );
+		$side  = new Side( 'front', 'Front', null, null, 'mini-tee', 2, null, 'Mini tee', array( new PrintSize( 210, 297, 'A4' ) ) );
+		$back  = new Side( 'back', 'Back', null, null, 'mini-tee', 2, null, 'Mini tee', array( new PrintSize( 210, 297, 'A4' ) ) );
+		$sides = $two_side ? array( $side, $back ) : array( $side );
+		( new ProductConfig( personalise: true, override: true, sides: $sides ) )->save_to( $variation );
 		return $variation;
 	}
 

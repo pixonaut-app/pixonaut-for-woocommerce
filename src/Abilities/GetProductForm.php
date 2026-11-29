@@ -23,7 +23,9 @@ use WP_Error;
  * the template's own form), where the product's options stand and whether
  * the groups are numbered, the layouts, and what an arrangement may name:
  * the attributes customers choose a variation by, and each side's
- * template's groups and fields. `set-product-form` takes the same.
+ * template's groups and fields. A side only variations with a setup of
+ * their own have is listed too, with those variations. `set-product-form`
+ * takes the same.
  */
 final class GetProductForm implements Ability {
 
@@ -50,7 +52,7 @@ final class GetProductForm implements Ability {
 		return array(
 			/* translators: Name of an ability an AI assistant or an MCP client can use on the store. */
 			'label'               => __( 'Read how a product\'s designer form is arranged', 'pixonaut-for-woocommerce' ),
-			'description'         => __( 'Reads how a simple or variable product\'s designer form is arranged, as its Pixonaut tab shows it: each side\'s `form_groups` (the groups in order, each with its items: a template field as `field` `"<layerId>:<prop>"` with the words that replace the template\'s, or one of the product\'s options as `attribute` by its slug; null when the side shows the template\'s own form), `option_groups`, `group_numbers`, `form_layout` and `layout` (null for the store\'s). With them, what an arrangement may name: the product\'s `attributes`, and each side\'s `template_groups`, its template\'s groups and fields (null when Pixonaut could not be asked). Set it with `set-product-form`.', 'pixonaut-for-woocommerce' ),
+			'description'         => __( 'Reads how a simple or variable product\'s designer form is arranged, as its Pixonaut tab shows it: each side\'s `form_groups` (the groups in order, each with its items: a template field as `field` `"<layerId>:<prop>"` with the words that replace the template\'s, or one of the product\'s options as `attribute` by its slug; null when the side shows the template\'s own form), `option_groups`, `group_numbers`, `form_layout` and `layout` (null for the store\'s). With them, what an arrangement may name: the product\'s `attributes`, and each side\'s `template_groups`, its template\'s groups and fields (null when Pixonaut could not be asked). A side only variations with a setup of their own have, such as a back the product itself does not print, comes after the product\'s own with those variations\' `variation_ids`. Set it with `set-product-form`.', 'pixonaut-for-woocommerce' ),
 			'input_schema'        => array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -100,11 +102,57 @@ final class GetProductForm implements Ability {
 			'option_groups' => $config->option_groups,
 			'group_numbers' => $config->group_numbers,
 			'attributes'    => VariationAttributes::of( $product ),
-			'sides'         => array_map(
-				fn ( Side $side ): array => self::side( $side ) + array( 'template_groups' => $this->template_groups( $side ) ),
-				$config->sides
+			'sides'         => array_merge(
+				array_map(
+					fn ( Side $side ): array => self::side( $side ) + array(
+						'variation_ids'   => array(),
+						'template_groups' => $this->template_groups( $side ),
+					),
+					$config->sides
+				),
+				array_values(
+					array_map(
+						fn ( array $own ): array => self::side( $own['side'] ) + array(
+							'variation_ids'   => array_map( static fn ( WC_Product $variation ): int => $variation->get_id(), $own['variations'] ),
+							'template_groups' => $this->template_groups( $own['side'] ),
+						),
+						self::variation_sides( $product, $config )
+					)
+				)
 			),
 		);
+	}
+
+	/**
+	 * The sides that only variations with a setup of their own have, such
+	 * as a back the product itself does not print, by key: each with the
+	 * side as the first of them has it, and every variation that has it.
+	 *
+	 * @param WC_Product    $product The product.
+	 * @param ProductConfig $config  Its stored configuration.
+	 * @return array<string, array{side: Side, variations: list<WC_Product>}>
+	 */
+	public static function variation_sides( WC_Product $product, ProductConfig $config ): array {
+		$own = array_flip( array_map( static fn ( Side $side ): string => $side->key, $config->sides ) );
+		$by  = array();
+		foreach ( $product->get_children() as $child_id ) {
+			$variation = wc_get_product( $child_id );
+			if ( ! $variation instanceof WC_Product ) {
+				continue;
+			}
+			$stored = ProductConfig::stored_on( $variation );
+			if ( ! $stored->override ) {
+				continue;
+			}
+			foreach ( $stored->sides as $side ) {
+				if ( isset( $own[ $side->key ] ) ) {
+					continue;
+				}
+				$by[ $side->key ]['side']       ??= $side;
+				$by[ $side->key ]['variations'][] = $variation;
+			}
+		}
+		return $by;
 	}
 
 	/**
@@ -281,6 +329,11 @@ final class GetProductForm implements Ability {
 							'template_pinned' => array( 'type' => 'boolean' ),
 							'placement_id'    => array( 'type' => array( 'string', 'null' ) ),
 							'form_groups'     => self::form_groups_schema(),
+							'variation_ids'   => array(
+								'type'        => 'array',
+								'description' => __( 'For a side only variations with a setup of their own have, those variations; empty for one of the product\'s own sides.', 'pixonaut-for-woocommerce' ),
+								'items'       => array( 'type' => 'integer' ),
+							),
 							'template_groups' => array(
 								'type'        => array( 'array', 'null' ),
 								'description' => __( 'The template\'s groups in its order, each with its fields; null without a template or when Pixonaut could not be asked.', 'pixonaut-for-woocommerce' ),
