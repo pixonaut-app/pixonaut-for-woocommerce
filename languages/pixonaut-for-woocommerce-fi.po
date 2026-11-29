@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-11-28T17:43:35+00:00\n"
+"POT-Creation-Date: 2026-11-29T00:18:41+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: fi\n"
@@ -776,11 +776,11 @@ msgstr ""
 "työkalulla `set-attribute-query-name`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/GetProductForm.php:52
+#: src/Abilities/GetProductForm.php:54
 msgid "Read how a product's designer form is arranged"
 msgstr "Lue, miten tuotteen suunnittelutyökalun lomake on järjestetty"
 
-#: src/Abilities/GetProductForm.php:53
+#: src/Abilities/GetProductForm.php:55
 msgid ""
 "Reads how a simple or variable product's designer form is arranged, as its "
 "Pixonaut tab shows it: each side's `form_groups` (the groups in order, each "
@@ -790,8 +790,10 @@ msgid ""
 "`option_groups`, `group_numbers`, `form_layout` and `layout` (null for the "
 "store's). With them, what an arrangement may name: the product's "
 "`attributes`, and each side's `template_groups`, its template's groups and "
-"fields (null when Pixonaut could not be asked). Set it with `set-product-"
-"form`."
+"fields (null when Pixonaut could not be asked). A side only variations with "
+"a setup of their own have, such as a back the product itself does not print, "
+"comes after the product's own with those variations' `variation_ids`. Set it "
+"with `set-product-form`."
 msgstr ""
 "Lukee, miten yksinkertaisen tuotteen tai muunnelmatuotteen "
 "suunnittelutyökalun lomake on järjestetty, kuten tuotteen Pixonaut-välilehti "
@@ -803,18 +805,21 @@ msgstr ""
 "ja `layout` (null kaupan asetukselle). Niiden lisäksi se, mitä lomakkeen "
 "järjestely voi nimetä: tuotteen `attributes` ja kunkin puolen "
 "`template_groups`, sen mallipohjan ryhmät ja kentät (null, kun Pixonautilta "
-"ei voitu kysyä). Aseta se kyvyllä `set-product-form`."
+"ei voitu kysyä). Puoli, joka on vain muunnelmilla, joilla on omat asetukset, "
+"kuten takapuoli, jota tuote itse ei tulosta, tulee tuotteen omien puolten "
+"jälkeen näiden muunnelmien `variation_ids`-tunnisteiden kanssa. Aseta se "
+"kyvyllä `set-product-form`."
 
-#: src/Abilities/GetProductForm.php:59 src/Abilities/SetProductForm.php:71
+#: src/Abilities/GetProductForm.php:61 src/Abilities/SetProductForm.php:72
 #: src/Abilities/SetProductValues.php:82
 msgid "A simple or variable product."
 msgstr "Yksinkertainen tuote tai muunnelmatuote."
 
-#: src/Abilities/GetProductForm.php:188
+#: src/Abilities/GetProductForm.php:236
 msgid "The side's groups, in order; null for the template's own form."
 msgstr "Puolen ryhmät järjestyksessä; null mallipohjan omalle lomakkeelle."
 
-#: src/Abilities/GetProductForm.php:199
+#: src/Abilities/GetProductForm.php:247
 msgid ""
 "One of the template's groups, by id; or a group of the product's own, whose "
 "id starts with `wc-` and which takes a `title`."
@@ -822,21 +827,21 @@ msgstr ""
 "Jokin mallipohjan ryhmistä id:n mukaan; tai tuotteen oma ryhmä, jonka id "
 "alkaa `wc-` ja jolle annetaan `title`."
 
-#: src/Abilities/GetProductForm.php:203
+#: src/Abilities/GetProductForm.php:251
 msgid "The group's title, in place of the template's."
 msgstr "Ryhmän otsikko mallipohjan otsikon sijaan."
 
-#: src/Abilities/GetProductForm.php:212
+#: src/Abilities/GetProductForm.php:260
 msgid "One of the template's fields, as `\"<layerId>:<prop>\"`."
 msgstr "Jokin mallipohjan kentistä muodossa `\"<layerId>:<prop>\"`."
 
-#: src/Abilities/GetProductForm.php:216
+#: src/Abilities/GetProductForm.php:264
 msgid ""
 "One of the product's options, by its attribute's slug, in place of a field."
 msgstr ""
 "Jokin tuotteen vaihtoehdoista ominaisuutensa slugin mukaan kentän sijaan."
 
-#: src/Abilities/GetProductForm.php:221
+#: src/Abilities/GetProductForm.php:269
 msgid ""
 "Words in place of the field's help; for an option, a line printed under its "
 "field."
@@ -844,19 +849,19 @@ msgstr ""
 "Sanat kentän ohjetekstin sijaan; vaihtoehdolle rivi, joka näytetään sen "
 "kentän alla."
 
-#: src/Abilities/GetProductForm.php:226
+#: src/Abilities/GetProductForm.php:274
 msgid "Words in place of the field's offered values, by value."
 msgstr "Sanat kentän tarjoamien arvojen sijaan arvon mukaan."
 
-#: src/Abilities/GetProductForm.php:254
+#: src/Abilities/GetProductForm.php:302
 msgid "The product page layout; null for the store's."
 msgstr "Tuotesivun asettelu; null kaupan asettelulle."
 
-#: src/Abilities/GetProductForm.php:255
+#: src/Abilities/GetProductForm.php:303
 msgid "The form layout; null for the store's."
 msgstr "Lomakkeen asettelu; null kaupan asettelulle."
 
-#: src/Abilities/GetProductForm.php:256
+#: src/Abilities/GetProductForm.php:304
 msgid ""
 "Where the product's options stand on a side not arranged by hand: `on_top`, "
 "`first` or `last`; null for the store's."
@@ -864,12 +869,12 @@ msgstr ""
 "Missä tuotteen vaihtoehdot ovat puolella, jota ei ole järjestetty käsin: "
 "`on_top`, `first` tai `last`; null kaupan asetukselle."
 
-#: src/Abilities/GetProductForm.php:257
+#: src/Abilities/GetProductForm.php:305
 msgid ""
 "Whether the form numbers its groups: `on` or `off`; null for the store's."
 msgstr "Numeroiko lomake ryhmänsä: `on` tai `off`; null kaupan asetukselle."
 
-#: src/Abilities/GetProductForm.php:260
+#: src/Abilities/GetProductForm.php:308
 msgid ""
 "The options customers choose a variation by, as an arrangement names them: "
 "each attribute's slug and name. Empty for a simple product."
@@ -878,7 +883,15 @@ msgstr ""
 "lomakkeen järjestely ne nimeää: kunkin ominaisuuden slug ja nimi. Tyhjä "
 "yksinkertaiselle tuotteelle."
 
-#: src/Abilities/GetProductForm.php:286
+#: src/Abilities/GetProductForm.php:334
+msgid ""
+"For a side only variations with a setup of their own have, those variations; "
+"empty for one of the product's own sides."
+msgstr ""
+"Puolelle, joka on vain muunnelmilla, joilla on omat asetukset: nämä "
+"muunnelmat; tyhjä tuotteen omalle puolelle."
+
+#: src/Abilities/GetProductForm.php:339
 msgid ""
 "The template's groups in its order, each with its fields; null without a "
 "template or when Pixonaut could not be asked."
@@ -3011,21 +3024,24 @@ msgid "The mode is not one of on, filtered or off."
 msgstr "Tila ei ole mikään arvoista on, filtered tai off."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/SetProductForm.php:64
+#: src/Abilities/SetProductForm.php:65
 msgid "Arrange a product's designer form"
 msgstr "Järjestä tuotteen suunnittelutyökalun lomake"
 
-#: src/Abilities/SetProductForm.php:65
+#: src/Abilities/SetProductForm.php:66
 msgid ""
 "Arranges a simple or variable product's designer form, as its Pixonaut tab "
 "does: the `form_groups` of each side named by its `key` (null for the "
 "template's own form), `option_groups`, `group_numbers`, `form_layout` and "
 "`layout`. Only what is given changes: a side left out keeps its arrangement, "
 "and the sides, their templates, placements and print sizes, and the "
-"variations' own setups are kept. Read what an arrangement may name with `get-"
-"product-form`: an option the product does not have, or a field or group its "
-"template does not offer, refuses the whole call and the answer says each. "
-"The answer is the product's form now, as `get-product-form` gives it."
+"variations' own setups are kept. A side only variations with a setup of "
+"their own have, such as a back the product itself does not print, is "
+"arranged on each of them, checked against each of their templates. Read what "
+"an arrangement may name with `get-product-form`: an option the product does "
+"not have, or a field or group its template does not offer, refuses the whole "
+"call and the answer says each. The answer is the product's form now, as `get-"
+"product-form` gives it."
 msgstr ""
 "Järjestää yksinkertaisen tuotteen tai muunnelmatuotteen suunnittelutyökalun "
 "lomakkeen, kuten tuotteen Pixonaut-välilehti tekee: kunkin puolen "
@@ -3033,25 +3049,27 @@ msgstr ""
 "lomakkeelle), `option_groups`, `group_numbers`, `form_layout` ja `layout`. "
 "Vain annettu muuttuu: pois jätetty puoli säilyttää järjestelynsä, ja puolet, "
 "niiden mallipohjat, painokohdat ja painokoot sekä muunnelmien omat asetukset "
-"säilyvät. Lue kyvyllä `get-product-form`, mitä lomakkeen järjestely voi "
-"nimetä: vaihtoehto, jota tuotteella ei ole, tai kenttä tai ryhmä, jota sen "
-"mallipohja ei tarjoa, hylkää koko kutsun, ja vastaus kertoo jokaisen. "
-"Vastaus on tuotteen nykyinen lomake sellaisena kuin `get-product-form` sen "
-"antaa."
+"säilyvät. Puoli, joka on vain muunnelmilla, joilla on omat asetukset, kuten "
+"takapuoli, jota tuote itse ei tulosta, järjestetään jokaiselle niistä ja "
+"tarkistetaan jokaista niiden mallipohjaa vasten. Lue kyvyllä `get-product-"
+"form`, mitä lomakkeen järjestely voi nimetä: vaihtoehto, jota tuotteella ei "
+"ole, tai kenttä tai ryhmä, jota sen mallipohja ei tarjoa, hylkää koko "
+"kutsun, ja vastaus kertoo jokaisen. Vastaus on tuotteen nykyinen lomake "
+"sellaisena kuin `get-product-form` sen antaa."
 
-#: src/Abilities/SetProductForm.php:82 src/Abilities/SetProductValues.php:99
+#: src/Abilities/SetProductForm.php:83 src/Abilities/SetProductValues.php:99
 msgid "One of the product's sides, by its key."
 msgstr "Jokin tuotteen puolista avaimensa mukaan."
 
-#: src/Abilities/SetProductForm.php:90 src/Abilities/SetProductSetup.php:90
+#: src/Abilities/SetProductForm.php:91 src/Abilities/SetProductSetup.php:90
 msgid "The product page layout; empty for the store's."
 msgstr "Tuotesivun asettelu; tyhjä kaupan asettelulle."
 
-#: src/Abilities/SetProductForm.php:91 src/Abilities/SetProductSetup.php:91
+#: src/Abilities/SetProductForm.php:92 src/Abilities/SetProductSetup.php:91
 msgid "The form layout; empty for the store's."
 msgstr "Lomakkeen asettelu; tyhjä kaupan asettelulle."
 
-#: src/Abilities/SetProductForm.php:92
+#: src/Abilities/SetProductForm.php:93
 msgid ""
 "Where the product's options stand on a side not arranged by hand: `on_top`, "
 "unnumbered, or each in a group of its own, `first` or `last`; empty for the "
@@ -3061,17 +3079,17 @@ msgstr ""
 "`on_top` ylimpänä ilman numeroa tai kukin omassa ryhmässään, `first` ensin "
 "tai `last` viimeisenä; tyhjä kaupan asetukselle."
 
-#: src/Abilities/SetProductForm.php:93
+#: src/Abilities/SetProductForm.php:94
 msgid "Whether the form numbers its groups; empty for the store's."
 msgstr "Numeroiko lomake ryhmänsä; tyhjä kaupan asetukselle."
 
-#: src/Abilities/SetProductForm.php:120
+#: src/Abilities/SetProductForm.php:121
 msgid ""
 "Give `sides`, `option_groups`, `group_numbers`, `form_layout` or `layout`."
 msgstr ""
 "Anna `sides`, `option_groups`, `group_numbers`, `form_layout` tai `layout`."
 
-#: src/Abilities/SetProductForm.php:127
+#: src/Abilities/SetProductForm.php:128
 msgid ""
 "The product has no Pixonaut setup, so it has no form to arrange. Link it to "
 "a template first."
@@ -3079,39 +3097,43 @@ msgstr ""
 "Tuotteella ei ole Pixonaut-asetuksia, joten sillä ei ole järjestettävää "
 "lomaketta. Liitä se ensin mallipohjaan."
 
-#: src/Abilities/SetProductForm.php:137
+#. translators: %d: a variation's id.
+#: src/Abilities/SetProductForm.php:144
+#, php-format
 msgid ""
-"The product's Pixonaut setup was changed while this was saved, so nothing "
-"was changed. Read it again with `get-product-form`, then set it."
+"The Pixonaut setup of variation %d was changed while this was saved, so its "
+"side was not arranged. Read the form again with `get-product-form`, then set "
+"it."
 msgstr ""
-"Tuotteen Pixonaut-asetuksia muutettiin tallennuksen aikana, joten mitään ei "
-"muutettu. Lue ne uudelleen kyvyllä `get-product-form` ja aseta ne sitten."
+"Muunnelman %d Pixonaut-asetuksia muutettiin tallennuksen aikana, joten sen "
+"puolta ei järjestetty. Lue lomake uudelleen kyvyllä `get-product-form` ja "
+"aseta se sitten."
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:165 src/Abilities/SetProductValues.php:239
+#: src/Abilities/SetProductForm.php:177 src/Abilities/SetProductValues.php:239
 #, php-format
 msgid "the product has no side `%s`"
 msgstr "tuotteella ei ole puolta `%s`"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:170 src/Abilities/SetProductValues.php:244
+#: src/Abilities/SetProductForm.php:182 src/Abilities/SetProductValues.php:244
 #, php-format
 msgid "side `%s` is given twice"
 msgstr "puoli `%s` on annettu kahdesti"
 
 #. translators: %s: every problem found, joined by semicolons. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:187 src/Abilities/SetProductValues.php:393
+#: src/Abilities/SetProductForm.php:206 src/Abilities/SetProductValues.php:393
 #, php-format
 msgid "Nothing was saved: %s."
 msgstr "Mitään ei tallennettu: %s."
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:216
+#: src/Abilities/SetProductForm.php:297
 #, php-format
 msgid "side `%s` has no template to arrange"
 msgstr "puolella `%s` ei ole järjestettävää mallipohjaa"
 
-#: src/Abilities/SetProductForm.php:217
+#: src/Abilities/SetProductForm.php:298
 msgid ""
 "Pixonaut could not be asked for the template's fields, so the arrangement "
 "was not checked and nothing was saved. Try again."
@@ -3120,7 +3142,7 @@ msgstr ""
 "tarkistettu eikä mitään tallennettu. Yritä uudelleen."
 
 #. translators: 1: a group's id; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:227
+#: src/Abilities/SetProductForm.php:308
 #, php-format
 msgid ""
 "group `%1$s` on side `%2$s` takes an id the product page uses for itself: "
@@ -3130,13 +3152,13 @@ msgstr ""
 "toinen"
 
 #. translators: 1: a group's id; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:231
+#: src/Abilities/SetProductForm.php:312
 #, php-format
 msgid "group `%1$s` on side `%2$s` is the product's own and needs a title"
 msgstr "puolen `%2$s` ryhmä `%1$s` on tuotteen oma ja tarvitsee otsikon"
 
 #. translators: 1: a group's id; 2: a side's key; 3: the prefix of a group of the product's own. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:233
+#: src/Abilities/SetProductForm.php:314
 #, php-format
 msgid ""
 "the template of side `%2$s` has no group `%1$s` (a group of the product's "
@@ -3146,7 +3168,7 @@ msgstr ""
 "alkaa `%3$s`)"
 
 #. translators: %s: an attribute's slug. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:240
+#: src/Abilities/SetProductForm.php:321
 #, php-format
 msgid "the product has no option `%s` its customers choose a variation by"
 msgstr ""
@@ -3154,13 +3176,13 @@ msgstr ""
 "muunnelman"
 
 #. translators: 1: a field, `<layerId>:<prop>`; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:243
+#: src/Abilities/SetProductForm.php:324
 #, php-format
 msgid "the template of side `%2$s` offers no field `%1$s`"
 msgstr "puolen `%2$s` mallipohja ei tarjoa kenttää `%1$s`"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:262
+#: src/Abilities/SetProductForm.php:343
 #, php-format
 msgid ""
 "the form of side `%s` names no `groups`: give null for the template's own "
@@ -3170,30 +3192,38 @@ msgstr ""
 "lomakkeelle"
 
 #. translators: 1: a side's key; 2: the most groups a form keeps. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:266
+#: src/Abilities/SetProductForm.php:347
 #, php-format
 msgid "the form of side `%1$s` has more than %2$d groups"
 msgstr "puolen `%1$s` lomakkeessa on yli %2$d ryhmää"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:273
+#: src/Abilities/SetProductForm.php:354
 #, php-format
 msgid "a group on side `%s` needs an `id` and its `items`"
 msgstr "puolen `%s` ryhmä tarvitsee kentät `id` ja `items`"
 
 #. translators: 1: a group's id; 2: the most items a group keeps. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:278
+#: src/Abilities/SetProductForm.php:359
 #, php-format
 msgid "group `%1$s` has more than %2$d items"
 msgstr "ryhmässä `%1$s` on yli %2$d kohdetta"
 
 #. translators: %s: a group's id. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:283
+#: src/Abilities/SetProductForm.php:364
 #, php-format
 msgid "each item of group `%s` names either a `field` or an `attribute`"
 msgstr "ryhmän `%s` jokaisessa kohteessa on joko `field` tai `attribute`"
 
-#: src/Abilities/SetProductForm.php:309
+#: src/Abilities/SetProductForm.php:390
+msgid ""
+"The product's Pixonaut setup was changed while this was saved, so nothing "
+"was changed. Read it again with `get-product-form`, then set it."
+msgstr ""
+"Tuotteen Pixonaut-asetuksia muutettiin tallennuksen aikana, joten mitään ei "
+"muutettu. Lue ne uudelleen kyvyllä `get-product-form` ja aseta ne sitten."
+
+#: src/Abilities/SetProductForm.php:397
 #: src/Abilities/SetProductSplitListing.php:232
 msgid ""
 "The product's Pixonaut configuration comes from a newer version of the "
@@ -4319,7 +4349,14 @@ msgid ""
 "`blank_id` is given. Every id must be a variation of the product, or nothing "
 "is saved. The answer lists each variation's setup, or why it was refused, in "
 "the order given."
-msgstr "Antaa monelle saman muunnelmatuotteen muunnelmalle samat asetukset, kullekin niin kuin `set-product-setup` määrittää yhden muunnelman: pois jätetty kenttä pitää muunnelman nykyisen arvon, joten kukin pitää oman pohjatuotteen varianttinsa ja oman pohjatuotteensa, ellei `blank_id` ole annettu. Jokaisen tunnisteen on oltava tuotteen muunnelma, muuten mitään ei tallenneta. Vastaus kertoo kunkin muunnelman asetukset tai miksi se hylättiin, annetussa järjestyksessä."
+msgstr ""
+"Antaa monelle saman muunnelmatuotteen muunnelmalle samat asetukset, kullekin "
+"niin kuin `set-product-setup` määrittää yhden muunnelman: pois jätetty "
+"kenttä pitää muunnelman nykyisen arvon, joten kukin pitää oman pohjatuotteen "
+"varianttinsa ja oman pohjatuotteensa, ellei `blank_id` ole annettu. Jokaisen "
+"tunnisteen on oltava tuotteen muunnelma, muuten mitään ei tallenneta. "
+"Vastaus kertoo kunkin muunnelman asetukset tai miksi se hylättiin, annetussa "
+"järjestyksessä."
 
 #: src/Abilities/SetVariationsSetup.php:68
 msgid "The variable product."
@@ -4339,7 +4376,9 @@ msgstr "Nämä eivät ole tuotteen muunnelmia: %s. Mitään ei tallennettu."
 msgid ""
 "Why this variation was refused, which leaves it as it was; absent once it is "
 "set up."
-msgstr "Miksi tämä muunnelma hylättiin, jolloin se jää ennalleen; puuttuu, kun se on määritetty."
+msgstr ""
+"Miksi tämä muunnelma hylättiin, jolloin se jää ennalleen; puuttuu, kun se on "
+"määritetty."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/SetVariationVariants.php:56
@@ -10347,13 +10386,14 @@ msgstr "Näytä suunnitelman kentät"
 msgid ""
 "Lists what the customer filled in under a personalised item in the cart, the "
 "checkout, their orders and the order emails, as the designer showed it. Off, "
-"the item shows only its name. The order screen in the admin always lists "
-"them."
+"the item names only the choices the customer made among those the template "
+"offered, such as a motif. The order screen in the admin always lists them."
 msgstr ""
 "Näyttää personoidun tuotteen alla ostoskorissa, kassalla, asiakkaan "
 "tilauksissa ja tilaussähköposteissa, mitä asiakas täytti, niin kuin "
-"suunnittelutyökalu sen näytti. Kun valinta on pois päältä, tuotteesta näkyy "
-"vain sen nimi. Ylläpidon tilausnäkymä näyttää ne aina."
+"suunnittelutyökalu sen näytti. Kun valinta on pois päältä, tuotteesta "
+"näkyvät vain asiakkaan tekemät valinnat mallipohjan tarjoamista "
+"vaihtoehdoista, kuten aihe. Ylläpidon tilausnäkymä näyttää ne aina."
 
 #. translators: Title of a setting on the settings page, shown to the merchant: which view of the product the picture of a personalised item shows.
 #: src/Settings/Settings.php:410

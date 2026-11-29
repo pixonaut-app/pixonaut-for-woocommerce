@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-11-28T17:43:35+00:00\n"
+"POT-Creation-Date: 2026-11-29T00:18:41+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: sv_SE\n"
@@ -775,11 +775,11 @@ msgstr ""
 "query-name`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/GetProductForm.php:52
+#: src/Abilities/GetProductForm.php:54
 msgid "Read how a product's designer form is arranged"
 msgstr "Läs hur formuläret i en produkts designverktyg är ordnat"
 
-#: src/Abilities/GetProductForm.php:53
+#: src/Abilities/GetProductForm.php:55
 msgid ""
 "Reads how a simple or variable product's designer form is arranged, as its "
 "Pixonaut tab shows it: each side's `form_groups` (the groups in order, each "
@@ -789,8 +789,10 @@ msgid ""
 "`option_groups`, `group_numbers`, `form_layout` and `layout` (null for the "
 "store's). With them, what an arrangement may name: the product's "
 "`attributes`, and each side's `template_groups`, its template's groups and "
-"fields (null when Pixonaut could not be asked). Set it with `set-product-"
-"form`."
+"fields (null when Pixonaut could not be asked). A side only variations with "
+"a setup of their own have, such as a back the product itself does not print, "
+"comes after the product's own with those variations' `variation_ids`. Set it "
+"with `set-product-form`."
 msgstr ""
 "Läser hur formuläret i designverktyget för en enkel eller variabel produkt "
 "är ordnat, så som produktens Pixonaut-flik visar det: varje sidas "
@@ -801,18 +803,20 @@ msgstr ""
 "`form_layout` och `layout` (null för butikens). Tillsammans med dem det som "
 "en formulärordning får nämna: produktens `attributes` och varje sidas "
 "`template_groups`, mallens grupper och fält (null när det inte gick att "
-"fråga Pixonaut). Ange den med `set-product-form`."
+"fråga Pixonaut). En sida som bara varianter med egna inställningar har, till "
+"exempel en baksida som produkten själv inte trycker, kommer efter produktens "
+"egna, med de varianternas `variation_ids`. Ange den med `set-product-form`."
 
-#: src/Abilities/GetProductForm.php:59 src/Abilities/SetProductForm.php:71
+#: src/Abilities/GetProductForm.php:61 src/Abilities/SetProductForm.php:72
 #: src/Abilities/SetProductValues.php:82
 msgid "A simple or variable product."
 msgstr "En enkel eller variabel produkt."
 
-#: src/Abilities/GetProductForm.php:188
+#: src/Abilities/GetProductForm.php:236
 msgid "The side's groups, in order; null for the template's own form."
 msgstr "Sidans grupper i ordning; null för mallens eget formulär."
 
-#: src/Abilities/GetProductForm.php:199
+#: src/Abilities/GetProductForm.php:247
 msgid ""
 "One of the template's groups, by id; or a group of the product's own, whose "
 "id starts with `wc-` and which takes a `title`."
@@ -820,22 +824,22 @@ msgstr ""
 "En av mallens grupper, angiven med id; eller en av produktens egna grupper, "
 "vars id börjar med `wc-` och som får en `title`."
 
-#: src/Abilities/GetProductForm.php:203
+#: src/Abilities/GetProductForm.php:251
 msgid "The group's title, in place of the template's."
 msgstr "Gruppens rubrik i stället för mallens."
 
-#: src/Abilities/GetProductForm.php:212
+#: src/Abilities/GetProductForm.php:260
 msgid "One of the template's fields, as `\"<layerId>:<prop>\"`."
 msgstr "Ett av mallens fält, som `\"<layerId>:<prop>\"`."
 
-#: src/Abilities/GetProductForm.php:216
+#: src/Abilities/GetProductForm.php:264
 msgid ""
 "One of the product's options, by its attribute's slug, in place of a field."
 msgstr ""
 "Ett av produktens alternativ, angivet med attributets slug, i stället för "
 "ett fält."
 
-#: src/Abilities/GetProductForm.php:221
+#: src/Abilities/GetProductForm.php:269
 msgid ""
 "Words in place of the field's help; for an option, a line printed under its "
 "field."
@@ -843,19 +847,19 @@ msgstr ""
 "Ord i stället för fältets hjälptext; för ett alternativ en rad som visas "
 "under dess fält."
 
-#: src/Abilities/GetProductForm.php:226
+#: src/Abilities/GetProductForm.php:274
 msgid "Words in place of the field's offered values, by value."
 msgstr "Ord i stället för fältets erbjudna värden, per värde."
 
-#: src/Abilities/GetProductForm.php:254
+#: src/Abilities/GetProductForm.php:302
 msgid "The product page layout; null for the store's."
 msgstr "Produktsidans layout; null för butikens."
 
-#: src/Abilities/GetProductForm.php:255
+#: src/Abilities/GetProductForm.php:303
 msgid "The form layout; null for the store's."
 msgstr "Formulärlayouten; null för butikens."
 
-#: src/Abilities/GetProductForm.php:256
+#: src/Abilities/GetProductForm.php:304
 msgid ""
 "Where the product's options stand on a side not arranged by hand: `on_top`, "
 "`first` or `last`; null for the store's."
@@ -863,13 +867,13 @@ msgstr ""
 "Var produktens alternativ står på en sida som inte har ordnats för hand: "
 "`on_top`, `first` eller `last`; null för butikens."
 
-#: src/Abilities/GetProductForm.php:257
+#: src/Abilities/GetProductForm.php:305
 msgid ""
 "Whether the form numbers its groups: `on` or `off`; null for the store's."
 msgstr ""
 "Om formuläret numrerar sina grupper: `on` eller `off`; null för butikens."
 
-#: src/Abilities/GetProductForm.php:260
+#: src/Abilities/GetProductForm.php:308
 msgid ""
 "The options customers choose a variation by, as an arrangement names them: "
 "each attribute's slug and name. Empty for a simple product."
@@ -877,7 +881,15 @@ msgstr ""
 "Alternativen som kunderna väljer en variant efter, så som en formulärordning "
 "nämner dem: varje attributs slug och namn. Tom för en enkel produkt."
 
-#: src/Abilities/GetProductForm.php:286
+#: src/Abilities/GetProductForm.php:334
+msgid ""
+"For a side only variations with a setup of their own have, those variations; "
+"empty for one of the product's own sides."
+msgstr ""
+"För en sida som bara varianter med egna inställningar har: de varianterna; "
+"tom för en av produktens egna sidor."
+
+#: src/Abilities/GetProductForm.php:339
 msgid ""
 "The template's groups in its order, each with its fields; null without a "
 "template or when Pixonaut could not be asked."
@@ -2974,21 +2986,24 @@ msgid "The mode is not one of on, filtered or off."
 msgstr "Läget är inte något av on, filtered eller off."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/SetProductForm.php:64
+#: src/Abilities/SetProductForm.php:65
 msgid "Arrange a product's designer form"
 msgstr "Ordna formuläret i en produkts designverktyg"
 
-#: src/Abilities/SetProductForm.php:65
+#: src/Abilities/SetProductForm.php:66
 msgid ""
 "Arranges a simple or variable product's designer form, as its Pixonaut tab "
 "does: the `form_groups` of each side named by its `key` (null for the "
 "template's own form), `option_groups`, `group_numbers`, `form_layout` and "
 "`layout`. Only what is given changes: a side left out keeps its arrangement, "
 "and the sides, their templates, placements and print sizes, and the "
-"variations' own setups are kept. Read what an arrangement may name with `get-"
-"product-form`: an option the product does not have, or a field or group its "
-"template does not offer, refuses the whole call and the answer says each. "
-"The answer is the product's form now, as `get-product-form` gives it."
+"variations' own setups are kept. A side only variations with a setup of "
+"their own have, such as a back the product itself does not print, is "
+"arranged on each of them, checked against each of their templates. Read what "
+"an arrangement may name with `get-product-form`: an option the product does "
+"not have, or a field or group its template does not offer, refuses the whole "
+"call and the answer says each. The answer is the product's form now, as `get-"
+"product-form` gives it."
 msgstr ""
 "Ordnar formuläret i designverktyget för en enkel eller variabel produkt, så "
 "som produktens Pixonaut-flik gör: `form_groups` för varje sida som anges med "
@@ -2996,24 +3011,27 @@ msgstr ""
 "`group_numbers`, `form_layout` och `layout`. Bara det som anges ändras: en "
 "sida som utelämnas behåller sin formulärordning, och sidorna, deras mallar, "
 "placeringar och tryckstorlekar samt varianternas egna inställningar behålls. "
-"Läs vad en formulärordning får nämna med `get-product-form`: ett alternativ "
-"som produkten inte har, eller ett fält eller en grupp som dess mall inte "
-"erbjuder, gör att hela anropet avvisas, och svaret nämner var och en. Svaret "
-"är produktens formulär som det är nu, så som `get-product-form` ger det."
+"En sida som bara varianter med egna inställningar har, till exempel en "
+"baksida som produkten själv inte trycker, ordnas på var och en av dem och "
+"kontrolleras mot var och en av deras mallar. Läs vad en formulärordning får "
+"nämna med `get-product-form`: ett alternativ som produkten inte har, eller "
+"ett fält eller en grupp som dess mall inte erbjuder, gör att hela anropet "
+"avvisas, och svaret nämner var och en. Svaret är produktens formulär som det "
+"är nu, så som `get-product-form` ger det."
 
-#: src/Abilities/SetProductForm.php:82 src/Abilities/SetProductValues.php:99
+#: src/Abilities/SetProductForm.php:83 src/Abilities/SetProductValues.php:99
 msgid "One of the product's sides, by its key."
 msgstr "En av produktens sidor, angiven med sin nyckel."
 
-#: src/Abilities/SetProductForm.php:90 src/Abilities/SetProductSetup.php:90
+#: src/Abilities/SetProductForm.php:91 src/Abilities/SetProductSetup.php:90
 msgid "The product page layout; empty for the store's."
 msgstr "Produktsidans layout; tom för butikens."
 
-#: src/Abilities/SetProductForm.php:91 src/Abilities/SetProductSetup.php:91
+#: src/Abilities/SetProductForm.php:92 src/Abilities/SetProductSetup.php:91
 msgid "The form layout; empty for the store's."
 msgstr "Formulärlayouten; tom för butikens."
 
-#: src/Abilities/SetProductForm.php:92
+#: src/Abilities/SetProductForm.php:93
 msgid ""
 "Where the product's options stand on a side not arranged by hand: `on_top`, "
 "unnumbered, or each in a group of its own, `first` or `last`; empty for the "
@@ -3023,17 +3041,17 @@ msgstr ""
 "`on_top`, överst och onumrerade, eller vart och ett i en egen grupp, `first` "
 "eller `last`; tom för butikens."
 
-#: src/Abilities/SetProductForm.php:93
+#: src/Abilities/SetProductForm.php:94
 msgid "Whether the form numbers its groups; empty for the store's."
 msgstr "Om formuläret numrerar sina grupper; tom för butikens."
 
-#: src/Abilities/SetProductForm.php:120
+#: src/Abilities/SetProductForm.php:121
 msgid ""
 "Give `sides`, `option_groups`, `group_numbers`, `form_layout` or `layout`."
 msgstr ""
 "Ange `sides`, `option_groups`, `group_numbers`, `form_layout` eller `layout`."
 
-#: src/Abilities/SetProductForm.php:127
+#: src/Abilities/SetProductForm.php:128
 msgid ""
 "The product has no Pixonaut setup, so it has no form to arrange. Link it to "
 "a template first."
@@ -3041,39 +3059,43 @@ msgstr ""
 "Produkten har ingen Pixonaut-inställning, så den har inget formulär att "
 "ordna. Koppla den till en mall först."
 
-#: src/Abilities/SetProductForm.php:137
+#. translators: %d: a variation's id.
+#: src/Abilities/SetProductForm.php:144
+#, php-format
 msgid ""
-"The product's Pixonaut setup was changed while this was saved, so nothing "
-"was changed. Read it again with `get-product-form`, then set it."
+"The Pixonaut setup of variation %d was changed while this was saved, so its "
+"side was not arranged. Read the form again with `get-product-form`, then set "
+"it."
 msgstr ""
-"Produktens Pixonaut-inställning ändrades medan detta sparades, så ingenting "
-"ändrades. Läs den igen med `get-product-form` och ange den sedan."
+"Pixonaut-inställningen för variant %d ändrades medan detta sparades, så dess "
+"sida ordnades inte. Läs formuläret igen med `get-product-form` och ange det "
+"sedan."
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:165 src/Abilities/SetProductValues.php:239
+#: src/Abilities/SetProductForm.php:177 src/Abilities/SetProductValues.php:239
 #, php-format
 msgid "the product has no side `%s`"
 msgstr "produkten har ingen sida `%s`"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:170 src/Abilities/SetProductValues.php:244
+#: src/Abilities/SetProductForm.php:182 src/Abilities/SetProductValues.php:244
 #, php-format
 msgid "side `%s` is given twice"
 msgstr "sidan `%s` anges två gånger"
 
 #. translators: %s: every problem found, joined by semicolons. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:187 src/Abilities/SetProductValues.php:393
+#: src/Abilities/SetProductForm.php:206 src/Abilities/SetProductValues.php:393
 #, php-format
 msgid "Nothing was saved: %s."
 msgstr "Ingenting sparades: %s."
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:216
+#: src/Abilities/SetProductForm.php:297
 #, php-format
 msgid "side `%s` has no template to arrange"
 msgstr "sidan `%s` har ingen mall att ordna"
 
-#: src/Abilities/SetProductForm.php:217
+#: src/Abilities/SetProductForm.php:298
 msgid ""
 "Pixonaut could not be asked for the template's fields, so the arrangement "
 "was not checked and nothing was saved. Try again."
@@ -3082,7 +3104,7 @@ msgstr ""
 "kontrollerades inte och ingenting sparades. Försök igen."
 
 #. translators: 1: a group's id; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:227
+#: src/Abilities/SetProductForm.php:308
 #, php-format
 msgid ""
 "group `%1$s` on side `%2$s` takes an id the product page uses for itself: "
@@ -3092,14 +3114,14 @@ msgstr ""
 "välj ett annat"
 
 #. translators: 1: a group's id; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:231
+#: src/Abilities/SetProductForm.php:312
 #, php-format
 msgid "group `%1$s` on side `%2$s` is the product's own and needs a title"
 msgstr ""
 "gruppen `%1$s` på sidan `%2$s` är produktens egen och behöver en rubrik"
 
 #. translators: 1: a group's id; 2: a side's key; 3: the prefix of a group of the product's own. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:233
+#: src/Abilities/SetProductForm.php:314
 #, php-format
 msgid ""
 "the template of side `%2$s` has no group `%1$s` (a group of the product's "
@@ -3109,20 +3131,20 @@ msgstr ""
 "grupper har ett id som börjar med `%3$s`)"
 
 #. translators: %s: an attribute's slug. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:240
+#: src/Abilities/SetProductForm.php:321
 #, php-format
 msgid "the product has no option `%s` its customers choose a variation by"
 msgstr ""
 "produkten har inget alternativ `%s` som kunderna väljer en variant efter"
 
 #. translators: 1: a field, `<layerId>:<prop>`; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:243
+#: src/Abilities/SetProductForm.php:324
 #, php-format
 msgid "the template of side `%2$s` offers no field `%1$s`"
 msgstr "mallen för sidan `%2$s` erbjuder inget fält `%1$s`"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:262
+#: src/Abilities/SetProductForm.php:343
 #, php-format
 msgid ""
 "the form of side `%s` names no `groups`: give null for the template's own "
@@ -3132,31 +3154,39 @@ msgstr ""
 "formulär"
 
 #. translators: 1: a side's key; 2: the most groups a form keeps. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:266
+#: src/Abilities/SetProductForm.php:347
 #, php-format
 msgid "the form of side `%1$s` has more than %2$d groups"
 msgstr "formuläret för sidan `%1$s` har fler än %2$d grupper"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:273
+#: src/Abilities/SetProductForm.php:354
 #, php-format
 msgid "a group on side `%s` needs an `id` and its `items`"
 msgstr "en grupp på sidan `%s` behöver ett `id` och sina `items`"
 
 #. translators: 1: a group's id; 2: the most items a group keeps. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:278
+#: src/Abilities/SetProductForm.php:359
 #, php-format
 msgid "group `%1$s` has more than %2$d items"
 msgstr "gruppen `%1$s` har fler än %2$d poster"
 
 #. translators: %s: a group's id. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:283
+#: src/Abilities/SetProductForm.php:364
 #, php-format
 msgid "each item of group `%s` names either a `field` or an `attribute`"
 msgstr ""
 "varje post i gruppen `%s` nämner antingen ett `field` eller ett `attribute`"
 
-#: src/Abilities/SetProductForm.php:309
+#: src/Abilities/SetProductForm.php:390
+msgid ""
+"The product's Pixonaut setup was changed while this was saved, so nothing "
+"was changed. Read it again with `get-product-form`, then set it."
+msgstr ""
+"Produktens Pixonaut-inställning ändrades medan detta sparades, så ingenting "
+"ändrades. Läs den igen med `get-product-form` och ange den sedan."
+
+#: src/Abilities/SetProductForm.php:397
 #: src/Abilities/SetProductSplitListing.php:232
 msgid ""
 "The product's Pixonaut configuration comes from a newer version of the "
@@ -4266,7 +4296,13 @@ msgid ""
 "`blank_id` is given. Every id must be a variation of the product, or nothing "
 "is saved. The answer lists each variation's setup, or why it was refused, in "
 "the order given."
-msgstr "Ger många varianter av en variabel produkt samma inställning, var och en som `set-product-setup` ställer in en variant: ett fält som utelämnas behåller det varianten har, så varje variant behåller sin egen blankvariant, och sin egen blank om inte `blank_id` anges. Varje id måste vara en variant av produkten, annars sparas ingenting. Svaret visar varje variants inställning, eller varför den avvisades, i angiven ordning."
+msgstr ""
+"Ger många varianter av en variabel produkt samma inställning, var och en som "
+"`set-product-setup` ställer in en variant: ett fält som utelämnas behåller "
+"det varianten har, så varje variant behåller sin egen blankvariant, och sin "
+"egen blank om inte `blank_id` anges. Varje id måste vara en variant av "
+"produkten, annars sparas ingenting. Svaret visar varje variants inställning, "
+"eller varför den avvisades, i angiven ordning."
 
 #: src/Abilities/SetVariationsSetup.php:68
 msgid "The variable product."
@@ -4286,7 +4322,9 @@ msgstr "Detta är inte varianter av produkten: %s. Ingenting sparades."
 msgid ""
 "Why this variation was refused, which leaves it as it was; absent once it is "
 "set up."
-msgstr "Varför varianten avvisades, vilket lämnar den som den var; saknas när den är inställd."
+msgstr ""
+"Varför varianten avvisades, vilket lämnar den som den var; saknas när den är "
+"inställd."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/SetVariationVariants.php:56
@@ -10288,13 +10326,14 @@ msgstr "Lista designens fält"
 msgid ""
 "Lists what the customer filled in under a personalised item in the cart, the "
 "checkout, their orders and the order emails, as the designer showed it. Off, "
-"the item shows only its name. The order screen in the admin always lists "
-"them."
+"the item names only the choices the customer made among those the template "
+"offered, such as a motif. The order screen in the admin always lists them."
 msgstr ""
 "Listar det kunden fyllde i under en personaliserad artikel i varukorgen, i "
 "kassan, i kundens beställningar och i beställningsmejlen, så som "
-"designverktyget visade det. Av visar artikeln bara sitt namn. "
-"Beställningssidan i adminpanelen listar dem alltid."
+"designverktyget visade det. Av nämner artikeln bara de val kunden gjorde "
+"bland dem som mallen erbjöd, till exempel ett motiv. Beställningssidan i "
+"adminpanelen listar dem alltid."
 
 #. translators: Title of a setting on the settings page, shown to the merchant: which view of the product the picture of a personalised item shows.
 #: src/Settings/Settings.php:410

@@ -187,7 +187,7 @@ add_filter( 'pixonaut_wc_cart_item_data', function ( $line_data ) {
 
 ### `pixonaut_wc_cart_item_display`
 
-Filters the rows a personalised cart item shows under its name in the cart, the checkout and the mini cart: while the `show_field_values` setting is on, one per field of each side's design, its label as `key` and the customer's value as `value` and `display` (a picture's is the `field_image` label); and one by the side's name for a side whose personalisation was removed. As `woocommerce_get_item_data` takes them; a row the same as one before it is left out after the filter.
+Filters the rows a personalised cart item shows under its name in the cart, the checkout and the mini cart: one per field of each side's design while the `show_field_values` setting is on, and one per choice among the values the template offered while it is off, its label as `key` and the customer's value as `value` and `display` (a picture of the customer's own is the `field_image` label, a preset picture its words); and one by the side's name for a side whose personalisation was removed. As `woocommerce_get_item_data` takes them; a row the same as one before it is left out after the filter.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -476,7 +476,7 @@ add_filter( 'pixonaut_wc_fulfilment_line_actions', function ( $actions ) {
 
 ### `pixonaut_wc_fulfilment_line_display`
 
-Filters a personalised order line's displayed meta, after the plugin added one row per field of each side's design (while the `show_field_values` setting is on, and always on the admin order screen, where the rows come alone and print under WooCommerce's meta), at index `pixonaut_field_<side>_<n>`, whose `display_key` is the field's label and `display_value` the customer's value (a picture's is the `field_image` label), then on the admin order screen the line's state, once shipped its tracking, and once its design's personal data was erased a note that its personalisation was removed (indexes `pixonaut_line_state`, `pixonaut_tracking` and `pixonaut_personalisation_removed`). WooCommerce shows these rows, all but the line's state, in My Account, on the order received page and in every order email.
+Filters a personalised order line's displayed meta, after the plugin added one row per field of each side's design (while the `show_field_values` setting is on, and always on the admin order screen, where the rows come alone and print under WooCommerce's meta; while it is off, only the choices among values the template offered), at index `pixonaut_field_<side>_<n>`, whose `display_key` is the field's label and `display_value` the customer's value (a picture of the customer's own is the `field_image` label, a preset picture its words), then on the admin order screen the line's state, once shipped its tracking, and once its design's personal data was erased a note that its personalisation was removed (indexes `pixonaut_line_state`, `pixonaut_tracking` and `pixonaut_personalisation_removed`). WooCommerce shows these rows, all but the line's state, in My Account, on the order received page and in every order email.
 
 | Parameter | Type | Description |
 |---|---|---|

@@ -189,7 +189,7 @@ Default: `[]`.
 
 ### `show_field_values`
 
-**List the design's fields** (checkbox). Lists what the customer filled in under a personalised item in the cart, the checkout, their orders and the order emails, as the designer showed it. Off, the item shows only its name. The order screen in the admin always lists them.
+**List the design's fields** (checkbox). Lists what the customer filled in under a personalised item in the cart, the checkout, their orders and the order emails, as the designer showed it. Off, the item names only the choices the customer made among those the template offered, such as a motif. The order screen in the admin always lists them.
 
 Default: `false`.
 
