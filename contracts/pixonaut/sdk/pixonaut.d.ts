@@ -2051,6 +2051,10 @@ export declare interface OptionMessages {
     "form.tone.duotone": string;
     "form.tone.recolour": string;
     "form.tone.invert": string;
+    /** A drawing's offered paper treatments (#4290), under the same three
+     *  rungs as an alignment. */
+    "form.paper.keep": string;
+    "form.paper.remove": string;
 }
 
 /** How a value of an option looks to a shopper. */
@@ -3425,6 +3429,7 @@ export declare interface SdkMessages extends OptionMessages, ViewMessages, Pixel
     "form.label.brightness": string;
     "form.label.contrast": string;
     "form.label.saturation": string;
+    "form.label.paper": string;
     /** The headings a text's outline fields and its shadow fields are
      *  gathered under. */
     "form.group.outline": string;
@@ -4268,6 +4273,7 @@ declare const WORD_KEY_BY_PROP: {
     readonly brightness: "form.label.brightness";
     readonly contrast: "form.label.contrast";
     readonly saturation: "form.label.saturation";
+    readonly paper: "form.label.paper";
 };
 
 export { }
