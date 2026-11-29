@@ -9191,6 +9191,22 @@ export interface components {
                                     cutOut?: true;
                                     /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
                                     oneOf?: string[];
+                                    /** @description By oneOf entry, the box that picture is drawn in instead of the layer's: { offsetFrac?, wFrac?, hFrac? }. Anchored layers and the layer's flow follow it. Only on a layer its customer cannot move, resize or scale. */
+                                    presetBoxes?: {
+                                        [key: string]: {
+                                            /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                            hFrac?: number;
+                                            /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                                            offsetFrac?: {
+                                                /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                                x: number;
+                                                /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                                y: number;
+                                            };
+                                            /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                            wFrac?: number;
+                                        };
+                                    };
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
                                     /** @description Whether a customer must choose a picture. */
@@ -14851,6 +14867,22 @@ export interface components {
                             cutOut?: true;
                             /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
                             oneOf?: string[];
+                            /** @description By oneOf entry, the box that picture is drawn in instead of the layer's: { offsetFrac?, wFrac?, hFrac? }. Anchored layers and the layer's flow follow it. Only on a layer its customer cannot move, resize or scale. */
+                            presetBoxes?: {
+                                [key: string]: {
+                                    /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                    hFrac?: number;
+                                    /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                                    offsetFrac?: {
+                                        /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                        x: number;
+                                        /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                        y: number;
+                                    };
+                                    /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                    wFrac?: number;
+                                };
+                            };
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
                             /** @description Whether a customer must choose a picture. */
@@ -17660,6 +17692,22 @@ export interface components {
                                     cutOut?: true;
                                     /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
                                     oneOf?: string[];
+                                    /** @description By oneOf entry, the box that picture is drawn in instead of the layer's: { offsetFrac?, wFrac?, hFrac? }. Anchored layers and the layer's flow follow it. Only on a layer its customer cannot move, resize or scale. */
+                                    presetBoxes?: {
+                                        [key: string]: {
+                                            /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                            hFrac?: number;
+                                            /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                                            offsetFrac?: {
+                                                /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                                x: number;
+                                                /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                                y: number;
+                                            };
+                                            /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                            wFrac?: number;
+                                        };
+                                    };
                                     /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                                     requireChange?: boolean;
                                     /** @description Whether a customer must choose a picture. */
@@ -23772,6 +23820,22 @@ export interface components {
                             cutOut?: true;
                             /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
                             oneOf?: string[];
+                            /** @description By oneOf entry, the box that picture is drawn in instead of the layer's: { offsetFrac?, wFrac?, hFrac? }. Anchored layers and the layer's flow follow it. Only on a layer its customer cannot move, resize or scale. */
+                            presetBoxes?: {
+                                [key: string]: {
+                                    /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                    hFrac?: number;
+                                    /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                                    offsetFrac?: {
+                                        /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                        x: number;
+                                        /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                        y: number;
+                                    };
+                                    /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                    wFrac?: number;
+                                };
+                            };
                             /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
                             requireChange?: boolean;
                             /** @description Whether a customer must choose a picture. */
