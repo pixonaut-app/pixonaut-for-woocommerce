@@ -44,7 +44,8 @@ final class FieldValueTest extends TestCase {
 			(string) wp_json_encode(
 				array(
 					self::entry( ' Name ', FieldValue::TEXT, "Anna\r\nAndersson\u{0007}" ),
-					self::entry( 'Photo', FieldValue::IMAGE, 'https://example.org/photo.jpg' ),
+					self::entry( 'Photo', FieldValue::IMAGE, '' ),
+					self::entry( 'Motif', FieldValue::IMAGE, ' Dinosaur ' ),
 					self::entry( 'Empty', FieldValue::TEXT, '  ' ),
 					self::entry( 'Crop', 'crop', 'x' ),
 					array( 'label' => 'Broken' ),
@@ -57,6 +58,7 @@ final class FieldValueTest extends TestCase {
 			array(
 				new FieldValue( 'Name', FieldValue::TEXT, "Anna\nAndersson" ),
 				new FieldValue( 'Photo', FieldValue::IMAGE, '' ),
+				new FieldValue( 'Motif', FieldValue::IMAGE, 'Dinosaur' ),
 			),
 			$fields
 		);
@@ -90,6 +92,15 @@ final class FieldValueTest extends TestCase {
 		$long   = str_repeat( 'x', FieldValue::MAX_VALUE_LENGTH - 20 );
 
 		$this->assertSame( 'Image', ( new FieldValue( 'Photo', FieldValue::IMAGE, '' ) )->shown_value( $labels, array() ) );
+		$this->assertSame( 'Dinosaur', ( new FieldValue( 'Motif', FieldValue::IMAGE, 'Dinosaur' ) )->shown_value( $labels, array() ) );
 		$this->assertSame( '&lt;b&gt;Anna&lt;/b&gt;<br>' . "\n" . $long, ( new FieldValue( 'Name', FieldValue::TEXT, "<b>Anna</b>\n" . $long ) )->shown_html( $labels, array() ) );
+	}
+
+	public function test_a_choice_is_a_preset_picture_or_an_offered_option(): void {
+		$this->assertTrue( ( new FieldValue( 'Motif', FieldValue::IMAGE, 'Dinosaur' ) )->is_choice() );
+		$this->assertTrue( ( new FieldValue( 'Size', FieldValue::SELECT, 'Large' ) )->is_choice() );
+		$this->assertFalse( ( new FieldValue( 'Photo', FieldValue::IMAGE, '' ) )->is_choice() );
+		$this->assertFalse( ( new FieldValue( 'Name', FieldValue::TEXT, 'Anna' ) )->is_choice() );
+		$this->assertFalse( ( new FieldValue( 'Colour', FieldValue::COLOR, 'Red' ) )->is_choice() );
 	}
 }

@@ -118,21 +118,26 @@ final class OrderLinesTest extends PersonalisedCartTestCase {
 
 	/**
 	 * The order line of a cart whose personalised line kept a name and a photo.
+	 *
+	 * @param list<array{label: string, type: string, value: string}> $more Fields kept after them.
 	 */
-	private function ordered_with_fields(): WC_Order_Item_Product {
+	private function ordered_with_fields( array $more = array() ): WC_Order_Item_Product {
 		$lines = WC()->cart->cart_contents;
 		foreach ( array_keys( $lines ) as $key ) {
-			$lines[ $key ][ CartLine::KEY ]['sides'][0]['fields'] = array(
+			$lines[ $key ][ CartLine::KEY ]['sides'][0]['fields'] = array_merge(
 				array(
-					'label' => 'Name',
-					'type'  => FieldValue::TEXT,
-					'value' => '<i>Anna</i>',
+					array(
+						'label' => 'Name',
+						'type'  => FieldValue::TEXT,
+						'value' => '<i>Anna</i>',
+					),
+					array(
+						'label' => 'Photo',
+						'type'  => FieldValue::IMAGE,
+						'value' => '',
+					),
 				),
-				array(
-					'label' => 'Photo',
-					'type'  => FieldValue::IMAGE,
-					'value' => '',
-				),
+				$more
 			);
 		}
 		WC()->cart->set_cart_contents( $lines );
@@ -174,6 +179,24 @@ final class OrderLinesTest extends PersonalisedCartTestCase {
 		$this->assertStringContainsString( '&lt;i&gt;Anna&lt;/i&gt;', $admin );
 		$this->assertStringContainsString( '<th>' . esc_html( $this->plugin->labels()->get( Labels::LINE_STATE ) ) . ':</th>', $admin );
 		$this->assertSame( array(), $item->get_formatted_meta_data(), 'an email after the admin screen sees no values' );
+	}
+
+	public function test_without_the_fields_listed_the_customer_sees_the_choices_made(): void {
+		$item = $this->ordered_with_fields(
+			array(
+				array(
+					'label' => 'Motif',
+					'type'  => FieldValue::IMAGE,
+					'value' => 'Dinosaur',
+				),
+			)
+		);
+
+		$rows = $item->get_formatted_meta_data();
+
+		$this->assertSame( array( 'pixonaut_field_front_2' ), array_keys( $rows ) );
+		$this->assertSame( array( 'Motif' ), array_column( $rows, 'display_key' ) );
+		$this->assertSame( array( 'Dinosaur' ), array_column( $rows, 'display_value' ) );
 	}
 
 	public function test_a_line_without_field_values_lists_none(): void {

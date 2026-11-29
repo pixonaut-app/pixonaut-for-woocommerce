@@ -14,8 +14,9 @@ use Pixonaut\WooCommerce\Labels;
 /**
  * What a side's design shows for one of its form's fields, as the
  * storefront read it from the designer when the design was approved: the
- * field's label and its value as text. A picture keeps no value: it shows
- * as the `field_image` label. Kept on the cart line's side and copied to
+ * field's label and its value as text. A picture of the customer's own
+ * keeps no value: it shows as the `field_image` label. One of the
+ * template's preset pictures keeps the words the form showed it by. Kept on the cart line's side and copied to
  * the order line, for the line's details; the design itself, and its
  * proof, stay what is printed.
  */
@@ -59,7 +60,7 @@ final class FieldValue {
 	/**
 	 * @param string $label The field's label as the customer saw it; empty when its author gave it none.
 	 * @param string $type  One of TYPES' keys.
-	 * @param string $value The value as text; empty for a picture.
+	 * @param string $value The value as text; a preset picture's words, empty for the customer's own picture.
 	 */
 	public function __construct(
 		public readonly string $label,
@@ -101,7 +102,7 @@ final class FieldValue {
 		if ( ! isset( self::TYPES[ $data['type'] ] ) ) {
 			return null;
 		}
-		$value = self::IMAGE === $data['type'] ? '' : trim( self::clean( $data['value'], self::MAX_VALUE_LENGTH ) );
+		$value = trim( self::clean( $data['value'], self::IMAGE === $data['type'] ? self::MAX_LABEL_LENGTH : self::MAX_VALUE_LENGTH ) );
 		if ( '' === $value && self::IMAGE !== $data['type'] ) {
 			return null;
 		}
@@ -152,13 +153,22 @@ final class FieldValue {
 	}
 
 	/**
-	 * The value as text: a picture's is the `field_image` label.
+	 * The value as text: the `field_image` label for the customer's own picture.
 	 *
 	 * @param Labels               $labels  The customer-facing texts.
 	 * @param array<string, mixed> $context What the text is shown for.
 	 */
 	public function shown_value( Labels $labels, array $context ): string {
-		return self::IMAGE === $this->type ? $labels->get( Labels::FIELD_IMAGE, $context ) : $this->value;
+		return self::IMAGE === $this->type && '' === $this->value ? $labels->get( Labels::FIELD_IMAGE, $context ) : $this->value;
+	}
+
+	/**
+	 * Whether the value is one the template offered, as a product's options
+	 * are: a choice from a list, or one of the template's preset pictures.
+	 * A line names its choices whether or not it lists the design's fields.
+	 */
+	public function is_choice(): bool {
+		return self::SELECT === $this->type || ( self::IMAGE === $this->type && '' !== $this->value );
 	}
 
 	/**

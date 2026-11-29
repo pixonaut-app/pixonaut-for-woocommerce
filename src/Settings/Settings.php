@@ -396,7 +396,7 @@ final class Settings {
 				static fn (): array => array(
 					/* translators: Title of a setting on the settings page, shown to the merchant; the fields are the ones the customer filled in to personalise the item. */
 					'title' => __( 'List the design\'s fields', 'pixonaut-for-woocommerce' ),
-					'desc'  => __( 'Lists what the customer filled in under a personalised item in the cart, the checkout, their orders and the order emails, as the designer showed it. Off, the item shows only its name. The order screen in the admin always lists them.', 'pixonaut-for-woocommerce' ),
+					'desc'  => __( 'Lists what the customer filled in under a personalised item in the cart, the checkout, their orders and the order emails, as the designer showed it. Off, the item names only the choices the customer made among those the template offered, such as a motif. The order screen in the admin always lists them.', 'pixonaut-for-woocommerce' ),
 				)
 			)
 		);

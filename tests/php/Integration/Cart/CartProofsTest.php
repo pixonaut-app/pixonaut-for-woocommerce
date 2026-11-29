@@ -203,7 +203,7 @@ final class CartProofsTest extends PersonalisedCartTestCase {
 			array(
 				'label' => 'Photo',
 				'type'  => FieldValue::IMAGE,
-				'value' => 'https://example.org/photo.jpg',
+				'value' => '',
 			),
 			array(
 				'label' => '',
@@ -223,6 +223,38 @@ final class CartProofsTest extends PersonalisedCartTestCase {
 		$item = $this->added_with_fields();
 
 		$this->assertSame( array(), apply_filters( 'woocommerce_get_item_data', array(), $item ) );
+	}
+
+	public function test_without_the_fields_listed_the_item_details_name_the_choices_made(): void {
+		$item = $this->added_with_fields(
+			array(
+				array(
+					'label' => 'Name',
+					'type'  => FieldValue::TEXT,
+					'value' => 'Anna',
+				),
+				array(
+					'label' => 'Motif',
+					'type'  => FieldValue::IMAGE,
+					'value' => 'Dinosaur',
+				),
+				array(
+					'label' => 'Photo',
+					'type'  => FieldValue::IMAGE,
+					'value' => '',
+				),
+				array(
+					'label' => 'Paper',
+					'type'  => FieldValue::SELECT,
+					'value' => 'Matte',
+				),
+			)
+		);
+
+		$details = apply_filters( 'woocommerce_get_item_data', array(), $item );
+
+		$this->assertSame( array( 'Motif', 'Paper' ), array_column( $details, 'key' ) );
+		$this->assertSame( array( 'Dinosaur', 'Matte' ), array_column( $details, 'value' ) );
 	}
 
 	public function test_two_fields_with_the_same_label_and_value_show_once(): void {
@@ -264,7 +296,6 @@ final class CartProofsTest extends PersonalisedCartTestCase {
 		$this->assertSame( '&lt;b&gt;Anna&lt;/b&gt;<br>' . "\n" . self::LONG_TEXT, $details[0]['display'] );
 		$this->assertSame( $labels->get( Labels::FIELD_IMAGE ), $details[1]['value'] );
 		$this->assertSame( esc_html( $labels->get( Labels::FIELD_IMAGE ) ), $details[1]['display'] );
-		$this->assertStringNotContainsString( 'example.org', (string) wp_json_encode( $details ) );
 		$this->assertSame( '#ff0000', $details[2]['value'] );
 		$this->assertSame( '#ff0000', $details[2]['display'] );
 		$this->assertStringNotContainsString( '<a ', (string) wp_json_encode( $details ), 'No proof or edit link in the details.' );
