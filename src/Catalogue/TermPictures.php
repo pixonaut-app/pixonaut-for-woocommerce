@@ -53,10 +53,8 @@ final class TermPictures {
 	/** How long a picture's download may take, in seconds. */
 	private const DOWNLOAD_TIMEOUT_SECONDS = 30;
 
-	/** The largest picture downloaded, in bytes: far past any motif. */
-	private const MAX_BYTES = 10 * MB_IN_BYTES;
-
-	private const HTTP_OK = 200;
+	/** The largest picture downloaded, in bytes (10 MB): far past any motif. */
+	private const MAX_BYTES = 10 * 1024 * 1024;
 
 	private const BAD_REQUEST = 400;
 
@@ -305,22 +303,23 @@ final class TermPictures {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$name = sanitize_file_name( wp_basename( (string) wp_parse_url( $src, PHP_URL_PATH ) ) );
-		$file = wp_tempnam( $name );
 
 		// One byte past the limit tells a picture that is too large from one that just fits.
-		$answer  = wp_safe_remote_get(
-			$src,
-			array(
-				'timeout'             => self::DOWNLOAD_TIMEOUT_SECONDS,
-				'stream'              => true,
-				'filename'            => $file,
-				'limit_response_size' => self::MAX_BYTES + 1,
-			)
-		);
+		$cap = static function ( array $args ): array {
+			$args['limit_response_size'] = self::MAX_BYTES + 1;
+			return $args;
+		};
+		add_filter( 'http_request_args', $cap );
+		try {
+			$file = download_url( $src, self::DOWNLOAD_TIMEOUT_SECONDS );
+		} finally {
+			remove_filter( 'http_request_args', $cap );
+		}
+		if ( is_wp_error( $file ) ) {
+			return new WP_Error( 'pixonaut_wc_term_picture_download', __( 'The picture could not be downloaded.', 'pixonaut-for-woocommerce' ), array( 'status' => self::BAD_REQUEST ) );
+		}
 		$refusal = null;
-		if ( is_wp_error( $answer ) || self::HTTP_OK !== wp_remote_retrieve_response_code( $answer ) ) {
-			$refusal = __( 'The picture could not be downloaded.', 'pixonaut-for-woocommerce' );
-		} elseif ( (int) filesize( $file ) > self::MAX_BYTES ) {
+		if ( (int) filesize( $file ) > self::MAX_BYTES ) {
 			/* translators: %s: the largest picture the store downloads, e.g. "10 MB". */
 			$refusal = sprintf( __( 'The picture is larger than %s.', 'pixonaut-for-woocommerce' ), size_format( self::MAX_BYTES ) );
 		} else {

@@ -70,7 +70,9 @@ final class TermPicturesTest extends WP_UnitTestCase {
 			$this->assertIsArray( $term );
 			$this->terms[ sanitize_title( $name ) ] = (int) $term['term_id'];
 		}
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->assertIsInt( $admin );
+		wp_set_current_user( $admin );
 		add_filter( 'pre_http_request', array( $this, 'answer_picture' ), 10, 3 );
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server();
@@ -211,7 +213,10 @@ final class TermPicturesTest extends WP_UnitTestCase {
 		$this->assertSame( 'attachment', get_post_type( $second ) );
 
 		$editor = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		get_userdata( $editor )->add_cap( 'upload_files', false );
+		$this->assertIsInt( $editor );
+		$member = get_userdata( $editor );
+		$this->assertInstanceOf( \WP_User::class, $member );
+		$member->add_cap( 'upload_files', false );
 		wp_set_current_user( $editor );
 		$response = $this->update_term( 'safari', array( TermPictures::FIELD => array( 'src' => self::PICTURE_URL ) ) );
 		$this->assertContains( $response->get_status(), array( 401, 403 ) );
@@ -230,7 +235,7 @@ final class TermPicturesTest extends WP_UnitTestCase {
 			),
 			$looks['attribute_pa_motiv']['looks']['rymden'] ?? null
 		);
-		$this->assertArrayNotHasKey( 'safari', $looks['attribute_pa_motiv']['looks'] ?? array() );
+		$this->assertArrayNotHasKey( 'safari', $looks['attribute_pa_motiv']['looks'] );
 	}
 
 	private function calendar(): WC_Product_Variable {
