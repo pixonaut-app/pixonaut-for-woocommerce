@@ -2241,6 +2241,43 @@ describe('ProductDesigner on a variable product', () => {
 		expect(new FormData(form).get('variation_id')).toBe('0');
 	});
 
+	it('names the variation’s variant to a designer that mounted before the choice and starts on that variant', async () => {
+		// The SDK sizes a design by a variant named to it, never by the one
+		// it starts on.
+		const sdk = fakeSdk(fakeDesigner({ startsOn: 'v_tee_white' }));
+		const { form, mount } = start({ sdk, variations: PICKED });
+		findVariations(form, PICKED);
+		await settle();
+		expect(options(mount)).not.toHaveProperty('initialVariant');
+
+		await choose(form, '31');
+
+		expect(sdk.designer.setVariant).toHaveBeenCalledExactlyOnceWith(
+			'v_tee_white',
+		);
+	});
+
+	it('names no variant again that the designer mounted on', async () => {
+		const sdk = fakeSdk();
+		// The SDK loads once 31 is chosen, so the side mounts on its variant.
+		let load: (loaded: PixonautSdk) => void = () => undefined;
+		const loaded = new Promise<PixonautSdk>((resolve) => {
+			load = resolve;
+		});
+		const { form, mount } = start({
+			sdk,
+			loadSdk: () => loaded,
+			variations: PICKED,
+		});
+		findVariations(form, PICKED);
+		await choose(form, '31');
+		load(sdk.sdk);
+		await settle();
+
+		expect(options(mount)).toMatchObject({ initialVariant: 'v_tee_white' });
+		expect(sdk.designer.setVariant).not.toHaveBeenCalled();
+	});
+
 	it('leaves the chosen variation in the form when the designer cannot show its variant and starts on another', async () => {
 		const sdk = fakeSdk(
 			fakeDesigner({ refusesInitialVariant: true, startsOn: 'v_tee_black' }),

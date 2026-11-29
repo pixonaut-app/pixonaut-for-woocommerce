@@ -113,7 +113,12 @@ import {
 	valueSetOf,
 	valueSetsFor,
 } from './value-sets';
-import { showVariant, startingVariant, variantRef } from './variant';
+import {
+	noteVariantNamed,
+	showVariant,
+	startingVariant,
+	variantRef,
+} from './variant';
 import {
 	type ChoiceReader,
 	followChoices,
@@ -745,7 +750,17 @@ export class ProductDesigner {
 				() => undefined,
 			);
 		}
-		designer.on('variant', ({ ref }) => this.variantPicked(side, ref));
+		const { initialVariant } = options;
+		if (
+			initialVariant !== undefined &&
+			designer.getVariant() === initialVariant
+		) {
+			noteVariantNamed(designer, initialVariant);
+		}
+		designer.on('variant', ({ ref }) => {
+			noteVariantNamed(designer, ref);
+			this.variantPicked(side, ref);
+		});
 		const pages = designer.getPages();
 		if (pages !== null) {
 			this.pageCounts.set(designer, pages.count);
@@ -791,6 +806,7 @@ export class ProductDesigner {
 			shown !== ref &&
 			shown !== startingVariant(designer)
 		) {
+			noteVariantNamed(designer, shown);
 			this.variantPicked(side, shown);
 		}
 		// A switch that mounted the side again ends once its pages are carried.
