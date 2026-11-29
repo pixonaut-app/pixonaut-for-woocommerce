@@ -57,6 +57,7 @@ import {
 	withKeptPages,
 } from './kept-pages';
 import { type KeptView, listsView, shownViewOf } from './kept-view';
+import { KeyedCarry } from './keyed-carry';
 import { withStandIns } from './lent-parts';
 import {
 	type DesignTokens,
@@ -421,6 +422,11 @@ export class ProductDesigner {
 	/** The view each side's designer showed when it was destroyed to mount
 	 *  again, which the next one opens on. */
 	private readonly keptViews = new Map<string, KeptView>();
+	/** Gives every side a keyed value the customer chose on one. */
+	private readonly keyedCarry = new KeyedCarry(
+		(side) => this.designers.get(side),
+		() => this.designers.keys(),
+	);
 
 	/** Set for good once a lasting reason says the product cannot be
 	 *  personalised on this page. */
@@ -751,6 +757,7 @@ export class ProductDesigner {
 			followDrawnShape(frame, designer);
 		}
 		this.designers.set(side, designer);
+		this.keyedCarry.mounted(side);
 		const carried =
 			keptPages === undefined
 				? undefined
@@ -1167,6 +1174,7 @@ export class ProductDesigner {
 			...options,
 			onChange: (state) => {
 				this.dropApproval(side);
+				this.keyedCarry.changed(side);
 				onChange?.(state);
 			},
 		};
@@ -1521,7 +1529,7 @@ export class ProductDesigner {
 		}
 		if (
 			remounted ||
-			(otherTemplate && !(await this.switchTemplate(designer, target)))
+			(otherTemplate && !(await this.switchTemplate(side, designer, target)))
 		) {
 			await this.remount(id, side, designer, this.sdk);
 			return;
@@ -1546,6 +1554,7 @@ export class ProductDesigner {
 	 *  customer's values by field key; false when it could not, and still
 	 *  shows the template it had. */
 	private async switchTemplate(
+		side: string,
 		designer: PixonautDesigner,
 		target: VariationSide,
 	): Promise<boolean> {
@@ -1568,6 +1577,8 @@ export class ProductDesigner {
 			// The new template shows; a value it refused stays its own.
 			console.error('Pixonaut: a value could not be carried over.', error);
 		}
+		// The SDK carried keyed values within the side; the others' come too.
+		this.keyedCarry.mounted(side);
 		if (pages !== undefined) {
 			await this.carryPages(designer, pages);
 		}

@@ -1251,6 +1251,31 @@ describe('ProductDesigner', () => {
 			return sent;
 		}
 
+		it("writes a motif picked on the front into the back's field of the same key", async () => {
+			const { designer, mount, front, back } = startTwoSided();
+			const motif = (id: string) => ({
+				layers: [{ id, props: { src: { fieldKey: 'motiv' } } }],
+			});
+			front.getTemplate.mockReturnValue(motif('front-motif'));
+			back.getTemplate.mockReturnValue(motif('back-motif'));
+			front.getValue.mockReturnValue('sloth');
+			back.getValue.mockReturnValue('sloth');
+			await designer.mount();
+
+			front.getValue.mockReturnValue('dinosaur');
+			const frontOptions = mount.mock.calls.find(
+				([options]) => options.placementId === 'front',
+			)?.[0];
+			frontOptions?.onChange({ values: {} });
+
+			expect(back.setValue).toHaveBeenCalledWith(
+				'back-motif',
+				'src',
+				'dinosaur',
+			);
+			expect(front.setValue).not.toHaveBeenCalled();
+		});
+
 		it('mounts each side into its own targets', async () => {
 			const { designer, mount } = startTwoSided();
 
