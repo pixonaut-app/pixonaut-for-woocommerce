@@ -135,6 +135,38 @@ describe('fieldValues', () => {
 			]);
 		});
 
+		it('names a preset picture by its words, and keeps none for an upload', () => {
+			const motif = {
+				layerId: 'motif',
+				prop: 'src',
+				type: 'image',
+				label: 'Motif',
+				constraints: { oneOf: ['as_dino', 'as_sloth'] },
+			};
+			const texts = [
+				{ layerId: 'motif', prop: 'src', label: 'Motif', value: 'Dinosaur' },
+			];
+			const picked = Object.assign(
+				designer([motif], { 'motif.src': 'as_dino' }),
+				{ getFieldTexts: vi.fn().mockReturnValue(texts) },
+			);
+			const uploaded = Object.assign(
+				designer([motif], { 'motif.src': 'up_mine' }),
+				{
+					getFieldTexts: vi
+						.fn()
+						.mockReturnValue([{ ...texts[0], value: 'me.jpg' }]),
+				},
+			);
+
+			expect(fieldValues(picked)).toEqual([
+				{ label: 'Motif', type: 'image', value: 'Dinosaur' },
+			]);
+			expect(fieldValues(uploaded)).toEqual([
+				{ label: 'Motif', type: 'image', value: '' },
+			]);
+		});
+
 		it('leaves out empty fields, fields that only place the design, and repeats', () => {
 			const values = fieldValues(
 				withTexts(

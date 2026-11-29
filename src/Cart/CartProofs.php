@@ -25,8 +25,9 @@ use WC_Product;
  * Store API (`woocommerce_store_api_cart_item_images`, which feeds the Cart
  * block, Mini-Cart and Checkout block). When the `show_field_values` setting is on, the line's
  * details list the values the customer chose for each side's design fields
- * (`woocommerce_get_item_data`, which reaches both); off, the line shows
- * only its name. The sides themselves get no rows, as the line's image
+ * (`woocommerce_get_item_data`, which reaches both); off, they list only
+ * the choices among values the template offered (`FieldValue::is_choice()`),
+ * as they list the product's options. The sides themselves get no rows, as the line's image
  * shows their proofs and its product link edits them (`CartEdit`). Every image URL is
  * the plugin's proof route; none is Pixonaut's. A side whose design's
  * personal data was erased has no proof to show: the line keeps the
@@ -167,7 +168,10 @@ final class CartProofs {
 				);
 				continue;
 			}
-			foreach ( $listed ? $side->fields : array() as $field ) {
+			foreach ( $side->fields as $field ) {
+				if ( ! $listed && ! $field->is_choice() ) {
+					continue;
+				}
 				$rows[] = array(
 					'key'     => $field->shown_label( $this->labels, $context ),
 					'value'   => $field->shown_value( $this->labels, $context ),
@@ -178,10 +182,12 @@ final class CartProofs {
 
 		/**
 		 * Filters the rows a personalised cart item shows under its name in
-		 * the cart, the checkout and the mini cart: while the
-		 * `show_field_values` setting is on, one per field of each side's
-		 * design, its label as `key` and the customer's value as `value` and
-		 * `display` (a picture's is the `field_image` label); and one by the
+		 * the cart, the checkout and the mini cart: one per field of each
+		 * side's design while the `show_field_values` setting is on, and one
+		 * per choice among the values the template offered while it is off,
+		 * its label as `key` and the customer's value as `value` and
+		 * `display` (a picture of the customer's own is the `field_image`
+		 * label, a preset picture its words); and one by the
 		 * side's name for a side whose personalisation was removed. As
 		 * `woocommerce_get_item_data` takes them; a row the same as one
 		 * before it is left out after the filter.

@@ -54,9 +54,11 @@ function valuesFromTexts(
 	texts: ReturnType<PixonautDesigner['getFieldTexts']>,
 ): FieldValue[] {
 	const types = new Map<string, string>();
+	const fields = new Map<string, FormField>();
 	for (const step of designer.getFormSchema().steps) {
 		for (const field of step.fields) {
 			types.set(fieldId(field), field.type);
+			fields.set(fieldId(field), field);
 		}
 	}
 	const values: FieldValue[] = [];
@@ -68,11 +70,17 @@ function valuesFromTexts(
 			continue;
 		}
 		seen.add(id);
-		// A picture keeps no value: the line names it by the `field_image` label.
+		// A picture of the customer's own keeps no value: the line names it by
+		// the `field_image` label. One of the template's presets is a choice,
+		// named by the words the form shows it by.
+		const field = fields.get(id);
+		const preset =
+			field !== undefined &&
+			isPreset(field, designer.getValue(text.layerId, text.prop));
 		values.push({
 			label: text.label.trim(),
 			type,
-			value: type === 'image' ? '' : text.value,
+			value: type === 'image' && !preset ? '' : text.value,
 		});
 	}
 	return values;
@@ -120,6 +128,13 @@ function shown(field: FormField, value: unknown): string | null {
 				? nonEmpty(String(value))
 				: null;
 	}
+}
+
+/** Whether a picture is one of the presets its field offers. */
+function isPreset(field: FormField, value: unknown): boolean {
+	return (
+		typeof value === 'string' && (field.constraints.oneOf ?? []).includes(value)
+	);
 }
 
 function hasValue(value: unknown): boolean {

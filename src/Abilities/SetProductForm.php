@@ -30,11 +30,14 @@ use WP_Http;
  * the product's options stand, whether the groups are numbered, and the
  * layouts. The sides themselves, their templates, placements and print
  * sizes, and the variations' own setups stay as they are, and Pixonaut is
- * not asked to check the product again. An arrangement is checked against
- * the product and its template before anything is saved: one naming an
- * option the product does not have, or a field or group the template does
- * not offer, refuses the whole call and says each. Whoever may edit the
- * product may set it.
+ * not asked to check the product again. A side only variations with a
+ * setup of their own have is arranged on each of them. An arrangement is
+ * checked against the product and its template before anything is saved:
+ * one naming an option the product does not have, or a field or group the
+ * template does not offer, refuses the whole call and says each. Whoever
+ * may edit the product may set it.
+ *
+ * @phpstan-import-type VariationSetup from GetProductForm
  */
 final class SetProductForm implements Ability {
 
@@ -62,7 +65,7 @@ final class SetProductForm implements Ability {
 		return array(
 			/* translators: Name of an ability an AI assistant or an MCP client can use on the store. */
 			'label'               => __( 'Arrange a product\'s designer form', 'pixonaut-for-woocommerce' ),
-			'description'         => __( 'Arranges a simple or variable product\'s designer form, as its Pixonaut tab does: the `form_groups` of each side named by its `key` (null for the template\'s own form), `option_groups`, `group_numbers`, `form_layout` and `layout`. Only what is given changes: a side left out keeps its arrangement, and the sides, their templates, placements and print sizes, and the variations\' own setups are kept. Read what an arrangement may name with `get-product-form`: an option the product does not have, or a field or group its template does not offer, refuses the whole call and the answer says each. The answer is the product\'s form now, as `get-product-form` gives it.', 'pixonaut-for-woocommerce' ),
+			'description'         => __( 'Arranges a simple or variable product\'s designer form, as its Pixonaut tab does: the `form_groups` of each side named by its `key` (null for the template\'s own form), `option_groups`, `group_numbers`, `form_layout` and `layout`. Only what is given changes: a side left out keeps its arrangement, and the sides, their templates, placements and print sizes, and the variations\' own setups are kept. A side only variations with a setup of their own have, such as a back the product itself does not print, is arranged on each of them, checked against each of their templates. Read what an arrangement may name with `get-product-form`: an option the product does not have, or a field or group its template does not offer, refuses the whole call and the answer says each. The answer is the product\'s form now, as `get-product-form` gives it.', 'pixonaut-for-woocommerce' ),
 			'input_schema'        => array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -126,17 +129,29 @@ final class SetProductForm implements Ability {
 		if ( null === $document ) {
 			return new WP_Error( 'pixonaut_wc_ability_not_set_up', __( 'The product has no Pixonaut setup, so it has no form to arrange. Link it to a template first.', 'pixonaut-for-woocommerce' ) );
 		}
-		$config = ProductConfig::stored_on( $product );
-		$sides  = $this->arranged( $product, $config, is_array( $input['sides'] ?? null ) ? $input['sides'] : array() );
-		if ( $sides instanceof WP_Error ) {
-			return $sides;
+		$config   = ProductConfig::stored_on( $product );
+		$arranged = $this->arranged( $product, $config, is_array( $input['sides'] ?? null ) ? $input['sides'] : array() );
+		if ( $arranged instanceof WP_Error ) {
+			return $arranged;
 		}
-		$changed = self::with_choices( $config->with_sides( $sides ), $input );
+		[ $sides, $variations ] = $arranged;
+		$changed                = self::with_choices( $config->with_sides( $sides ), $input );
+		// The variations first, then the product: a conflict on any of them puts back what was written, so nothing changes.
+		$written = array();
 		try {
+			foreach ( $variations as $arranged_variation ) {
+				if ( ! $arranged_variation['after']->replace_on( $arranged_variation['variation'], $arranged_variation['document'] ) ) {
+					self::put_back( $written );
+					return self::changed_meanwhile();
+				}
+				$written[] = $arranged_variation;
+			}
 			if ( ! $changed->replace_on( $product, $document ) ) {
-				return new WP_Error( 'pixonaut_wc_ability_changed_meanwhile', __( 'The product\'s Pixonaut setup was changed while this was saved, so nothing was changed. Read it again with `get-product-form`, then set it.', 'pixonaut-for-woocommerce' ), array( 'status' => WP_Http::CONFLICT ) );
+				self::put_back( $written );
+				return self::changed_meanwhile();
 			}
 		} catch ( LogicException $e ) {
+			self::put_back( $written );
 			return self::newer_configuration();
 		}
 		$saved = wc_get_product( $product->get_id() );
@@ -144,23 +159,27 @@ final class SetProductForm implements Ability {
 	}
 
 	/**
-	 * The product's sides with the arrangements given, or why the call is
-	 * refused: every problem found, so one call says them all.
+	 * The product's sides with the arrangements given, and the variations
+	 * whose own setup has a side the product lacks with theirs, each with
+	 * the document it was read from; or why the call is refused: every
+	 * problem found, so one call says them all.
 	 *
 	 * @param WC_Product    $product The product.
 	 * @param ProductConfig $config  Its configuration.
 	 * @param array<mixed>  $rows    The input's `sides`.
-	 * @return list<Side>|WP_Error
+	 * @return array{0: list<Side>, 1: list<array{variation: WC_Product, config: ProductConfig, document: string, after: ProductConfig}>}|WP_Error
 	 */
 	private function arranged( WC_Product $product, ProductConfig $config, array $rows ): array|WP_Error {
-		$sides    = $config->sides;
-		$keys     = array_flip( array_map( static fn ( Side $side ): string => $side->key, $sides ) );
-		$options  = array_column( VariationAttributes::of( $product ), 'slug' );
-		$problems = array();
-		$seen     = array();
+		$sides       = $config->sides;
+		$keys        = array_flip( array_map( static fn ( Side $side ): string => $side->key, $sides ) );
+		$theirs      = GetProductForm::variation_sides( $product, $config );
+		$options     = array_column( VariationAttributes::of( $product ), 'slug' );
+		$problems    = array();
+		$seen        = array();
+		$arrangement = array();
 		foreach ( $rows as $row ) {
 			$key = is_array( $row ) && is_string( $row['key'] ?? null ) ? $row['key'] : '';
-			if ( ! isset( $keys[ $key ] ) ) {
+			if ( ! isset( $keys[ $key ] ) && ! isset( $theirs[ $key ] ) ) {
 				/* translators: %s: a side's key. Why an AI assistant's change to the store was refused. */
 				$problems[] = sprintf( __( 'the product has no side `%s`', 'pixonaut-for-woocommerce' ), $key );
 				continue;
@@ -172,21 +191,102 @@ final class SetProductForm implements Ability {
 			}
 			$seen[ $key ] = true;
 			$given        = is_array( $row ) ? ( $row['form_groups'] ?? null ) : null;
-			$side         = $sides[ $keys[ $key ] ];
-			$checked      = $this->checked( $side, $given, $options );
+			// A side only variations have is checked as each of them has it: their templates may differ.
+			$checked = isset( $keys[ $key ] )
+				? $this->checked( $sides[ $keys[ $key ] ], $given, $options )
+				: $this->checked_on_each( $key, $theirs[ $key ]['variations'], $given, $options );
 			if ( $checked instanceof WP_Error ) {
 				return $checked;
 			}
 			$problems = array_merge( $problems, $checked );
-			if ( array() === $checked ) {
-				$sides[ $keys[ $key ] ] = $side->with_form_groups( FormGroups::from_array( $given ) );
+			if ( array() !== $checked ) {
+				continue;
+			}
+			if ( isset( $keys[ $key ] ) ) {
+				$sides[ $keys[ $key ] ] = $sides[ $keys[ $key ] ]->with_form_groups( FormGroups::from_array( $given ) );
+			} else {
+				$arrangement[ $key ] = FormGroups::from_array( $given );
 			}
 		}
 		if ( array() !== $problems ) {
 			/* translators: %s: every problem found, joined by semicolons. Why an AI assistant's change to the store was refused. */
-			return new WP_Error( 'pixonaut_wc_ability_form_not_offered', sprintf( __( 'Nothing was saved: %s.', 'pixonaut-for-woocommerce' ), implode( '; ', $problems ) ) );
+			return new WP_Error( 'pixonaut_wc_ability_form_not_offered', sprintf( __( 'Nothing was saved: %s.', 'pixonaut-for-woocommerce' ), implode( '; ', array_values( array_unique( $problems ) ) ) ) );
 		}
-		return array_values( $sides );
+		return array( array_values( $sides ), self::variations_arranged( $arrangement, $theirs ) );
+	}
+
+	/**
+	 * What an arrangement of side `$key` names that a variation's side of
+	 * that key does not have, for each variation that has it; or the
+	 * refusal when a template could not be read to check it.
+	 *
+	 * @param string   $key        The side's key.
+	 * @param array[]  $variations The variations with a setup of their own that have it, as read.
+	 * @param mixed    $given      Its `form_groups`.
+	 * @param string[] $options    The product's options, by attribute slug.
+	 * @phpstan-param list<VariationSetup> $variations
+	 * @phpstan-param list<string> $options
+	 * @return list<string>|WP_Error
+	 */
+	private function checked_on_each( string $key, array $variations, mixed $given, array $options ): array|WP_Error {
+		$problems = array();
+		$checked  = array();
+		foreach ( $variations as $variation ) {
+			foreach ( $variation['config']->sides as $side ) {
+				$template = GetProductForm::template_of( $side );
+				if ( $side->key !== $key || isset( $checked[ (string) $template ] ) ) {
+					continue;
+				}
+				$checked[ (string) $template ] = true;
+				$found                         = $this->checked( $side, $given, $options );
+				if ( $found instanceof WP_Error ) {
+					return $found;
+				}
+				$problems = array_merge( $problems, $found );
+			}
+		}
+		return array_values( array_unique( $problems ) );
+	}
+
+	/**
+	 * Each variation with a setup of its own whose sides take an
+	 * arrangement given: its setup as read and checked, the document it was
+	 * read from, and the setup arranged.
+	 *
+	 * @param array<string, FormGroups|null> $arrangement The arrangements of sides only variations have, by key.
+	 * @param array<string, mixed>           $theirs      Those sides, as `GetProductForm::variation_sides()` found them.
+	 * @phpstan-param array<string, array{side: Side, variations: list<VariationSetup>}> $theirs
+	 * @return list<array{variation: WC_Product, config: ProductConfig, document: string, after: ProductConfig}>
+	 */
+	private static function variations_arranged( array $arrangement, array $theirs ): array {
+		$arranged = array();
+		foreach ( array_keys( $arrangement ) as $key ) {
+			foreach ( $theirs[ $key ]['variations'] as $read ) {
+				$id              = $read['variation']->get_id();
+				$own             = $arranged[ $id ]['after'] ?? $read['config'];
+				$sides           = array_map( static fn ( Side $side ): Side => array_key_exists( $side->key, $arrangement ) ? $side->with_form_groups( $arrangement[ $side->key ] ) : $side, $own->sides );
+				$arranged[ $id ] = $read + array( 'after' => $own->with_sides( $sides ) );
+			}
+		}
+		return array_values( $arranged );
+	}
+
+	/**
+	 * Puts back the setups of variations written before a conflict, each
+	 * only while it still holds what was written.
+	 *
+	 * @param array<int, mixed> $written The variations written.
+	 * @phpstan-param list<array{variation: WC_Product, config: ProductConfig, document: string, after: ProductConfig}> $written
+	 */
+	private static function put_back( array $written ): void {
+		foreach ( $written as $variation ) {
+			try {
+				$variation['config']->replace_on( $variation['variation'], $variation['after']->to_json() );
+			} catch ( LogicException $e ) {
+				// A newer plugin's setup was written meanwhile; it is left as it is.
+				continue;
+			}
+		}
 	}
 
 	/**
@@ -300,6 +400,13 @@ final class SetProductForm implements Ability {
 			->with_form_layout( $value( 'form_layout', $config->form_layout ) )
 			->with_option_groups( $value( 'option_groups', $config->option_groups ) )
 			->with_group_numbers( $value( 'group_numbers', $config->group_numbers ) );
+	}
+
+	/**
+	 * The refusal when the setup changed after it was read.
+	 */
+	private static function changed_meanwhile(): WP_Error {
+		return new WP_Error( 'pixonaut_wc_ability_changed_meanwhile', __( 'The product\'s Pixonaut setup was changed while this was saved, so nothing was changed. Read it again with `get-product-form`, then set it.', 'pixonaut-for-woocommerce' ), array( 'status' => WP_Http::CONFLICT ) );
 	}
 
 	/**

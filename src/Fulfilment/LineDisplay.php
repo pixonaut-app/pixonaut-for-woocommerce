@@ -21,7 +21,8 @@ use WC_Order_Item_Product;
  * meta, so it appears wherever WooCommerce lists an order's items: My
  * Account, the order received page and every order email, WooCommerce's
  * completed email included. The values the customer chose for each design's
- * fields come first while the `show_field_values` setting is on. On the
+ * fields come first while the `show_field_values` setting is on, and only
+ * the choices among values the template offered while it is off. On the
  * order screen in the admin the rows, the fields always among them and the
  * line's state after them, print in a table of their own under WooCommerce's:
  * its meta table is also the form that edits the line's meta, which would
@@ -143,11 +144,14 @@ final class LineDisplay {
 		$line    = LineState::of( $item );
 		$context = array( 'item_id' => $item->get_id() );
 
-		foreach ( $listed ? $line->sides() : array() as $side ) {
+		foreach ( $line->sides() as $side ) {
 			if ( $line->is_side_erased( $side ) ) {
 				continue;
 			}
 			foreach ( $line->side_fields( $side ) as $index => $field ) {
+				if ( ! $listed && ! $field->is_choice() ) {
+					continue;
+				}
 				$rows[ self::FIELD_ROW_PREFIX . $side . '_' . $index ] = self::row( $field->shown_label( $this->labels, $context ), $field->shown_value( $this->labels, $context ), $field->shown_html( $this->labels, $context ) );
 			}
 		}
@@ -176,9 +180,11 @@ final class LineDisplay {
 		 * added one row per field of each side's design (while the
 		 * `show_field_values` setting is on, and always on the admin order
 		 * screen, where the rows come alone and print under WooCommerce's
-		 * meta), at index `pixonaut_field_<side>_<n>`, whose `display_key` is
+		 * meta; while it is off, only the choices among values the template
+		 * offered), at index `pixonaut_field_<side>_<n>`, whose `display_key` is
 		 * the field's label and `display_value` the customer's value (a
-		 * picture's is the `field_image` label), then on the admin order screen
+		 * picture of the customer's own is the `field_image` label, a preset
+		 * picture its words), then on the admin order screen
 		 * the line's state, once shipped its tracking, and once its design's
 		 * personal data was erased a note that its personalisation was removed
 		 * (indexes `pixonaut_line_state`, `pixonaut_tracking` and
