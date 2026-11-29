@@ -298,7 +298,7 @@ use WC_Product;
  */
 final class Plugin {
 
-	public const VERSION = '1.42.6'; // phpcs:ignore Squiz.Commenting.InlineComment.InvalidEndChar -- x-release-please-version
+	public const VERSION = '1.42.7'; // phpcs:ignore Squiz.Commenting.InlineComment.InvalidEndChar -- x-release-please-version
 
 	/**
 	 * The plugin's slug: its directory and main file on a store, and its text domain.

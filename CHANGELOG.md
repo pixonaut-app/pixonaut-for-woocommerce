@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.42.7](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.42.6...v1.42.7) (2026-11-29)
+
+
+### Bug Fixes
+
+* **contracts:** pin Pixonaut SDK 0.55.0, API 16.5.0 and pixonaut-php 37 ([#478](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/478)) ([4b7911f](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/4b7911fec9cc7d04c8274c87c19c966730c84af7))
+* **storefront:** a motif picked on one side is carried to the others ([#474](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/474)) ([3d80eb3](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/3d80eb373da66516084bcb09c1346706b55592be))
+
 ## [1.42.6](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.42.5...v1.42.6) (2026-11-29)
 
 
