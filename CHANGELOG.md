@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.42.11](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.42.10...v1.42.11) (2026-11-29)
+
+
+### Bug Fixes
+
+* **storefront:** size a design by the variation the page opens on ([#487](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/487)) ([c6067c1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/c6067c1ca93d1100156160756917b93ef117c541))
+
 ## [1.42.10](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.42.9...v1.42.10) (2026-11-29)
 
 
