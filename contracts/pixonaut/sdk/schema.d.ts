@@ -2966,7 +2966,7 @@ export interface paths {
         };
         /**
          * Read a value set
-         * @description A value set of the template, with its values as they were made. `id` is the template's id, with or without its version. One the template holds no set by is `value_set_not_found`.
+         * @description A value set of the template, with its values as they were made. `id` is the template's id, with or without its version; with one, `skipped` names the values that version does not take. One the template holds no set by is `value_set_not_found`.
          */
         get: operations["templates.valueSets.get"];
         put?: never;
@@ -8193,7 +8193,7 @@ export interface components {
             customerLayers?: {
                 /** @description Whether, and how, a customer may add image layers. */
                 image?: {
-                    /** @description The preset every added image layer starts as: a image layer without id, name, z, anchorTo, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
+                    /** @description The preset every added image layer starts as: a image layer without id, name, z, anchorTo, copyOf, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
                     layer: {
                         /** @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's. */
                         anchor: string;
@@ -9381,7 +9381,7 @@ export interface components {
                 };
                 /** @description Whether, and how, a customer may add shape layers. */
                 shape?: {
-                    /** @description The preset every added shape layer starts as: a shape layer without id, name, z, anchorTo, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
+                    /** @description The preset every added shape layer starts as: a shape layer without id, name, z, anchorTo, copyOf, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
                     layer: {
                         /** @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's. */
                         anchor: string;
@@ -10235,7 +10235,7 @@ export interface components {
                 };
                 /** @description Whether, and how, a customer may add text layers. */
                 text?: {
-                    /** @description The preset every added text layer starts as: a text layer without id, name, z, anchorTo, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
+                    /** @description The preset every added text layer starts as: a text layer without id, name, z, anchorTo, copyOf, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
                     layer: {
                         /** @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's. */
                         anchor: string;
@@ -11468,6 +11468,8 @@ export interface components {
                 anchorTo?: string;
                 /** @description How it mixes with the layers under it, per ink. Absent is normal. */
                 blend?: string;
+                /** @description Another layer's id, to draw what the customer gives that layer here too, in this layer's own box: the same picture or text on both sides. The layer must be of the same kind, offers nothing itself, and keeps what its source does not offer. */
+                copyOf?: string;
                 /**
                  * @description true lets a customer delete the layer from their design.
                  * @enum {boolean}
@@ -12666,6 +12668,8 @@ export interface components {
                 anchorTo?: string;
                 /** @description How it mixes with the layers under it, per ink. Absent is normal. */
                 blend?: string;
+                /** @description Another layer's id, to draw what the customer gives that layer here too, in this layer's own box: the same picture or text on both sides. The layer must be of the same kind, offers nothing itself, and keeps what its source does not offer. */
+                copyOf?: string;
                 /**
                  * @description true lets a customer delete the layer from their design.
                  * @enum {boolean}
@@ -15052,6 +15056,8 @@ export interface components {
                 anchorTo?: string;
                 /** @description How it mixes with the layers under it, per ink. Absent is normal. */
                 blend?: string;
+                /** @description Another layer's id, to draw what the customer gives that layer here too, in this layer's own box: the same picture or text on both sides. The layer must be of the same kind, offers nothing itself, and keeps what its source does not offer. */
+                copyOf?: string;
                 /**
                  * @description true lets a customer delete the layer from their design.
                  * @enum {boolean}
@@ -16616,7 +16622,7 @@ export interface components {
             customerLayers?: {
                 /** @description Whether, and how, a customer may add image layers. */
                 image?: {
-                    /** @description The preset every added image layer starts as: a image layer without id, name, z, anchorTo, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
+                    /** @description The preset every added image layer starts as: a image layer without id, name, z, anchorTo, copyOf, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
                     layer: {
                         /**
                          * @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's.
@@ -17892,7 +17898,7 @@ export interface components {
                 };
                 /** @description Whether, and how, a customer may add shape layers. */
                 shape?: {
-                    /** @description The preset every added shape layer starts as: a shape layer without id, name, z, anchorTo, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
+                    /** @description The preset every added shape layer starts as: a shape layer without id, name, z, anchorTo, copyOf, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
                     layer: {
                         /**
                          * @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's.
@@ -18807,7 +18813,7 @@ export interface components {
                 };
                 /** @description Whether, and how, a customer may add text layers. */
                 text?: {
-                    /** @description The preset every added text layer starts as: a text layer without id, name, z, anchorTo, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
+                    /** @description The preset every added text layer starts as: a text layer without id, name, z, anchorTo, copyOf, locked, print or deletable. What it offers is what a customer may change on the layers they add. */
                     layer: {
                         /**
                          * @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's.
@@ -20150,6 +20156,8 @@ export interface components {
                  * @enum {string}
                  */
                 blend?: "multiply" | "screen" | "overlay" | "darken" | "lighten";
+                /** @description Another layer's id, to draw what the customer gives that layer here too, in this layer's own box: the same picture or text on both sides. The layer must be of the same kind, offers nothing itself, and keeps what its source does not offer. */
+                copyOf?: string;
                 /**
                  * @description true lets a customer delete the layer from their design.
                  * @enum {boolean}
@@ -21447,6 +21455,8 @@ export interface components {
                  * @enum {string}
                  */
                 blend?: "multiply" | "screen" | "overlay" | "darken" | "lighten";
+                /** @description Another layer's id, to draw what the customer gives that layer here too, in this layer's own box: the same picture or text on both sides. The layer must be of the same kind, offers nothing itself, and keeps what its source does not offer. */
+                copyOf?: string;
                 /**
                  * @description true lets a customer delete the layer from their design.
                  * @enum {boolean}
@@ -24020,6 +24030,8 @@ export interface components {
                  * @enum {string}
                  */
                 blend?: "multiply" | "screen" | "overlay" | "darken" | "lighten";
+                /** @description Another layer's id, to draw what the customer gives that layer here too, in this layer's own box: the same picture or text on both sides. The layer must be of the same kind, offers nothing itself, and keeps what its source does not offer. */
+                copyOf?: string;
                 /**
                  * @description true lets a customer delete the layer from their design.
                  * @enum {boolean}
@@ -64213,6 +64225,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description When `id` names a version: the set's values that version does not take, which a read of it with the set leaves out, the version's own standing instead. Empty when it takes them all. To have them judged against the version, make the set again against it. */
+                        skipped?: {
+                            /** @description The layer, or `$artwork` for the template's background. */
+                            layerId: string;
+                            /** @description The prop, or empty for the whole layer. */
+                            prop: string;
+                            /** @description Why: `unknown_layer`, `unknown_prop`, `value_kind` (another kind of value than the prop holds now), `prop_changed` (the prop, or the layer's anchoring for a box, is defined otherwise than in the version the set was made against), `box_offered` (a box the customer may now move or resize), or `outside_artwork` (the set's boxes would carry a layer off this version's artwork). */
+                            reason: string;
+                        }[];
                         /** @description The template version the values were judged against. */
                         templateId: string;
                         /** @description The set's id, which a template read, a validation, a proof, a commit and the preview and mockup pictures name as `valueSet`. */
