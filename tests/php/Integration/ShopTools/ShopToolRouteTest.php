@@ -307,6 +307,7 @@ final class ShopToolRouteTest extends WP_UnitTestCase {
 			)
 		);
 		$id      = $created->get_data()['result']['id'];
+		$before  = (string) get_permalink( $id );
 
 		$updated = $this->call(
 			'update-product',
@@ -318,8 +319,9 @@ final class ShopToolRouteTest extends WP_UnitTestCase {
 
 		$this->assertSame( 200, $updated->get_status() );
 		$this->assertSame( 'kalasinbjudan-med-foto-10-st', $updated->get_data()['result']['slug'] );
-		$this->assertContains( 'sengangare-kalasinbjudan-med-foto-10-st', get_post_meta( $id, '_wp_old_slug' ) );
-		$this->go_to( add_query_arg( 'product', 'sengangare-kalasinbjudan-med-foto-10-st', home_url( '/' ) ) );
+		$this->assertContains( 'sengangare-kalasinbjudan-med-foto-10-st', get_post_meta( $id, '_wp_old_slug', false ) );
+		$this->assertNotFalse( has_action( 'template_redirect', 'wp_old_slug_redirect' ), 'WordPress redirects old addresses on each request' );
+		$this->go_to( $before );
 		$redirect = null;
 		$keep     = static function ( string $link ) use ( &$redirect ): bool {
 			$redirect = $link;
