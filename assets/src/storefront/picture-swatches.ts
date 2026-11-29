@@ -72,12 +72,24 @@ export function layOutPictures(
 		return;
 	}
 	watched.add(group);
-	new ResizeObserver((entries) => {
+	// Once the group has left the page (its swatches taken away), its
+	// watch ends.
+	let shown = false;
+	const watch = new ResizeObserver((entries) => {
+		if (!group.isConnected) {
+			if (shown) {
+				watch.disconnect();
+				watched.delete(group);
+			}
+			return;
+		}
+		shown = true;
 		const width = entries[entries.length - 1]?.contentRect.width ?? 0;
 		if (width > 0 && group.classList.contains(PICTURES_CLASS)) {
 			columns(group, width);
 		}
-	}).observe(group);
+	});
+	watch.observe(group);
 }
 
 /** Sets the columns of `group`'s tiles, as many as it last drew, for

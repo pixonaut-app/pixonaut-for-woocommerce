@@ -30,6 +30,15 @@ final class TermPicturesTest extends WP_UnitTestCase {
 
 	private const PICTURE_URL = 'https://cdn.example.test/motifs/rymden.png';
 
+	/** A signed address that names no file. */
+	private const SIGNED_URL = 'https://cdn.example.test/v1/assets/up_1/content?sig=abc';
+
+	private const MISSING_URL = 'https://cdn.example.test/motifs/gone.png';
+
+	private const TEXT_URL = 'https://cdn.example.test/motifs/notes.png';
+
+	private const NOT_FOUND = 404;
+
 	/** A one-pixel PNG, what the fake answers the picture's URL with. */
 	private const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
 
@@ -88,10 +97,27 @@ final class TermPicturesTest extends WP_UnitTestCase {
 	 * @return mixed
 	 */
 	public function answer_picture( $pre, $args, $url ) {
-		if ( self::PICTURE_URL !== $url ) {
+		$bodies = array(
+			self::PICTURE_URL => (string) base64_decode( self::PNG_BASE64 ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- a fixture.
+			self::SIGNED_URL  => (string) base64_decode( self::PNG_BASE64 ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- a fixture.
+			self::TEXT_URL    => 'not a picture',
+		);
+		if ( self::MISSING_URL === $url ) {
+			return array(
+				'headers'  => array(),
+				'body'     => '',
+				'response' => array(
+					'code'    => self::NOT_FOUND,
+					'message' => 'Not Found',
+				),
+				'cookies'  => array(),
+				'filename' => null,
+			);
+		}
+		if ( ! isset( $bodies[ $url ] ) ) {
 			return $pre;
 		}
-		$body = (string) base64_decode( self::PNG_BASE64 ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- a fixture.
+		$body = $bodies[ $url ];
 		if ( is_string( $args['filename'] ?? null ) ) {
 			file_put_contents( $args['filename'], $body ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- download_url()'s temporary file.
 		}
@@ -142,11 +168,54 @@ final class TermPicturesTest extends WP_UnitTestCase {
 		$this->assertNull( TermPictures::url_of( $this->terms['rymden'] ) );
 	}
 
-	public function test_a_picture_without_an_address_is_refused(): void {
-		$response = $this->update_term( 'rymden', array( TermPictures::FIELD => array( 'src' => 'ftp://cdn.example.test/a.png' ) ) );
+	public function test_a_picture_without_an_address_is_refused_and_an_empty_one_clears_nothing(): void {
+		$this->update_term( 'rymden', array( TermPictures::FIELD => array( 'src' => self::PICTURE_URL ) ) );
+		$kept = TermPictures::url_of( $this->terms['rymden'] );
 
-		$this->assertSame( self::BAD_REQUEST, $response->get_status() );
+		foreach ( array( 'ftp://cdn.example.test/a.png', '' ) as $src ) {
+			$response = $this->update_term( 'rymden', array( TermPictures::FIELD => array( 'src' => $src ) ) );
+			$this->assertSame( self::BAD_REQUEST, $response->get_status(), $src );
+		}
+		$this->assertNotNull( $kept );
+		$this->assertSame( $kept, TermPictures::url_of( $this->terms['rymden'] ) );
+	}
+
+	public function test_a_picture_that_cannot_be_had_refuses_the_whole_change(): void {
+		foreach ( array( self::MISSING_URL, self::TEXT_URL ) as $src ) {
+			$response = $this->update_term(
+				'rymden',
+				array(
+					'name'              => 'Rymden 2',
+					TermPictures::FIELD => array( 'src' => $src ),
+				)
+			);
+			$this->assertSame( self::BAD_REQUEST, $response->get_status(), $src );
+		}
 		$this->assertNull( TermPictures::url_of( $this->terms['rymden'] ) );
+		$this->assertSame( 'Rymden', get_term( $this->terms['rymden'] )->name ?? null );
+	}
+
+	public function test_a_signed_address_is_named_for_its_picture_type(): void {
+		$response = $this->update_term( 'rymden', array( TermPictures::FIELD => array( 'src' => self::SIGNED_URL ) ) );
+
+		$this->assertSame( self::OK, $response->get_status() );
+		$this->assertStringEndsWith( '.png', (string) TermPictures::url_of( $this->terms['rymden'] ) );
+	}
+
+	public function test_a_replaced_copy_leaves_the_library_and_a_member_without_uploads_is_refused(): void {
+		$first  = $this->update_term( 'rymden', array( TermPictures::FIELD => array( 'src' => self::PICTURE_URL ) ) )->get_data()[ TermPictures::FIELD ]['id'] ?? 0;
+		$second = $this->update_term( 'rymden', array( TermPictures::FIELD => array( 'src' => self::PICTURE_URL ) ) )->get_data()[ TermPictures::FIELD ]['id'] ?? 0;
+
+		$this->assertNotSame( $first, $second );
+		$this->assertNull( get_post( $first ) );
+		$this->assertSame( 'attachment', get_post_type( $second ) );
+
+		$editor = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
+		get_userdata( $editor )->add_cap( 'upload_files', false );
+		wp_set_current_user( $editor );
+		$response = $this->update_term( 'safari', array( TermPictures::FIELD => array( 'src' => self::PICTURE_URL ) ) );
+		$this->assertContains( $response->get_status(), array( 401, 403 ) );
+		$this->assertNull( TermPictures::url_of( $this->terms['safari'] ) );
 	}
 
 	public function test_a_product_draws_the_values_with_their_pictures_without_a_blank(): void {

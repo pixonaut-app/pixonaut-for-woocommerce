@@ -11,6 +11,7 @@ namespace Pixonaut\WooCommerce\Catalogue;
 
 use WC_Product_Variable;
 use WP_Error;
+use WP_REST_Request;
 use WP_Term;
 
 /**
@@ -22,19 +23,29 @@ use WP_Term;
  * set it as they change the value: given `{ src }`, a public address, the
  * store downloads a copy, and `{}` takes the picture off. Not null: the
  * route passes a field on only when the request holds a value for it.
- * WooCommerce's route drops what a field's writer answers, so an address
- * that is none is refused by the field's own validation, before any write,
- * and a picture that cannot be downloaded leaves the value without one.
+ *
+ * WooCommerce's route drops what a field's writer answers, so the picture
+ * is downloaded before the route runs (`rest_request_before_callbacks`): a
+ * picture that cannot be had refuses the whole request, and the field's
+ * writer only records the attachment. A copy this class downloaded goes
+ * from the library once no value names it any more.
  */
 final class TermPictures {
 
-	/** The route's field, and the term meta holding the attachment's id. */
+	/** The route's field. */
 	public const FIELD = 'pixonaut_picture';
 
+	/** The term meta holding the picture's attachment id. */
 	private const META = 'pixonaut_picture_id';
+
+	/** Marks an attachment this class downloaded, so it may delete it. */
+	private const OWNED_META = '_pixonaut_term_picture';
 
 	/** What WooCommerce's attribute terms route names its objects. */
 	private const OBJECT_TYPE = 'product_attribute_term';
+
+	/** A route that writes an attribute's values. */
+	private const ROUTE = '#^/wc/v\d+/products/attributes/\d+/terms(?:/\d+)?$#';
 
 	/** The size the picture is drawn from: a tile is at most 120 px wide. */
 	private const SIZE = 'medium';
@@ -42,11 +53,26 @@ final class TermPictures {
 	/** How long a picture's download may take, in seconds. */
 	private const DOWNLOAD_TIMEOUT_SECONDS = 30;
 
+	/** The largest picture downloaded, in bytes: far past any motif. */
+	private const MAX_BYTES = 10 * MB_IN_BYTES;
+
+	private const HTTP_OK = 200;
+
 	private const BAD_REQUEST = 400;
 
-	/** Registers the field on the attribute terms route. */
+	private const FORBIDDEN = 403;
+
+	/**
+	 * The attachment downloaded for each request being served, by request.
+	 *
+	 * @var array<int, int>
+	 */
+	private static array $downloaded = array();
+
+	/** Registers the field on the attribute terms route, and the download before it. */
 	public function register(): void {
 		add_action( 'rest_api_init', array( self::class, 'register_field' ) );
+		add_filter( 'rest_request_before_callbacks', array( self::class, 'download_first' ), 10, 3 );
 	}
 
 	/** The route's `pixonaut_picture` field. */
@@ -104,54 +130,89 @@ final class TermPictures {
 
 	/**
 	 * Whether the field's value is one it takes: `{ src }` with a public
-	 * address, or `{}`.
+	 * address, or `{}`. An empty or other address is refused, never read
+	 * as `{}`.
 	 *
 	 * @param mixed $value The field's value.
 	 * @return true|WP_Error
 	 */
 	public static function validate( $value ) {
-		$src = self::src_of( $value );
-		if ( ! is_array( $value ) || ( null !== $src && ! in_array( wp_parse_url( $src, PHP_URL_SCHEME ), array( 'http', 'https' ), true ) ) ) {
-			return new WP_Error( 'pixonaut_wc_term_picture_url', __( 'Give the picture\'s public address as pixonaut_picture.src, or {} to take it off.', 'pixonaut-for-woocommerce' ), array( 'status' => self::BAD_REQUEST ) );
+		if ( ! is_array( $value ) ) {
+			return self::refused();
 		}
-		return true;
+		if ( ! array_key_exists( 'src', $value ) ) {
+			return true;
+		}
+		$src = $value['src'];
+		return is_string( $src ) && in_array( wp_parse_url( $src, PHP_URL_SCHEME ), array( 'http', 'https' ), true ) ? true : self::refused();
 	}
 
 	/**
-	 * The address a field's value gives; null for none.
+	 * Downloads the picture a request to an attribute terms route gives,
+	 * before the route writes anything: a picture it cannot have, or a
+	 * member who may not add to the media library, refuses the request.
 	 *
-	 * @param mixed $value The field's value.
+	 * @param mixed $response What answers the request so far.
+	 * @param mixed $handler  The route's handler.
+	 * @param mixed $request  The request.
+	 * @return mixed
 	 */
-	private static function src_of( $value ): ?string {
-		$src = is_array( $value ) ? ( $value['src'] ?? null ) : null;
-		return is_string( $src ) && '' !== $src ? $src : null;
-	}
-
-	/**
-	 * Sets or takes off a term's picture, as the route's field is written.
-	 *
-	 * @param mixed $value The field: `{ src }`, or `{}`.
-	 * @param mixed $term  The term the route changed.
-	 * @return true|WP_Error
-	 */
-	public static function update( $value, $term ) {
-		if ( ! $term instanceof WP_Term || true !== self::validate( $value ) ) {
-			return true;
+	public static function download_first( $response, $handler, $request ) {
+		unset( $handler );
+		if ( null !== $response || ! $request instanceof WP_REST_Request || 'GET' === $request->get_method() || 1 !== preg_match( self::ROUTE, $request->get_route() ) ) {
+			return $response;
 		}
-		$src = self::src_of( $value );
-		if ( null === $src ) {
-			delete_term_meta( $term->term_id, self::META );
-			return true;
+		$value = $request->get_param( self::FIELD );
+		if ( ! is_array( $value ) || ! is_string( $value['src'] ?? null ) ) {
+			return $response;
 		}
 		// A picture of the store's own library is used as it is.
-		$id = attachment_url_to_postid( $src );
-		if ( 0 === $id ) {
-			$id = self::download( $src );
+		$id = attachment_url_to_postid( $value['src'] );
+		if ( 0 !== $id ) {
+			self::$downloaded[ spl_object_id( $request ) ] = $id;
+			return $response;
 		}
+		if ( ! current_user_can( 'upload_files' ) ) {
+			return new WP_Error( 'pixonaut_wc_term_picture_forbidden', __( 'Adding a picture to the media library is not allowed for this member.', 'pixonaut-for-woocommerce' ), array( 'status' => self::FORBIDDEN ) );
+		}
+		$id = self::download( $value['src'] );
 		if ( $id instanceof WP_Error ) {
 			return $id;
 		}
-		update_term_meta( $term->term_id, self::META, $id );
+		self::$downloaded[ spl_object_id( $request ) ] = $id;
+		return $response;
+	}
+
+	/**
+	 * Sets or takes off a term's picture, as the route's field is written:
+	 * the attachment downloaded for the request, or none for `{}`.
+	 *
+	 * @param mixed $value   The field: `{ src }`, or `{}`.
+	 * @param mixed $term    The term the route changed.
+	 * @param mixed $name    The field's name.
+	 * @param mixed $request The request.
+	 * @return true
+	 */
+	public static function update( $value, $term, $name = null, $request = null ): bool {
+		unset( $name );
+		if ( ! $term instanceof WP_Term || ! is_array( $value ) || true !== self::validate( $value ) ) {
+			return true;
+		}
+		$before = self::attachment_of( $term->term_id );
+		if ( ! array_key_exists( 'src', $value ) ) {
+			delete_term_meta( $term->term_id, self::META );
+		} else {
+			$key = is_object( $request ) ? spl_object_id( $request ) : null;
+			$id  = null === $key ? null : ( self::$downloaded[ $key ] ?? null );
+			if ( null === $id ) {
+				return true;
+			}
+			unset( self::$downloaded[ $key ] );
+			update_term_meta( $term->term_id, self::META, $id );
+		}
+		if ( null !== $before && self::attachment_of( $term->term_id ) !== $before ) {
+			self::forget( $before );
+		}
 		return true;
 	}
 
@@ -188,6 +249,10 @@ final class TermPictures {
 		return $looks;
 	}
 
+	private static function refused(): WP_Error {
+		return new WP_Error( 'pixonaut_wc_term_picture_url', __( 'Give the picture\'s public address as pixonaut_picture.src, or {} to take it off.', 'pixonaut-for-woocommerce' ), array( 'status' => self::BAD_REQUEST ) );
+	}
+
 	/**
 	 * The attachment a term's meta names, when it is still one.
 	 *
@@ -199,7 +264,38 @@ final class TermPictures {
 	}
 
 	/**
-	 * Downloads a picture into the media library: its attachment's id.
+	 * Deletes a picture this class downloaded once no value names it; a
+	 * picture of the library it did not add stays.
+	 *
+	 * @param int $id The attachment.
+	 */
+	private static function forget( int $id ): void {
+		if ( '' === get_post_meta( $id, self::OWNED_META, true ) ) {
+			return;
+		}
+		$named = get_terms(
+			array(
+				'hide_empty' => false,
+				'fields'     => 'ids',
+				'number'     => 1,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- only on a picture's change, keyed by its own meta.
+				'meta_query' => array(
+					array(
+						'key'   => self::META,
+						'value' => $id,
+					),
+				),
+			)
+		);
+		if ( is_array( $named ) && array() === $named ) {
+			wp_delete_attachment( $id, true );
+		}
+	}
+
+	/**
+	 * Downloads a picture into the media library: its attachment's id. A
+	 * response past the size limit, or one that is not a picture, is
+	 * refused.
 	 *
 	 * @param string $src The picture's public address.
 	 * @return int|WP_Error
@@ -208,14 +304,42 @@ final class TermPictures {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$file = download_url( $src, self::DOWNLOAD_TIMEOUT_SECONDS );
-		if ( is_wp_error( $file ) ) {
-			return new WP_Error( 'pixonaut_wc_term_picture_download', __( 'The picture could not be downloaded.', 'pixonaut-for-woocommerce' ), array( 'status' => self::BAD_REQUEST ) );
-		}
 		$name = sanitize_file_name( wp_basename( (string) wp_parse_url( $src, PHP_URL_PATH ) ) );
-		$id   = media_handle_sideload(
+		$file = wp_tempnam( $name );
+
+		// One byte past the limit tells a picture that is too large from one that just fits.
+		$answer  = wp_safe_remote_get(
+			$src,
 			array(
-				'name'     => '' === $name ? 'picture' : $name,
+				'timeout'             => self::DOWNLOAD_TIMEOUT_SECONDS,
+				'stream'              => true,
+				'filename'            => $file,
+				'limit_response_size' => self::MAX_BYTES + 1,
+			)
+		);
+		$refusal = null;
+		if ( is_wp_error( $answer ) || self::HTTP_OK !== wp_remote_retrieve_response_code( $answer ) ) {
+			$refusal = __( 'The picture could not be downloaded.', 'pixonaut-for-woocommerce' );
+		} elseif ( (int) filesize( $file ) > self::MAX_BYTES ) {
+			/* translators: %s: the largest picture the store downloads, e.g. "10 MB". */
+			$refusal = sprintf( __( 'The picture is larger than %s.', 'pixonaut-for-woocommerce' ), size_format( self::MAX_BYTES ) );
+		} else {
+			$size      = wp_getimagesize( $file );
+			$extension = is_array( $size ) ? wp_get_default_extension_for_mime_type( $size['mime'] ) : false;
+			if ( ! is_string( $extension ) || '' === $extension ) {
+				$refusal = __( 'The address does not answer with a picture.', 'pixonaut-for-woocommerce' );
+			} elseif ( '' === pathinfo( $name, PATHINFO_EXTENSION ) ) {
+				// A signed address often names no file: the picture is named for its type.
+				$name = ( '' === $name ? 'picture' : $name ) . '.' . $extension;
+			}
+		}
+		if ( null !== $refusal ) {
+			wp_delete_file( $file );
+			return new WP_Error( 'pixonaut_wc_term_picture_download', $refusal, array( 'status' => self::BAD_REQUEST ) );
+		}
+		$id = media_handle_sideload(
+			array(
+				'name'     => $name,
 				'tmp_name' => $file,
 			),
 			0
@@ -224,6 +348,7 @@ final class TermPictures {
 			wp_delete_file( $file );
 			return new WP_Error( 'pixonaut_wc_term_picture_file', $id->get_error_message(), array( 'status' => self::BAD_REQUEST ) );
 		}
+		update_post_meta( $id, self::OWNED_META, '1' );
 		return $id;
 	}
 }
