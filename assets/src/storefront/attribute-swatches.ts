@@ -21,6 +21,7 @@ import {
 	choiceAmounts,
 	formChoice,
 } from './choice-prices';
+import { allPictured, layOutPictures } from './picture-swatches';
 import {
 	type AttributeLooks,
 	drawSwatchFace,
@@ -280,6 +281,8 @@ function drawSwatches(
 	const tabbable =
 		choices.find((choice) => choice.chosen && choice.available) ??
 		choices.find((choice) => choice.available);
+	// Every value with a picture: picture tiles in balanced rows.
+	layOutPictures(group, allPictured(choices, looks), choices.length);
 	const swatches = choices.map((choice) => {
 		const swatch = kept.get(choice.value) ?? document.createElement('span');
 		kept.delete(choice.value);

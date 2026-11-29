@@ -540,6 +540,7 @@ export class ProductDesigner {
 			return;
 		}
 		this.printShopParts();
+		this.drawSwatchesInPlace();
 		this.followApplicable();
 		followPrintedInputs(this.container.ownerDocument);
 		if (this.form !== null) {
@@ -922,6 +923,17 @@ export class ProductDesigner {
 		const removers = this.swatches.get(side) ?? [];
 		removers.push(draw(part));
 		this.swatches.set(side, removers);
+	}
+
+	/** Draws the form's variation fields as swatches where the theme printed
+	 *  them, on a product with several sides: no one side's designer draws
+	 *  them in its form, so they stay above the sides' tabs. */
+	private drawSwatchesInPlace(): void {
+		const draw = this.deps.attributeSwatches;
+		if (draw === undefined || this.form === null || this.lending()) {
+			return;
+		}
+		draw(this.form);
 	}
 
 	/** Shows the variation fields the side's designer drew as swatches as

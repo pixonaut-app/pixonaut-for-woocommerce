@@ -54,6 +54,7 @@ export const NO_SPEC = [
 	'src/Catalogue/Side.php',
 	'src/Catalogue/PageTemplate.php', // a side's page layouts, stored with it; tested by the PHP suites, the designer draws their picker
 	'src/Catalogue/LayoutValueSets.php', // a side's values reaching its page layouts; tested by the PHP suites against a scripted maker
+	'src/Catalogue/TermPictures.php', // an attribute value's picture, set over the REST route; tested by the PHP suites against a scripted download
 	'assets/src/admin/page-templates.ts', // the Page layouts field's showing; tested by the JS suite
 	'src/Catalogue/CatalogueCache.php',
 	'src/Catalogue/RequestCache.php', // reads kept for the rest of a request; every page passes through it
@@ -315,6 +316,7 @@ export const REACH = {
 		'assets/src/storefront/theme-fields.ts',
 		'assets/src/storefront/attribute-swatches.css',
 		'assets/src/storefront/swatch-looks.ts',
+		'assets/src/storefront/picture-swatches.ts',
 		'src/Storefront/AttributeOptions.php',
 		'src/Storefront/PrintedSwatches.php',
 		'src/Storefront/SwatchLooks.php',

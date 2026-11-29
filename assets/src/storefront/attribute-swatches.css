@@ -8,6 +8,7 @@
 	--pixonaut-swatches-ink: #1c2b5e;
 	--pixonaut-swatches-border: #d6def3;
 	--pixonaut-swatches-card: #fff;
+	--pixonaut-swatches-muted: #5e6884;
 	--pixonaut-swatches-accent: var(
 		--pixonaut-accent,
 		var(--pixonaut-swatches-ink)
@@ -102,6 +103,100 @@
 	width: 100%;
 	height: 100%;
 	border-radius: 5px;
+}
+
+/* An attribute every value of which has a picture (`picture-swatches.ts`):
+ * as the designer draws its picture choices, a square picture with the
+ * value's name under it, in as many columns as the script balances the
+ * count into, each tile 64 to 120 px wide. */
+.pixonaut-swatches.pixonaut-swatches--pictures {
+	display: grid;
+	grid-template-columns: repeat(
+			var(--pixonaut-swatches-columns, 3),
+			minmax(0, 120px)
+		);
+	gap: 12px 8px;
+	align-items: start;
+	justify-content: start;
+}
+
+.pixonaut-swatches--pictures .pixonaut-swatches__swatch.has-look {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 6px;
+	min-width: 0;
+	height: auto;
+	padding: 0;
+	background: none;
+	box-shadow: none;
+	white-space: normal;
+	text-align: center;
+}
+
+.pixonaut-swatches--pictures .pixonaut-swatches__look {
+	position: relative;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	border-radius: 10px;
+	box-shadow: inset 0 0 0 1px var(--pixonaut-swatches-border);
+}
+
+/* The picture's own edge lies under the ring: the ring is drawn over it. */
+.pixonaut-swatches--pictures .pixonaut-swatches__look::after {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px var(--pixonaut-swatches-border);
+	content: "";
+}
+
+.pixonaut-swatches--pictures
+	.pixonaut-swatches__swatch.is-chosen
+	.pixonaut-swatches__look::after {
+	box-shadow:
+		inset 0 0 0 2px var(--pixonaut-swatches-accent),
+		inset 0 0 0 4px var(--pixonaut-swatches-card);
+}
+
+/* The check on the chosen picture's corner. */
+.pixonaut-swatches--pictures
+	.pixonaut-swatches__swatch.is-chosen
+	.pixonaut-swatches__look::before {
+	position: absolute;
+	z-index: 1;
+	top: 4px;
+	right: 4px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background:
+		var(--pixonaut-swatches-accent)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+		center / 12px no-repeat;
+	content: "";
+}
+
+.pixonaut-swatches--pictures .pixonaut-swatches__name {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	color: var(--pixonaut-swatches-muted);
+	font: 400 12px / 1.25 system-ui;
+	overflow-wrap: break-word;
+	hyphens: auto;
+}
+
+.pixonaut-swatches--pictures .is-chosen .pixonaut-swatches__name {
+	color: var(--pixonaut-swatches-ink);
+	font-weight: 600;
+}
+
+.pixonaut-swatches--pictures
+	.pixonaut-swatches__swatch.has-look
+	.pixonaut-swatches__price {
+	margin-left: 0;
 }
 
 /* The price a value shows after its name (`choice-prices.ts`): what an

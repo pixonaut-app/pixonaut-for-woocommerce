@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-11-29T00:28:35+00:00\n"
+"POT-Creation-Date: 2026-11-29T17:30:31+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: da_DK\n"
@@ -7560,6 +7560,38 @@ msgstr ""
 #: src/Catalogue/SplitCardImageCopies.php:302
 msgid "The card's image could not be copied from its URL."
 msgstr "Kortets billede kunne ikke kopieres fra dets URL."
+
+#: src/Catalogue/TermPictures.php:85
+msgid ""
+"The picture the product form shows this value with: `{ src }`, a public "
+"address the store keeps a copy of; `{}` takes it off."
+msgstr "Billedet, som produktformularen viser denne værdi med: `{ src }`, en offentlig adresse, som butikken gemmer en kopi af; `{}` fjerner det."
+
+#: src/Catalogue/TermPictures.php:174
+msgid "Adding a picture to the media library is not allowed for this member."
+msgstr "Dette medlem må ikke tilføje billeder til mediebiblioteket."
+
+#: src/Catalogue/TermPictures.php:251
+msgid ""
+"Give the picture's public address as pixonaut_picture.src, or {} to take it "
+"off."
+msgstr "Angiv billedets offentlige adresse som pixonaut_picture.src, eller {} for at fjerne det."
+
+#: src/Catalogue/TermPictures.php:319
+#
+msgid "The picture could not be downloaded."
+msgstr "Billedet kunne ikke downloades."
+
+#. translators: %s: the largest picture the store downloads, e.g. "10 MB".
+#: src/Catalogue/TermPictures.php:324
+#, php-format
+msgid "The picture is larger than %s."
+msgstr "Billedet er større end %s."
+
+#: src/Catalogue/TermPictures.php:329
+#
+msgid "The address does not answer with a picture."
+msgstr "Adressen svarer ikke med et billede."
 
 #: src/Catalogue/VariationCombinations.php:84
 msgid ""
