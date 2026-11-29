@@ -3842,6 +3842,9 @@ declare interface TemplateDoc {
     /** Whether the customer's canvas keeps `ratio` at every print size
      *  (#2813); absent is not. A designer mount may override it. */
     drawAtTemplateRatio?: boolean;
+    /** Whether a left-hand page of a side printed as pages is laid in this
+     *  template mirrored (#4289, `template-for-page.ts`); absent is not. */
+    mirrorOnLeftPages?: boolean;
     /** `color` was `unknown`, which is assignable to no narrower type — so once
      *  the form derivation started reading it as a prop (ADR 038), passing this
      *  document to `buildFormSchema` would have needed a cast, and a cast is

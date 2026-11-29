@@ -8121,6 +8121,8 @@ export interface components {
                     /** @description The attribute's value, as the template stores it. */
                     value: string;
                 };
+                /** @description true: the picture is drawn mirrored left to right. Absent is false. */
+                flipX?: boolean;
                 /** @description The background picture's asset id. */
                 imageAssetId: {
                     /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -14644,6 +14646,8 @@ export interface components {
                 /** @description Paint depth, lowest painted first. A multiple of 10 follows the layer's place in the list; any other value pins it. */
                 z: number;
             })[];
+            /** @description true: on a placement printed as pages, every left-hand (even) page is laid in this template mirrored: each box mirrored, art flipped, texts and the shopper's pictures reading as they are, only their boxes and sides moving. Right-hand pages are laid as authored. Ignored on any other placement. Absent is false. */
+            mirrorOnLeftPages?: boolean;
             name: string;
             /** @description Colours the template offers as its own, by name: a palette offer names one by that name. A stored template holds one only where a library palette it offered was deleted; a published template as served holds every palette it offers. */
             palettes?: {
@@ -15275,6 +15279,8 @@ export interface components {
                      */
                     value: "contain" | "cover" | "fill" | "tile";
                 };
+                /** @description true: the picture is drawn mirrored left to right. Absent is false. */
+                flipX?: boolean;
                 /** @description The background picture's asset id. */
                 imageAssetId: {
                     /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -22438,6 +22444,8 @@ export interface components {
                     };
                 };
             };
+            /** @description true: on a placement printed as pages, every left-hand (even) page is laid in this template mirrored: each box mirrored, art flipped, texts and the shopper's pictures reading as they are, only their boxes and sides moving. Right-hand pages are laid as authored. Ignored on any other placement. Absent is false. */
+            mirrorOnLeftPages?: boolean;
             name: string;
             /** @description Colours the template offers as its own, by name: a palette offer names one by that name. A stored template holds one only where a library palette it offered was deleted; a published template as served holds every palette it offers. */
             palettes?: {
