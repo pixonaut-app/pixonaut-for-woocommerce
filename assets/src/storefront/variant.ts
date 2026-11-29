@@ -22,7 +22,24 @@ export function variantRef(
 }
 
 /**
- * Shows variant `ref` in each designer that does not show it yet. False
+ * The variant each designer was told to show, by `initialVariant`,
+ * `setVariant()` or the customer's pick in it. The SDK sizes a design on a
+ * blank whose print areas change with an option by that variant alone: the
+ * one it starts on when none is named is shown, not chosen, and a proof of
+ * it prints at the blank's reference size.
+ */
+const named = new WeakMap<PixonautDesigner, string>();
+
+/** Notes that `designer` was told to show variant `ref`. */
+export function noteVariantNamed(
+	designer: PixonautDesigner,
+	ref: string,
+): void {
+	named.set(designer, ref);
+}
+
+/**
+ * Shows variant `ref` in each designer that was not told to show it yet. False
  * once Pixonaut cannot show it (the SDK's `VariantUnavailableError`: an
  * unknown or retired variant); any other failure rejects. A variant no view
  * has a photo of is shown on the Design view.
@@ -34,11 +51,12 @@ export async function showVariant(
 ): Promise<boolean> {
 	// The sides as they are now: one remounted meanwhile is not visited twice.
 	for (const designer of [...designers]) {
-		if (designer.getVariant() === ref) {
+		if (named.get(designer) === ref && designer.getVariant() === ref) {
 			continue;
 		}
 		try {
 			await designer.setVariant(ref);
+			noteVariantNamed(designer, ref);
 		} catch (error) {
 			if (!(error instanceof sdk.VariantUnavailableError)) {
 				throw error;
