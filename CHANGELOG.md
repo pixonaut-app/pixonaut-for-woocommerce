@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.45.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.44.0...v1.45.0) (2026-11-29)
+
+
+### Features
+
+* **contracts:** pin Pixonaut SDK 0.61.0, API 18.2.0 and pixonaut-php 41 ([#499](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/499)) ([7674789](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/767478957b19aed941f64e824c674f02f4f4ea8a))
+
 ## [1.44.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.43.2...v1.44.0) (2026-11-29)
 
 
