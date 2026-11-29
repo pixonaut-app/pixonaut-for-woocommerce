@@ -40,7 +40,7 @@ function calendarForm(): HTMLFormElement {
 
 const PICTURED: SwatchLooks = {
 	attribute_pa_motiv: {
-		names: false,
+		names: true,
 		looks: Object.fromEntries(
 			MOTIFS.map(([value]) => [
 				value,
