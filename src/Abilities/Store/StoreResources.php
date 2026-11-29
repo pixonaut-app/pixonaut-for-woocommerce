@@ -67,7 +67,7 @@ final class StoreResources {
 					StoreResource::GET    => self::WC_PRODUCT_READ,
 					StoreResource::UPDATE => self::WC_PRODUCT_EDIT,
 				),
-				'attributes, default_attributes, type'
+				'slug, attributes, default_attributes, type'
 			),
 			new StoreResource(
 				'product-variation',
