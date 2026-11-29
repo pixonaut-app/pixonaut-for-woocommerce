@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-11-29T00:18:41+00:00\n"
+"POT-Creation-Date: 2026-11-29T00:28:35+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -788,12 +788,12 @@ msgstr ""
 "slug. Stel er een in met `set-attribute-query-name`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/GetProductForm.php:54
+#: src/Abilities/GetProductForm.php:56
 msgid "Read how a product's designer form is arranged"
 msgstr ""
 "Opvragen hoe het formulier van de ontwerptool van een product is ingedeeld"
 
-#: src/Abilities/GetProductForm.php:55
+#: src/Abilities/GetProductForm.php:57
 msgid ""
 "Reads how a simple or variable product's designer form is arranged, as its "
 "Pixonaut tab shows it: each side's `form_groups` (the groups in order, each "
@@ -823,18 +823,18 @@ msgstr ""
 "niet drukt, volgt na die van het product, met de `variation_ids` van die "
 "variaties. Stel het in met `set-product-form`."
 
-#: src/Abilities/GetProductForm.php:61 src/Abilities/SetProductForm.php:72
+#: src/Abilities/GetProductForm.php:63 src/Abilities/SetProductForm.php:74
 #: src/Abilities/SetProductValues.php:82
 msgid "A simple or variable product."
 msgstr "Een simpel of variabel product."
 
-#: src/Abilities/GetProductForm.php:236
+#: src/Abilities/GetProductForm.php:247
 msgid "The side's groups, in order; null for the template's own form."
 msgstr ""
 "De groepen van de zijde, op volgorde; null voor het eigen formulier van het "
 "sjabloon."
 
-#: src/Abilities/GetProductForm.php:247
+#: src/Abilities/GetProductForm.php:258
 msgid ""
 "One of the template's groups, by id; or a group of the product's own, whose "
 "id starts with `wc-` and which takes a `title`."
@@ -842,22 +842,22 @@ msgstr ""
 "Een van de groepen van het sjabloon, op ID; of een eigen groep van het "
 "product, waarvan de ID met `wc-` begint en die een `title` krijgt."
 
-#: src/Abilities/GetProductForm.php:251
+#: src/Abilities/GetProductForm.php:262
 msgid "The group's title, in place of the template's."
 msgstr "De titel van de groep, in plaats van die van het sjabloon."
 
-#: src/Abilities/GetProductForm.php:260
+#: src/Abilities/GetProductForm.php:271
 msgid "One of the template's fields, as `\"<layerId>:<prop>\"`."
 msgstr "Een van de velden van het sjabloon, als `\"<layerId>:<prop>\"`."
 
-#: src/Abilities/GetProductForm.php:264
+#: src/Abilities/GetProductForm.php:275
 msgid ""
 "One of the product's options, by its attribute's slug, in place of a field."
 msgstr ""
 "Een van de opties van het product, op de slug van de eigenschap, in plaats "
 "van een veld."
 
-#: src/Abilities/GetProductForm.php:269
+#: src/Abilities/GetProductForm.php:280
 msgid ""
 "Words in place of the field's help; for an option, a line printed under its "
 "field."
@@ -865,19 +865,19 @@ msgstr ""
 "Woorden in plaats van de helptekst van het veld; bij een optie een regel die "
 "onder het veld wordt getoond."
 
-#: src/Abilities/GetProductForm.php:274
+#: src/Abilities/GetProductForm.php:285
 msgid "Words in place of the field's offered values, by value."
 msgstr "Woorden in plaats van de aangeboden waarden van het veld, per waarde."
 
-#: src/Abilities/GetProductForm.php:302
+#: src/Abilities/GetProductForm.php:313
 msgid "The product page layout; null for the store's."
 msgstr "De weergave van de productpagina; null voor die van de winkel."
 
-#: src/Abilities/GetProductForm.php:303
+#: src/Abilities/GetProductForm.php:314
 msgid "The form layout; null for the store's."
 msgstr "De formulierindeling; null voor die van de winkel."
 
-#: src/Abilities/GetProductForm.php:304
+#: src/Abilities/GetProductForm.php:315
 msgid ""
 "Where the product's options stand on a side not arranged by hand: `on_top`, "
 "`first` or `last`; null for the store's."
@@ -886,14 +886,14 @@ msgstr ""
 "met de hand zijn ingedeeld: `on_top`, `first` of `last`; null voor die van "
 "de winkel."
 
-#: src/Abilities/GetProductForm.php:305
+#: src/Abilities/GetProductForm.php:316
 msgid ""
 "Whether the form numbers its groups: `on` or `off`; null for the store's."
 msgstr ""
 "Of het formulier zijn groepen nummert: `on` of `off`; null voor die van de "
 "winkel."
 
-#: src/Abilities/GetProductForm.php:308
+#: src/Abilities/GetProductForm.php:319
 msgid ""
 "The options customers choose a variation by, as an arrangement names them: "
 "each attribute's slug and name. Empty for a simple product."
@@ -901,7 +901,7 @@ msgstr ""
 "De opties waarop klanten een variatie kiezen, zoals een groepsindeling ze "
 "noemt: de slug en naam van elke eigenschap. Leeg voor een simpel product."
 
-#: src/Abilities/GetProductForm.php:334
+#: src/Abilities/GetProductForm.php:345
 msgid ""
 "For a side only variations with a setup of their own have, those variations; "
 "empty for one of the product's own sides."
@@ -909,7 +909,7 @@ msgstr ""
 "Voor een zijde die alleen variaties met een eigen instelling hebben: die "
 "variaties; leeg voor een van de eigen zijden van het product."
 
-#: src/Abilities/GetProductForm.php:339
+#: src/Abilities/GetProductForm.php:350
 msgid ""
 "The template's groups in its order, each with its fields; null without a "
 "template or when Pixonaut could not be asked."
@@ -3100,11 +3100,11 @@ msgid "The mode is not one of on, filtered or off."
 msgstr "De modus is niet een van on, filtered of off."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/SetProductForm.php:65
+#: src/Abilities/SetProductForm.php:67
 msgid "Arrange a product's designer form"
 msgstr "Het formulier van de ontwerptool van een product indelen"
 
-#: src/Abilities/SetProductForm.php:66
+#: src/Abilities/SetProductForm.php:68
 msgid ""
 "Arranges a simple or variable product's designer form, as its Pixonaut tab "
 "does: the `form_groups` of each side named by its `key` (null for the "
@@ -3134,19 +3134,19 @@ msgstr ""
 "antwoord noemt elk ervan. Het antwoord is het huidige formulier van het "
 "product, zoals `get-product-form` het geeft."
 
-#: src/Abilities/SetProductForm.php:83 src/Abilities/SetProductValues.php:99
+#: src/Abilities/SetProductForm.php:85 src/Abilities/SetProductValues.php:99
 msgid "One of the product's sides, by its key."
 msgstr "Een van de zijden van het product, op haar sleutel."
 
-#: src/Abilities/SetProductForm.php:91 src/Abilities/SetProductSetup.php:90
+#: src/Abilities/SetProductForm.php:93 src/Abilities/SetProductSetup.php:90
 msgid "The product page layout; empty for the store's."
 msgstr "De weergave van de productpagina; leeg voor die van de winkel."
 
-#: src/Abilities/SetProductForm.php:92 src/Abilities/SetProductSetup.php:91
+#: src/Abilities/SetProductForm.php:94 src/Abilities/SetProductSetup.php:91
 msgid "The form layout; empty for the store's."
 msgstr "De formulierindeling; leeg voor die van de winkel."
 
-#: src/Abilities/SetProductForm.php:93
+#: src/Abilities/SetProductForm.php:95
 msgid ""
 "Where the product's options stand on a side not arranged by hand: `on_top`, "
 "unnumbered, or each in a group of its own, `first` or `last`; empty for the "
@@ -3156,17 +3156,17 @@ msgstr ""
 "met de hand zijn ingedeeld: `on_top`, zonder nummer, of elk in een eigen "
 "groep, `first` of `last`; leeg voor die van de winkel."
 
-#: src/Abilities/SetProductForm.php:94
+#: src/Abilities/SetProductForm.php:96
 msgid "Whether the form numbers its groups; empty for the store's."
 msgstr "Of het formulier zijn groepen nummert; leeg voor die van de winkel."
 
-#: src/Abilities/SetProductForm.php:121
+#: src/Abilities/SetProductForm.php:123
 msgid ""
 "Give `sides`, `option_groups`, `group_numbers`, `form_layout` or `layout`."
 msgstr ""
 "Geef `sides`, `option_groups`, `group_numbers`, `form_layout` of `layout` op."
 
-#: src/Abilities/SetProductForm.php:128
+#: src/Abilities/SetProductForm.php:130
 msgid ""
 "The product has no Pixonaut setup, so it has no form to arrange. Link it to "
 "a template first."
@@ -3174,43 +3174,31 @@ msgstr ""
 "Het product heeft geen Pixonaut-instellingen en dus geen formulier om in te "
 "delen. Koppel het eerst aan een sjabloon."
 
-#. translators: %d: a variation's id.
-#: src/Abilities/SetProductForm.php:144
-#, php-format
-msgid ""
-"The Pixonaut setup of variation %d was changed while this was saved, so its "
-"side was not arranged. Read the form again with `get-product-form`, then set "
-"it."
-msgstr ""
-"De Pixonaut-instellingen van variatie %d zijn gewijzigd terwijl dit werd "
-"opgeslagen, dus de zijde ervan is niet ingedeeld. Vraag het formulier "
-"opnieuw op met `get-product-form` en stel het daarna in."
-
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:177 src/Abilities/SetProductValues.php:239
+#: src/Abilities/SetProductForm.php:184 src/Abilities/SetProductValues.php:239
 #, php-format
 msgid "the product has no side `%s`"
 msgstr "het product heeft geen zijde `%s`"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:182 src/Abilities/SetProductValues.php:244
+#: src/Abilities/SetProductForm.php:189 src/Abilities/SetProductValues.php:244
 #, php-format
 msgid "side `%s` is given twice"
 msgstr "zijde `%s` is twee keer opgegeven"
 
 #. translators: %s: every problem found, joined by semicolons. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:206 src/Abilities/SetProductValues.php:393
+#: src/Abilities/SetProductForm.php:213 src/Abilities/SetProductValues.php:393
 #, php-format
 msgid "Nothing was saved: %s."
 msgstr "Er is niets opgeslagen: %s."
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:297
+#: src/Abilities/SetProductForm.php:316
 #, php-format
 msgid "side `%s` has no template to arrange"
 msgstr "zijde `%s` heeft geen sjabloon om in te delen"
 
-#: src/Abilities/SetProductForm.php:298
+#: src/Abilities/SetProductForm.php:317
 msgid ""
 "Pixonaut could not be asked for the template's fields, so the arrangement "
 "was not checked and nothing was saved. Try again."
@@ -3220,7 +3208,7 @@ msgstr ""
 "het opnieuw."
 
 #. translators: 1: a group's id; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:308
+#: src/Abilities/SetProductForm.php:327
 #, php-format
 msgid ""
 "group `%1$s` on side `%2$s` takes an id the product page uses for itself: "
@@ -3230,7 +3218,7 @@ msgstr ""
 "gebruikt: kies een andere"
 
 #. translators: 1: a group's id; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:312
+#: src/Abilities/SetProductForm.php:331
 #, php-format
 msgid "group `%1$s` on side `%2$s` is the product's own and needs a title"
 msgstr ""
@@ -3238,7 +3226,7 @@ msgstr ""
 "titel nodig"
 
 #. translators: 1: a group's id; 2: a side's key; 3: the prefix of a group of the product's own. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:314
+#: src/Abilities/SetProductForm.php:333
 #, php-format
 msgid ""
 "the template of side `%2$s` has no group `%1$s` (a group of the product's "
@@ -3248,19 +3236,19 @@ msgstr ""
 "het product heeft een ID die begint met `%3$s`)"
 
 #. translators: %s: an attribute's slug. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:321
+#: src/Abilities/SetProductForm.php:340
 #, php-format
 msgid "the product has no option `%s` its customers choose a variation by"
 msgstr "het product heeft geen optie `%s` waarop klanten een variatie kiezen"
 
 #. translators: 1: a field, `<layerId>:<prop>`; 2: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:324
+#: src/Abilities/SetProductForm.php:343
 #, php-format
 msgid "the template of side `%2$s` offers no field `%1$s`"
 msgstr "het sjabloon van zijde `%2$s` biedt geen veld `%1$s`"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:343
+#: src/Abilities/SetProductForm.php:362
 #, php-format
 msgid ""
 "the form of side `%s` names no `groups`: give null for the template's own "
@@ -3270,30 +3258,30 @@ msgstr ""
 "eigen formulier van het sjabloon"
 
 #. translators: 1: a side's key; 2: the most groups a form keeps. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:347
+#: src/Abilities/SetProductForm.php:366
 #, php-format
 msgid "the form of side `%1$s` has more than %2$d groups"
 msgstr "het formulier van zijde `%1$s` heeft meer dan %2$d groepen"
 
 #. translators: %s: a side's key. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:354
+#: src/Abilities/SetProductForm.php:373
 #, php-format
 msgid "a group on side `%s` needs an `id` and its `items`"
 msgstr "een groep op zijde `%s` heeft een `id` en haar `items` nodig"
 
 #. translators: 1: a group's id; 2: the most items a group keeps. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:359
+#: src/Abilities/SetProductForm.php:378
 #, php-format
 msgid "group `%1$s` has more than %2$d items"
 msgstr "groep `%1$s` heeft meer dan %2$d onderdelen"
 
 #. translators: %s: a group's id. Why an AI assistant's change to the store was refused.
-#: src/Abilities/SetProductForm.php:364
+#: src/Abilities/SetProductForm.php:383
 #, php-format
 msgid "each item of group `%s` names either a `field` or an `attribute`"
 msgstr "elk onderdeel van groep `%s` noemt óf een `field`, óf een `attribute`"
 
-#: src/Abilities/SetProductForm.php:390
+#: src/Abilities/SetProductForm.php:409
 msgid ""
 "The product's Pixonaut setup was changed while this was saved, so nothing "
 "was changed. Read it again with `get-product-form`, then set it."
@@ -3302,7 +3290,7 @@ msgstr ""
 "opgeslagen, dus er is niets gewijzigd. Vraag ze opnieuw op met `get-product-"
 "form` en stel ze daarna in."
 
-#: src/Abilities/SetProductForm.php:397
+#: src/Abilities/SetProductForm.php:416
 #: src/Abilities/SetProductSplitListing.php:232
 msgid ""
 "The product's Pixonaut configuration comes from a newer version of the "
@@ -14861,6 +14849,16 @@ msgid "%s view"
 msgid_plural "%s views"
 msgstr[0] "%s weergave"
 msgstr[1] "%s weergaven"
+
+#, php-format
+#~ msgid ""
+#~ "The Pixonaut setup of variation %d was changed while this was saved, so "
+#~ "its side was not arranged. Read the form again with `get-product-form`, "
+#~ "then set it."
+#~ msgstr ""
+#~ "De Pixonaut-instellingen van variatie %d zijn gewijzigd terwijl dit werd "
+#~ "opgeslagen, dus de zijde ervan is niet ingedeeld. Vraag het formulier "
+#~ "opnieuw op met `get-product-form` en stel het daarna in."
 
 #~ msgid ""
 #~ "Makes a simple or variable product personalisable with one Pixonaut "

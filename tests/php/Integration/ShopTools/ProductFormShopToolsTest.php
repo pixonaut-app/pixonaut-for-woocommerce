@@ -439,6 +439,51 @@ final class ProductFormShopToolsTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $this->recorder->requests, 'the backs\' one template is read once' );
 	}
 
+	public function test_a_variation_changed_while_its_side_is_arranged_changes_nothing(): void {
+		$poster = $this->poster( null );
+		$first  = $this->own_setup_variation( $poster, true );
+		$second = $this->own_setup_variation( $poster, true );
+		$before = array_map( static fn ( WC_Product $product ): ?string => ProductConfig::document_on( $product ), array( $poster, $first, $second ) );
+		$this->answer_template();
+		// The second variation's setup is written by someone else between its read and its write.
+		$meanwhile = static function ( string $query ) use ( $second ): string {
+			global $wpdb;
+			return str_starts_with( $query, 'UPDATE `' . $wpdb->postmeta . '`' ) && str_contains( $query, '`post_id` = ' . $second->get_id() ) ? $query . ' AND 1 = 0' : $query;
+		};
+		add_filter( 'query', $meanwhile );
+
+		$refused = $this->call(
+			self::SET,
+			array(
+				'product_id'    => $poster->get_id(),
+				'sides'         => array(
+					array(
+						'key'         => 'back',
+						'form_groups' => array(
+							'groups' => array(
+								array(
+									'id'    => self::TEXT_GROUP,
+									'items' => array( array( 'field' => self::SLOGAN ) ),
+								),
+							),
+						),
+					),
+				),
+				'group_numbers' => GroupNumbers::OFF,
+			)
+		);
+		remove_filter( 'query', $meanwhile );
+
+		$this->assertSame( self::UNPROCESSABLE, $refused->get_status() );
+		$this->assertStringContainsString( 'nothing was changed', (string) $refused->get_data()['message'] );
+		$after = array_map( fn ( WC_Product $product ): ?string => ProductConfig::document_on( $this->reload( $product ) ), array( $poster, $first, $second ) );
+		$this->assertEquals(
+			array_map( static fn ( ?string $document ): ProductConfig => ProductConfig::from_json( (string) $document ), $before ),
+			array_map( static fn ( ?string $document ): ProductConfig => ProductConfig::from_json( (string) $document ), $after ),
+			'the first variation\'s arrangement is put back and the product is not written'
+		);
+	}
+
 	public function test_a_side_only_variations_have_is_refused_for_what_their_template_lacks(): void {
 		$poster    = $this->poster( null );
 		$variation = $this->own_setup_variation( $poster, true );

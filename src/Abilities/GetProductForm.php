@@ -26,6 +26,8 @@ use WP_Error;
  * template's groups and fields. A side only variations with a setup of
  * their own have is listed too, with those variations. `set-product-form`
  * takes the same.
+ *
+ * @phpstan-type VariationSetup array{variation: WC_Product, config: ProductConfig, document: string}
  */
 final class GetProductForm implements Ability {
 
@@ -113,7 +115,7 @@ final class GetProductForm implements Ability {
 				array_values(
 					array_map(
 						fn ( array $own ): array => self::side( $own['side'] ) + array(
-							'variation_ids'   => array_map( static fn ( WC_Product $variation ): int => $variation->get_id(), $own['variations'] ),
+							'variation_ids'   => array_map( static fn ( array $read ): int => $read['variation']->get_id(), $own['variations'] ),
 							'template_groups' => $this->template_groups( $own['side'] ),
 						),
 						self::variation_sides( $product, $config )
@@ -126,11 +128,12 @@ final class GetProductForm implements Ability {
 	/**
 	 * The sides that only variations with a setup of their own have, such
 	 * as a back the product itself does not print, by key: each with the
-	 * side as the first of them has it, and every variation that has it.
+	 * side as the first of them has it, and every variation that has it,
+	 * with its setup and the document it was read from, read once.
 	 *
 	 * @param WC_Product    $product The product.
 	 * @param ProductConfig $config  Its stored configuration.
-	 * @return array<string, array{side: Side, variations: list<WC_Product>}>
+	 * @return array<string, array{side: Side, variations: list<VariationSetup>}>
 	 */
 	public static function variation_sides( WC_Product $product, ProductConfig $config ): array {
 		$own = array_flip( array_map( static fn ( Side $side ): string => $side->key, $config->sides ) );
@@ -140,7 +143,11 @@ final class GetProductForm implements Ability {
 			if ( ! $variation instanceof WC_Product ) {
 				continue;
 			}
-			$stored = ProductConfig::stored_on( $variation );
+			$document = ProductConfig::document_on( $variation );
+			if ( null === $document ) {
+				continue;
+			}
+			$stored = ProductConfig::from_json( $document );
 			if ( ! $stored->override ) {
 				continue;
 			}
@@ -149,7 +156,11 @@ final class GetProductForm implements Ability {
 					continue;
 				}
 				$by[ $side->key ]['side']       ??= $side;
-				$by[ $side->key ]['variations'][] = $variation;
+				$by[ $side->key ]['variations'][] = array(
+					'variation' => $variation,
+					'config'    => $stored,
+					'document'  => $document,
+				);
 			}
 		}
 		return $by;

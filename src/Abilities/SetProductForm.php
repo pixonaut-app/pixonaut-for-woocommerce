@@ -36,6 +36,8 @@ use WP_Http;
  * one naming an option the product does not have, or a field or group the
  * template does not offer, refuses the whole call and says each. Whoever
  * may edit the product may set it.
+ *
+ * @phpstan-import-type VariationSetup from GetProductForm
  */
 final class SetProductForm implements Ability {
 
@@ -134,17 +136,22 @@ final class SetProductForm implements Ability {
 		}
 		[ $sides, $variations ] = $arranged;
 		$changed                = self::with_choices( $config->with_sides( $sides ), $input );
+		// The variations first, then the product: a conflict on any of them puts back what was written, so nothing changes.
+		$written = array();
 		try {
+			foreach ( $variations as $arranged_variation ) {
+				if ( ! $arranged_variation['after']->replace_on( $arranged_variation['variation'], $arranged_variation['document'] ) ) {
+					self::put_back( $written );
+					return self::changed_meanwhile();
+				}
+				$written[] = $arranged_variation;
+			}
 			if ( ! $changed->replace_on( $product, $document ) ) {
+				self::put_back( $written );
 				return self::changed_meanwhile();
 			}
-			foreach ( $variations as [ $variation, $own, $expected ] ) {
-				if ( ! $own->replace_on( $variation, $expected ) ) {
-					/* translators: %d: a variation's id. */
-					return new WP_Error( 'pixonaut_wc_ability_changed_meanwhile', sprintf( __( 'The Pixonaut setup of variation %d was changed while this was saved, so its side was not arranged. Read the form again with `get-product-form`, then set it.', 'pixonaut-for-woocommerce' ), $variation->get_id() ), array( 'status' => WP_Http::CONFLICT ) );
-				}
-			}
 		} catch ( LogicException $e ) {
+			self::put_back( $written );
 			return self::newer_configuration();
 		}
 		$saved = wc_get_product( $product->get_id() );
@@ -160,7 +167,7 @@ final class SetProductForm implements Ability {
 	 * @param WC_Product    $product The product.
 	 * @param ProductConfig $config  Its configuration.
 	 * @param array<mixed>  $rows    The input's `sides`.
-	 * @return array{0: list<Side>, 1: list<array{0: WC_Product, 1: ProductConfig, 2: string}>}|WP_Error
+	 * @return array{0: list<Side>, 1: list<array{variation: WC_Product, config: ProductConfig, document: string, after: ProductConfig}>}|WP_Error
 	 */
 	private function arranged( WC_Product $product, ProductConfig $config, array $rows ): array|WP_Error {
 		$sides       = $config->sides;
@@ -213,11 +220,11 @@ final class SetProductForm implements Ability {
 	 * that key does not have, for each variation that has it; or the
 	 * refusal when a template could not be read to check it.
 	 *
-	 * @param string       $key        The side's key.
-	 * @param WC_Product[] $variations The variations with a setup of their own that have it.
-	 * @param mixed        $given      Its `form_groups`.
-	 * @param string[]     $options    The product's options, by attribute slug.
-	 * @phpstan-param list<WC_Product> $variations
+	 * @param string   $key        The side's key.
+	 * @param array[]  $variations The variations with a setup of their own that have it, as read.
+	 * @param mixed    $given      Its `form_groups`.
+	 * @param string[] $options    The product's options, by attribute slug.
+	 * @phpstan-param list<VariationSetup> $variations
 	 * @phpstan-param list<string> $options
 	 * @return list<string>|WP_Error
 	 */
@@ -225,7 +232,7 @@ final class SetProductForm implements Ability {
 		$problems = array();
 		$checked  = array();
 		foreach ( $variations as $variation ) {
-			foreach ( ProductConfig::stored_on( $variation )->sides as $side ) {
+			foreach ( $variation['config']->sides as $side ) {
 				$template = GetProductForm::template_of( $side );
 				if ( $side->key !== $key || isset( $checked[ (string) $template ] ) ) {
 					continue;
@@ -243,31 +250,43 @@ final class SetProductForm implements Ability {
 
 	/**
 	 * Each variation with a setup of its own whose sides take an
-	 * arrangement given, with its setup arranged and the document it was
-	 * read from.
+	 * arrangement given: its setup as read and checked, the document it was
+	 * read from, and the setup arranged.
 	 *
-	 * @param array<string, FormGroups|null>                                 $arrangement The arrangements of sides only variations have, by key.
-	 * @param array<string, array{side: Side, variations: list<WC_Product>}> $theirs      Those sides, as `GetProductForm::variation_sides()` found them.
-	 * @return list<array{0: WC_Product, 1: ProductConfig, 2: string}>
+	 * @param array<string, FormGroups|null> $arrangement The arrangements of sides only variations have, by key.
+	 * @param array<string, mixed>           $theirs      Those sides, as `GetProductForm::variation_sides()` found them.
+	 * @phpstan-param array<string, array{side: Side, variations: list<VariationSetup>}> $theirs
+	 * @return list<array{variation: WC_Product, config: ProductConfig, document: string, after: ProductConfig}>
 	 */
 	private static function variations_arranged( array $arrangement, array $theirs ): array {
-		$written = array();
+		$arranged = array();
 		foreach ( array_keys( $arrangement ) as $key ) {
-			foreach ( $theirs[ $key ]['variations'] as $variation ) {
-				$written[ $variation->get_id() ] ??= $variation;
+			foreach ( $theirs[ $key ]['variations'] as $read ) {
+				$id              = $read['variation']->get_id();
+				$own             = $arranged[ $id ]['after'] ?? $read['config'];
+				$sides           = array_map( static fn ( Side $side ): Side => array_key_exists( $side->key, $arrangement ) ? $side->with_form_groups( $arrangement[ $side->key ] ) : $side, $own->sides );
+				$arranged[ $id ] = $read + array( 'after' => $own->with_sides( $sides ) );
 			}
 		}
-		$arranged = array();
+		return array_values( $arranged );
+	}
+
+	/**
+	 * Puts back the setups of variations written before a conflict, each
+	 * only while it still holds what was written.
+	 *
+	 * @param array<int, mixed> $written The variations written.
+	 * @phpstan-param list<array{variation: WC_Product, config: ProductConfig, document: string, after: ProductConfig}> $written
+	 */
+	private static function put_back( array $written ): void {
 		foreach ( $written as $variation ) {
-			$document = ProductConfig::document_on( $variation );
-			if ( null === $document ) {
+			try {
+				$variation['config']->replace_on( $variation['variation'], $variation['after']->to_json() );
+			} catch ( LogicException $e ) {
+				// A newer plugin's setup was written meanwhile; it is left as it is.
 				continue;
 			}
-			$own        = ProductConfig::stored_on( $variation );
-			$sides      = array_map( static fn ( Side $side ): Side => array_key_exists( $side->key, $arrangement ) ? $side->with_form_groups( $arrangement[ $side->key ] ) : $side, $own->sides );
-			$arranged[] = array( $variation, $own->with_sides( $sides ), $document );
 		}
-		return $arranged;
 	}
 
 	/**
