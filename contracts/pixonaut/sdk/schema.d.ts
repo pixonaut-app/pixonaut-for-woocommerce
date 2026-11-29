@@ -10871,6 +10871,26 @@ export interface components {
                                 /** @description The attribute's value, as the template stores it. */
                                 value: number;
                             };
+                            /** @description false draws each letter on its own where the font would join two (fi, ff, ti), as names often want. The author's: never offered. Absent is on. */
+                            ligatures?: {
+                                /**
+                                 * @description Always false: the author sets it, a customer may not.
+                                 * @enum {boolean}
+                                 */
+                                editable: false;
+                                /** @description The attribute's value, as the template stores it. */
+                                value: boolean;
+                            };
+                            /** @description How a wrapped text's lines break: greedy (each line as full as it goes) balance (the lines evened out, as many as greedy gives, so a list of names never ends in one name) or asTyped (each typed line stays one line and the text shrinks to the longest, wrapping only below the box's smallest size). The author's: never offered. Absent is greedy. */
+                            lineBreaking?: {
+                                /**
+                                 * @description Always false: the author sets it, a customer may not.
+                                 * @enum {boolean}
+                                 */
+                                editable: false;
+                                /** @description The attribute's value, as the template stores it. */
+                                value: string;
+                            };
                             /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
                             lineHeight?: {
                                 /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -12097,6 +12117,26 @@ export interface components {
                         /** @description The attribute's value, as the template stores it. */
                         value: number;
                     };
+                    /** @description false draws each letter on its own where the font would join two (fi, ff, ti), as names often want. The author's: never offered. Absent is on. */
+                    ligatures?: {
+                        /**
+                         * @description Always false: the author sets it, a customer may not.
+                         * @enum {boolean}
+                         */
+                        editable: false;
+                        /** @description The attribute's value, as the template stores it. */
+                        value: boolean;
+                    };
+                    /** @description How a wrapped text's lines break: greedy (each line as full as it goes) balance (the lines evened out, as many as greedy gives, so a list of names never ends in one name) or asTyped (each typed line stays one line and the text shrinks to the longest, wrapping only below the box's smallest size). The author's: never offered. Absent is greedy. */
+                    lineBreaking?: {
+                        /**
+                         * @description Always false: the author sets it, a customer may not.
+                         * @enum {boolean}
+                         */
+                        editable: false;
+                        /** @description The attribute's value, as the template stores it. */
+                        value: string;
+                    };
                     /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
                     lineHeight?: {
                         /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -13272,6 +13312,26 @@ export interface components {
                                     label?: string;
                                     /** @description The attribute's value, as the template stores it. */
                                     value: number;
+                                };
+                                /** @description false draws each letter on its own where the font would join two (fi, ff, ti), as names often want. The author's: never offered. Absent is on. */
+                                ligatures?: {
+                                    /**
+                                     * @description Always false: the author sets it, a customer may not.
+                                     * @enum {boolean}
+                                     */
+                                    editable: false;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: boolean;
+                                };
+                                /** @description How a wrapped text's lines break: greedy (each line as full as it goes) balance (the lines evened out, as many as greedy gives, so a list of names never ends in one name) or asTyped (each typed line stays one line and the text shrinks to the longest, wrapping only below the box's smallest size). The author's: never offered. Absent is greedy. */
+                                lineBreaking?: {
+                                    /**
+                                     * @description Always false: the author sets it, a customer may not.
+                                     * @enum {boolean}
+                                     */
+                                    editable: false;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
                                 };
                                 /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
                                 lineHeight?: {
@@ -19411,6 +19471,29 @@ export interface components {
                                 /** @description The attribute's value, as the template stores it. */
                                 value: number;
                             };
+                            /** @description false draws each letter on its own where the font would join two (fi, ff, ti), as names often want. The author's: never offered. Absent is on. */
+                            ligatures?: {
+                                /**
+                                 * @description Always false: the author sets it, a customer may not.
+                                 * @enum {boolean}
+                                 */
+                                editable: false;
+                                /** @description The attribute's value, as the template stores it. */
+                                value: boolean;
+                            };
+                            /** @description How a wrapped text's lines break: greedy (each line as full as it goes) balance (the lines evened out, as many as greedy gives, so a list of names never ends in one name) or asTyped (each typed line stays one line and the text shrinks to the longest, wrapping only below the box's smallest size). The author's: never offered. Absent is greedy. */
+                            lineBreaking?: {
+                                /**
+                                 * @description Always false: the author sets it, a customer may not.
+                                 * @enum {boolean}
+                                 */
+                                editable: false;
+                                /**
+                                 * @description The attribute's value, as the template stores it.
+                                 * @enum {string}
+                                 */
+                                value: "greedy" | "balance" | "asTyped";
+                            };
                             /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
                             lineHeight?: {
                                 /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -20738,6 +20821,29 @@ export interface components {
                         /** @description The attribute's value, as the template stores it. */
                         value: number;
                     };
+                    /** @description false draws each letter on its own where the font would join two (fi, ff, ti), as names often want. The author's: never offered. Absent is on. */
+                    ligatures?: {
+                        /**
+                         * @description Always false: the author sets it, a customer may not.
+                         * @enum {boolean}
+                         */
+                        editable: false;
+                        /** @description The attribute's value, as the template stores it. */
+                        value: boolean;
+                    };
+                    /** @description How a wrapped text's lines break: greedy (each line as full as it goes) balance (the lines evened out, as many as greedy gives, so a list of names never ends in one name) or asTyped (each typed line stays one line and the text shrinks to the longest, wrapping only below the box's smallest size). The author's: never offered. Absent is greedy. */
+                    lineBreaking?: {
+                        /**
+                         * @description Always false: the author sets it, a customer may not.
+                         * @enum {boolean}
+                         */
+                        editable: false;
+                        /**
+                         * @description The attribute's value, as the template stores it.
+                         * @enum {string}
+                         */
+                        value: "greedy" | "balance" | "asTyped";
+                    };
                     /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
                     lineHeight?: {
                         /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -22015,6 +22121,29 @@ export interface components {
                                     label?: string;
                                     /** @description The attribute's value, as the template stores it. */
                                     value: number;
+                                };
+                                /** @description false draws each letter on its own where the font would join two (fi, ff, ti), as names often want. The author's: never offered. Absent is on. */
+                                ligatures?: {
+                                    /**
+                                     * @description Always false: the author sets it, a customer may not.
+                                     * @enum {boolean}
+                                     */
+                                    editable: false;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: boolean;
+                                };
+                                /** @description How a wrapped text's lines break: greedy (each line as full as it goes) balance (the lines evened out, as many as greedy gives, so a list of names never ends in one name) or asTyped (each typed line stays one line and the text shrinks to the longest, wrapping only below the box's smallest size). The author's: never offered. Absent is greedy. */
+                                lineBreaking?: {
+                                    /**
+                                     * @description Always false: the author sets it, a customer may not.
+                                     * @enum {boolean}
+                                     */
+                                    editable: false;
+                                    /**
+                                     * @description The attribute's value, as the template stores it.
+                                     * @enum {string}
+                                     */
+                                    value: "greedy" | "balance" | "asTyped";
                                 };
                                 /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
                                 lineHeight?: {
