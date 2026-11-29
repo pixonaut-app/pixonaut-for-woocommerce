@@ -1,10 +1,10 @@
 {
-	"version": "0.54.0",
-	"release": "sdk-v0.54.0",
-	"released": "2026-11-28",
-	"baseUrl": "https://cdn.pixonaut.app/sdk/0.54.0/",
+	"version": "0.54.1",
+	"release": "sdk-v0.54.1",
+	"released": "2026-11-29",
+	"baseUrl": "https://cdn.pixonaut.app/sdk/0.54.1/",
 	"script": "pixonaut.iife.js",
-	"integrity": "sha384-M4JFBVsndesIoK5eoBYt8MI92H4T4DwWdWMEpMLwzsSCpFLVuZT7GpX4LhbScUKh",
+	"integrity": "sha384-luZuaxZDwIcL60EnkB0rqoIyvuLrm0JkEKvWE73pBhkmaoTVbF6Wx8CZjgj12kns",
 	"types": {
 		"pixonaut.d.ts": "sha384-i45ticej3ZtJZDgxZtuQDxP5vBJ/vJE5Dohzsww0DvzpPScv7wG2yCabd8xcWVJD",
 		"schema.d.ts": "sha384-VCBsZXtBT8pjbfqK6Dp9nrV0CQXkyviSKJwME3wVA4wRgF7zh47fJT9RG3+jwixs",
