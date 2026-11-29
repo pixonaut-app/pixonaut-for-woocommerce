@@ -21,6 +21,7 @@ import {
 	choiceAmounts,
 	formChoice,
 } from './choice-prices';
+import { allPictured, layOutPictures } from './picture-swatches';
 import {
 	type AttributeLooks,
 	drawSwatchFace,
@@ -132,8 +133,10 @@ function swatchesFor(
 	if (describedBy !== null) {
 		group.setAttribute('aria-describedby', describedBy);
 	}
-	// With the names left out, the chosen one shows beside the attribute's.
-	const nameBeside = looks !== undefined && !looks.names;
+	// With the names left out, the chosen one shows beside the attribute's;
+	// picture tiles show each one's under it.
+	const nameBeside =
+		looks !== undefined && !looks.names && !allPictured(field.choices(), looks);
 	const label = () =>
 		labelId === null ? null : document.getElementById(labelId);
 	const form = field.element.closest('form');
@@ -280,6 +283,9 @@ function drawSwatches(
 	const tabbable =
 		choices.find((choice) => choice.chosen && choice.available) ??
 		choices.find((choice) => choice.available);
+	// Every value with a picture: picture tiles, each named under it.
+	const pictured = allPictured(choices, looks);
+	layOutPictures(group, pictured, choices.length);
 	const swatches = choices.map((choice) => {
 		const swatch = kept.get(choice.value) ?? document.createElement('span');
 		kept.delete(choice.value);
@@ -297,7 +303,7 @@ function drawSwatches(
 			swatch,
 			choice.label,
 			lookOf(looks, choice.value),
-			looks?.names ?? true,
+			pictured || (looks?.names ?? true),
 			priced,
 		);
 		priced();

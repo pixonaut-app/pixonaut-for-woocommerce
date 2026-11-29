@@ -139,7 +139,7 @@ final class StoreResources {
 				__( 'attribute terms', 'pixonaut-for-woocommerce' ),
 				'wc/v3/products/attributes/{attribute_id}/terms',
 				$terms,
-				'name, slug, description, menu_order'
+				'name, slug, description, menu_order, pixonaut_picture'
 			),
 			new StoreResource(
 				'page',

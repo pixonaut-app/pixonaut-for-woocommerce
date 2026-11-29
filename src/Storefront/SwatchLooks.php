@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Storefront;
 use Pixonaut\WooCommerce\Catalogue\BlankOptionLinks;
 use Pixonaut\WooCommerce\Catalogue\ProductIndex;
 use Pixonaut\WooCommerce\Catalogue\ProductVariant;
+use Pixonaut\WooCommerce\Catalogue\TermPictures;
 use Pixonaut\WooCommerce\Settings\Settings;
 use WC_Product;
 use WC_Product_Variable;
@@ -70,8 +71,9 @@ final class SwatchLooks {
 	 * field each attribute is posted as (`attribute_pa_frame`): whether its
 	 * swatches show their names, and the look of each value that has one, by
 	 * the value the field posts. An attribute none of whose values has a
-	 * look is left out, as is every attribute of a product with more than
-	 * one side or no blank.
+	 * look is left out. A value's own picture (`TermPictures`) is its look on
+	 * any product; a blank's options give looks only to a product with one
+	 * side and a blank.
 	 *
 	 * @param InlineDesigner $designer The product's designer.
 	 * @return array<string, AttributeLooks>
@@ -88,8 +90,12 @@ final class SwatchLooks {
 		$product = $designer->product;
 		$side    = array_key_first( $designer->mounts );
 		$blank   = null === $side ? null : ( $designer->mounts[ $side ]['blankId'] ?? null );
-		if ( ! $product instanceof WC_Product_Variable || 1 !== count( $designer->mounts ) || ! is_string( $blank ) ) {
+		if ( ! $product instanceof WC_Product_Variable ) {
 			return array();
+		}
+		if ( 1 !== count( $designer->mounts ) || ! is_string( $blank ) ) {
+			// No one blank's options: the pictures of the attributes' own values alone.
+			return self::for_product( $product, array(), $this->settings );
 		}
 		$named   = ServerReads::decoded( $this->reads->for_mounts( $designer->mounts )[ (string) $side ] ?? array() );
 		$options = array(
@@ -117,9 +123,12 @@ final class SwatchLooks {
 	 * @return array<string, AttributeLooks>
 	 */
 	public static function for_product( WC_Product_Variable $product, array $options, Settings $settings ): array {
-		$looks = array();
+		$looks    = array();
+		$pictured = TermPictures::looks_of( $product );
 		foreach ( $product->get_variation_attributes() as $name => $values ) {
 			$attribute = self::attribute( $product, (string) $name, is_array( $values ) ? $values : array(), $options, $settings );
+			// A value's own picture (`TermPictures`) outranks its blank value's look.
+			$attribute['looks'] = ( $pictured[ wc_variation_attribute_name( (string) $name ) ] ?? array() ) + $attribute['looks'];
 			if ( array() !== $attribute['looks'] ) {
 				$looks[ wc_variation_attribute_name( (string) $name ) ] = $attribute;
 			}

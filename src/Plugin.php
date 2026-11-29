@@ -144,6 +144,7 @@ use Pixonaut\WooCommerce\Catalogue\MediaSpace;
 use Pixonaut\WooCommerce\Catalogue\PictureQueue;
 use Pixonaut\WooCommerce\Catalogue\PictureReport;
 use Pixonaut\WooCommerce\Catalogue\PictureStorage;
+use Pixonaut\WooCommerce\Catalogue\TermPictures;
 use Pixonaut\WooCommerce\Catalogue\VariationPictureCost;
 use Pixonaut\WooCommerce\Catalogue\PictureRunner;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
@@ -545,6 +546,7 @@ final class Plugin {
 		( new ApplicableAttributeForm( $this->file ) )->register();
 		$this->cart_edit()->register();
 		( new CartEditRoute( $this->cart_edit(), $this->labels() ) )->register();
+		( new TermPictures() )->register();
 		$this->hosted_correction()->register();
 		( new Purchasability() )->register();
 		SplitListing::register();
