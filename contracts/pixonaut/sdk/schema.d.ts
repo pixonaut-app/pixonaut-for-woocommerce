@@ -12615,6 +12615,1176 @@ export interface components {
                  * @enum {boolean}
                  */
                 deletable?: true;
+                /** @description The layer holds a customer's pictures in a grid instead of one picture: equal cells, columns and rows chosen for however many they bring, the layer's own look drawing each. The layer's picture must be offered and have no picture of its own; a customer may not move, resize or turn it. A design gives cell n of layer L its picture under `L.cell.n` and its caption under `L.cell.n.caption`, numbered from 0 with none missing. */
+                grid?: {
+                    /** @description A caption under each picture, such as a name. Absent, the grid has no captions. */
+                    caption?: {
+                        /** @description How deep the band under each picture is, as a share of the picture's height, 0.05 to 1; 0.18 is a usual caption. */
+                        band: number;
+                        /** @description The caption's text: a text layer without id, name, z, anchorTo, locked, print or deletable. Its box is placed against the band as a layer's is against its reference (wFrac 1, hFrac 1, anchor center fills it), and it may not grow its box (textBox adapt with widenTo or tallerTo). What it offers is what a customer may change on each caption; its content is each caption's words. */
+                        layer: {
+                            /** @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's. */
+                            anchor: string;
+                            /** @description How it mixes with the layers under it, per ink. Absent is normal. */
+                            blend?: string;
+                            /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                            hFrac: number;
+                            /** @description A backdrop painted behind this layer's content at exactly its box: a colour, or a filled shape. Text and image layers only. */
+                            mat?: {
+                                /** @description The backdrop's colour. */
+                                color: {
+                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                    cmyk: [
+                                        number,
+                                        number,
+                                        number,
+                                        number
+                                    ];
+                                } | {
+                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                    spot: {
+                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                        fallback: {
+                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                            cmyk: [
+                                                number,
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                        name: string;
+                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                        preview?: {
+                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                            rgb: [
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                    };
+                                } | {
+                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                    ink: string;
+                                } | {
+                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                    entry: string;
+                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                    palette: string;
+                                };
+                                /**
+                                 * @description color is a plain backdrop; shape fills a silhouette.
+                                 * @enum {string}
+                                 */
+                                kind: "color";
+                            } | {
+                                /** @description The silhouette's colour. */
+                                fill: {
+                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                    cmyk: [
+                                        number,
+                                        number,
+                                        number,
+                                        number
+                                    ];
+                                } | {
+                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                    spot: {
+                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                        fallback: {
+                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                            cmyk: [
+                                                number,
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                        name: string;
+                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                        preview?: {
+                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                            rgb: [
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                    };
+                                } | {
+                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                    ink: string;
+                                } | {
+                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                    entry: string;
+                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                    palette: string;
+                                };
+                                /**
+                                 * @description color is a plain backdrop; shape fills a silhouette.
+                                 * @enum {string}
+                                 */
+                                kind: "shape";
+                                /** @description The backdrop's silhouette, at the layer's box. */
+                                shape: {
+                                    /** @description SVG path data in fractions of its box, (0,0) its top-left and (1,1) its bottom-right: `M 0 0 L 1 0 L 1 1 L 0 1 Z` is the whole box. No arcs. */
+                                    dFrac: string;
+                                    /**
+                                     * @description Inline path geometry.
+                                     * @enum {string}
+                                     */
+                                    type: "path";
+                                } | {
+                                    /** @description The shape's id, `shp_…`, as list_shapes returns it. */
+                                    shapeId: string;
+                                    /**
+                                     * @description One of the tenant's shapes, by id.
+                                     * @enum {string}
+                                     */
+                                    type: "shape";
+                                };
+                            };
+                            /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                            offsetFrac: {
+                                /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                x: number;
+                                /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                y: number;
+                            };
+                            /** @description The layer's opacity, which a customer may be offered. Absent is full and not offered. */
+                            opacity?: {
+                                /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                constraints?: {
+                                    /** @description The most opacity a customer may choose, 0.01 to 1. */
+                                    max?: number;
+                                    /** @description The least opacity a customer may choose, 0.01 to 1. */
+                                    min?: number;
+                                    /** @description The step between choosable opacities, e.g. 0.05. */
+                                    step?: number;
+                                };
+                                /** @description A hint shown to the customer under the attribute's field. */
+                                description?: string;
+                                /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                editable: boolean;
+                                /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                fieldKey?: string;
+                                /** @description What a customer reads the attribute as, when editable. */
+                                label?: string;
+                                /** @description How opaque the whole layer is: 1 is full, 0.01 the least. */
+                                value: number;
+                            };
+                            props: {
+                                /** @description Horizontal alignment in the text box. */
+                                align: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                                /** @description The text. */
+                                content: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                                /** @description The colour of the text, or a gradient across it. */
+                                fill: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette: string;
+                                    } | {
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette?: string;
+                                    } | {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The value on a dark product colour, in place of `value`. A value the customer sets is used over both. */
+                                    onDark?: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    } | {
+                                        /** @description linear crosses a shape's box or text's letters at an angle; radial from the centre to the farthest corner. */
+                                        gradient: {
+                                            /** @description The direction the colours run, in degrees clockwise from straight up: 90 runs left to right, 180 top to bottom. It spans a shape's box or a text's letters. */
+                                            angleDeg: number;
+                                            /** @enum {string} */
+                                            kind: "linear";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        } | {
+                                            /** @enum {string} */
+                                            kind: "radial";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        };
+                                    };
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    } | {
+                                        /** @description linear crosses a shape's box or text's letters at an angle; radial from the centre to the farthest corner. */
+                                        gradient: {
+                                            /** @description The direction the colours run, in degrees clockwise from straight up: 90 runs left to right, 180 top to bottom. It spans a shape's box or a text's letters. */
+                                            angleDeg: number;
+                                            /** @enum {string} */
+                                            kind: "linear";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        } | {
+                                            /** @enum {string} */
+                                            kind: "radial";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        };
+                                    };
+                                };
+                                /** @description The font family, one of those the tenant offers. */
+                                fontFamily: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                                /** @description The font size as a fraction of the plate's HEIGHT, as is its offered range: 0.05 is 5 % of the height. Positive. */
+                                fontSizeFrac: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description Upright (normal) or italic; absent is normal. An italic text draws its font's italic faces, or its upright ones when the font has none. Set by the author: a customer is not offered it. */
+                                fontStyle?: {
+                                    /**
+                                     * @description Always false: the author sets it, a customer may not.
+                                     * @enum {boolean}
+                                     */
+                                    editable: false;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                                /** @description The font weight, 1 to 1000; 400 is regular, 700 bold. */
+                                fontWeight?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The space added after each letter, as a fraction of the drawn text size (0.1 is a tenth of it), -0.1 to 1; absent or 0 is the font's own spacing. */
+                                letterSpacingEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
+                                lineHeight?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The colour of the line drawn around every letter, outside its fill; absent is black. */
+                                outlineColor?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette: string;
+                                    } | {
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette?: string;
+                                    } | {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    };
+                                };
+                                /** @description The outline's width as a fraction of the drawn text size (0.05 is a twentieth of it), 0 to 0.25; absent or 0 draws no outline. */
+                                outlineWidthEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description How soft the shadow is: its blur radius as a fraction of the drawn text size, 0 (sharp) to 1. A shadow with no offset and no blur draws nothing. */
+                                shadowBlurEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The colour of the shadow drawn under the text; absent is black. */
+                                shadowColor?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette: string;
+                                    } | {
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette?: string;
+                                    } | {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    };
+                                };
+                                /** @description How far right the shadow falls, as a fraction of the drawn text size, -1 to 1; negative is left. */
+                                shadowOffsetXEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description How far down the shadow falls, as a fraction of the drawn text size, -1 to 1; negative is up. */
+                                shadowOffsetYEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description How the letters are cased when drawn: asTyped, upper, lower or title (each word's first letter a capital). The text itself is kept as typed. Absent is asTyped. */
+                                textCase?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                                /** @description Vertical alignment in the text box; absent is middle. */
+                                valign?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                            };
+                            /** @description What the text layer does when its text does not fit its box. Every size here is a fraction of the plate. */
+                            textBox: {
+                                /**
+                                 * @description true breaks a word wider than the box across lines rather than refusing it.
+                                 * @enum {boolean}
+                                 */
+                                breakWords?: true;
+                                /**
+                                 * @description adapt keeps the font size and grows the box, then shrinks the text, as far as the limits below allow.
+                                 * @enum {string}
+                                 */
+                                mode: "adapt";
+                                /** @description Which way the box grows first. Absent is widerFirst. */
+                                order?: string;
+                                /** @description The smallest font size the text may shrink to, as a fraction of the plate's height. Absent, it does not shrink. */
+                                shrinkTo?: number;
+                                /** @description How tall the box may grow, as a fraction of the plate's height, at most 1. Absent, it does not grow taller. */
+                                tallerTo?: number;
+                                /** @description What happens to text that still does not fit: clamp cuts it at the box, reject refuses the text. */
+                                then: string;
+                                /** @description How wide the box may grow, as a fraction of the plate's width, at most 1. Absent, it does not widen. */
+                                widenTo?: number;
+                            } | {
+                                /**
+                                 * @description true breaks a word wider than the box across lines rather than refusing it.
+                                 * @enum {boolean}
+                                 */
+                                breakWords?: true;
+                                /** @description The largest font size, as a fraction of the plate's height; null is no limit, as large as one line of the box. */
+                                max: number | null;
+                                /** @description The smallest font size, as a fraction of the plate's height. */
+                                min: number;
+                                /**
+                                 * @description fill sizes the text to fill the box, between min and max.
+                                 * @enum {string}
+                                 */
+                                mode: "fill";
+                                /** @description What happens to text that still does not fit: clamp cuts it at the box, reject refuses the text. */
+                                then: string;
+                            };
+                            /** @description A curve the text runs along, as one line: absent is straight lines. The text box still fits it along the curve's length: it shrinks, then is cut or refused, never widening or growing taller. */
+                            textPath?: {
+                                /** @description Where the text's run is centred, in degrees clockwise from 12 o'clock: 0 is the top, 90 the right, 180 the bottom. */
+                                centerDeg: number;
+                                /** @description Which side of the curve the letters stand on: outside reads clockwise round it (the top of a badge); inside hangs inside it and runs the other way, so text at the bottom reads left to right. */
+                                side: string;
+                                /** @description How much of the oval the arc covers, in degrees, above 0 and at most 360: 360 is a whole circle. */
+                                sweepDeg: number;
+                                /**
+                                 * @description Along the oval inside the layer's box, a circle when the box is square: the box is the radius.
+                                 * @enum {string}
+                                 */
+                                type: "arc";
+                            } | {
+                                /** @description Where the text's run is centred, in degrees clockwise from 12 o'clock: 0 is the top, 90 the right, 180 the bottom. */
+                                centerDeg: number;
+                                shape: {
+                                    /** @description SVG path data in fractions of its box, (0,0) its top-left and (1,1) its bottom-right: `M 0 0 L 1 0 L 1 1 L 0 1 Z` is the whole box. No arcs. */
+                                    dFrac: string;
+                                    /**
+                                     * @description Inline path geometry.
+                                     * @enum {string}
+                                     */
+                                    type: "path";
+                                } | {
+                                    /** @description The shape's id, `shp_…`, as list_shapes returns it. */
+                                    shapeId: string;
+                                    /**
+                                     * @description One of the tenant's shapes, by id.
+                                     * @enum {string}
+                                     */
+                                    type: "shape";
+                                };
+                                /** @description Which side of the curve the letters stand on: outside reads clockwise round it (the top of a badge); inside hangs inside it and runs the other way, so text at the bottom reads left to right. */
+                                side: string;
+                                /**
+                                 * @description Once round a shape's outline, stretched to the layer's box: a closed outline's run is centred where a ray from the box's centre at centerDeg crosses it; an open one runs from its first point.
+                                 * @enum {string}
+                                 */
+                                type: "outline";
+                            };
+                            /** @description The layer's rotation, scale and flip, and which of them, and its position, a customer may change. */
+                            transform: {
+                                /** @description Whether a customer may flip the layer. */
+                                flip?: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                };
+                                /** @description Whether, and within what, a customer may resize the layer. */
+                                resize?: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable?: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description The most height, in millimetres. */
+                                    maxHMm?: number;
+                                    /** @description The most width, in millimetres. */
+                                    maxWMm?: number;
+                                    /** @description The least height, in millimetres. */
+                                    minHMm?: number;
+                                    /** @description The least width, in millimetres. */
+                                    minWMm?: number;
+                                };
+                                /** @description Whether, and how far, a customer may rotate the layer. */
+                                rotate: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description The most rotation, in degrees. */
+                                    max?: number;
+                                    /** @description The least rotation, in degrees. */
+                                    min?: number;
+                                    /** @description The angle rotation snaps to, in degrees, e.g. 15. */
+                                    snapDeg?: number;
+                                };
+                                /** @description Whether, and how far, a customer may scale the layer. */
+                                scale: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description The most scale; 1 is as authored. */
+                                    max?: number;
+                                    /** @description The least scale; 1 is as authored. */
+                                    min?: number;
+                                    /** @description The step between the scales a customer may choose. */
+                                    step?: number;
+                                };
+                                /** @description Whether, and within what, a customer may move the layer. */
+                                translate: {
+                                    /** @description Where a customer's move must keep the layer: inside the safe area (the default), the print box, or anywhere. */
+                                    bounds?: string;
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description What a move snaps to: centre, thirds, safeEdges, layers. */
+                                    snapTo?: string[];
+                                };
+                                /** @description The layer's rotation, scale and flip. */
+                                value: {
+                                    /** @description Whether the layer is mirrored left to right, about its centre and before its rotation. */
+                                    flipX?: boolean;
+                                    /** @description Whether the layer is mirrored top to bottom, about its centre and before its rotation. */
+                                    flipY?: boolean;
+                                    /** @description Rotation about the layer's anchor, in degrees, clockwise. */
+                                    rotationDeg: number;
+                                    /** @description Scale of the layer; 1 is as authored. */
+                                    scale: number;
+                                };
+                            };
+                            type: string;
+                            /**
+                             * @description true lays spot varnish exactly where the layer is, on a machine that varnishes; it still prints in colour.
+                             * @enum {boolean}
+                             */
+                            varnish?: true;
+                            /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                            wFrac: number;
+                        };
+                    };
+                    /** @description Each picture's shape, its width over its height, 0.2 to 5: 0.7071067811865476 (an A4 sheet upright) is a child's drawing, 1 a square. */
+                    cellRatio: number;
+                    /** @description The gap between two pictures, on both axes, as a share of the layer's width, 0 to 0.25; 0.02 is usual. Never between the pictures and the layer's edge. */
+                    gutter: number;
+                    /** @description The most pictures a customer may bring, 1 to 60. */
+                    max: number;
+                };
                 /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
                 hFrac: number;
                 /** @description The layer's id: what anchorTo, groups and a customer's values name it by. Never changes. */
@@ -20128,6 +21298,1273 @@ export interface components {
                  * @enum {boolean}
                  */
                 deletable?: true;
+                /** @description The layer holds a customer's pictures in a grid instead of one picture: equal cells, columns and rows chosen for however many they bring, the layer's own look drawing each. The layer's picture must be offered and have no picture of its own; a customer may not move, resize or turn it. A design gives cell n of layer L its picture under `L.cell.n` and its caption under `L.cell.n.caption`, numbered from 0 with none missing. */
+                grid?: {
+                    /** @description A caption under each picture, such as a name. Absent, the grid has no captions. */
+                    caption?: {
+                        /** @description How deep the band under each picture is, as a share of the picture's height, 0.05 to 1; 0.18 is a usual caption. */
+                        band: number;
+                        /** @description The caption's text: a text layer without id, name, z, anchorTo, locked, print or deletable. Its box is placed against the band as a layer's is against its reference (wFrac 1, hFrac 1, anchor center fills it), and it may not grow its box (textBox adapt with widenTo or tallerTo). What it offers is what a customer may change on each caption; its content is each caption's words. */
+                        layer: {
+                            /**
+                             * @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's.
+                             * @enum {string}
+                             */
+                            anchor: "top-left" | "top-center" | "top-right" | "center-left" | "center" | "center-right" | "bottom-left" | "bottom-center" | "bottom-right";
+                            /**
+                             * @description How it mixes with the layers under it, per ink. Absent is normal.
+                             * @enum {string}
+                             */
+                            blend?: "multiply" | "screen" | "overlay" | "darken" | "lighten";
+                            /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                            hFrac: number;
+                            /** @description A backdrop painted behind this layer's content at exactly its box: a colour, or a filled shape. Text and image layers only. */
+                            mat?: {
+                                /** @description The backdrop's colour. */
+                                color: {
+                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                    cmyk: [
+                                        number,
+                                        number,
+                                        number,
+                                        number
+                                    ];
+                                } | {
+                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                    spot: {
+                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                        fallback: {
+                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                            cmyk: [
+                                                number,
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                        name: string;
+                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                        preview?: {
+                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                            rgb: [
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                    };
+                                } | {
+                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                    ink: string;
+                                } | {
+                                    /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                    spot: {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    };
+                                } | {
+                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                    entry: string;
+                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                    palette: string;
+                                };
+                                /**
+                                 * @description color is a plain backdrop; shape fills a silhouette.
+                                 * @enum {string}
+                                 */
+                                kind: "color";
+                            } | {
+                                /** @description The silhouette's colour. */
+                                fill: {
+                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                    cmyk: [
+                                        number,
+                                        number,
+                                        number,
+                                        number
+                                    ];
+                                } | {
+                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                    spot: {
+                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                        fallback: {
+                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                            cmyk: [
+                                                number,
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                        name: string;
+                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                        preview?: {
+                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                            rgb: [
+                                                number,
+                                                number,
+                                                number
+                                            ];
+                                        };
+                                    };
+                                } | {
+                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                    ink: string;
+                                } | {
+                                    /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                    spot: {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    };
+                                } | {
+                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                    entry: string;
+                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                    palette: string;
+                                };
+                                /**
+                                 * @description color is a plain backdrop; shape fills a silhouette.
+                                 * @enum {string}
+                                 */
+                                kind: "shape";
+                                /** @description The backdrop's silhouette, at the layer's box. */
+                                shape: {
+                                    /** @description SVG path data in fractions of its box, (0,0) its top-left and (1,1) its bottom-right: `M 0 0 L 1 0 L 1 1 L 0 1 Z` is the whole box. No arcs. */
+                                    dFrac: string;
+                                    /**
+                                     * @description Inline path geometry.
+                                     * @enum {string}
+                                     */
+                                    type: "path";
+                                } | {
+                                    /** @description The shape's id, `shp_…`, as list_shapes returns it. */
+                                    shapeId: string;
+                                    /**
+                                     * @description One of the tenant's shapes, by id.
+                                     * @enum {string}
+                                     */
+                                    type: "shape";
+                                };
+                            };
+                            /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                            offsetFrac: {
+                                /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                x: number;
+                                /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                y: number;
+                            };
+                            /** @description The layer's opacity, which a customer may be offered. Absent is full and not offered. */
+                            opacity?: {
+                                /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                constraints?: {
+                                    /** @description The most opacity a customer may choose, 0.01 to 1. */
+                                    max?: number;
+                                    /** @description The least opacity a customer may choose, 0.01 to 1. */
+                                    min?: number;
+                                    /** @description The step between choosable opacities, e.g. 0.05. */
+                                    step?: number;
+                                };
+                                /** @description A hint shown to the customer under the attribute's field. */
+                                description?: string;
+                                /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                editable: boolean;
+                                /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                fieldKey?: string;
+                                /** @description What a customer reads the attribute as, when editable. */
+                                label?: string;
+                                /** @description How opaque the whole layer is: 1 is full, 0.01 the least. */
+                                value: number;
+                            };
+                            props: {
+                                /** @description Horizontal alignment in the text box. */
+                                align: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /**
+                                     * @description The attribute's value, as the template stores it.
+                                     * @enum {string}
+                                     */
+                                    value: "left" | "center" | "right";
+                                };
+                                /** @description The text. */
+                                content: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                                /** @description The colour of the text, or a gradient across it. */
+                                fill: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette: string;
+                                    } | {
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette?: string;
+                                    } | {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The value on a dark product colour, in place of `value`. A value the customer sets is used over both. */
+                                    onDark?: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                        spot: {
+                                            /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                            ink: string;
+                                        };
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    } | {
+                                        /** @description linear crosses a shape's box or text's letters at an angle; radial from the centre to the farthest corner. */
+                                        gradient: {
+                                            /** @description The direction the colours run, in degrees clockwise from straight up: 90 runs left to right, 180 top to bottom. It spans a shape's box or a text's letters. */
+                                            angleDeg: number;
+                                            /** @enum {string} */
+                                            kind: "linear";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                                    spot: {
+                                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                        ink: string;
+                                                    };
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        } | {
+                                            /** @enum {string} */
+                                            kind: "radial";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                                    spot: {
+                                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                        ink: string;
+                                                    };
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        };
+                                    };
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                        spot: {
+                                            /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                            ink: string;
+                                        };
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    } | {
+                                        /** @description linear crosses a shape's box or text's letters at an angle; radial from the centre to the farthest corner. */
+                                        gradient: {
+                                            /** @description The direction the colours run, in degrees clockwise from straight up: 90 runs left to right, 180 top to bottom. It spans a shape's box or a text's letters. */
+                                            angleDeg: number;
+                                            /** @enum {string} */
+                                            kind: "linear";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                                    spot: {
+                                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                        ink: string;
+                                                    };
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        } | {
+                                            /** @enum {string} */
+                                            kind: "radial";
+                                            /** @description The gradient's colours, 2 to 8, in order of position. Blended in CMYK, as the print blends them. */
+                                            stops: {
+                                                /** @description Where the colour sits along the gradient: 0 is its start, 1 its end. Stops are in order; two at one position make a hard edge. */
+                                                at: number;
+                                                /** @description The colour at this stop: a CMYK colour, one of your inks, or a palette entry. A spot ink cannot be one: a gradient blends process colours. */
+                                                color: {
+                                                    /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                    cmyk: [
+                                                        number,
+                                                        number,
+                                                        number,
+                                                        number
+                                                    ];
+                                                } | {
+                                                    /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                                    spot: {
+                                                        /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                                        fallback: {
+                                                            /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                            cmyk: [
+                                                                number,
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                        /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                                        name: string;
+                                                        /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                                        preview?: {
+                                                            /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                            rgb: [
+                                                                number,
+                                                                number,
+                                                                number
+                                                            ];
+                                                        };
+                                                    };
+                                                } | {
+                                                    /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                    ink: string;
+                                                } | {
+                                                    /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                                    spot: {
+                                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                                        ink: string;
+                                                    };
+                                                } | {
+                                                    /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                                    entry: string;
+                                                    /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                                    palette: string;
+                                                };
+                                            }[];
+                                        };
+                                    };
+                                };
+                                /** @description The font family, one of those the tenant offers. */
+                                fontFamily: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: string;
+                                };
+                                /** @description The font size as a fraction of the plate's HEIGHT, as is its offered range: 0.05 is 5 % of the height. Positive. */
+                                fontSizeFrac: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description Upright (normal) or italic; absent is normal. An italic text draws its font's italic faces, or its upright ones when the font has none. Set by the author: a customer is not offered it. */
+                                fontStyle?: {
+                                    /**
+                                     * @description Always false: the author sets it, a customer may not.
+                                     * @enum {boolean}
+                                     */
+                                    editable: false;
+                                    /**
+                                     * @description The attribute's value, as the template stores it.
+                                     * @enum {string}
+                                     */
+                                    value: "normal" | "italic";
+                                };
+                                /** @description The font weight, 1 to 1000; 400 is regular, 700 bold. */
+                                fontWeight?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The space added after each letter, as a fraction of the drawn text size (0.1 is a tenth of it), -0.1 to 1; absent or 0 is the font's own spacing. */
+                                letterSpacingEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The line spacing as a multiple of the font's own, 0.5 to 3; absent or 1 is the font's own. */
+                                lineHeight?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The colour of the line drawn around every letter, outside its fill; absent is black. */
+                                outlineColor?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette: string;
+                                    } | {
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette?: string;
+                                    } | {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                        spot: {
+                                            /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                            ink: string;
+                                        };
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    };
+                                };
+                                /** @description The outline's width as a fraction of the drawn text size (0.05 is a twentieth of it), 0 to 0.25; absent or 0 draws no outline. */
+                                outlineWidthEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description How soft the shadow is: its blur radius as a fraction of the drawn text size, 0 (sharp) to 1. A shadow with no offset and no blur draws nothing. */
+                                shadowBlurEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description The colour of the shadow drawn under the text; absent is black. */
+                                shadowColor?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette: string;
+                                    } | {
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The palette a customer picks from: one of your palettes' ids (`pal_…`) in a template you write; its name, with the palette under `palettes`, in a published template as served. */
+                                        palette?: string;
+                                    } | {
+                                        /**
+                                         * @description true lets a customer choose any colour, beside or instead of a palette.
+                                         * @enum {boolean}
+                                         */
+                                        anyColor: true;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: {
+                                        /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                        cmyk: [
+                                            number,
+                                            number,
+                                            number,
+                                            number
+                                        ];
+                                    } | {
+                                        /** @description A spot (named) ink colour with the CMYK that prints in its place. */
+                                        spot: {
+                                            /** @description The CMYK that prints and separates in place of the spot ink; it is what reaches the plate. */
+                                            fallback: {
+                                                /** @description A CMYK colour: cyan, magenta, yellow and black in that order, each a percentage of ink from 0 to 100, e.g. [0, 100, 100, 0] for a red. */
+                                                cmyk: [
+                                                    number,
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                            /** @description The spot colour's name as the print shop knows it, e.g. a Pantone name. */
+                                            name: string;
+                                            /** @description How a screen paints the spot, as an RGB colour. Never what prints. */
+                                            preview?: {
+                                                /** @description An RGB colour: red, green and blue in that order, each on the 0 to 255 scale, e.g. [255, 0, 0] for red. */
+                                                rgb: [
+                                                    number,
+                                                    number,
+                                                    number
+                                                ];
+                                            };
+                                        };
+                                    } | {
+                                        /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                        ink: string;
+                                    } | {
+                                        /** @description An older spelling of an ink reference; send `{ ink }`. */
+                                        spot: {
+                                            /** @description One of the tenant's inks, by its id, as the ink library lists it. */
+                                            ink: string;
+                                        };
+                                    } | {
+                                        /** @description The linked entry's id within that palette, `pe_…`, as get_palette returns it. The colour follows the entry. */
+                                        entry: string;
+                                        /** @description The linked palette's id, `pal_…`, as list_palettes returns it. */
+                                        palette: string;
+                                    };
+                                };
+                                /** @description How far right the shadow falls, as a fraction of the drawn text size, -1 to 1; negative is left. */
+                                shadowOffsetXEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description How far down the shadow falls, as a fraction of the drawn text size, -1 to 1; negative is up. */
+                                shadowOffsetYEm?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most value a customer may choose. */
+                                        max?: number;
+                                        /** @description The least value a customer may choose. */
+                                        min?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description The step between the values a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /** @description The attribute's value, as the template stores it. */
+                                    value: number;
+                                };
+                                /** @description How the letters are cased when drawn: asTyped, upper, lower or title (each word's first letter a capital). The text itself is kept as typed. Absent is asTyped. */
+                                textCase?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /**
+                                     * @description The attribute's value, as the template stores it.
+                                     * @enum {string}
+                                     */
+                                    value: "asTyped" | "upper" | "lower" | "title";
+                                };
+                                /** @description Vertical alignment in the text box; absent is middle. */
+                                valign?: {
+                                    /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
+                                    constraints?: {
+                                        /** @description The most characters a customer may type. */
+                                        maxLength?: number;
+                                        /** @description The most lines a customer's text may take. */
+                                        maxLines?: number;
+                                        /** @description The values a customer may choose from, when the attribute is editable: font families, picture asset ids, shape ids (`shp_…`) or fits. Absent, any value the attribute takes. */
+                                        oneOf?: string[];
+                                        /** @description Whether a customer must change the template's default (a placeholder name or photo) before a design is accepted. Only on an offered text's content, image's picture, or shape's outline or fill. */
+                                        requireChange?: boolean;
+                                        /** @description Whether a customer must write something, as an image's required asks for a picture. */
+                                        required?: boolean;
+                                    };
+                                    /** @description A hint shown to the customer under the attribute's field. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. A layer is customer-editable when any of its attributes is. */
+                                    editable: boolean;
+                                    /** @description The author's word for the field (`name`, `photo`), unique within the template. A customer's value for a keyed field follows them to any template with a field of the same key. */
+                                    fieldKey?: string;
+                                    /** @description What a customer reads the attribute as, when editable. */
+                                    label?: string;
+                                    /**
+                                     * @description The attribute's value, as the template stores it.
+                                     * @enum {string}
+                                     */
+                                    value: "top" | "middle" | "bottom";
+                                };
+                            };
+                            /** @description What the text layer does when its text does not fit its box. Every size here is a fraction of the plate. */
+                            textBox: {
+                                /**
+                                 * @description true breaks a word wider than the box across lines rather than refusing it.
+                                 * @enum {boolean}
+                                 */
+                                breakWords?: true;
+                                /**
+                                 * @description adapt keeps the font size and grows the box, then shrinks the text, as far as the limits below allow.
+                                 * @enum {string}
+                                 */
+                                mode: "adapt";
+                                /**
+                                 * @description Which way the box grows first. Absent is widerFirst.
+                                 * @enum {string}
+                                 */
+                                order?: "widerFirst" | "tallerFirst";
+                                /** @description The smallest font size the text may shrink to, as a fraction of the plate's height. Absent, it does not shrink. */
+                                shrinkTo?: number;
+                                /** @description How tall the box may grow, as a fraction of the plate's height, at most 1. Absent, it does not grow taller. */
+                                tallerTo?: number;
+                                /**
+                                 * @description What happens to text that still does not fit: clamp cuts it at the box, reject refuses the text.
+                                 * @enum {string}
+                                 */
+                                then: "clamp" | "reject";
+                                /** @description How wide the box may grow, as a fraction of the plate's width, at most 1. Absent, it does not widen. */
+                                widenTo?: number;
+                            } | {
+                                /**
+                                 * @description true breaks a word wider than the box across lines rather than refusing it.
+                                 * @enum {boolean}
+                                 */
+                                breakWords?: true;
+                                /** @description The largest font size, as a fraction of the plate's height; null is no limit, as large as one line of the box. */
+                                max: number | null;
+                                /** @description The smallest font size, as a fraction of the plate's height. */
+                                min: number;
+                                /**
+                                 * @description fill sizes the text to fill the box, between min and max.
+                                 * @enum {string}
+                                 */
+                                mode: "fill";
+                                /**
+                                 * @description What happens to text that still does not fit: clamp cuts it at the box, reject refuses the text.
+                                 * @enum {string}
+                                 */
+                                then: "clamp" | "reject";
+                            };
+                            /** @description A curve the text runs along, as one line: absent is straight lines. The text box still fits it along the curve's length: it shrinks, then is cut or refused, never widening or growing taller. */
+                            textPath?: {
+                                /** @description Where the text's run is centred, in degrees clockwise from 12 o'clock: 0 is the top, 90 the right, 180 the bottom. */
+                                centerDeg: number;
+                                /**
+                                 * @description Which side of the curve the letters stand on: outside reads clockwise round it (the top of a badge); inside hangs inside it and runs the other way, so text at the bottom reads left to right.
+                                 * @enum {string}
+                                 */
+                                side: "outside" | "inside";
+                                /** @description How much of the oval the arc covers, in degrees, above 0 and at most 360: 360 is a whole circle. */
+                                sweepDeg: number;
+                                /**
+                                 * @description Along the oval inside the layer's box, a circle when the box is square: the box is the radius.
+                                 * @enum {string}
+                                 */
+                                type: "arc";
+                            } | {
+                                /** @description Where the text's run is centred, in degrees clockwise from 12 o'clock: 0 is the top, 90 the right, 180 the bottom. */
+                                centerDeg: number;
+                                shape: {
+                                    /** @description SVG path data in fractions of its box, (0,0) its top-left and (1,1) its bottom-right: `M 0 0 L 1 0 L 1 1 L 0 1 Z` is the whole box. No arcs. */
+                                    dFrac: string;
+                                    /**
+                                     * @description Inline path geometry.
+                                     * @enum {string}
+                                     */
+                                    type: "path";
+                                } | {
+                                    /** @description The shape's id, `shp_…`, as list_shapes returns it. */
+                                    shapeId: string;
+                                    /**
+                                     * @description One of the tenant's shapes, by id.
+                                     * @enum {string}
+                                     */
+                                    type: "shape";
+                                };
+                                /**
+                                 * @description Which side of the curve the letters stand on: outside reads clockwise round it (the top of a badge); inside hangs inside it and runs the other way, so text at the bottom reads left to right.
+                                 * @enum {string}
+                                 */
+                                side: "outside" | "inside";
+                                /**
+                                 * @description Once round a shape's outline, stretched to the layer's box: a closed outline's run is centred where a ray from the box's centre at centerDeg crosses it; an open one runs from its first point.
+                                 * @enum {string}
+                                 */
+                                type: "outline";
+                            };
+                            /** @description The layer's rotation, scale and flip, and which of them, and its position, a customer may change. */
+                            transform: {
+                                /** @description Whether a customer may flip the layer. */
+                                flip?: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                };
+                                /** @description Whether, and within what, a customer may resize the layer. */
+                                resize?: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable?: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description The most height, in millimetres. */
+                                    maxHMm?: number;
+                                    /** @description The most width, in millimetres. */
+                                    maxWMm?: number;
+                                    /** @description The least height, in millimetres. */
+                                    minHMm?: number;
+                                    /** @description The least width, in millimetres. */
+                                    minWMm?: number;
+                                };
+                                /** @description Whether, and how far, a customer may rotate the layer. */
+                                rotate: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description The most rotation, in degrees. */
+                                    max?: number;
+                                    /** @description The least rotation, in degrees. */
+                                    min?: number;
+                                    /** @description The angle rotation snaps to, in degrees, e.g. 15. */
+                                    snapDeg?: number;
+                                };
+                                /** @description Whether, and how far, a customer may scale the layer. */
+                                scale: {
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description The most scale; 1 is as authored. */
+                                    max?: number;
+                                    /** @description The least scale; 1 is as authored. */
+                                    min?: number;
+                                    /** @description The step between the scales a customer may choose. */
+                                    step?: number;
+                                };
+                                /** @description Whether, and within what, a customer may move the layer. */
+                                translate: {
+                                    /**
+                                     * @description Where a customer's move must keep the layer: inside the safe area (the default), the print box, or anywhere.
+                                     * @enum {string}
+                                     */
+                                    bounds?: "safeArea" | "printBox" | "none";
+                                    /** @description A hint shown to the customer under the control. */
+                                    description?: string;
+                                    /** @description Whether a customer may change it. */
+                                    editable: boolean;
+                                    /** @description What a customer reads the control as. */
+                                    label?: string;
+                                    /** @description What a move snaps to: centre, thirds, safeEdges, layers. */
+                                    snapTo?: ("centre" | "thirds" | "safeEdges" | "layers")[];
+                                };
+                                /** @description The layer's rotation, scale and flip. */
+                                value: {
+                                    /** @description Whether the layer is mirrored left to right, about its centre and before its rotation. */
+                                    flipX?: boolean;
+                                    /** @description Whether the layer is mirrored top to bottom, about its centre and before its rotation. */
+                                    flipY?: boolean;
+                                    /** @description Rotation about the layer's anchor, in degrees, clockwise. */
+                                    rotationDeg: number;
+                                    /** @description Scale of the layer; 1 is as authored. */
+                                    scale: number;
+                                };
+                            };
+                            /** @enum {string} */
+                            type: "text";
+                            /**
+                             * @description true lays spot varnish exactly where the layer is, on a machine that varnishes; it still prints in colour.
+                             * @enum {boolean}
+                             */
+                            varnish?: true;
+                            /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                            wFrac: number;
+                        };
+                    };
+                    /** @description Each picture's shape, its width over its height, 0.2 to 5: 0.7071067811865476 (an A4 sheet upright) is a child's drawing, 1 a square. */
+                    cellRatio: number;
+                    /** @description The gap between two pictures, on both axes, as a share of the layer's width, 0 to 0.25; 0.02 is usual. Never between the pictures and the layer's edge. */
+                    gutter: number;
+                    /** @description The most pictures a customer may bring, 1 to 60. */
+                    max: number;
+                };
                 /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
                 hFrac: number;
                 /** @description The layer's id: what anchorTo, groups and a customer's values name it by. Never changes. */
@@ -38054,6 +40491,16 @@ export interface operations {
                                     };
                                     default?: unknown;
                                     description?: string;
+                                    grid?: {
+                                        caption?: {
+                                            constraints: {
+                                                [key: string]: unknown;
+                                            };
+                                            default?: unknown;
+                                            label: string;
+                                        };
+                                        max: number;
+                                    };
                                     label: string;
                                     labelIsDefault?: boolean;
                                     layerId: string;
@@ -39545,6 +41992,16 @@ export interface operations {
                                     };
                                     default?: unknown;
                                     description?: string;
+                                    grid?: {
+                                        caption?: {
+                                            constraints: {
+                                                [key: string]: unknown;
+                                            };
+                                            default?: unknown;
+                                            label: string;
+                                        };
+                                        max: number;
+                                    };
                                     label: string;
                                     labelIsDefault?: boolean;
                                     layerId: string;
@@ -60042,6 +62499,16 @@ export interface operations {
                                     };
                                     default?: unknown;
                                     description?: string;
+                                    grid?: {
+                                        caption?: {
+                                            constraints: {
+                                                [key: string]: unknown;
+                                            };
+                                            default?: unknown;
+                                            label: string;
+                                        };
+                                        max: number;
+                                    };
                                     label: string;
                                     labelIsDefault?: boolean;
                                     layerId: string;
