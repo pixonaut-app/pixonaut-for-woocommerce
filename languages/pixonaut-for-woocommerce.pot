@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Pixonaut for WooCommerce 1.42.4\n"
+"Project-Id-Version: Pixonaut for WooCommerce 1.42.11\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T00:28:35+00:00\n"
+"POT-Creation-Date: 2026-11-29T17:30:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pixonaut-for-woocommerce\n"
@@ -4809,6 +4809,32 @@ msgstr ""
 
 #: src/Catalogue/SplitCardImageCopies.php:302
 msgid "The card's image could not be copied from its URL."
+msgstr ""
+
+#: src/Catalogue/TermPictures.php:85
+msgid "The picture the product form shows this value with: `{ src }`, a public address the store keeps a copy of; `{}` takes it off."
+msgstr ""
+
+#: src/Catalogue/TermPictures.php:174
+msgid "Adding a picture to the media library is not allowed for this member."
+msgstr ""
+
+#: src/Catalogue/TermPictures.php:251
+msgid "Give the picture's public address as pixonaut_picture.src, or {} to take it off."
+msgstr ""
+
+#: src/Catalogue/TermPictures.php:319
+msgid "The picture could not be downloaded."
+msgstr ""
+
+#. translators: %s: the largest picture the store downloads, e.g. "10 MB".
+#: src/Catalogue/TermPictures.php:324
+#, php-format
+msgid "The picture is larger than %s."
+msgstr ""
+
+#: src/Catalogue/TermPictures.php:329
+msgid "The address does not answer with a picture."
 msgstr ""
 
 #: src/Catalogue/VariationCombinations.php:84
