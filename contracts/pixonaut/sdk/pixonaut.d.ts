@@ -553,6 +553,27 @@ export declare class DesignerProduct {
      *  what failed, the photos not placed, and the fewest pages that would
      *  hold them too (`setPageCount()`, then `fillPages()` with them again). */
     fillPages(files: readonly File[], options?: FillPagesOptions): Promise<PagesFilled>;
+    /** The pictures of the picture grid on `layerId`, in print order: each
+     *  one's asset id once uploaded, its caption, and whether it is still
+     *  uploading. A `TypeError` for a layer holding no grid. */
+    getGridCells(layerId: string): GridCell[];
+    /** Add `files` to the picture grid on `layerId`, each a picture at once
+     *  after the others, up to the grid's most; the grid re-flows as they
+     *  come. They upload a few at a time, each landing where its picture
+     *  has moved since; `approve()` and `commit()` wait for them all.
+     *  Answers the files placed, those that failed, and those past the most,
+     *  which were not added. A `TypeError` for a layer holding no grid. */
+    addGridPictures(layerId: string, files: readonly File[], options?: {
+        progress?(done: number, of: number): void;
+    }): Promise<GridPicturesAdded>;
+    /** Move picture `from` of the grid on `layerId` to place `to`, both from
+     *  0; the pictures between move up or down one. */
+    moveGridCell(layerId: string, from: number, to: number): void;
+    /** Remove picture `n` of the grid on `layerId`, from 0; the later ones
+     *  move up one and the grid re-flows. */
+    removeGridCell(layerId: string, n: number): void;
+    /** Caption picture `n` of the grid on `layerId`, from 0, with `text`. */
+    setGridCaption(layerId: string, n: number, text: string): void;
     /** Choose the repeat's layout (`null`: not repeated, where the shopper
      *  may turn it off), size or arrangement; `on("repeat")` reports it. A
      *  `TypeError` with none offered and for a choice outside the offer. */
@@ -871,12 +892,27 @@ declare interface FormField<C = Record<string, unknown>> {
      *  offers (see `offeredWeightConstraints`). */
     constraints: C;
     default: unknown;
+    /** On a picture grid's picture field (context/picture-grid.md): the most
+     *  pictures it takes, and, when it has captions, each caption's field:
+     *  its label, what it offers and its default words. Absent on any other
+     *  field. Its values are the grid's cells', never the layer's own. */
+    grid?: FormFieldGrid;
     /** The fit the customer must have chosen for this field to apply — a
      *  crop's `cover`, a tile size's `tile` — on a site whose fit the customer
      *  chooses (#805). A form shows the field only while the site's fit is
      *  that one. Absent where the fit is the author's alone, so the field
      *  always applies. */
     requiresFit?: PictureFitValue;
+}
+
+/** A picture grid's field, beside its pictures' own offer. */
+declare interface FormFieldGrid {
+    max: number;
+    caption?: {
+        label: string;
+        constraints: Record<string, unknown>;
+        default: unknown;
+    };
 }
 
 declare type FormFieldType = (typeof FORM_FIELD_TYPES)[number];
@@ -1148,6 +1184,47 @@ export declare interface FormStepPosition {
 declare interface FormStepTransform {
     layerId: string;
     transform: Record<string, unknown>;
+}
+
+/** One cell as the shopper sees it: its picture's asset id once uploaded,
+ *  its caption, and whether its picture is still on its way. */
+export declare interface GridCell {
+    picture?: string;
+    caption?: string;
+    uploading: boolean;
+}
+
+/** The grid words `SdkMessages` carries. */
+declare interface GridMessages {
+    /** How many pictures it holds, of the most. */
+    "grid.count": string;
+    /** Under an empty grid. */
+    "grid.empty": string;
+    "grid.add": string;
+    "grid.uploading": string;
+    /** A full grid, under its button. */
+    "grid.full": string;
+    /** More pictures picked than fit, and uploads that failed. */
+    "grid.left": string;
+    "grid.failed": string;
+    /** Each row's controls, by the picture's place. */
+    "grid.picture": string;
+    "grid.caption": string;
+    "grid.caption-for": string;
+    "grid.up": string;
+    "grid.down": string;
+    "grid.remove": string;
+}
+
+/** What adding pictures came to: the files placed, those whose upload
+ *  failed, and those past the grid's most, which were not added. */
+export declare interface GridPicturesAdded {
+    placed: string[];
+    failed: {
+        fileName: string;
+        error: unknown;
+    }[];
+    left: File[];
 }
 
 /** A group of layers forming one customer-facing form step. */
@@ -3257,7 +3334,7 @@ declare type ScreenProfile = {
     tables: ProfileTables;
 };
 
-export declare interface SdkMessages extends OptionMessages, ViewMessages, PixelMessages, AddedLayerMessages, DeletedLayerMessages, PageMessages {
+export declare interface SdkMessages extends OptionMessages, ViewMessages, PixelMessages, AddedLayerMessages, DeletedLayerMessages, PageMessages, GridMessages {
     /** An integrator's word for ONE offered shape on this embed — a die or a
      *  shape layer's outline (ADR 187); the family keeps its `die` name so
      *  existing keys still apply — keyed by its shape id, as
