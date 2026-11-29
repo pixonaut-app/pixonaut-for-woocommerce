@@ -8732,6 +8732,16 @@ export interface components {
                                 /** @description The attribute's value, as the template stores it. */
                                 value: string;
                             };
+                            /** @description What the fit places in the box: picture (the whole picture, transparent parts and all) or visible (the box its visible pixels take up, with a small margin round it), so a drawing whose paper is removed, or a cut-out, fills the box by the drawing rather than by the sheet round it. The author's: it is never offered. Works with contain, cover without a crop, and fill, which the customer may not change; refused with a tile. Absent is picture. */
+                            fitTo?: {
+                                /**
+                                 * @description Always false: the author sets it, a customer may not.
+                                 * @enum {boolean}
+                                 */
+                                editable: false;
+                                /** @description The attribute's value, as the template stores it. */
+                                value: string;
+                            };
                             /** @description The colour of the image's outline, whichever width draws it: absent is black under outlineWidthShortSide, and white, a sticker's edge, under outlineWidthShare. */
                             outlineColor?: {
                                 /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -14412,6 +14422,16 @@ export interface components {
                         /** @description The attribute's value, as the template stores it. */
                         value: string;
                     };
+                    /** @description What the fit places in the box: picture (the whole picture, transparent parts and all) or visible (the box its visible pixels take up, with a small margin round it), so a drawing whose paper is removed, or a cut-out, fills the box by the drawing rather than by the sheet round it. The author's: it is never offered. Works with contain, cover without a crop, and fill, which the customer may not change; refused with a tile. Absent is picture. */
+                    fitTo?: {
+                        /**
+                         * @description Always false: the author sets it, a customer may not.
+                         * @enum {boolean}
+                         */
+                        editable: false;
+                        /** @description The attribute's value, as the template stores it. */
+                        value: string;
+                    };
                     /** @description The colour of the image's outline, whichever width draws it: absent is black under outlineWidthShortSide, and white, a sticker's edge, under outlineWidthShare. */
                     outlineColor?: {
                         /** @description What a customer may choose, when editable. Absent, the attribute's own range. */
@@ -17208,6 +17228,19 @@ export interface components {
                                  * @enum {string}
                                  */
                                 value: "contain" | "cover" | "fill" | "tile";
+                            };
+                            /** @description What the fit places in the box: picture (the whole picture, transparent parts and all) or visible (the box its visible pixels take up, with a small margin round it), so a drawing whose paper is removed, or a cut-out, fills the box by the drawing rather than by the sheet round it. The author's: it is never offered. Works with contain, cover without a crop, and fill, which the customer may not change; refused with a tile. Absent is picture. */
+                            fitTo?: {
+                                /**
+                                 * @description Always false: the author sets it, a customer may not.
+                                 * @enum {boolean}
+                                 */
+                                editable: false;
+                                /**
+                                 * @description The attribute's value, as the template stores it.
+                                 * @enum {string}
+                                 */
+                                value: "picture" | "visible";
                             };
                             /** @description The colour of the image's outline, whichever width draws it: absent is black under outlineWidthShortSide, and white, a sticker's edge, under outlineWidthShare. */
                             outlineColor?: {
@@ -23340,6 +23373,19 @@ export interface components {
                          * @enum {string}
                          */
                         value: "contain" | "cover" | "fill" | "tile";
+                    };
+                    /** @description What the fit places in the box: picture (the whole picture, transparent parts and all) or visible (the box its visible pixels take up, with a small margin round it), so a drawing whose paper is removed, or a cut-out, fills the box by the drawing rather than by the sheet round it. The author's: it is never offered. Works with contain, cover without a crop, and fill, which the customer may not change; refused with a tile. Absent is picture. */
+                    fitTo?: {
+                        /**
+                         * @description Always false: the author sets it, a customer may not.
+                         * @enum {boolean}
+                         */
+                        editable: false;
+                        /**
+                         * @description The attribute's value, as the template stores it.
+                         * @enum {string}
+                         */
+                        value: "picture" | "visible";
                     };
                     /** @description The colour of the image's outline, whichever width draws it: absent is black under outlineWidthShortSide, and white, a sticker's edge, under outlineWidthShare. */
                     outlineColor?: {
