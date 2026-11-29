@@ -450,6 +450,10 @@ export const REACH = {
 		'src/Connection/PrintFileForm.php',
 		'src/Webhooks/Endpoint.php',
 	],
+	'default-variation-size.spec.ts': [
+		'assets/src/storefront/variant.ts',
+		'assets/src/storefront/designer.ts',
+	],
 	'delivery-time.spec.ts': [
 		'src/Storefront/DeliveryTime.php',
 		'src/Storefront/DeliveryRows.php',
