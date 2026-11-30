@@ -93,6 +93,7 @@ export const NO_SPEC = [
 	'src/Api/RateLimitBudget.php',
 	'src/Api/SdkLogger.php',
 	'src/Api/StoredRequest.php',
+	'src/Api/UnexpectedAnswerLog.php',
 	'src/Api/WcLogger.php',
 	'src/Api/WpHttpTransport.php',
 	'src/Connection/Cipher.php',
