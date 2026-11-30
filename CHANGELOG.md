@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.46.2](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.1...v1.46.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **api:** log Cloudflare's Ray ID and headers with an unexpected answer ([#505](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/505)) ([7c5cb95](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/7c5cb95bef2c32fdac440c2406d43272606c1fcd))
+
 ## [1.46.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.0...v1.46.1) (2026-11-30)
 
 
