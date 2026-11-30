@@ -184,12 +184,13 @@ kept as it came, and logged under WooCommerce > Status > Logs, source
 
 A failed answer that is not one of Pixonaut's errors, such as Cloudflare's
 520 page, becomes `unexpected_response`, and the SDK keeps only the first
-500 bytes of its body. `Api\UnexpectedAnswerLog` logs each such answer, each
-retry included, in the same log: the method and path (no query), the status,
+500 bytes of its body. `Api\UnexpectedAnswerLog` logs each such answer, a redirect
+included, in the same log: the method and path (no query), the status,
 how long it took (for `Pixonaut::all()`, the whole batch), Cloudflare's Ray ID
 from the `cf-ray` header and from the body, and the `server`,
-`cf-cache-status`, `content-type` and `X-Request-Id` headers. No other
-header, no query and no body is logged. Give the Ray ID to Pixonaut's support
+`cf-cache-status`, `content-type` and `X-Request-Id` headers, each only
+when its value has that header's usual shape (`[not logged]` otherwise). No
+other header, no query and no body is logged. Give the Ray ID to Pixonaut's support
 to find the request on their side.
 
 `422 idempotency_key_reused` and `422 invalid_idempotency_key` throw

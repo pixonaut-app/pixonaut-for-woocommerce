@@ -19,6 +19,7 @@ use Pixonaut\WooCommerce\Vendor\Nyholm\Psr7\Response;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Psr\Http\Message\RequestInterface;
 use Pixonaut\WooCommerce\Vendor\Psr\Http\Message\ResponseInterface;
+use Pixonaut\WooCommerce\Vendor\Psr\Http\Message\StreamInterface;
 
 final class UnexpectedAnswerLogTest extends TestCase {
 
@@ -40,9 +41,9 @@ final class UnexpectedAnswerLogTest extends TestCase {
 	private const TOOK_MS = 1250;
 
 	/**
-	 * More 520s than the SDK sends attempts, so every attempt gets one.
+	 * The SDK sends a request once; the caller sends it again.
 	 */
-	private const SCRIPTED_520S = 10;
+	private const SENDS = 2;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -192,38 +193,113 @@ final class UnexpectedAnswerLogTest extends TestCase {
 		$this->assertSame( self::TOOK_MS, $logger->entries[0]['context']['duration_ms'] );
 	}
 
-	public function test_the_sdk_retries_a_520_as_before_and_each_attempt_is_logged_with_its_ray_id(): void {
+	public function test_each_send_of_a_520_through_the_sdk_fails_as_before_and_logs_its_ray_id(): void {
 		$http   = new ScriptedClient();
 		$logger = new RecordingLogger();
-		for ( $attempt = 0; $attempt < self::SCRIPTED_520S; ++$attempt ) {
+		$sdk    = $http->pixonaut( logger: $logger )->sdk();
+		$call   = $sdk->prepare(
+			'templates.mockup.get',
+			array( 'id' => 'tee@1' ),
+			array(
+				'blankId'     => 'b1',
+				'placementId' => 'front',
+				'viewId'      => 'v1',
+			)
+		);
+
+		for ( $send = 0; $send < self::SENDS; ++$send ) {
 			$http->off_spec( self::cloudflare_520() );
-		}
-		$http->respond( new Response( 200, array( 'content-type' => 'image/png' ), "\x89PNG\r\n\x1a\n" ) );
-		$sdk = $http->pixonaut( logger: $logger )->sdk();
-
-		try {
-			$sdk->send(
-				$sdk->prepare(
-					'templates.mockup.get',
-					array( 'id' => 'tee@1' ),
-					array(
-						'blankId'     => 'b1',
-						'placementId' => 'front',
-						'viewId'      => 'v1',
-						'size'        => 600,
-					)
-				)
-			);
-		} catch ( ApiException $error ) {
-			$this->assertSame( ApiException::UNEXPECTED_RESPONSE, $error->errorCode );
+			try {
+				$sdk->send( $call );
+				$this->fail( 'A 520 should fail.' );
+			} catch ( ApiException $error ) {
+				$this->assertSame( 520, $error->status );
+				$this->assertSame( ApiException::UNEXPECTED_RESPONSE, $error->errorCode );
+				$this->assertTrue( $error->retryable );
+			}
 		}
 
+		$this->assertCount( self::SENDS, $http->sent );
 		$logged = array_values( array_filter( $logger->entries, static fn ( array $entry ): bool => isset( $entry['context']['body_ray_id'] ) ) );
-		$this->assertNotSame( array(), $logged );
-		$this->assertCount( min( count( $http->sent ), self::SCRIPTED_520S ), $logged );
+		$this->assertCount( self::SENDS, $logged );
 		foreach ( $logged as $entry ) {
 			$this->assertSame( self::RAY_ID, $entry['context']['body_ray_id'] );
 			$this->assertSame( 'GET', $entry['context']['method'] );
 		}
+	}
+
+	public function test_a_header_of_another_shape_is_not_logged(): void {
+		$logger = new RecordingLogger();
+		$answer = new Response(
+			502,
+			array(
+				'server'       => 'proxy for jane@example.com',
+				'x-request-id' => 'Bearer sk_live_abc',
+				'cf-ray'       => 'not-a-ray',
+				'content-type' => 'text/html; name=jane@example.com',
+			),
+			'Bad gateway'
+		);
+		$log    = new UnexpectedAnswerLog( self::answering( array( $answer ) ), $logger, self::clock() );
+
+		$log->sendRequest( new Request( 'GET', 'https://api.pixonaut.test/v1/t/tee%401/preview.png' ) );
+
+		$context = $logger->entries[0]['context'];
+		foreach ( array( 'server', 'request_id', 'cf_ray', 'content_type' ) as $key ) {
+			$this->assertSame( UnexpectedAnswerLog::NOT_LOGGED, $context[ $key ], $key );
+		}
+		$logged = (string) json_encode( $logger->entries[0] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- no WordPress in the unit suite.
+		$this->assertStringNotContainsString( 'jane@example.com', $logged );
+		$this->assertStringNotContainsString( 'sk_live', $logged );
+	}
+
+	public function test_a_redirect_is_logged_as_the_sdk_fails_it_too(): void {
+		$logger = new RecordingLogger();
+		$log    = new UnexpectedAnswerLog( self::answering( array( new Response( 302, array( 'location' => 'https://elsewhere.test/' ), '' ) ) ), $logger, self::clock() );
+
+		$log->sendRequest( new Request( 'GET', 'https://api.pixonaut.test/v1/t/tee%401/preview.png' ) );
+
+		$this->assertSame( 302, $logger->entries[0]['context']['status'] );
+	}
+
+	public function test_the_body_is_left_where_it_was(): void {
+		$logger   = new RecordingLogger();
+		$log      = new UnexpectedAnswerLog( self::answering( array( self::cloudflare_520() ) ), $logger, self::clock() );
+		$response = $log->sendRequest( new Request( 'GET', 'https://api.pixonaut.test/v1/t/tee%401/mockup.png' ) );
+
+		$this->assertSame( 0, $response->getBody()->tell() );
+		$this->assertStringContainsString( self::RAY_ID, (string) $response->getBody() );
+	}
+
+	public function test_a_body_that_cannot_be_read_again_is_not_read_and_passes_on(): void {
+		$stream = $this->createMock( StreamInterface::class );
+		$stream->method( 'isSeekable' )->willReturn( false );
+		$stream->method( 'isReadable' )->willReturn( true );
+		$stream->expects( $this->never() )->method( 'read' );
+		$stream->expects( $this->never() )->method( 'rewind' );
+		$stream->expects( $this->never() )->method( '__toString' );
+		$answer = ( new Response( 520, array( 'cf-ray' => self::CF_RAY ) ) )->withBody( $stream );
+		$logger = new RecordingLogger();
+		$log    = new UnexpectedAnswerLog( self::answering( array( $answer ) ), $logger, self::clock() );
+
+		$this->assertSame( $answer, $log->sendRequest( new Request( 'GET', 'https://api.pixonaut.test/v1/t/tee%401/mockup.png' ) ) );
+		$this->assertSame( self::CF_RAY, $logger->entries[0]['context']['cf_ray'] );
+		$this->assertSame( '', $logger->entries[0]['context']['body_ray_id'] );
+	}
+
+	public function test_a_body_that_fails_to_read_passes_on_to_the_sdk(): void {
+		$stream = $this->createMock( StreamInterface::class );
+		$stream->method( 'isSeekable' )->willReturn( true );
+		$stream->method( 'isReadable' )->willReturn( true );
+		$stream->method( 'read' )->willThrowException( new \RuntimeException( 'Connection reset' ) );
+		$answer = ( new Response( 520 ) )->withBody( $stream );
+		$logger = new RecordingLogger();
+		$log    = new UnexpectedAnswerLog( self::answering( array( new Response( 200 ), $answer ) ), $logger, self::clock() );
+		$batch  = array( new Request( 'GET', 'https://api.pixonaut.test/a' ), new Request( 'GET', 'https://api.pixonaut.test/b' ) );
+
+		$answers = $log->send_all( $batch );
+
+		$this->assertSame( $answer, $answers[1] );
+		$this->assertSame( '', $logger->entries[0]['context']['body_ray_id'] );
 	}
 }

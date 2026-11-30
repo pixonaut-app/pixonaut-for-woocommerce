@@ -12,7 +12,9 @@ namespace Pixonaut\WooCommerce\Api;
 use Closure;
 use Pixonaut\WooCommerce\Vendor\Psr\Http\Message\RequestInterface;
 use Pixonaut\WooCommerce\Vendor\Psr\Http\Message\ResponseInterface;
+use Pixonaut\WooCommerce\Vendor\Psr\Http\Message\StreamInterface;
 use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Wraps the SDK's client. A failed answer that is not one of Pixonaut's own
@@ -20,16 +22,29 @@ use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
  * `unexpected_response`, and the SDK keeps only the start of its body. So
  * this logs what lets the failure be found on the far side: Cloudflare's Ray
  * ID from the `cf-ray` header and from the body, the request's method and
- * path, how long it took, and the `server`, `cf-cache-status` and
- * `content-type` headers. It logs no query, no body and no other header, so
- * neither a key nor customer data. Every answer passes on unchanged.
+ * path, how long it took, and the `server`, `cf-cache-status`, `content-type`
+ * and `X-Request-Id` headers.
+ *
+ * It logs no query, no body and no other header, and a logged header only
+ * when its value has the shape that header has, so neither a key nor
+ * customer data a proxy echoes. Every answer passes on as it came, its body
+ * where it was: one that cannot be read again is not read.
  */
 final class UnexpectedAnswerLog implements BatchClient {
 
 	/**
-	 * Lowest status of an answer that is not a success.
+	 * The statuses the SDK takes as a success; it maps every other one to an error.
 	 */
-	private const FAILURE_STATUS_MIN = 400;
+	private const SUCCESS_MIN = 200;
+
+	private const SUCCESS_MAX = 299;
+
+	/**
+	 * How much of a body is read for its Ray ID and whether it is a Pixonaut
+	 * error. Cloudflare's error pages are under 10 KB, Pixonaut's errors far
+	 * smaller.
+	 */
+	private const BODY_READ_BYTES = 65536;
 
 	/**
 	 * Cloudflare's error pages end with "Cloudflare Ray ID: <strong>…</strong>";
@@ -38,9 +53,26 @@ final class UnexpectedAnswerLog implements BatchClient {
 	private const BODY_RAY_ID = '/Ray ID:?\s*(?:<[^>]*>\s*)*([0-9a-f]{16})\b/i';
 
 	/**
-	 * Longest header value kept; the ones logged are short.
+	 * Each header logged, under its context key, with the shape its value
+	 * must have to be logged.
 	 */
-	private const HEADER_MAX_CHARS = 200;
+	private const HEADERS = array(
+		// The Ray ID and the data centre's airport code, e.g. `8e9f0a1b2c3d4e5f-ARN`.
+		'cf_ray'          => array( 'cf-ray', '/^[0-9a-f]{16}(?:-[A-Z]{3})?$/Di' ),
+		// A product name and version, e.g. `cloudflare` or `nginx/1.27.0`.
+		'server'          => array( 'server', '/^[A-Za-z][A-Za-z0-9._\/-]{0,63}$/D' ),
+		// One word, e.g. `DYNAMIC`.
+		'cf_cache_status' => array( 'cf-cache-status', '/^[A-Za-z_-]{1,32}$/D' ),
+		// A media type with an optional charset, e.g. `text/html; charset=UTF-8`.
+		'content_type'    => array( 'content-type', '/^[a-z0-9.+-]{1,32}\/[a-z0-9.+-]{1,64}(?:;\s*charset=[A-Za-z0-9_-]{1,32})?$/Di' ),
+		// Pixonaut's request id: letters, digits, `_` and `-`.
+		'request_id'      => array( RequestLog::REQUEST_ID_HEADER, '/^[A-Za-z0-9_-]{1,128}$/D' ),
+	);
+
+	/**
+	 * Logged in place of a header value of another shape than expected.
+	 */
+	public const NOT_LOGGED = '[not logged]';
 
 	private const MILLISECONDS_PER_SECOND = 1000;
 
@@ -93,12 +125,11 @@ final class UnexpectedAnswerLog implements BatchClient {
 	 */
 	private function check( RequestInterface $request, ResponseInterface $response, float $started, ?float $ended = null ): void {
 		$status = $response->getStatusCode();
-		if ( $status < self::FAILURE_STATUS_MIN ) {
+		if ( $status >= self::SUCCESS_MIN && $status <= self::SUCCESS_MAX ) {
 			return;
 		}
-		$body = (string) $response->getBody();
-		$response->getBody()->rewind();
-		if ( self::is_pixonaut_error( $body ) ) {
+		$body = self::peek( $response->getBody() );
+		if ( null !== $body && self::is_pixonaut_error( $body ) ) {
 			return;
 		}
 		$ended ??= ( $this->clock )();
@@ -107,13 +138,16 @@ final class UnexpectedAnswerLog implements BatchClient {
 			'path'            => RequestLog::redact( $request->getUri()->getPath() ),
 			'status'          => $status,
 			'duration_ms'     => (int) round( ( $ended - $started ) * self::MILLISECONDS_PER_SECOND ),
-			'cf_ray'          => self::header( $response, 'cf-ray' ),
-			'body_ray_id'     => 1 === preg_match( self::BODY_RAY_ID, $body, $match ) ? strtolower( $match[1] ) : '',
-			'server'          => self::header( $response, 'server' ),
-			'cf_cache_status' => self::header( $response, 'cf-cache-status' ),
-			'content_type'    => self::header( $response, 'content-type' ),
-			'request_id'      => self::header( $response, RequestLog::REQUEST_ID_HEADER ),
+			'cf_ray'          => '',
+			'body_ray_id'     => null !== $body && 1 === preg_match( self::BODY_RAY_ID, $body, $match ) ? strtolower( $match[1] ) : '',
+			'server'          => '',
+			'cf_cache_status' => '',
+			'content_type'    => '',
+			'request_id'      => '',
 		);
+		foreach ( self::HEADERS as $key => [ $name, $shape ] ) {
+			$context[ $key ] = self::header( $response, $name, $shape );
+		}
 
 		$ray = '' !== $context['body_ray_id'] ? $context['body_ray_id'] : $context['cf_ray'];
 		$this->logger->error(
@@ -132,6 +166,30 @@ final class UnexpectedAnswerLog implements BatchClient {
 	}
 
 	/**
+	 * The start of a body, read without moving it: null when it cannot be
+	 * put back where it was, or fails to read, which the SDK then meets as
+	 * it would have.
+	 *
+	 * @param StreamInterface $stream The body.
+	 */
+	private static function peek( StreamInterface $stream ): ?string {
+		if ( ! $stream->isSeekable() || ! $stream->isReadable() ) {
+			return null;
+		}
+		try {
+			$position = $stream->tell();
+			$stream->rewind();
+			try {
+				return $stream->read( self::BODY_READ_BYTES );
+			} finally {
+				$stream->seek( $position );
+			}
+		} catch ( RuntimeException $failure ) {
+			return null;
+		}
+	}
+
+	/**
 	 * Whether a body is one of Pixonaut's errors: a JSON object with an `error`
 	 * string, which the SDK maps and logs itself.
 	 *
@@ -143,13 +201,18 @@ final class UnexpectedAnswerLog implements BatchClient {
 	}
 
 	/**
-	 * A response header's value, fit for one log line; empty when absent.
+	 * A response header's value when it has the expected shape; empty when
+	 * absent, `NOT_LOGGED` otherwise.
 	 *
 	 * @param ResponseInterface $response The answer.
 	 * @param string            $name     Header name.
+	 * @param string            $shape    Pattern its value must match.
 	 */
-	private static function header( ResponseInterface $response, string $name ): string {
-		$value = (string) preg_replace( '/[[:cntrl:]]+/', ' ', $response->getHeaderLine( $name ) );
-		return RequestLog::redact( mb_substr( $value, 0, self::HEADER_MAX_CHARS ) );
+	private static function header( ResponseInterface $response, string $name, string $shape ): string {
+		$value = $response->getHeaderLine( $name );
+		if ( '' === $value ) {
+			return '';
+		}
+		return 1 === preg_match( $shape, $value ) ? $value : self::NOT_LOGGED;
 	}
 }
