@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.46.3](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.2...v1.46.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **contracts:** pin Pixonaut SDK 0.62.1 ([#507](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/507)) ([4c38d9a](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/4c38d9afed9e47e51c58683bd6b21b7d345c9d3d))
+
 ## [1.46.2](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.1...v1.46.2) (2026-11-30)
 
 
