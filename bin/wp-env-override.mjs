@@ -3,20 +3,20 @@
 // WooCommerce release to install in place of the latest. WP_ENV_WOOCOMMERCE
 // takes a wp-env source, as wp-env's own WP_ENV_CORE does for WordPress; the
 // nightly workflow sets both (bin/nightly-versions.mjs). WP_ENV_COMPAT installs
-// the compatibility tests' themes and page builders too, and raises the
-// memory limit they need.
+// the compatibility tests' themes and page builders too.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { builderSources, themeSources } from './compat-sources.mjs';
 import { root } from './env.mjs';
 
 /**
- * PHP's memory limit with the page builders installed. WooCommerce, Elementor
- * and Beaver Builder together need about 170 MB in a WP-CLI request, over the
- * containers' 128M; WordPress raises PHP's limit to `WP_MEMORY_LIMIT` before
- * it loads plugins. 256M is what WooCommerce recommends to stores.
+ * PHP's memory limit on every site; WordPress raises PHP's to `WP_MEMORY_LIMIT`
+ * before it loads plugins. The containers' 128M is too little for WP-CLI 3,
+ * which itself asks for at least 512M: Plugin Check on the checkout needs
+ * more than 256M, and with WooCommerce, the MCP adapter and the page builders
+ * loaded even a plain command reaches 128M.
  */
-export const COMPAT_MEMORY_LIMIT = '256M';
+export const MEMORY_LIMIT = '512M';
 
 /** WooCommerce's entry in .wp-env.json's `plugins`, at any version. */
 const WOOCOMMERCE_PLUGIN = /\/woocommerce(\.[^/]*)?\.zip$/;
@@ -32,7 +32,9 @@ export function overrideConfig(
 	woocommerce = process.env.WP_ENV_WOOCOMMERCE,
 	compat = process.env.WP_ENV_COMPAT,
 ) {
-	const override = { config };
+	const override = {
+		config: { ...config, WP_MEMORY_LIMIT: MEMORY_LIMIT },
+	};
 	if (!woocommerce && !compat) {
 		return override;
 	}
@@ -55,7 +57,7 @@ export function overrideConfig(
 		: plugins;
 	return compat
 		? {
-				config: { ...config, WP_MEMORY_LIMIT: COMPAT_MEMORY_LIMIT },
+				...override,
 				plugins: [...pinned, ...builderSources()],
 				themes: [...new Set([...themes, ...themeSources()])],
 			}

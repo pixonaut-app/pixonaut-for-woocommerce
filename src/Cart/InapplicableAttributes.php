@@ -32,6 +32,12 @@ final class InapplicableAttributes {
 	private const FIELD_PREFIX = 'attribute_';
 
 	/**
+	 * The first WooCommerce, its pre-releases included, whose cart id sorts
+	 * the chosen attributes by name, so their order does not change it.
+	 */
+	private const SORTED_ATTRIBUTES_SINCE = '11.4.0-dev';
+
+	/**
 	 * The arguments `woocommerce_cart_id` passes.
 	 */
 	private const CART_ID_ARGS = 5;
@@ -85,6 +91,9 @@ final class InapplicableAttributes {
 		$parts = array( $product_id );
 		if ( $variation_id ) {
 			$parts[] = $variation_id;
+		}
+		if ( version_compare( (string) WC()->version, self::SORTED_ATTRIBUTES_SINCE, '>=' ) ) {
+			ksort( $variation );
 		}
 		foreach ( array( $variation, is_array( $cart_item_data ) ? $cart_item_data : array() ) as $data ) {
 			if ( array() === $data ) {

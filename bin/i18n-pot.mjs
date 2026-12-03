@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Writes languages/pixonaut-for-woocommerce.pot with `wp i18n make-pot` in
 // wp-env. The container cannot write to the mounted checkout, so the file is
-// made inside it and streamed back.
+// made inside it and streamed back. It runs the WP-CLI of the checkout's
+// Composer dev install, not the image's: WP-CLI 3 orders the headers and
+// places the translators' comments differently (it drops those before a
+// ternary's branch), so the image's latest would make another file.
 //
 // `--check` writes nothing and exits 1 when the committed file is stale.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -37,7 +40,11 @@ const VOLATILE_HEADER_LINES =
 	/^"(POT-Creation-Date|Project-Id-Version): .*\n/gm;
 
 const makePot = [
-	'wp i18n make-pot .',
+	// Deprecation notices from WP-CLI's dependencies on the image's newer PHP are silenced.
+	"php -d 'error_reporting=E_ALL & ~E_DEPRECATED'",
+	// WP-CLI's PHP entry point; `vendor/bin/wp` is a shell script.
+	'vendor/wp-cli/wp-cli/php/boot-fs.php',
+	'i18n make-pot .',
 	CONTAINER_POT,
 	`--slug=${SLUG}`,
 	`--exclude=${EXCLUDE}`,
