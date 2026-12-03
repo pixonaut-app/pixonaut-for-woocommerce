@@ -33,6 +33,11 @@ final class SplitCardShowcaseOrderTest extends WP_UnitTestCase {
 
 	private const SIZE = 'Storlek';
 
+	/**
+	 * The showcase set the poster's pictures are drawn with.
+	 */
+	private const SET = 'anna';
+
 	public function set_up(): void {
 		parent::set_up();
 		$this->set_up_posters();
@@ -56,6 +61,33 @@ final class SplitCardShowcaseOrderTest extends WP_UnitTestCase {
 
 		$this->assertSame( array( $with['studio'], $without['studio'] ), array_column( $cards, 'image' ), 'each card\'s variation on its photo' );
 		$this->assertSame( array( array( $with['flat'] ), array( $without['flat'] ) ), array_column( $cards, 'gallery' ), 'each card\'s variation flat, while hovered' );
+	}
+
+	public function test_a_card_hovers_its_variations_picture_of_its_products_second_set(): void {
+		$poster = $this->poster();
+		ShowcaseImages::save(
+			$poster,
+			array(
+				array(
+					'id'   => self::SET,
+					'name' => self::SET,
+					'kind' => ShowcaseImages::MOCKUP,
+				),
+				array(
+					'id'   => 'ben',
+					'name' => 'ben',
+					'kind' => ShowcaseImages::MOCKUP,
+				),
+			)
+		);
+		$poster->save();
+		$with    = $this->drawn( $poster, 'med-bild', true );
+		$without = $this->drawn( $poster, 'utan-bild', true );
+
+		$cards = $this->shop();
+
+		$this->assertSame( array( $with['studio'], $without['studio'] ), array_column( $cards, 'image' ) );
+		$this->assertSame( array( array( $with['hover'] ), array( $without['hover'] ) ), array_column( $cards, 'gallery' ) );
 	}
 
 	public function test_a_product_shown_first_flat_keeps_showing_the_flat_design(): void {
@@ -114,17 +146,18 @@ final class SplitCardShowcaseOrderTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Chooses the product's showcase sets, each drawn as given.
+	 * Chooses one showcase set for the product's pictures, drawn each way
+	 * given, as a variation draws it beside its image.
 	 *
 	 * @param WC_Product $poster The poster.
-	 * @param string     ...$kinds How each set is drawn, the first its image.
+	 * @param string     ...$kinds How each picture is drawn, the first its image.
 	 */
 	private function showcase( WC_Product $poster, string ...$kinds ): void {
 		$images = array();
-		foreach ( $kinds as $index => $kind ) {
+		foreach ( $kinds as $kind ) {
 			$images[] = array(
-				'id'   => 'set-' . $index,
-				'name' => 'Set ' . $index,
+				'id'   => self::SET,
+				'name' => self::SET,
 				'kind' => $kind,
 			);
 		}
@@ -138,17 +171,32 @@ final class SplitCardShowcaseOrderTest extends WP_UnitTestCase {
 	 *
 	 * @param WC_Product $poster  The poster.
 	 * @param string     $picture The picture's slug.
-	 * @return array{studio: int, flat: int} The first variation's pictures.
+	 * @param bool       $hover   Whether each is drawn with another set too, for a card while hovered.
+	 * @return array{studio: int, flat: int, hover: int} The first variation's pictures; `hover` 0 without one.
 	 */
-	private function drawn( WC_Product $poster, string $picture ): array {
+	private function drawn( WC_Product $poster, string $picture, bool $hover = false ): array {
 		$first = null;
 		foreach ( $poster->get_children() as $id ) {
 			$variation = wc_get_product( $id );
 			if ( ! $variation instanceof WC_Product || $picture !== $variation->get_attributes()['pa_bild'] ) {
 				continue;
 			}
-			$studio = $this->image();
-			$flat   = $this->image();
+			$studio  = $this->image();
+			$flat    = $this->image();
+			$other   = $hover ? $this->image() : 0;
+			$gallery = array(
+				array(
+					'source'     => 'flat',
+					'attachment' => $flat,
+				),
+			);
+			if ( $hover ) {
+				$gallery[] = array(
+					'source'     => 'hover',
+					'attachment' => $other,
+					'hover'      => true,
+				);
+			}
 			$variation->set_image_id( $studio );
 			$variation->update_meta_data(
 				ProductPictures::META_KEY,
@@ -157,12 +205,7 @@ final class SplitCardShowcaseOrderTest extends WP_UnitTestCase {
 						'basis'      => 'drawn',
 						'source'     => 'studio',
 						'attachment' => $studio,
-						'gallery'    => array(
-							array(
-								'source'     => 'flat',
-								'attachment' => $flat,
-							),
-						),
+						'gallery'    => $gallery,
 					)
 				)
 			);
@@ -170,6 +213,7 @@ final class SplitCardShowcaseOrderTest extends WP_UnitTestCase {
 			$first ??= array(
 				'studio' => $studio,
 				'flat'   => $flat,
+				'hover'  => $other,
 			);
 		}
 		$this->assertNotNull( $first, "No variation {$picture}" );

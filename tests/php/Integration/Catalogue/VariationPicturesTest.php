@@ -43,6 +43,12 @@ final class VariationPicturesTest extends WP_UnitTestCase {
 		'kind' => ShowcaseImages::MOCKUP,
 	);
 
+	private const BEN = array(
+		'id'   => 'showcase-ben',
+		'name' => 'Ben, class of 2027',
+		'kind' => ShowcaseImages::MOCKUP,
+	);
+
 	/**
 	 * The template a variation is set up on instead of its product's.
 	 */
@@ -263,6 +269,53 @@ final class VariationPicturesTest extends WP_UnitTestCase {
 		$this->assertSame( $flat, ProductPictures::flat( $this->reload( $red ) ) );
 		$this->assertSame( 0, ProductPictures::on_photo( $this->reload( $blue ) ), 'only the colour a card wants' );
 		$this->assertFalse( $this->plugin->picture_queue()->is_due( $this->reload( $red ) ), 'kept' );
+	}
+
+	public function test_a_variation_of_a_product_listed_as_cards_is_drawn_with_its_products_second_set_for_a_card_while_hovered(): void {
+		$product = $this->tee();
+		ShowcaseImages::save( $product, array( self::ANNA, array( 'kind' => ShowcaseImages::PREVIEW ) + self::BEN ) );
+		$red = $this->variation( $product, 'Red', 'v_red' );
+		add_post_meta( $product->get_id(), SplitCards::META, SplitCards::NO_VALUE );
+		$this->answer_pictures( 3 );
+		ActionSchedulerRunner::run_pending( ProductPictures::ACTION );
+
+		$urls = array_column( $this->recorder->requests, 'url' );
+		$this->assertCount( 1, array_filter( $urls, static fn ( string $url ): bool => str_contains( $url, '/preview.png?' ) && str_ends_with( $url, '&showcase=' . self::BEN['id'] ) ), 'the second set drawn flat, as it is chosen' );
+		$hover = ProductPictures::hover( $this->reload( $red ) );
+		$this->assertGreaterThan( 0, $hover );
+		$this->assertNotContains( $hover, array( (int) $this->reload( $red )->get_image_id(), ProductPictures::flat( $this->reload( $red ) ) ), 'apart from its first set\'s pictures' );
+		$this->assertSame( (int) $this->reload( $red )->get_image_id(), ProductPictures::on_photo( $this->reload( $red ) ), 'its picture on the photo stays its image' );
+	}
+
+	public function test_a_second_set_the_variation_draws_already_is_not_drawn_again(): void {
+		$product = $this->tee();
+		ShowcaseImages::save( $product, array( self::ANNA, array( 'kind' => ShowcaseImages::PREVIEW ) + self::ANNA ) );
+		$red = $this->variation( $product, 'Red', 'v_red' );
+		add_post_meta( $product->get_id(), SplitCards::META, SplitCards::NO_VALUE );
+		$this->answer_pictures( 2 );
+		ActionSchedulerRunner::run_pending( ProductPictures::ACTION );
+
+		$this->assertCount( 2, $this->recorder->requests, 'its picture on the photo and flat, the second set\'s' );
+		$this->assertSame( 0, ProductPictures::hover( $this->reload( $red ) ) );
+		$this->assertNotSame( 0, ProductPictures::flat( $this->reload( $red ) ) );
+	}
+
+	public function test_a_flat_variation_whose_products_second_set_is_on_the_photo_is_drawn_there_for_a_card_while_hovered(): void {
+		$product = $this->tee();
+		ShowcaseImages::save( $product, array( array( 'kind' => ShowcaseImages::PREVIEW ) + self::ANNA, self::ANNA ) );
+		$red = $this->variation( $product, 'Red', 'v_red' );
+		add_post_meta( $product->get_id(), SplitCards::META, SplitCards::NO_VALUE );
+		$this->answer_pictures( 2 );
+		ActionSchedulerRunner::run_pending( ProductPictures::ACTION );
+
+		$photos = array_values( array_filter( array_column( $this->recorder->requests, 'url' ), static fn ( string $url ): bool => str_contains( $url, '/mockup.png?' ) ) );
+		$this->assertCount( 1, $photos );
+		$this->assertStringContainsString( '&variant=v_red', $photos[0] );
+		$flat = (int) $this->reload( $red )->get_image_id();
+		$this->assertGreaterThan( 0, ProductPictures::hover( $this->reload( $red ) ) );
+		$this->assertNotSame( $flat, ProductPictures::hover( $this->reload( $red ) ) );
+		$this->assertSame( $flat, ProductPictures::flat( $this->reload( $red ) ), 'its image stays the flat picture' );
+		$this->assertSame( 0, ProductPictures::on_photo( $this->reload( $red ) ), 'no filtered card wants it on its photo' );
 	}
 
 	public function test_a_variation_drawn_on_its_photo_is_its_own_picture_on_the_photo(): void {

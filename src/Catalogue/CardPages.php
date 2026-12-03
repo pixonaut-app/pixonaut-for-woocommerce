@@ -202,14 +202,15 @@ final class CardPages {
 	 * showcase order (`ShowcaseImages`): its first set's as the card's
 	 * picture, its second's as the picture shown while the card is hovered,
 	 * each drawn for the first of the card's variations that has a picture.
-	 * A variation is drawn with the first set alone, but holds its design
-	 * both flat and on its blank's photo while it is listed as cards
-	 * (`ProductPictures::flat()`, `ProductPictures::on_photo()`), so each
-	 * set's picture is the variation's one drawn the way that set is: flat
-	 * for a set drawn flat, else on the photo, and flat while it has none
-	 * there. A product without sets shows the flat picture of its design,
-	 * the template alone. The hover picture is 0 when the product has no
-	 * second set, or the variation no other picture drawn the second's way.
+	 * A variation listed as cards holds its first set's design both flat
+	 * and on its blank's photo (`ProductPictures::flat()`,
+	 * `ProductPictures::on_photo()`): the card's picture is the one drawn
+	 * the way the first set is, flat while it has none on the photo. The
+	 * second set's is drawn apart (`ProductPictures::hover()`) unless it is
+	 * one of those two, the one drawn the way the second set is. A product
+	 * without sets shows the flat picture of its design, the template
+	 * alone. The hover picture is 0 when the product has no second set, or
+	 * while the variation's picture of it is not drawn.
 	 *
 	 * @param WC_Product $product    A split product.
 	 * @param iterable   $variations The card's variations, in the product's order of variations.
@@ -225,11 +226,15 @@ final class CardPages {
 			if ( $picture <= 0 ) {
 				continue;
 			}
-			$hover = match ( $kinds[1] ?? null ) {
-				ShowcaseImages::PREVIEW => $flat,
-				null                    => 0,
-				default                 => $photo,
-			};
+			$hover = ProductPictures::hover( $variation );
+			if ( 0 === $hover ) {
+				// Its second set is drawn as one of its other pictures.
+				$hover = match ( $kinds[1] ?? null ) {
+					ShowcaseImages::PREVIEW => $flat,
+					null                    => 0,
+					default                 => $photo,
+				};
+			}
 			return array(
 				'picture' => $picture,
 				'hover'   => $hover === $picture ? 0 : $hover,
