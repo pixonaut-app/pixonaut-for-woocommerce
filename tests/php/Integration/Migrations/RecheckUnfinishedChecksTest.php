@@ -15,22 +15,30 @@ use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Catalogue\Side;
 use Pixonaut\WooCommerce\Catalogue\VariationSize;
 use Pixonaut\WooCommerce\Migrations\RecheckUnfinishedChecks;
+use Pixonaut\WooCommerce\Plugin;
+use Pixonaut\WooCommerce\Schema;
 use WC_Product_Simple;
 use WP_UnitTestCase;
 
 /**
  * Upgrading queues a re-check of every product or variation stored with a
- * check Pixonaut did not finish, and of no other.
+ * check Pixonaut did not finish, and of no other, a page at a time once
+ * Action Scheduler runs.
  */
 final class RecheckUnfinishedChecksTest extends WP_UnitTestCase {
 
+	private ProductRecheck $recheck;
+
 	public function set_up(): void {
 		parent::set_up();
-		as_unschedule_all_actions( ProductRecheck::ACTION );
+		$this->recheck = Plugin::boot( dirname( __DIR__, 4 ) . '/pixonaut-for-woocommerce.php' )->product_recheck();
+		delete_option( Schema::VARIANTS_BACKFILL_OPTION );
+		self::unschedule();
 	}
 
 	public function tear_down(): void {
-		as_unschedule_all_actions( ProductRecheck::ACTION );
+		delete_option( Schema::VARIANTS_BACKFILL_OPTION );
+		self::unschedule();
 		parent::tear_down();
 	}
 
@@ -42,9 +50,9 @@ final class RecheckUnfinishedChecksTest extends WP_UnitTestCase {
 		$size    = $this->product( self::config(), true, InvalidReason::CHECK_FAILED );
 		$waiting = $this->product( self::config(), true, InvalidReason::CHECK_PENDING );
 		$judged  = $this->product( self::config(), true );
-		as_unschedule_all_actions( ProductRecheck::ACTION );
+		self::unschedule();
 
-		( new RecheckUnfinishedChecks() )->up();
+		$this->upgrade();
 
 		$this->assertSame( array( $failed, $pending, $size, $waiting ), self::queued() );
 		$this->assertNotContains( $sold, self::queued() );
@@ -54,11 +62,43 @@ final class RecheckUnfinishedChecksTest extends WP_UnitTestCase {
 
 	public function test_with_none_waiting_nothing_is_queued(): void {
 		$this->product( self::config() );
-		as_unschedule_all_actions( ProductRecheck::ACTION );
+		self::unschedule();
+
+		$this->upgrade();
+
+		$this->assertSame( array(), self::queued() );
+	}
+
+	public function test_a_re_check_of_every_product_already_asked_for_is_kept(): void {
+		update_option( Schema::VARIANTS_BACKFILL_OPTION, ProductRecheck::BACKFILL_REPLACING, false );
 
 		( new RecheckUnfinishedChecks() )->up();
 
-		$this->assertSame( array(), self::queued() );
+		$this->assertSame( ProductRecheck::BACKFILL_REPLACING, get_option( Schema::VARIANTS_BACKFILL_OPTION ) );
+	}
+
+	/**
+	 * Runs the migration, then what Action Scheduler runs after it: the
+	 * backfill's ask, and the queueing jobs it queues.
+	 */
+	private function upgrade(): void {
+		( new RecheckUnfinishedChecks() )->up();
+		$this->recheck->queue_backfill();
+		$this->assertFalse( get_option( Schema::VARIANTS_BACKFILL_OPTION ), 'the ask is forgotten once queued' );
+		$pages = as_get_scheduled_actions(
+			array(
+				'hook'   => ProductRecheck::QUEUE_ACTION,
+				'status' => ActionScheduler_Store::STATUS_PENDING,
+			)
+		);
+		foreach ( $pages as $page ) {
+			$this->recheck->queue_page( ...array_values( $page->get_args() ) );
+		}
+	}
+
+	private static function unschedule(): void {
+		as_unschedule_all_actions( ProductRecheck::ACTION );
+		as_unschedule_all_actions( ProductRecheck::QUEUE_ACTION );
 	}
 
 	private static function config(): ProductConfig {
