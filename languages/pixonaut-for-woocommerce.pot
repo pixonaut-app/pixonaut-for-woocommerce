@@ -1956,7 +1956,7 @@ msgid "The card's values, by term id: values the product has, at most one of an 
 msgstr ""
 
 #: src/Abilities/SetProductSplitListing.php:155
-msgid "The card's own image: `id`, an image of the media library, or `src`, a public URL the store copies into it after the call has answered; null for the value's picture or the product's. A card the shop lists without a filter shows the Pixonaut picture of its design, the template alone, over its own image once that picture is drawn."
+msgid "The card's own image: `id`, an image of the media library, or `src`, a public URL the store copies into it after the call has answered; null for the value's picture or the product's. A card the shop lists without a filter shows the Pixonaut picture of its design over its own image once that picture is drawn."
 msgstr ""
 
 #: src/Abilities/SetProductSplitListing.php:248

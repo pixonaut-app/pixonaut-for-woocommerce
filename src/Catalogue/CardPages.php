@@ -131,9 +131,9 @@ final class CardPages {
 	 * hold (`$picked`), the picture of the whole combination: the variation
 	 * the card opens on on its blank's photo (`combination()`). Else, and
 	 * while that is not drawn, for a card an unfiltered listing shows, the
-	 * flat picture of its design, drawn for the first of its variations
-	 * that has one (`ProductPictures::flat()`), the template alone as the
-	 * product's other lists show it; else its own image; else, as for a
+	 * picture of its product's first showcase set, drawn for the first of
+	 * its variations that has one (`showcased()`), as the product's other
+	 * lists show it; else its own image; else, as for a
 	 * card holding a value of an attribute listed only while filtered (a
 	 * framing), the image of one of its variations, a picture of the
 	 * product in its setting: of the variation a filtered listing opens the
@@ -161,12 +161,10 @@ final class CardPages {
 		}
 		$ids = SplitCards::card_variations( $product, $key );
 		if ( SplitCards::is_unfiltered( $product, $key ) ) {
-			// The design alone, as the product shows in every other list, even over the card's own image.
-			foreach ( self::loaded( $ids ) as $variation ) {
-				$flat = ProductPictures::flat( $variation );
-				if ( $flat > 0 ) {
-					return $flat;
-				}
+			// As the product shows in every other list, even over the card's own image.
+			$shown = self::showcased( $product, self::loaded( $ids ) )['picture'];
+			if ( $shown > 0 ) {
+				return $shown;
 			}
 		}
 		$own = SplitCardLooks::of( $product->get_id(), $key )['image'];
@@ -197,6 +195,74 @@ final class CardPages {
 			}
 		}
 		return 0;
+	}
+
+	/**
+	 * The pictures a card an unfiltered listing shows, in its product's
+	 * showcase order (`ShowcaseImages`): its first set's as the card's
+	 * picture, its second's as the picture shown while the card is hovered,
+	 * each drawn for the first of the card's variations that has a picture.
+	 * A variation listed as cards holds its first set's design both flat
+	 * and on its blank's photo (`ProductPictures::flat()`,
+	 * `ProductPictures::on_photo()`): the card's picture is the one drawn
+	 * the way the first set is, flat while it has none on the photo. The
+	 * second set's is drawn apart (`ProductPictures::hover()`) unless it is
+	 * one of those two, the one drawn the way the second set is. A product
+	 * without sets shows the flat picture of its design, the template
+	 * alone. The hover picture is 0 when the product has no second set, or
+	 * while the variation's picture of it is not drawn.
+	 *
+	 * @param WC_Product $product    A split product.
+	 * @param iterable   $variations The card's variations, in the product's order of variations.
+	 * @phpstan-param iterable<WC_Product> $variations
+	 * @return array{picture: int, hover: int} Attachment ids; 0 for none.
+	 */
+	public static function showcased( WC_Product $product, iterable $variations ): array {
+		$kinds = array_column( array_slice( ShowcaseImages::on( $product ), 0, 2 ), 'kind' );
+		foreach ( $variations as $variation ) {
+			$flat    = ProductPictures::flat( $variation );
+			$photo   = array() === $kinds ? 0 : ProductPictures::on_photo( $variation );
+			$picture = ShowcaseImages::PREVIEW !== ( $kinds[0] ?? ShowcaseImages::PREVIEW ) && $photo > 0 ? $photo : $flat;
+			if ( $picture <= 0 ) {
+				continue;
+			}
+			$hover = ProductPictures::hover( $variation );
+			if ( 0 === $hover ) {
+				// Its second set is drawn as one of its other pictures.
+				$hover = match ( $kinds[1] ?? null ) {
+					ShowcaseImages::PREVIEW => $flat,
+					null                    => 0,
+					default                 => $photo,
+				};
+			}
+			return array(
+				'picture' => $picture,
+				'hover'   => $hover === $picture ? 0 : $hover,
+			);
+		}
+		return array(
+			'picture' => 0,
+			'hover'   => 0,
+		);
+	}
+
+	/**
+	 * The picture a card shows while it is hovered: its product's second
+	 * showcase set's, drawn for its variation (`showcased()`), for a card
+	 * showing its first set's picture (`image()`); 0 for one of those
+	 * without it. Null for any other card, whose hover picture is its
+	 * product's.
+	 *
+	 * @param WC_Product $product A split product.
+	 * @param string     $key     The key of one of its cards.
+	 * @param int        $shown   The picture the card shows (`image()`).
+	 */
+	public static function hover( WC_Product $product, string $key, int $shown ): ?int {
+		if ( $shown <= 0 || ! SplitCards::is_unfiltered( $product, $key ) ) {
+			return null;
+		}
+		$showcased = self::showcased( $product, self::loaded( SplitCards::card_variations( $product, $key ) ) );
+		return $showcased['picture'] === $shown ? $showcased['hover'] : null;
 	}
 
 	/**

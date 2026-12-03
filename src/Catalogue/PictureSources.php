@@ -31,13 +31,23 @@ use WC_Product;
  * flat, drawn with the same set: the picture of its design a card in the
  * shop shows (`CardPages::image()`). One drawn flat that a filtered card
  * wants on its blank's photo (`CardPhotos`) has a second picture there,
- * drawn with the same set. With a picture for every variation
+ * drawn with the same set. One listed as cards also has the picture of
+ * its product's second set, drawn as that set is chosen, which a card
+ * shows while hovered (`CardPages::showcased()`), unless it is one of
+ * those already. With a picture for every variation
  * (`VariationPictures`), a variation whose image would be drawn flat is
  * drawn on its blank's photo instead, with the same set. A product's
  * gallery then shows the other sides chosen for it (`SidePictures`), each
  * with its own template and values.
  */
 final class PictureSources {
+
+	/**
+	 * The showcase sets a variation's pictures are drawn with: its
+	 * product's first for its image, and its second for the picture a card
+	 * shows while hovered.
+	 */
+	private const VARIATION_SETS = 2;
 
 	private readonly TemplateShowcases $showcases;
 
@@ -63,7 +73,7 @@ final class PictureSources {
 	 *
 	 * @param WC_Product $product A product or variation.
 	 *
-	 * @return list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, value_set?: string}>
+	 * @return list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, hover?: true, value_set?: string}>
 	 *
 	 * @throws ApiException When the blank's views or the template's sets cannot be read.
 	 */
@@ -72,9 +82,11 @@ final class PictureSources {
 		// A variable product is drawn as one of the variations it sells.
 		$product = PicturedVariation::of( $chooser ) ?? $chooser;
 		$images  = ShowcaseImages::on( $chooser );
-		// A variation has one image, and no gallery.
-		$images  = $chooser->is_type( 'variation' ) ? array_slice( $images, 0, 1 ) : $images;
+		// A variation has one image, and no gallery; its product's second set is the picture a card shows while hovered.
+		$images  = $chooser->is_type( 'variation' ) ? array_slice( $images, 0, self::VARIATION_SETS ) : $images;
 		$images  = $this->showcases->drawn_on( $product, $images );
+		$second  = $chooser->is_type( 'variation' ) ? $images[1] ?? null : null;
+		$images  = $chooser->is_type( 'variation' ) ? array_slice( $images, 0, 1 ) : $images;
 		$own     = $chooser->is_type( 'variation' ) ? PictureView::on( $chooser ) : null;
 		$choices = array() === $images ? array( self::followed( $chooser ) ?? array( 'kind' => PictureView::MOCKUP ) ) : $images;
 		// Flat pictures alone need nothing of the blank, so its views are not read for them.
@@ -104,11 +116,58 @@ final class PictureSources {
 			// Its image is flat: the picture on its blank's photo a filtered card shows.
 			$sources[] = $photo + ( isset( $sources[0]['showcase'] ) ? array( 'showcase' => $sources[0]['showcase'] ) : array() ) + array( 'card_photo' => true );
 		}
+		if ( null !== $second && ProductPictures::draws_flat( $chooser ) ) {
+			$hover = $this->hover( $product, $second, $sources );
+			if ( null !== $hover ) {
+				$sources[] = $hover;
+			}
+		}
 		$sources = self::with_value_set( $product, $sources );
 		if ( ! $chooser->is_type( 'variation' ) ) {
 			$sources = array_merge( $sources, $this->of_sides( $product, SidePictures::on( $chooser ), ShowcaseImages::MAX_IMAGES - count( $sources ) ) );
 		}
 		return $sources;
+	}
+
+	/**
+	 * What the picture a card shows while hovered is drawn from: the
+	 * product's second showcase set, drawn as it is chosen, for the
+	 * variation. Null when the variation draws that picture already, as
+	 * its flat picture beside one on its photo, or its photo beside a flat
+	 * one, or when the product shows none.
+	 *
+	 * @param WC_Product                                                                                                                                                    $product The variation.
+	 * @param array{id: string, name: string, kind: string, view?: string, photo?: string}                                                                                  $choice  The product's second set.
+	 * @param list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true}> $drawn What the variation's other pictures are drawn from.
+	 *
+	 * @return array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase: string, hover: true}|null
+	 *
+	 * @throws ApiException When the blank's views cannot be read.
+	 */
+	private function hover( WC_Product $product, array $choice, array $drawn ): ?array {
+		$source = $this->source( $product, PictureView::MOCKUP === $choice['kind'] );
+		if ( null === $source ) {
+			return null;
+		}
+		$hover = $this->chosen( $product, $source, $choice, false ) + array( 'showcase' => $choice['id'] );
+		foreach ( $drawn as $other ) {
+			if ( self::same( array_diff_key( $other, array( 'card_photo' => true ) ), $hover ) ) {
+				return null;
+			}
+		}
+		return $hover + array( 'hover' => true );
+	}
+
+	/**
+	 * Whether two sources draw the same picture: the same parts, in any order.
+	 *
+	 * @param array<string, mixed> $one   What a picture is drawn from.
+	 * @param array<string, mixed> $other What another is drawn from.
+	 */
+	private static function same( array $one, array $other ): bool {
+		ksort( $one );
+		ksort( $other );
+		return $one === $other;
 	}
 
 	/**
@@ -161,9 +220,9 @@ final class PictureSources {
 	 *
 	 * @param WC_Product $product The product or variation drawn.
 	 * @param array      $sources What each picture is drawn from.
-	 * @phpstan-param list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true}> $sources
+	 * @phpstan-param list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, hover?: true}> $sources
 	 *
-	 * @return list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, value_set?: string}>
+	 * @return list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, hover?: true, value_set?: string}>
 	 */
 	private static function with_value_set( WC_Product $product, array $sources ): array {
 		$side = ProductConfig::config_for( $product )->sides[0] ?? null;

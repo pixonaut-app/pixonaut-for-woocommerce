@@ -187,7 +187,7 @@ final class ArchiveCards {
 	}
 
 	/**
-	 * Whether a card shows its flat or its own picture whichever variation
+	 * Whether a card shows its showcase or its own picture whichever variation
 	 * it opens on, unless the filters pick a value beyond it, as
 	 * `CardPages::image()` decides.
 	 *
@@ -198,11 +198,9 @@ final class ArchiveCards {
 	 */
 	private function fixed( WC_Product $product, string $key, int $own, array $variations ): bool {
 		if ( SplitCards::is_unfiltered( $product, $key ) ) {
-			foreach ( SplitCards::card_variations( $product, $key ) as $id ) {
-				$variation = $variations[ $id ] ?? null;
-				if ( $variation instanceof WC_Product && ProductPictures::flat( $variation ) > 0 ) {
-					return true;
-				}
+			$sold = array_filter( array_map( static fn ( int $id ): ?WC_Product => $variations[ $id ] ?? null, SplitCards::card_variations( $product, $key ) ) );
+			if ( CardPages::showcased( $product, $sold )['picture'] > 0 ) {
+				return true;
 			}
 		}
 		return $own > 0 && wp_attachment_is_image( $own );

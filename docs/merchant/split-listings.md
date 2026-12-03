@@ -165,19 +165,22 @@ browser's history, so a link copied or shared opens the same choice.
 Each card shows:
 
 - **A title**: the value's own title, or the product's.
-- **An image**: the flat picture of its design: the template alone,
-  drawn with the product's showcase set, as Pixonaut draws it for the
-  card's first variation that has one, the same picture the product shows
-  in the shop's other lists. It shows even when the value has an image of
-  its own; the value's own image shows only while no flat picture is drawn,
-  and on the cards a filter shows. A card
+- **An image**: the product's pictures in the order of its showcase sets,
+  as Pixonaut draws them for the card's first variation that has one: the
+  first set's as the card's picture, on the product's photo or flat as
+  the set is drawn, and the second set's as the picture a theme shows
+  while the card is hovered, when the variation has it. A product without
+  showcase sets shows the flat picture of its design, the template alone.
+  The card shows these even when the value has an image of its own; the
+  value's own image shows only while no picture is drawn, and on the cards
+  a filter shows. A card
   shown while the shop is filtered by an attribute listed only while
   filtered (a framing) shows instead the picture of the variation the card
   opens, which matches every filter the customer ticked: filtered by
   **Framing: Frame** and **Frame colour: Black**, the poster in a black
   frame on a wall. When that picture is not drawn yet, it is drawn in the
   background, and the card shows the picture of the variation closest to
-  the filters until then. Without either, the product's. The flat pictures are drawn in the background once the
+  the filters until then. Without either, the product's. A variation's pictures on its photo and flat are drawn in the background once the
   product is listed as cards, while the store uses Pixonaut pictures as
   product images; until then a card shows its variation's picture.
 
