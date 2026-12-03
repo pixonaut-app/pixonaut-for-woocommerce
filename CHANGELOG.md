@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.46.5](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.4...v1.46.5) (2026-12-03)
+
+
+### Bug Fixes
+
+* **admin:** hold a passing check failure's notice until it has lasted 6 hours ([#520](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/520)) ([04e637b](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/04e637b0ad719832244f45a8d97dd4d19f880c03))
+* **catalogue:** re-check a variation whose variant pick Pixonaut could not judge ([#518](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/518)) ([5873b41](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/5873b41e223877c49b93ad441b5f2dc910b7cf52))
+* **storefront:** split listing cards show the product's pictures in its showcase order ([#519](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/519)) ([d010cab](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/d010cab434a4d8ca689b05fd3088fb5f752928dc))
+
 ## [1.46.4](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.3...v1.46.4) (2026-12-01)
 
 
