@@ -32,8 +32,10 @@ use WC_Product_Variable;
  *   (`CardPages::image()`). While that picture is not drawn yet, its
  *   drawing is queued (`CardPhotos`), at most `WANTS_PER_REQUEST` new ones
  *   a request, and the card shows what it shows otherwise meanwhile;
- * - for a card an unfiltered listing shows, the flat picture of its design,
- *   the template alone as the product's other lists show it; else its own
+ * - for a card an unfiltered listing shows, the picture of its product's
+ *   first showcase set drawn for its variation, as the product's other
+ *   lists show it, with the second's as its gallery, which a theme shows
+ *   while the card is hovered (`CardPages::showcased()`); else its own
  *   image, or, for a card a filter on a framing shows, the picture of the
  *   variation the filters open it on, else the product's. While that variation's picture is not
  *   drawn yet, its drawing is queued, and the card shows the picture of
@@ -42,7 +44,7 @@ use WC_Product_Variable;
  *   prints it when they all cost the same.
  *
  * Themes print a card's title with `get_the_title()`, its image from the
- * product's image id and its price with `get_price_html()`, classic loops
+ * product's image id, its hover picture from its gallery, and its price with `get_price_html()`, classic loops
  * and the Product Collection's blocks alike; the card's values replace
  * those. Out of a card, the product is shown as itself.
  */
@@ -102,6 +104,7 @@ final class SplitCardFaces {
 	public function register(): void {
 		add_filter( 'the_title', array( $this, 'title' ), 10, 2 );
 		add_filter( 'woocommerce_product_get_image_id', array( $this, 'image' ), 10, 2 );
+		add_filter( 'woocommerce_product_get_gallery_image_ids', array( $this, 'gallery' ), 10, 2 );
 		add_filter( 'woocommerce_get_price_html', array( $this, 'price' ), self::PRICE_PRIORITY, 2 );
 		add_action( 'wp', array( $this, 'begin' ) );
 	}
@@ -147,6 +150,28 @@ final class SplitCardFaces {
 			return $own;
 		}
 		return $image_id;
+	}
+
+	/**
+	 * A card's gallery: the picture it shows while hovered, for a card
+	 * showing its product's first showcase set's picture, none when it has
+	 * no other (`CardPages::hover()`); the product's for any other card.
+	 *
+	 * @param mixed $image_ids The product's gallery.
+	 * @param mixed $product   The product.
+	 * @return mixed
+	 */
+	public function gallery( mixed $image_ids, mixed $product ): mixed {
+		$key = $product instanceof WC_Product ? $this->card_of( $product->get_id() ) : null;
+		if ( ! $product instanceof WC_Product || null === $key ) {
+			return $image_ids;
+		}
+		$shown = CardPages::image( $product, $key, FilteredOpening::values( $product, $key ), null, self::picks_beyond( $product, $key ) );
+		$hover = CardPages::hover( $product, $key, $shown );
+		if ( null === $hover ) {
+			return $image_ids;
+		}
+		return $hover > 0 ? array( $hover ) : array();
 	}
 
 	/**
