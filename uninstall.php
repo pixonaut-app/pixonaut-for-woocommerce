@@ -46,6 +46,7 @@ if ( ! function_exists( 'pixonaut_wc_uninstall_site' ) ) {
 		delete_option( \Pixonaut\WooCommerce\Schema::PICTURE_REPORT_SENT_OPTION );
 		delete_transient( \Pixonaut\WooCommerce\Schema::PICTURE_AVERAGE_TRANSIENT );
 		delete_option( \Pixonaut\WooCommerce\Schema::NOTICES_OPTION );
+		delete_option( \Pixonaut\WooCommerce\Schema::FAILING_CHECKS_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::CONNECTION_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::CONNECTION_LOCK_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::WEBHOOK_PING_OPTION );

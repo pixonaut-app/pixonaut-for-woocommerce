@@ -16,6 +16,12 @@ product with more than one, and the print size Pixonaut refused, as in
 *Side "Back" at 300 × 400 mm: …*. It ends with what to change, in the
 product's Pixonaut tab or the variation's Pixonaut fields.
 
+When Pixonaut could not finish a check because it was busy, could not be
+reached or had a problem of its own, the product is checked again on its own,
+and usually passes within minutes. Its notice waits until the check has
+failed for 6 hours, then says for how long; the product's Pixonaut tab says
+why at once.
+
 | Reason | What to do |
 |---|---|
 | The template is paused or deleted in Pixonaut. | Make the template live again in the Pixonaut studio, or choose another template for the product. The product is checked again on its own when the template goes live. |

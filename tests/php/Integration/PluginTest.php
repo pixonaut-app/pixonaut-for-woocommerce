@@ -151,6 +151,7 @@ final class PluginTest extends WP_UnitTestCase {
 		wp_trash_post( $trashed );
 		update_option( DesignerLinkWithdrawals::WITHDRAWALS_OPTION, array( 'shl_2' ), false );
 		update_option( WorkspaceSettings::OPTION, array( 'accent' => '#1a73e8' ), false );
+		update_option( Schema::FAILING_CHECKS_OPTION, array( 1 => time() ), false );
 		$this->assertTrue( Plugin::boot( $this->plugin_file() )->designer_links()->lock( $product ) );
 		$member = self::factory()->user->create();
 		$this->assertIsInt( $member );
@@ -201,6 +202,7 @@ final class PluginTest extends WP_UnitTestCase {
 		$this->assertSame( '', get_post_meta( $product, ShowcaseImages::META_KEY, true ) );
 		$this->assertFalse( get_option( DesignerLinkWithdrawals::WITHDRAWALS_OPTION ) );
 		$this->assertFalse( get_option( WorkspaceSettings::OPTION ) );
+		$this->assertFalse( get_option( Schema::FAILING_CHECKS_OPTION ) );
 		$this->assertTrue( Plugin::boot( $this->plugin_file() )->designer_links()->lock( $product ) );
 	}
 

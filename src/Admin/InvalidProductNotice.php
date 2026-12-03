@@ -11,6 +11,7 @@ namespace Pixonaut\WooCommerce\Admin;
 
 use Pixonaut\WooCommerce\Catalogue\InvalidReason;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
+use Pixonaut\WooCommerce\Schema;
 use WC_Product;
 use WC_Product_Variation;
 
@@ -19,8 +20,24 @@ use WC_Product_Variation;
  * sold, saying why and linking to the screen it is fixed on. Raised and
  * cleared whenever the configuration is saved or checked again; never for
  * one in the trash.
+ *
+ * A check Pixonaut could not finish for a passing reason (busy,
+ * unreachable, at fault itself) is checked again by itself, and usually
+ * passes within minutes: its notice waits until the failure has lasted
+ * `SHOWN_AFTER_HOURS`, then says for how long.
  */
 final class InvalidProductNotice {
+
+	/**
+	 * How long a check may fail for a passing reason before its notice is raised.
+	 */
+	public const SHOWN_AFTER_HOURS = 6;
+
+	/**
+	 * When each product or variation first failed a check for a passing
+	 * reason, as Unix time, by id.
+	 */
+	public const FAILING_OPTION = Schema::FAILING_CHECKS_OPTION;
 
 	/**
 	 * Runs before `Notices` shows the notices, at the default priority.
@@ -67,19 +84,35 @@ final class InvalidProductNotice {
 	 * Clears each product's or variation's notice its stored configuration
 	 * no longer warrants, and says again why the rest cannot be bought: a
 	 * reason can read differently by now, such as when a check refused for
-	 * too many requests runs again.
+	 * too many requests runs again. Raises the notice of a check that has
+	 * failed for a passing reason long enough.
 	 */
 	public function reconcile(): void {
+		$held    = $this->notices->all();
+		$failing = self::failing();
+		$ids     = array_keys( $failing );
+		foreach ( array_keys( $held ) as $key ) {
+			if ( 1 === preg_match( self::KEY_PATTERN, $key, $matches ) ) {
+				$ids[] = (int) $matches[1];
+			}
+		}
 		$messages = array();
-		foreach ( array_keys( $this->notices->all() ) as $key ) {
-			if ( 1 !== preg_match( self::KEY_PATTERN, $key, $matches ) ) {
+		foreach ( array_unique( $ids ) as $id ) {
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product ) {
+				unset( $failing[ $id ] );
+				$messages[ self::key( $id ) ] = null;
 				continue;
 			}
-			$product          = wc_get_product( (int) $matches[1] );
-			$text             = $product instanceof WC_Product ? self::text( $product, ProductConfig::stored_on( $product ) ) : null;
-			$messages[ $key ] = $product instanceof WC_Product && null !== $text ? self::message( $product, $text ) : null;
+			$messages[ self::key( $id ) ] = self::wanted( $product, ProductConfig::stored_on( $product ), $failing );
 		}
+		self::keep_failing( $failing );
 		$this->notices->revise( $messages );
+		foreach ( $messages as $key => $message ) {
+			if ( null !== $message && ! isset( $held[ $key ] ) ) {
+				$this->notices->add( $key, $message, 'error', false );
+			}
+		}
 	}
 
 	/**
@@ -89,13 +122,79 @@ final class InvalidProductNotice {
 	 * @param ProductConfig $config  Its configuration as saved; a variation's applies only while it overrides.
 	 */
 	public function note( WC_Product $product, ProductConfig $config ): void {
-		$key  = self::key( $product->get_id() );
-		$text = self::text( $product, $config );
-		if ( null === $text ) {
+		$key     = self::key( $product->get_id() );
+		$failing = self::failing();
+		$message = self::wanted( $product, $config, $failing );
+		self::keep_failing( $failing );
+		if ( null === $message ) {
 			$this->notices->remove( $key );
 			return;
 		}
-		$this->notices->add( $key, self::message( $product, $text ), 'error', false );
+		$this->notices->add( $key, $message, 'error', false );
+	}
+
+	/**
+	 * The notice a product or variation warrants; null for none. Notes when
+	 * a check failing for a passing reason first failed, and forgets it
+	 * once the check fails for no such reason.
+	 *
+	 * @param WC_Product      $product The product or variation.
+	 * @param ProductConfig   $config  Its configuration as saved.
+	 * @param array<int, int> $failing When each failing check first failed, by id; updated.
+	 */
+	private static function wanted( WC_Product $product, ProductConfig $config, array &$failing ): ?string {
+		$id   = $product->get_id();
+		$text = self::text( $product, $config );
+		if ( null === $text || InvalidReason::of( $product, $config ) !== $config->invalid_reason || ! InvalidReason::passing( $config ) ) {
+			unset( $failing[ $id ] );
+			return null === $text ? null : self::message( $product, $text );
+		}
+		$since          = $failing[ $id ] ?? time();
+		$failing[ $id ] = $since;
+		if ( time() - $since < self::SHOWN_AFTER_HOURS * HOUR_IN_SECONDS ) {
+			return null;
+		}
+		return self::message(
+			$product,
+			sprintf(
+				/* translators: 1: why the check failed and what happens next, a sentence or two; 2: how long it has failed, e.g. "7 hours". */
+				__( '%1$s The check has failed for %2$s, and is tried again automatically.', 'pixonaut-for-woocommerce' ),
+				$text,
+				human_time_diff( $since )
+			)
+		);
+	}
+
+	/**
+	 * When each product or variation failing a check for a passing reason first failed.
+	 *
+	 * @return array<int, int> Unix time, by id.
+	 */
+	private static function failing(): array {
+		$stored  = get_option( self::FAILING_OPTION, array() );
+		$failing = array();
+		foreach ( is_array( $stored ) ? $stored : array() as $id => $since ) {
+			if ( is_numeric( $id ) && is_numeric( $since ) ) {
+				$failing[ (int) $id ] = (int) $since;
+			}
+		}
+		return $failing;
+	}
+
+	/**
+	 * Stores the failing checks, when they changed.
+	 *
+	 * @param array<int, int> $failing When each failing check first failed, by id.
+	 */
+	private static function keep_failing( array $failing ): void {
+		if ( self::failing() === $failing ) {
+			return;
+		}
+		if ( array() === $failing ) {
+			delete_option( self::FAILING_OPTION );
+			return;
+		}
+		update_option( self::FAILING_OPTION, $failing, false );
 	}
 
 	/**
@@ -163,5 +262,8 @@ final class InvalidProductNotice {
 	 */
 	public function forget( int $product_id ): void {
 		$this->notices->remove( self::key( $product_id ) );
+		$failing = self::failing();
+		unset( $failing[ $product_id ] );
+		self::keep_failing( $failing );
 	}
 }

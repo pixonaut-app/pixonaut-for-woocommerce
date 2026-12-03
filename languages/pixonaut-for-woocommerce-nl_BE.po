@@ -5762,14 +5762,21 @@ msgctxt "designer field of an unknown type"
 msgid "Field"
 msgstr "Veld"
 
+#. translators: 1: why the check failed and what happens next, a sentence or two; 2: how long it has failed, e.g. "7 hours".
+#: src/Admin/InvalidProductNotice.php:161
+#, php-format
+msgid "%1$s The check has failed for %2$s, and is tried again automatically."
+msgstr ""
+"%1$s De controle mislukt al %2$s en wordt automatisch opnieuw geprobeerd."
+
 #. translators: 1: product edit link, 2: why it cannot be bought.
-#: src/Admin/InvalidProductNotice.php:120
+#: src/Admin/InvalidProductNotice.php:219
 #, php-format
 msgid "Customers cannot buy %1$s: %2$s"
 msgstr "Klanten kunnen %1$s niet kopen: %2$s"
 
 #. translators: 1: the product's name, 2: the variation's attributes, e.g. "Size: M, Color: Red", or its id, e.g. "#123".
-#: src/Admin/InvalidProductNotice.php:153
+#: src/Admin/InvalidProductNotice.php:252
 #, php-format
 msgid "%1$s, variation %2$s"
 msgstr "%1$s, variatie %2$s"

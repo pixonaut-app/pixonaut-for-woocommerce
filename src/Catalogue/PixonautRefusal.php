@@ -198,4 +198,15 @@ final class PixonautRefusal {
 		}
 		return null;
 	}
+
+	/**
+	 * Whether a refusal passes by itself, with nothing for the store
+	 * manager to do while its re-checks run: Pixonaut was busy,
+	 * unreachable, or had a fault of its own.
+	 *
+	 * @param string $code An error code Pixonaut answered.
+	 */
+	public static function passes( string $code ): bool {
+		return in_array( self::group( $code ), array( self::RATE, self::UNREACHABLE, self::PIXONAUT_FAULT ), true );
+	}
 }

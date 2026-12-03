@@ -39,6 +39,13 @@ final class Schema {
 	const NOTICES_OPTION = 'pixonaut_wc_notices';
 
 	/**
+	 * Option holding, by product or variation id, when Pixonaut first
+	 * failed to check it for a passing reason, as Unix time: its notice
+	 * waits until the failure has lasted.
+	 */
+	const FAILING_CHECKS_OPTION = 'pixonaut_wc_failing_checks';
+
+	/**
 	 * Option holding the store's connection, encrypted, and whether it is paused.
 	 */
 	const CONNECTION_OPTION = 'pixonaut_wc_connection';
