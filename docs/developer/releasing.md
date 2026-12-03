@@ -66,6 +66,10 @@ them from a run given its tag, which skips release-please:
 gh workflow run Release --ref main -f tag=v1.1.0
 ```
 
+That run builds the tag's files with the build scripts (`bin/`) of the branch
+it is started on, so a fix to a script that failed the release reaches the
+release once it is merged.
+
 ## Following an SDK release
 
 A shop loads the SDK release the plugin pins, so a shop shows nothing of a new

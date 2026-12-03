@@ -57,6 +57,16 @@ const UPDATER_CODE = 'plugin_updater_detected';
 const MISSING_README_CODE = 'no_plugin_readme';
 
 /**
+ * Plugin Check runs WP-CLI in the admin context, so `admin_init` fires and
+ * the active plugin's GitHub update checker makes its first check on a fresh
+ * site. That check calls `set_time_limit( 60 )`, which then ends any check
+ * that runs past a minute from there ("Maximum execution time of 60 seconds
+ * exceeded"). The tests site has no use for update checks, so the checker's
+ * own filter turns them off for this command.
+ */
+const NO_UPDATE_CHECK = `--exec=WP_CLI::add_wp_hook( 'puc_check_now-${SLUG}', '__return_false' );`;
+
+/**
  * The tests site's plugin directory an unpacked release is copied to; the
  * working tree is mounted under the checkout's own directory name.
  */
@@ -194,6 +204,7 @@ try {
 		'run',
 		'tests-cli',
 		'wp',
+		NO_UPDATE_CHECK,
 		'plugin',
 		'check',
 		plugin,

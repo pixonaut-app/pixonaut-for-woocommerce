@@ -11,7 +11,8 @@ name: Release
 #
 # Given a tag (`gh workflow run Release --ref main -f tag=v1.1.0`), it skips
 # release-please and builds, attaches and publishes the zips of that existing
-# release again, for a release left without them.
+# release again, for a release left without them. That build runs the build
+# scripts (bin/) of the ref the run was started on, on the tag's files.
 on:
   workflow_dispatch:
     inputs:
@@ -62,6 +63,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
+      # A tag given by hand builds with the scripts of the branch the run was
+      # started on, so a release whose run failed on a build script gets its
+      # zips once the script is fixed. Only bin/ is taken: what the zip ships
+      # stays the tag's.
+      - if: inputs.tag != ''
+        name: Take bin/ from ${{ github.ref_name }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout "$GITHUB_SHA" -- bin
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
