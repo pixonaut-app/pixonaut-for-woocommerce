@@ -9,6 +9,7 @@ namespace Pixonaut\WooCommerce\Tests\Integration\Admin;
 
 use ActionScheduler_Action;
 use ActionScheduler_Store;
+use Pixonaut\WooCommerce\Admin\FailingChecks;
 use Pixonaut\WooCommerce\Admin\InvalidProductNotice;
 use Pixonaut\WooCommerce\Admin\VariantNotice;
 use Pixonaut\WooCommerce\Api\Catalogue;
@@ -51,9 +52,12 @@ final class TrashedProductsTest extends PersonalisedCartTestCase {
 			$notices->add( $key, 'Customers cannot buy it.', 'error', false );
 		}
 
+		FailingChecks::start( $variation->get_id() );
+
 		wp_trash_post( $variable->get_id() );
 
 		$this->assertSame( array( InvalidProductNotice::key( $this->product_id ) ), array_keys( $notices->all() ) );
+		$this->assertNull( FailingChecks::since( $variation->get_id() ), 'a failure after it is restored is timed from then' );
 	}
 
 	public function test_a_product_in_the_trash_raises_no_notice(): void {

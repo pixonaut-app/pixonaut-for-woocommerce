@@ -510,4 +510,19 @@ final class InvalidReason {
 			$code
 		);
 	}
+
+	/**
+	 * Whether a configuration cannot be sold only because Pixonaut could
+	 * not check it for now: busy, unreachable or at fault itself, or not
+	 * asked yet. Its re-check is queued, and passes by itself.
+	 *
+	 * @param ProductConfig $config The configuration as stored.
+	 */
+	public static function passing( ProductConfig $config ): bool {
+		if ( self::CHECK_PENDING === $config->invalid_reason ) {
+			return true;
+		}
+		$code = $config->invalid_detail?->code;
+		return self::CHECK_FAILED === $config->invalid_reason && ( null === $code || PixonautRefusal::passes( $code ) );
+	}
 }

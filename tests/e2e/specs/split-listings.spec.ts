@@ -251,7 +251,15 @@ test('a card’s page names itself in its head, a size on top of it names the ca
 		// The product's own address stays its own page.
 		await page.goto(poster.permalink);
 		expect(chosen(await canonical(page))).toEqual({});
-		await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+		// WooCommerce 11.4 and later print the product's own Open Graph tags.
+		const ogUrls = await page
+			.locator('meta[property="og:url"]')
+			.evaluateAll((tags) =>
+				tags.map((tag) => (tag as HTMLMetaElement).content),
+			);
+		for (const url of ogUrls) {
+			expect(chosen(url)).toEqual({});
+		}
 
 		// WordPress's sitemap, and the one the plugin serves for an SEO plugin's index.
 		for (const address of [CARD_SITEMAP, SERVED_CARD_SITEMAP]) {

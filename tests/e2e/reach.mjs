@@ -921,6 +921,7 @@ export const REACH = {
 		'src/Catalogue/InvalidDetail.php',
 		'src/Catalogue/PixonautRefusal.php',
 		'src/Admin/InvalidProductNotice.php',
+		'src/Admin/FailingChecks.php',
 		'src/Cart/CartCleanup.php',
 		'src/Cart/DesignBasis.php',
 		'src/Cart/CartTemplateRenames.php',

@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Tests\Integration\Admin;
 
+use Pixonaut\WooCommerce\Admin\FailingChecks;
 use Pixonaut\WooCommerce\Admin\InvalidProductNotice;
 use Pixonaut\WooCommerce\Admin\Notices;
 use Pixonaut\WooCommerce\Catalogue\InvalidDetail;
@@ -15,7 +16,9 @@ use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\Side;
 use Pixonaut\WooCommerce\Plugin;
+use Pixonaut\WooCommerce\Tests\Support\FailingCheckAge;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
+use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 use WC_Product;
 use WC_Product_Attribute;
 use WC_Product_Variable;
@@ -56,6 +59,7 @@ final class InvalidProductNoticeTest extends WP_UnitTestCase {
 		$variation = $this->variation();
 		$config    = self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: ApiException::TRANSPORT_FAILED ) );
 		$config->save_to( $variation );
+		FailingCheckAge::set( $variation->get_id(), InvalidProductNotice::SHOWN_AFTER_HOURS + 1 );
 
 		$this->notice->note( $variation, $config );
 
@@ -71,6 +75,92 @@ final class InvalidProductNoticeTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'could not be reached', InvalidReason::message( InvalidReason::CHECK_FAILED ) );
 		$this->assertStringNotContainsString( 'could not be reached', InvalidReason::message( InvalidReason::CHECK_FAILED, new InvalidDetail( code: ApiException::UNEXPECTED_RESPONSE ) ) );
 		$this->assertStringContainsString( 'could not be reached', InvalidReason::message( InvalidReason::CHECK_FAILED, new InvalidDetail( code: ApiException::TRANSPORT_FAILED ) ) );
+	}
+
+	public function test_a_check_pixonaut_was_too_busy_for_raises_no_notice_at_first(): void {
+		$variation = $this->variation();
+		$config    = self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: ErrorCode::RATE_LIMITED ) );
+		$config->save_to( $variation );
+
+		$this->notice->note( $variation, $config );
+		$this->notice->reconcile();
+
+		$this->assertFalse( $this->notices->has( InvalidProductNotice::key( $variation->get_id() ) ) );
+	}
+
+	public function test_a_passing_failure_raises_its_notice_once_it_has_lasted(): void {
+		$variation = $this->variation();
+		$config    = self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: ApiException::TRANSPORT_FAILED ) );
+		$config->save_to( $variation );
+		$this->notice->note( $variation, $config );
+		FailingCheckAge::set( $variation->get_id(), InvalidProductNotice::SHOWN_AFTER_HOURS - 1 );
+		$this->notice->reconcile();
+		$this->assertFalse( $this->notices->has( InvalidProductNotice::key( $variation->get_id() ) ), 'not before it has lasted' );
+		// A re-check failing again keeps when it first failed.
+		$this->notice->note( $variation, $config );
+		FailingCheckAge::set( $variation->get_id(), InvalidProductNotice::SHOWN_AFTER_HOURS + 1 );
+
+		$this->notice->reconcile();
+
+		$message = $this->notices->all()[ InvalidProductNotice::key( $variation->get_id() ) ]['message'] ?? '';
+		$this->assertStringContainsString( 'Customers cannot buy', $message );
+		$this->assertStringContainsString( 'failed for 7 hours', $message, 'says how long it has failed' );
+		$this->assertStringContainsString( 'tried again automatically', $message );
+	}
+
+	public function test_a_passing_failure_that_clears_clears_its_notice_and_when_it_first_failed(): void {
+		$variation = $this->variation();
+		$failed    = self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: 'db_error' ) );
+		$failed->save_to( $variation );
+		FailingCheckAge::set( $variation->get_id(), InvalidProductNotice::SHOWN_AFTER_HOURS + 1 );
+		$this->notice->note( $variation, $failed );
+		$this->assertTrue( $this->notices->has( InvalidProductNotice::key( $variation->get_id() ) ) );
+
+		// The re-check gets through.
+		$checked = self::config();
+		$checked->save_to( $this->reload( $variation->get_id() ) );
+		$this->notice->note( $variation, $checked );
+
+		$this->assertFalse( $this->notices->has( InvalidProductNotice::key( $variation->get_id() ) ) );
+		$this->assertNull( FailingChecks::since( $variation->get_id() ), 'a later failure is timed from its own start' );
+	}
+
+	public function test_a_failure_the_store_manager_must_fix_raises_its_notice_at_once(): void {
+		foreach ( array(
+			self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: 'forbidden' ) ),
+			self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: ApiException::NOT_CONNECTED ) ),
+			self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: 'not_found' ) ),
+			self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: 'constraint_violation' ) ),
+			self::config()->with_validity( false, InvalidReason::TOO_LARGE ),
+		) as $config ) {
+			$variation = $this->variation();
+			$config->save_to( $variation );
+
+			$this->notice->note( $variation, $config );
+
+			$this->assertTrue( $this->notices->has( InvalidProductNotice::key( $variation->get_id() ) ), (string) $config->invalid_detail?->code );
+			$this->assertNull( FailingChecks::since( $variation->get_id() ) );
+		}
+	}
+
+	public function test_failures_due_together_are_raised_together_and_one_not_due_waits(): void {
+		$due     = array( $this->variation(), $this->variation() );
+		$waiting = $this->variation();
+		$config  = self::config()->with_validity( false, InvalidReason::CHECK_PENDING );
+		foreach ( array( ...$due, $waiting ) as $variation ) {
+			$config->save_to( $variation );
+		}
+		foreach ( $due as $variation ) {
+			FailingCheckAge::set( $variation->get_id() );
+		}
+		FailingCheckAge::set( $waiting->get_id(), InvalidProductNotice::SHOWN_AFTER_HOURS - 1 );
+
+		$this->notice->reconcile();
+
+		foreach ( $due as $variation ) {
+			$this->assertTrue( $this->notices->has( InvalidProductNotice::key( $variation->get_id() ) ) );
+		}
+		$this->assertFalse( $this->notices->has( InvalidProductNotice::key( $waiting->get_id() ) ) );
 	}
 
 	public function test_a_notice_left_over_a_configuration_saved_since_is_cleared_before_notices_show(): void {

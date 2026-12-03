@@ -70,7 +70,8 @@ final class TrashedProducts {
 	}
 
 	/**
-	 * Drops the notices of a product, and of its variations, put in the trash.
+	 * Drops the notices of a product, and of its variations, put in the
+	 * trash, and stops timing their failing checks.
 	 *
 	 * @param int $post_id The trashed post.
 	 */
@@ -81,6 +82,8 @@ final class TrashedProducts {
 		}
 		foreach ( array( $post_id, ...self::variations( $post_id ) ) as $id ) {
 			$this->notices->remove( InvalidProductNotice::key( $id ) );
+			// A failure noted after it is restored is timed from then.
+			FailingChecks::stop( $id );
 		}
 		$this->notices->remove( VariantNotice::key( $post_id ) );
 		if ( $post->post_parent > 0 ) {

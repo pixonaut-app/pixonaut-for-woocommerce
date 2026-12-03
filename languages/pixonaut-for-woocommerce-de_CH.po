@@ -5539,7 +5539,7 @@ msgstr ""
 "Produkte zu verkaufen. <a href=\"%2$s\" target=\"_blank\" rel=\"noopener "
 "noreferrer\">So funktioniert das Verbinden</a>"
 
-#: src/Admin/ConnectNotice.php:97 src/Admin/Notices.php:163
+#: src/Admin/ConnectNotice.php:97 src/Admin/Notices.php:191
 msgid "You are not allowed to dismiss this notice."
 msgstr "Sie dürfen diesen Hinweis nicht ausblenden."
 
@@ -5777,14 +5777,22 @@ msgctxt "designer field of an unknown type"
 msgid "Field"
 msgstr "Feld"
 
+#. translators: 1: why the check failed and what happens next, a sentence or two; 2: how long it has failed, e.g. "7 hours".
+#: src/Admin/InvalidProductNotice.php:144
+#, php-format
+msgid "%1$s The check has failed for %2$s, and is tried again automatically."
+msgstr ""
+"%1$s Die Prüfung schlägt bereits %2$s lang fehl und wird automatisch "
+"wiederholt."
+
 #. translators: 1: product edit link, 2: why it cannot be bought.
-#: src/Admin/InvalidProductNotice.php:120
+#: src/Admin/InvalidProductNotice.php:177
 #, php-format
 msgid "Customers cannot buy %1$s: %2$s"
 msgstr "Kunden können %1$s nicht kaufen: %2$s"
 
 #. translators: 1: the product's name, 2: the variation's attributes, e.g. "Size: M, Color: Red", or its id, e.g. "#123".
-#: src/Admin/InvalidProductNotice.php:153
+#: src/Admin/InvalidProductNotice.php:210
 #, php-format
 msgid "%1$s, variation %2$s"
 msgstr "%1$s, Variante %2$s"

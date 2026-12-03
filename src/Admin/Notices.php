@@ -61,15 +61,43 @@ final class Notices {
 	 * @throws InvalidArgumentException When the key holds other characters.
 	 */
 	public function add( string $key, string $message, string $type = 'warning', bool $dismissible = true ): void {
+		$this->add_all( array( $key => $message ), $type, $dismissible );
+	}
+
+	/**
+	 * A notice key, once it holds only the characters allowed.
+	 *
+	 * @param string $key The key.
+	 * @throws InvalidArgumentException When the key holds other characters.
+	 */
+	private static function checked_key( string $key ): string {
 		if ( 1 !== preg_match( self::KEY_PATTERN, $key ) ) {
 			throw new InvalidArgumentException( sprintf( 'Notice key "%s" may only hold lower-case letters, digits, "_" and "-".', $key ) );
 		}
-		$notices         = $this->all();
-		$notices[ $key ] = array(
-			'message'     => $message,
-			'type'        => in_array( $type, self::TYPES, true ) ? $type : 'warning',
-			'dismissible' => $dismissible,
-		);
+		return $key;
+	}
+
+	/**
+	 * Adds several notices of one type at once, in one write, replacing
+	 * any with the same keys: for a caller raising many notices at once.
+	 *
+	 * @param array<string, string> $messages    Each notice's message, by key (see `add()`).
+	 * @param string                $type        One of TYPES; anything else is shown as a warning.
+	 * @param bool                  $dismissible Whether a store manager may dismiss them.
+	 * @throws InvalidArgumentException When a key holds other characters than `add()` allows.
+	 */
+	public function add_all( array $messages, string $type = 'warning', bool $dismissible = true ): void {
+		if ( array() === $messages ) {
+			return;
+		}
+		$notices = $this->all();
+		foreach ( $messages as $key => $message ) {
+			$notices[ self::checked_key( (string) $key ) ] = array(
+				'message'     => $message,
+				'type'        => in_array( $type, self::TYPES, true ) ? $type : 'warning',
+				'dismissible' => $dismissible,
+			);
+		}
 		update_option( self::OPTION, $notices, false );
 	}
 

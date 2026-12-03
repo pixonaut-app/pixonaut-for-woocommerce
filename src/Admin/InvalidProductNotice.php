@@ -19,8 +19,18 @@ use WC_Product_Variation;
  * sold, saying why and linking to the screen it is fixed on. Raised and
  * cleared whenever the configuration is saved or checked again; never for
  * one in the trash.
+ *
+ * A check Pixonaut could not finish for a passing reason (busy,
+ * unreachable, at fault itself) is checked again by itself, and usually
+ * passes within minutes: its notice waits until the failure has lasted
+ * `SHOWN_AFTER_HOURS`, then says for how long.
  */
 final class InvalidProductNotice {
+
+	/**
+	 * How long a check may fail for a passing reason before its notice is raised.
+	 */
+	public const SHOWN_AFTER_HOURS = 6;
 
 	/**
 	 * Runs before `Notices` shows the notices, at the default priority.
@@ -67,19 +77,29 @@ final class InvalidProductNotice {
 	 * Clears each product's or variation's notice its stored configuration
 	 * no longer warrants, and says again why the rest cannot be bought: a
 	 * reason can read differently by now, such as when a check refused for
-	 * too many requests runs again.
+	 * too many requests runs again. Raises the notice of a check that has
+	 * failed for a passing reason long enough.
 	 */
 	public function reconcile(): void {
+		$held = $this->notices->all();
+		$ids  = FailingChecks::since_before( time() - self::shown_after() );
+		foreach ( array_keys( $held ) as $key ) {
+			if ( 1 === preg_match( self::KEY_PATTERN, $key, $matches ) ) {
+				$ids[] = (int) $matches[1];
+			}
+		}
 		$messages = array();
-		foreach ( array_keys( $this->notices->all() ) as $key ) {
-			if ( 1 !== preg_match( self::KEY_PATTERN, $key, $matches ) ) {
+		foreach ( array_unique( $ids ) as $id ) {
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product ) {
+				FailingChecks::stop( $id );
+				$messages[ self::key( $id ) ] = null;
 				continue;
 			}
-			$product          = wc_get_product( (int) $matches[1] );
-			$text             = $product instanceof WC_Product ? self::text( $product, ProductConfig::stored_on( $product ) ) : null;
-			$messages[ $key ] = $product instanceof WC_Product && null !== $text ? self::message( $product, $text ) : null;
+			$messages[ self::key( $id ) ] = self::wanted( $product, ProductConfig::stored_on( $product ) );
 		}
 		$this->notices->revise( $messages );
+		$this->notices->add_all( array_filter( array_diff_key( $messages, $held ) ), 'error', false );
 	}
 
 	/**
@@ -89,13 +109,50 @@ final class InvalidProductNotice {
 	 * @param ProductConfig $config  Its configuration as saved; a variation's applies only while it overrides.
 	 */
 	public function note( WC_Product $product, ProductConfig $config ): void {
-		$key  = self::key( $product->get_id() );
-		$text = self::text( $product, $config );
-		if ( null === $text ) {
+		$key     = self::key( $product->get_id() );
+		$message = self::wanted( $product, $config );
+		if ( null === $message ) {
 			$this->notices->remove( $key );
 			return;
 		}
-		$this->notices->add( $key, self::message( $product, $text ), 'error', false );
+		$this->notices->add( $key, $message, 'error', false );
+	}
+
+	/**
+	 * The notice a product or variation warrants; null for none. Times a
+	 * check failing for a passing reason from when it first failed, and
+	 * stops timing it once the check passes or fails for another reason.
+	 *
+	 * @param WC_Product    $product The product or variation.
+	 * @param ProductConfig $config  Its configuration as saved.
+	 */
+	private static function wanted( WC_Product $product, ProductConfig $config ): ?string {
+		$id   = $product->get_id();
+		$text = self::text( $product, $config );
+		if ( null === $text || InvalidReason::of( $product, $config ) !== $config->invalid_reason || ! InvalidReason::passing( $config ) ) {
+			FailingChecks::stop( $id );
+			return null === $text ? null : self::message( $product, $text );
+		}
+		$since = FailingChecks::start( $id );
+		if ( time() - $since < self::shown_after() ) {
+			return null;
+		}
+		return self::message(
+			$product,
+			sprintf(
+				/* translators: 1: why the check failed and what happens next, a sentence or two; 2: how long it has failed, e.g. "7 hours". */
+				__( '%1$s The check has failed for %2$s, and is tried again automatically.', 'pixonaut-for-woocommerce' ),
+				$text,
+				human_time_diff( $since )
+			)
+		);
+	}
+
+	/**
+	 * How long a check may fail for a passing reason before its notice is raised, in seconds.
+	 */
+	private static function shown_after(): int {
+		return self::SHOWN_AFTER_HOURS * HOUR_IN_SECONDS;
 	}
 
 	/**
@@ -163,5 +220,6 @@ final class InvalidProductNotice {
 	 */
 	public function forget( int $product_id ): void {
 		$this->notices->remove( self::key( $product_id ) );
+		FailingChecks::stop( $product_id );
 	}
 }
