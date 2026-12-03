@@ -46,7 +46,6 @@ if ( ! function_exists( 'pixonaut_wc_uninstall_site' ) ) {
 		delete_option( \Pixonaut\WooCommerce\Schema::PICTURE_REPORT_SENT_OPTION );
 		delete_transient( \Pixonaut\WooCommerce\Schema::PICTURE_AVERAGE_TRANSIENT );
 		delete_option( \Pixonaut\WooCommerce\Schema::NOTICES_OPTION );
-		delete_option( \Pixonaut\WooCommerce\Schema::FAILING_CHECKS_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::CONNECTION_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::CONNECTION_LOCK_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::WEBHOOK_PING_OPTION );
@@ -87,6 +86,12 @@ if ( ! function_exists( 'pixonaut_wc_uninstall_site' ) ) {
 			$wpdb->prepare(
 				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
 				$wpdb->esc_like( \Pixonaut\WooCommerce\Schema::ARCHIVE_INDEX_BODY_PREFIX ) . '%'
+			)
+		);
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like( \Pixonaut\WooCommerce\Schema::FAILING_CHECK_PREFIX ) . '%'
 			)
 		);
 		foreach ( array( \Pixonaut\WooCommerce\Schema::CATALOGUE_CACHE_PREFIX, \Pixonaut\WooCommerce\Schema::PROOF_CACHE_PREFIX, \Pixonaut\WooCommerce\Schema::FILTER_INDEX_PREFIX, \Pixonaut\WooCommerce\Schema::FILTER_COUNTS_PREFIX, \Pixonaut\WooCommerce\Schema::PRODUCT_PAGE_CACHE_PREFIX ) as $pixonaut_wc_cache_prefix ) {

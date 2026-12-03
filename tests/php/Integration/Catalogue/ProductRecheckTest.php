@@ -7,11 +7,13 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Tests\Integration\Catalogue;
 
+use Pixonaut\WooCommerce\Admin\FailingChecks;
 use Pixonaut\WooCommerce\Admin\InvalidProductNotice;
 use Pixonaut\WooCommerce\Admin\LowResolutionWarnings;
 use Pixonaut\WooCommerce\Admin\VariantNotice;
 use Pixonaut\WooCommerce\Api\Catalogue;
 use Pixonaut\WooCommerce\Api\CheckSlowdown;
+use Pixonaut\WooCommerce\Catalogue\InvalidDetail;
 use Pixonaut\WooCommerce\Catalogue\InvalidReason;
 use Pixonaut\WooCommerce\Catalogue\LowResolutionSize;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
@@ -87,6 +89,8 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 	);
 
 	private const TOO_MANY_REQUESTS = 429;
+
+	private const FORBIDDEN = 403;
 
 	/**
 	 * The wait Pixonaut asks for when it refuses a request for too many.
@@ -427,6 +431,34 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 			),
 			array_values( $retries )[0]->get_args()
 		);
+	}
+
+	public function test_a_re_check_that_fails_again_for_a_passing_reason_times_the_failure_without_a_notice(): void {
+		$waiting = self::config()->with_validity( false, InvalidReason::CHECK_PENDING );
+		$waiting->save_to( $this->reload( $this->product_id ) );
+		$this->live_list( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+		$this->recorder->fail();
+
+		$this->deliver_blank_updated();
+
+		$this->assertEquals( $waiting, $this->stored( $this->product_id ) );
+		$this->assertNotNull( FailingChecks::since( $this->product_id ), 'its notice is raised once the failure has lasted' );
+		$this->assertArrayNotHasKey( InvalidProductNotice::key( $this->product_id ), $this->plugin->notices()->all() );
+	}
+
+	public function test_a_re_check_of_a_waiting_check_refused_for_a_reason_to_fix_raises_its_notice_at_once(): void {
+		self::config()->with_validity( false, InvalidReason::CHECK_FAILED, new InvalidDetail( code: 'rate_limited' ) )->save_to( $this->reload( $this->product_id ) );
+		FailingChecks::start( $this->product_id );
+		$this->live_list( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+		$this->recorder->json( self::FORBIDDEN, array( 'error' => 'forbidden' ) );
+
+		$this->deliver_blank_updated();
+
+		$stored = $this->stored( $this->product_id );
+		$this->assertSame( array( InvalidReason::CHECK_FAILED, 'forbidden' ), array( $stored->invalid_reason, $stored->invalid_detail?->code ) );
+		$this->assertEquals( self::config()->sides, $stored->sides, 'what was entered is kept' );
+		$this->assertStringContainsString( 'permissions', $this->plugin->notices()->all()[ InvalidProductNotice::key( $this->product_id ) ]['message'] ?? '' );
+		$this->assertNull( FailingChecks::since( $this->product_id ) );
 	}
 
 	public function test_a_check_refused_for_too_many_requests_is_tried_again_after_the_wait_without_spending_an_attempt(): void {

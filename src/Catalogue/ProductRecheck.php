@@ -590,6 +590,36 @@ final class ProductRecheck {
 	}
 
 	/**
+	 * Notes a re-check Pixonaut could not finish. The configuration stored
+	 * is kept, and its notice waits while the failure passes by itself;
+	 * when the one stored was waiting for a check itself and Pixonaut now
+	 * refuses it for a reason the store manager must fix, that reason is
+	 * stored instead, and its notice raised at once.
+	 *
+	 * @param WC_Product    $product  The product or variation.
+	 * @param string        $document Its configuration as stored, as JSON.
+	 * @param ProductConfig $stored   Its configuration as stored.
+	 * @param ProductConfig $checked  What the re-check found: `InvalidReason::CHECK_FAILED`.
+	 */
+	private function note_failed( WC_Product $product, string $document, ProductConfig $stored, ProductConfig $checked ): void {
+		$noted = $stored;
+		if ( ! $stored->valid && in_array( $stored->invalid_reason, InvalidReason::ASK_AGAIN, true ) && ! InvalidReason::passing( $checked ) ) {
+			$refused = $stored->with_validity( false, $checked->invalid_reason, $checked->invalid_detail );
+			try {
+				if ( ! $refused->replace_on( $product, $document ) ) {
+					// Saved meanwhile: that configuration is newer, and its save raised its notice.
+					return;
+				}
+				$noted = $refused;
+			} catch ( LogicException $e ) {
+				// A newer plugin version's configuration is not this one's to change.
+				return;
+			}
+		}
+		$this->notice->note( $product, $noted );
+	}
+
+	/**
 	 * @param int               $product_id A product or variation.
 	 * @param array<string,int> $live       The live templates' versions, by base id.
 	 * @return string CHECKED, NOT_ASKED or SLOWED_DOWN.
@@ -613,6 +643,7 @@ final class ProductRecheck {
 		$stored  = ProductConfig::from_json( $document );
 		$checked = $this->linker->recheck( $stored, $live );
 		if ( InvalidReason::CHECK_FAILED === $checked->invalid_reason ) {
+			$this->note_failed( $product, $document, $stored, $checked );
 			return ErrorCode::RATE_LIMITED === $checked->invalid_detail?->code ? self::SLOWED_DOWN : self::NOT_ASKED;
 		}
 		if ( $checked->to_array() !== $stored->to_array() ) {

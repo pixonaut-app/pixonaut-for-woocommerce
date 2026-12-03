@@ -17,7 +17,7 @@ use Pixonaut\WooCommerce\Catalogue\PostedSides;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
-use Pixonaut\WooCommerce\Tests\Support\FailingChecks;
+use Pixonaut\WooCommerce\Tests\Support\FailingCheckAge;
 use Pixonaut\WooCommerce\Tests\Support\VerdictAnswers;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 use WC_Product;
@@ -64,7 +64,7 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 		$this->script_blank( $this->blank() );
 		$this->slow_down();
 		// Its notice shows once the failure has lasted.
-		FailingChecks::since( $product->get_id() );
+		FailingCheckAge::set( $product->get_id() );
 
 		$saved_at = time();
 		$this->save( $product->get_id(), array(), $this->a4_side() );
@@ -81,7 +81,7 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 		$product = $this->linked_product();
 		$this->script_blank( $this->blank() );
 		$this->slow_down();
-		FailingChecks::since( $product->get_id() );
+		FailingCheckAge::set( $product->get_id() );
 		$this->save( $product->get_id(), array(), $this->a4_side() );
 		$key = ProductPanel::notice_key( $product->get_id() );
 

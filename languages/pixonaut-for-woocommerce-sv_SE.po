@@ -5338,7 +5338,7 @@ msgstr ""
 "href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Så fungerar "
 "anslutningen</a>"
 
-#: src/Admin/ConnectNotice.php:97 src/Admin/Notices.php:163
+#: src/Admin/ConnectNotice.php:97 src/Admin/Notices.php:191
 msgid "You are not allowed to dismiss this notice."
 msgstr "Du har inte behörighet att avfärda det här meddelandet."
 
@@ -5575,19 +5575,19 @@ msgid "Field"
 msgstr "Fält"
 
 #. translators: 1: why the check failed and what happens next, a sentence or two; 2: how long it has failed, e.g. "7 hours".
-#: src/Admin/InvalidProductNotice.php:161
+#: src/Admin/InvalidProductNotice.php:144
 #, php-format
 msgid "%1$s The check has failed for %2$s, and is tried again automatically."
 msgstr "%1$s Kontrollen har misslyckats i %2$s och görs om automatiskt."
 
 #. translators: 1: product edit link, 2: why it cannot be bought.
-#: src/Admin/InvalidProductNotice.php:219
+#: src/Admin/InvalidProductNotice.php:177
 #, php-format
 msgid "Customers cannot buy %1$s: %2$s"
 msgstr "Kunder kan inte köpa %1$s: %2$s"
 
 #. translators: 1: the product's name, 2: the variation's attributes, e.g. "Size: M, Color: Red", or its id, e.g. "#123".
-#: src/Admin/InvalidProductNotice.php:252
+#: src/Admin/InvalidProductNotice.php:210
 #, php-format
 msgid "%1$s, variation %2$s"
 msgstr "%1$s, varianten %2$s"

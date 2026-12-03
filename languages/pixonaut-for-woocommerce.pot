@@ -3084,7 +3084,7 @@ msgid "Pixonaut for WooCommerce is not connected yet. <a href=\"%1$s\">Connect y
 msgstr ""
 
 #: src/Admin/ConnectNotice.php:97
-#: src/Admin/Notices.php:163
+#: src/Admin/Notices.php:191
 msgid "You are not allowed to dismiss this notice."
 msgstr ""
 
@@ -3303,19 +3303,19 @@ msgid "Field"
 msgstr ""
 
 #. translators: 1: why the check failed and what happens next, a sentence or two; 2: how long it has failed, e.g. "7 hours".
-#: src/Admin/InvalidProductNotice.php:161
+#: src/Admin/InvalidProductNotice.php:144
 #, php-format
 msgid "%1$s The check has failed for %2$s, and is tried again automatically."
 msgstr ""
 
 #. translators: 1: product edit link, 2: why it cannot be bought.
-#: src/Admin/InvalidProductNotice.php:219
+#: src/Admin/InvalidProductNotice.php:177
 #, php-format
 msgid "Customers cannot buy %1$s: %2$s"
 msgstr ""
 
 #. translators: 1: the product's name, 2: the variation's attributes, e.g. "Size: M, Color: Red", or its id, e.g. "#123".
-#: src/Admin/InvalidProductNotice.php:252
+#: src/Admin/InvalidProductNotice.php:210
 #, php-format
 msgid "%1$s, variation %2$s"
 msgstr ""
