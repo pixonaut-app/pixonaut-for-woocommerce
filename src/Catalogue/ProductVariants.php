@@ -191,7 +191,7 @@ final class ProductVariants {
 	 *
 	 * @param WC_Product  $product A product or variation, not a variable product.
 	 * @param string|null $pick    A variant ref of its blank; null to match by options.
-	 * @throws ApiException When the blank's variants could not be read, or its own size not judged; the pick is stored all the same.
+	 * @throws ApiException When the blank's variants could not be read, or its own size not judged; the pick is stored all the same, and checked again in the background.
 	 */
 	public function pick( WC_Product $product, ?string $pick ): void {
 		$config = ProductConfig::config_for( $product );
@@ -200,8 +200,14 @@ final class ProductVariants {
 			// Kept unresolved until the variants are read, so a pick survives Pixonaut being away.
 			( new ProductVariant( $config->blank_id, $pick ) )->save_to( $product );
 		}
-		$this->resolve( $product );
-		$this->sizes->rejudge( $product );
+		try {
+			$this->resolve( $product );
+			$this->sizes->rejudge( $product );
+		} catch ( ApiException $e ) {
+			// Whoever picked is told; the re-check resolves the variant and judges the sizes once Pixonaut answers.
+			ProductRecheck::queue_soon( array( $product->get_id() ) );
+			throw $e;
+		}
 	}
 
 	/**

@@ -113,6 +113,11 @@ final class ProductRecheck {
 	public const BY_ANY = 'any';
 
 	/**
+	 * Every product or variation whose setup or print size waits for a check Pixonaut did not finish.
+	 */
+	public const BY_UNFINISHED = 'unfinished';
+
+	/**
 	 * Products one queueing job pages through.
 	 */
 	public const QUEUE_PAGE = 100;
@@ -182,6 +187,12 @@ final class ProductRecheck {
 	public const BACKFILL_REPLACING = 'replace';
 
 	/**
+	 * BACKFILL_OPTION's value while the re-check of every product or
+	 * variation waiting for an unfinished check waits to be queued.
+	 */
+	public const BACKFILL_UNFINISHED = 'unfinished';
+
+	/**
 	 * @param ProductLinker        $linker  Checks a configuration with Pixonaut.
 	 * @param Catalogue            $catalogue Reads which templates are live.
 	 * @param InvalidProductNotice $notice  Raises or clears a product's notice.
@@ -229,13 +240,14 @@ final class ProductRecheck {
 	}
 
 	/**
-	 * Queues the re-check of every product an upgrade asked for, and only
-	 * then forgets the ask: one that could not be queued is logged and
-	 * tried again on the next request.
+	 * Queues the re-check of every product an upgrade asked for, or of
+	 * those waiting for an unfinished check, and only then forgets the ask:
+	 * one that could not be queued is logged and tried again on the next
+	 * request.
 	 */
 	public function queue_backfill(): void {
 		$backfill = get_option( self::BACKFILL_OPTION );
-		if ( self::BACKFILL_PENDING !== $backfill && self::BACKFILL_REPLACING !== $backfill ) {
+		if ( ! in_array( $backfill, array( self::BACKFILL_PENDING, self::BACKFILL_REPLACING, self::BACKFILL_UNFINISHED ), true ) ) {
 			return;
 		}
 		if ( self::BACKFILL_REPLACING === $backfill ) {
@@ -243,7 +255,7 @@ final class ProductRecheck {
 			as_unschedule_all_actions( self::ACTION );
 			as_unschedule_all_actions( self::QUEUE_ACTION );
 		}
-		if ( $this->queue_after( self::BY_ANY, '', 0 ) ) {
+		if ( $this->queue_after( self::BACKFILL_UNFINISHED === $backfill ? self::BY_UNFINISHED : self::BY_ANY, '', 0 ) ) {
 			delete_option( self::BACKFILL_OPTION );
 		}
 	}
@@ -324,16 +336,17 @@ final class ProductRecheck {
 	 * The queueing job: queues the re-check of a page of products, in
 	 * batches, then the job for the page after when this one was full.
 	 *
-	 * @param string     $by    BY_TEMPLATE, BY_BLANK or BY_ANY.
-	 * @param string     $key   The template's base id or the blank's id; empty for BY_ANY.
+	 * @param string     $by    BY_TEMPLATE, BY_BLANK, BY_ANY or BY_UNFINISHED.
+	 * @param string     $key   The template's base id or the blank's id; empty for BY_ANY and BY_UNFINISHED.
 	 * @param int|string $after The product id the page starts after; 0 for the first.
 	 * @throws RuntimeException When a batch or the next page could not be queued, after trying every one.
 	 */
 	public function queue_page( string $by, string $key, int|string $after = 0 ): void {
 		$ids = match ( $by ) {
-			self::BY_TEMPLATE => ProductIndex::using_template( $key, (int) $after, self::QUEUE_PAGE ),
-			self::BY_BLANK    => ProductIndex::using_blank( $key, (int) $after, self::QUEUE_PAGE ),
-			default           => ProductIndex::configured( (int) $after, self::QUEUE_PAGE ),
+			self::BY_TEMPLATE   => ProductIndex::using_template( $key, (int) $after, self::QUEUE_PAGE ),
+			self::BY_BLANK      => ProductIndex::using_blank( $key, (int) $after, self::QUEUE_PAGE ),
+			self::BY_UNFINISHED => ProductIndex::awaiting_check( (int) $after, self::QUEUE_PAGE ),
+			default             => ProductIndex::configured( (int) $after, self::QUEUE_PAGE ),
 		};
 		$queued = true;
 		foreach ( array_chunk( $ids, self::BATCH ) as $batch ) {

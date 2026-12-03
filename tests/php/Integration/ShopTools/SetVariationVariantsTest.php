@@ -10,10 +10,14 @@ namespace Pixonaut\WooCommerce\Tests\Integration\ShopTools;
 use Pixonaut\WooCommerce\Abilities\Abilities;
 use Pixonaut\WooCommerce\Admin\Notices;
 use Pixonaut\WooCommerce\Admin\VariantNotice;
+use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Api\Hosts;
+use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
+use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Catalogue\ProductVariant;
 use Pixonaut\WooCommerce\Catalogue\Side;
+use Pixonaut\WooCommerce\Catalogue\VariationSize;
 use Pixonaut\WooCommerce\Connection\Connection;
 use Pixonaut\WooCommerce\Connection\StoreAccess;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
@@ -57,6 +61,10 @@ final class SetVariationVariantsTest extends WP_UnitTestCase {
 	private const LARGE = '20x28" / 50x70cm';
 
 	private const HUGE = '24x36" / 60x90cm';
+
+	private const TOO_MANY_REQUESTS = 429;
+
+	private const RETRY_AFTER_SECONDS = 30;
 
 	/**
 	 * What a variation that sells no variant reads as.
@@ -104,6 +112,8 @@ final class SetVariationVariantsTest extends WP_UnitTestCase {
 		$this->plugin->connection_store()->clear();
 		delete_option( StoreAccess::OPTION );
 		delete_option( Notices::OPTION );
+		delete_option( CheckSlowdown::OPTION );
+		as_unschedule_all_actions( ProductRecheck::ACTION );
 		global $wp_rest_server;
 		$wp_rest_server = null;
 		parent::tear_down();
@@ -368,6 +378,55 @@ final class SetVariationVariantsTest extends WP_UnitTestCase {
 		$this->assertSame( $stored_before, ProductVariant::document_on( $this->reload( $small ) ) );
 	}
 
+	public function test_a_pick_whose_size_check_is_refused_for_too_many_requests_keeps_what_sold_and_is_checked_again(): void {
+		$product = $this->poster();
+		$small   = $this->variation( $product, 'Small' );
+		$large   = $this->variation( $product, 'Large' );
+		$this->succeed(
+			array(
+				'product_id' => $product->get_id(),
+				'variations' => array( self::row( $small, array( 'Size' => self::SMALL ) ) ),
+			)
+		);
+		// The large one has a size of its own, judged while it sold no variant.
+		$own  = new VariationSize(
+			array(
+				self::side()->key => array(
+					'size'    => new PrintSize( 500.0, 700.0, '50x70' ),
+					'refused' => null,
+					'basis'   => VariationSize::basis( self::side(), self::BLANK_ID, null ),
+				),
+			)
+		);
+		$held = $this->reload( $large );
+		$own->save_to( $held );
+		$held->save();
+		WC_Product_Variable::sync( $product->get_id() );
+		$this->assertTrue( $this->reload( $small )->is_purchasable() );
+		$this->assertFalse( $this->reload( $large )->is_purchasable(), 'it sells no variant yet' );
+		// Saving the variations queued their variants' first resolve; only what the call queues counts.
+		as_unschedule_all_actions( ProductRecheck::ACTION );
+		$this->recorder->json( self::TOO_MANY_REQUESTS, array( 'error' => 'rate_limited' ), array( 'Retry-After' => (string) self::RETRY_AFTER_SECONDS ) );
+		FreshRequest::begin( $this->plugin );
+
+		$answer = $this->call(
+			array(
+				'product_id' => $product->get_id(),
+				'variations' => array(
+					self::row( $small, array( 'Size' => self::SMALL ) ),
+					self::row( $large, array( 'Size' => self::LARGE ) ),
+				),
+			)
+		);
+
+		$this->assertSame( 502, $answer->get_status() );
+		$this->assertCount( 1, $this->recorder->requests, 'the size is asked about once' );
+		$this->assertTrue( $this->reload( $small )->is_purchasable(), 'what sold still sells' );
+		$this->assertFalse( $this->reload( $large )->is_purchasable() );
+		$this->assertNull( VariationSize::stored_on( $this->reload( $large ) )->refused( self::side()->key ), 'the verdict it had is not written over by the refusal' );
+		$this->assertTrue( self::recheck_queued( $large->get_id() ), 'it is checked again once Pixonaut takes checks' );
+	}
+
 	public function test_the_variation_reads_give_the_variant_each_sells_from_what_is_stored(): void {
 		$product = $this->poster();
 		$picked  = $this->variation( $product, 'Small' );
@@ -557,6 +616,26 @@ final class SetVariationVariantsTest extends WP_UnitTestCase {
 		$variation->set_regular_price( '25' );
 		$variation->save();
 		return $variation;
+	}
+
+	/**
+	 * Whether a re-check of a variation alone is queued.
+	 *
+	 * @param int $variation_id The variation.
+	 */
+	private static function recheck_queued( int $variation_id ): bool {
+		$waiting = as_get_scheduled_actions(
+			array(
+				'hook'   => ProductRecheck::ACTION,
+				'status' => \ActionScheduler_Store::STATUS_PENDING,
+				'args'   => array(
+					'product_ids' => array( $variation_id ),
+					'attempt'     => 1,
+				),
+			),
+			'ids'
+		);
+		return array() !== $waiting;
 	}
 
 	private function reload( WC_Product $product ): WC_Product {
