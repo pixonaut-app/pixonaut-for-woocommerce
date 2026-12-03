@@ -14,8 +14,10 @@ use Pixonaut\WooCommerce\Catalogue\FormGroups;
 use Pixonaut\WooCommerce\Catalogue\GeneratedVariation;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
+use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Catalogue\ProductVariant;
 use Pixonaut\WooCommerce\Catalogue\Side;
+use Pixonaut\WooCommerce\Catalogue\ValueSizes;
 use Pixonaut\WooCommerce\Catalogue\VariationChanges;
 use Pixonaut\WooCommerce\Catalogue\VariationCombinations;
 use Pixonaut\WooCommerce\Catalogue\VariationPlan;
@@ -29,6 +31,7 @@ use Pixonaut\WooCommerce\Tests\Support\HttpRecorder;
 use Pixonaut\WooCommerce\Tests\Support\OpenApiAssert;
 use Pixonaut\WooCommerce\Tests\Support\VerdictAnswers;
 use Pixonaut\WooCommerce\Api\Catalogue;
+use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Api\Hosts;
 use Pixonaut\WooCommerce\Tests\Support\VariantsAnswer;
 use WC_Product;
@@ -98,6 +101,15 @@ final class VariationGenerationTest extends PricingTestCase {
 	 * The template choice: a custom attribute.
 	 */
 	private const PHOTO = array( 'With', 'Without' );
+
+	/**
+	 * Runs after `VariantWatch`, which queues the first resolve of a variation saved without a variant.
+	 */
+	private const AFTER_VARIANT_WATCH = 30;
+
+	private const TOO_MANY_REQUESTS = 429;
+
+	private const RETRY_AFTER_SECONDS = 30;
 
 	/**
 	 * The plan: unframed on the poster blank, upright; framed on the framed blank.
@@ -484,6 +496,49 @@ final class VariationGenerationTest extends PricingTestCase {
 		$this->assertSame( array( 's30|framed|black|With' ), array_keys( array_filter( $sold, static fn ( array $one ): bool => '' === $one['price'] ) ), 'every variation made is priced, those of the run cut short too' );
 	}
 
+	public function test_a_variation_whose_size_check_is_refused_for_too_many_requests_while_generating_is_left_unsold_and_checked_again(): void {
+		$product = $this->poster();
+		$this->framed_variation( $product );
+		$config = ProductConfig::stored_on( $product );
+		$sizes  = new ValueSizes(
+			'pa_size',
+			array(
+				's30' => new PrintSize( 300.0, 400.0, '30x40' ),
+				's50' => new PrintSize( 500.0, 700.0, '50x70' ),
+			)
+		);
+		$config->with_sides( array( $config->sides[0]->with_value_sizes( $sizes ) ) )->save_to( $this->reread( $product ) );
+		$checks = ( new HttpRecorder( Hosts::server_api() ) )->start();
+		$checks->json( self::TOO_MANY_REQUESTS, array( 'error' => 'rate_limited' ), array( 'Retry-After' => (string) self::RETRY_AFTER_SECONDS ) );
+		$made = array();
+		// Only what selling the variation queues counts, not the first resolve its save queued.
+		$saved = static function ( int $variation_id ) use ( &$made ): void {
+			$made[] = $variation_id;
+			as_unschedule_all_actions( ProductRecheck::ACTION );
+		};
+		add_action( 'woocommerce_new_product_variation', $saved, self::AFTER_VARIANT_WATCH );
+		try {
+			$answer = $this->generate->execute(
+				array(
+					'product_id' => $product->get_id(),
+					'entries'    => self::PLAN,
+					'dry_run'    => false,
+				)
+			);
+			$this->assertInstanceOf( WP_Error::class, $answer );
+			$this->assertCount( 1, $checks->requests, 'the run stops at the size it could not have checked' );
+			$refused = $this->reread( wc_get_product( end( $made ) ) );
+			$this->assertSame( 'private', $refused->get_status(), 'it is not sold' );
+			$this->assertFalse( $refused->is_purchasable() );
+			$this->assertTrue( self::recheck_waits( $refused->get_id() ), 'its size is checked once Pixonaut takes checks' );
+		} finally {
+			remove_action( 'woocommerce_new_product_variation', $saved, self::AFTER_VARIANT_WATCH );
+			as_unschedule_all_actions( ProductRecheck::ACTION );
+			delete_option( CheckSlowdown::OPTION );
+			$checks->stop();
+		}
+	}
+
 	public function test_a_variation_sold_for_any_value_the_plan_offers_one_by_one_refuses_the_plan(): void {
 		$product   = $this->poster();
 		$variation = new WC_Product_Variation();
@@ -699,6 +754,26 @@ final class VariationGenerationTest extends PricingTestCase {
 			);
 		}
 		return $sold;
+	}
+
+	/**
+	 * Whether a re-check of a variation alone waits in the queue.
+	 *
+	 * @param int $variation_id The variation.
+	 */
+	private static function recheck_waits( int $variation_id ): bool {
+		$waiting = as_get_scheduled_actions(
+			array(
+				'hook'   => ProductRecheck::ACTION,
+				'status' => \ActionScheduler_Store::STATUS_PENDING,
+				'args'   => array(
+					'product_ids' => array( $variation_id ),
+					'attempt'     => 1,
+				),
+			),
+			'ids'
+		);
+		return array() !== $waiting;
 	}
 
 	private function reread( mixed $product ): WC_Product {
