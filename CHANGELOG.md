@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.46.6](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.5...v1.46.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* **build:** keep the update checker from cutting Plugin Check off at 60 seconds ([#522](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/522)) ([a964d6b](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/a964d6b56286dc56122c125f4f8c573c1e3bb58f))
+* **compat:** support WordPress 7.2 ([#525](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/525)) ([2a4dac5](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/2a4dac522a9ea23254377963e8ed1fbde51cde80)), refs [#523](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/523)
+
 ## [1.46.5](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.4...v1.46.5) (2026-12-03)
 
 
