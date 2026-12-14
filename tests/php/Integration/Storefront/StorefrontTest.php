@@ -858,7 +858,7 @@ final class StorefrontTest extends WP_UnitTestCase {
 		wp_dequeue_script( Storefront::SCRIPT_HANDLE );
 		wp_deregister_script( Storefront::SCRIPT_HANDLE );
 		$manager = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		wp_set_current_user( is_int( $manager ) ? $manager : 0 );
+		wp_set_current_user( $manager );
 		$this->plugin->storefront()->enqueue();
 		$this->assertStringContainsString( '"debug":true', wp_scripts()->get_inline_script_data( Storefront::SCRIPT_HANDLE, 'before' ) );
 	}

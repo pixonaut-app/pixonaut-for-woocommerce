@@ -120,9 +120,6 @@ final class AdminServicesTest extends WP_UnitTestCase {
 		update_option( Settings::OPTION, array( Settings::DEFAULT_LAYOUT => Layout::BUTTON ) );
 		update_option( Notices::OPTION, array( 'k' => array() ) );
 		$product_id = self::factory()->post->create( array( 'post_type' => 'product' ) );
-		if ( ! is_int( $product_id ) ) {
-			$this->fail( 'Could not create a product.' );
-		}
 		update_post_meta( $product_id, '_pixonaut_config', '{"v":1}' );
 		update_post_meta( $product_id, Schema::PRODUCT_TEMPLATE_INDEX_META, 'mini-tee' );
 		update_post_meta( $product_id, Schema::PRODUCT_BLANK_INDEX_META, 'blank_tee' );
@@ -141,9 +138,6 @@ final class AdminServicesTest extends WP_UnitTestCase {
 
 	private function user( string $role ): int {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
-		if ( ! is_int( $id ) ) {
-			$this->fail( 'Could not create a user.' );
-		}
 		return $id;
 	}
 

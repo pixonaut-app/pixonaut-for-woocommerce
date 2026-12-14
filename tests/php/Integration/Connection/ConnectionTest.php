@@ -86,7 +86,7 @@ final class ConnectionTest extends WP_UnitTestCase {
 		// Not registered: the plugin's own connection already pauses on the same option.
 		$this->connection = new Connection( $this->store, new ConnectAttempts(), $client, $plugin->notices(), new WcLogger(), ConnectionScreen::settings_url() );
 		$admin            = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->admin      = is_int( $admin ) ? $admin : 0;
+		$this->admin      = $admin;
 	}
 
 	public function tear_down(): void {

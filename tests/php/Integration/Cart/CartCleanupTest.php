@@ -337,9 +337,6 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 
 	private function user(): int {
 		$id = self::factory()->user->create();
-		if ( ! is_int( $id ) ) {
-			$this->fail( 'Could not create a user.' );
-		}
 		return $id;
 	}
 

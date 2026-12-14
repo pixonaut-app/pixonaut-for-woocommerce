@@ -224,7 +224,6 @@ final class ErasedLineTest extends FulfilmentTestCase {
 
 	private function render_box(): string {
 		$user = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		$this->assertIsInt( $user );
 		wp_set_current_user( $user );
 		ob_start();
 		( new OrderBox( $this->line_actions(), new ProofUrls( 'secret' ), $this->plugin->templates() ) )->render( wc_get_order( $this->order->get_id() ) );

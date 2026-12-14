@@ -240,7 +240,6 @@ final class SplitCombinationCardsTest extends WP_UnitTestCase {
 	public function test_the_attributes_tab_lists_each_card_once_on_the_row_of_its_last_value(): void {
 		$this->list_by( 'Inramning', 'Hangarfarg' );
 		$user = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->assertIsInt( $user );
 		wp_set_current_user( $user );
 		$fields                    = new SplitListingFields( Templates::for_plugin( dirname( __DIR__, 4 ) . '/pixonaut-for-woocommerce.php' ) );
 		$GLOBALS['product_object'] = $this->fresh();

@@ -26,8 +26,6 @@ final class ForgetMemberLinksTest extends WP_UnitTestCase {
 	public function test_every_user_s_link_and_the_setting_are_forgotten_and_other_settings_stay(): void {
 		$first  = self::factory()->user->create();
 		$second = self::factory()->user->create();
-		$this->assertIsInt( $first );
-		$this->assertIsInt( $second );
 		update_user_option( $first, Schema::MEMBER_LINK_META, 'sealed' );
 		update_user_option( $second, Schema::MEMBER_LINK_REVOKED_META, time() );
 		update_user_meta( $second, Schema::MEMBER_LINK_ATTEMPT_META, array( 'state_hash' => 'abc' ) );
@@ -52,7 +50,6 @@ final class ForgetMemberLinksTest extends WP_UnitTestCase {
 	public function test_a_member_key_that_stays_leaves_the_migration_pending_until_it_is_gone(): void {
 		global $wpdb;
 		$user = self::factory()->user->create();
-		$this->assertIsInt( $user );
 		update_user_option( $user, Schema::MEMBER_LINK_META, 'sealed' );
 		$kept_key = $wpdb->get_blog_prefix() . Schema::MEMBER_LINK_META;
 		$refuse   = static fn ( ?bool $check, int $object_id, string $meta_key ): ?bool => $kept_key === $meta_key ? false : $check;

@@ -233,7 +233,6 @@ final class PrivacyTest extends FulfilmentTestCase {
 	public function test_the_eraser_runs_before_woocommerce_anonymises_the_order( bool $account ): void {
 		if ( $account ) {
 			$user = self::factory()->user->create( array( 'user_email' => self::EMAIL ) );
-			$this->assertIsInt( $user );
 			$this->order->set_customer_id( $user );
 			$this->order->set_billing_email( 'billing@example.org' );
 			$this->order->save();

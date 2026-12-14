@@ -72,9 +72,7 @@ final class UninstallMultisiteTest extends WP_UnitTestCase {
 
 	public function test_uninstall_revokes_and_cleans_every_site(): void {
 		$user  = self::factory()->user->create();
-		$user  = is_int( $user ) ? $user : 0;
 		$other = self::factory()->blog->create();
-		$other = is_int( $other ) ? $other : 0;
 		$sites = array( get_current_blog_id(), $other );
 		foreach ( $sites as $site ) {
 			switch_to_blog( $site );

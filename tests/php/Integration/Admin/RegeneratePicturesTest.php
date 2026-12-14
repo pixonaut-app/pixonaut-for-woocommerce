@@ -358,7 +358,6 @@ final class RegeneratePicturesTest extends WP_UnitTestCase {
 	 */
 	private static function user( string $role ): int {
 		$user = self::factory()->user->create( array( 'role' => $role ) );
-		self::assertIsInt( $user );
 		return $user;
 	}
 

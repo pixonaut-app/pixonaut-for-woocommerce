@@ -463,7 +463,6 @@ final class KeptDesignerLinksTest extends PersonalisedCartTestCase {
 		$this->script_link();
 		$this->links->saved( $this->product_id );
 		$other = self::factory()->post->create( array( 'post_type' => 'product' ) );
-		$other = is_int( $other ) ? $other : 0;
 		update_post_meta( $other, KeptDesignerLinks::META, array( 'en' => array( 'id' => 'shl_10' ) + $this->kept( $this->product_id )['en'] ) );
 
 		$this->changes()->handle( self::link_event( DesignerLinkChanges::REVOKED, self::LINK_ID ) );

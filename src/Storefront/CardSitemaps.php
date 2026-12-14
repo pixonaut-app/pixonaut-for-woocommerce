@@ -33,6 +33,12 @@ final class CardSitemaps {
 	 */
 	private const NOT_FOUND = 404;
 
+	/**
+	 * The WordPress release that stopped giving sitemaps a stylesheet, and
+	 * deprecated the filters that named it.
+	 */
+	private const STYLESHEETS_REMOVED_IN = '7.2';
+
 	public function register(): void {
 		add_action( 'init', array( $this, 'provide' ) );
 		add_filter( 'wpseo_sitemap_index', array( $this, 'index' ) );
@@ -93,10 +99,15 @@ final class CardSitemaps {
 		if ( array() === $entries ) {
 			return null;
 		}
-		// WordPress's stylesheet is served only by its own sitemaps, which an SEO plugin turns off.
-		add_filter( 'wp_sitemaps_stylesheet_url', '__return_empty_string' );
-		$xml = ( new WP_Sitemaps_Renderer() )->get_sitemap_xml( $entries );
-		remove_filter( 'wp_sitemaps_stylesheet_url', '__return_empty_string' );
+		// Sitemaps have no stylesheet since WordPress 7.2, so there is none to turn off.
+		if ( is_wp_version_compatible( self::STYLESHEETS_REMOVED_IN ) ) {
+			$xml = ( new WP_Sitemaps_Renderer() )->get_sitemap_xml( $entries );
+		} else {
+			// WordPress's stylesheet is served only by its own sitemaps, which an SEO plugin turns off.
+			add_filter( 'wp_sitemaps_stylesheet_url', '__return_empty_string' );
+			$xml = ( new WP_Sitemaps_Renderer() )->get_sitemap_xml( $entries );
+			remove_filter( 'wp_sitemaps_stylesheet_url', '__return_empty_string' );
+		}
 		return is_string( $xml ) && '' !== $xml ? $xml : null;
 	}
 

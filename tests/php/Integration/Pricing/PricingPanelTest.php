@@ -36,7 +36,6 @@ final class PricingPanelTest extends PricingTestCase {
 		parent::set_up();
 		$this->panel = new PricingPanel( $this->pricing, $this->plugin->templates(), fn (): bool => $this->connected );
 		$admin       = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->assertIsInt( $admin );
 		wp_set_current_user( $admin );
 	}
 

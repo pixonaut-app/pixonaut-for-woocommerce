@@ -137,7 +137,6 @@ final class NotLiveProductsTest extends PersonalisedCartTestCase {
 	public function test_a_store_manager_previews_the_page_with_why_shoppers_do_not_see_it(): void {
 		$this->set_config( $this->product_id, self::config()->with_validity( false, InvalidReason::TEMPLATE_NOT_LIVE ) );
 		$manager = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		$this->assertIsInt( $manager );
 		wp_set_current_user( $manager );
 
 		$html = $this->page()->html( $this->reload( $this->product_id ) );

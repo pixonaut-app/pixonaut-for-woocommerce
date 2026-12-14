@@ -37,7 +37,7 @@ final class ConnectNoticeTest extends WP_UnitTestCase {
 		$this->plugin->connection_store()->clear();
 		$this->notice = new ConnectNotice( $this->plugin->connection(), $this->plugin->templates(), ConnectionScreen::settings_url() );
 		$admin        = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->admin  = is_int( $admin ) ? $admin : 0;
+		$this->admin  = $admin;
 		wp_set_current_user( $this->admin );
 	}
 
@@ -72,7 +72,7 @@ final class ConnectNoticeTest extends WP_UnitTestCase {
 	public function test_a_shopper_without_the_capability_never_sees_it(): void {
 		$customer = self::factory()->user->create( array( 'role' => 'customer' ) );
 
-		$this->assertFalse( $this->notice->shows( is_int( $customer ) ? $customer : 0, 'plugins' ) );
+		$this->assertFalse( $this->notice->shows( $customer, 'plugins' ) );
 	}
 
 	public function test_dismissing_hides_it_for_that_user_only(): void {
@@ -96,7 +96,7 @@ final class ConnectNoticeTest extends WP_UnitTestCase {
 		}
 
 		$this->assertFalse( $this->notice->shows( $this->admin, 'plugins' ) );
-		$this->assertTrue( $this->notice->shows( is_int( $other ) ? $other : 0, 'plugins' ) );
+		$this->assertTrue( $this->notice->shows( $other, 'plugins' ) );
 	}
 
 	public function test_connecting_removes_it(): void {

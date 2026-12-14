@@ -330,11 +330,11 @@ final class StoreResourcesTest extends WP_UnitTestCase {
 
 	private function post( int $author ): int {
 		$id = self::factory()->post->create( array( 'post_author' => $author ) );
-		return is_int( $id ) ? $id : 0;
+		return $id;
 	}
 
 	private function user( string $role ): int {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
-		return is_int( $id ) ? $id : 0;
+		return $id;
 	}
 }

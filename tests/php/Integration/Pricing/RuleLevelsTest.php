@@ -351,7 +351,6 @@ final class RuleLevelsTest extends PricingTestCase {
 		$large  = $this->term( self::SIZE, 'large' );
 		AttributeRules::save( $this->term( self::FRAME, 'frame' ), array( PriceRule::FIXED => '200' ) );
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->assertIsInt( $admin );
 		wp_set_current_user( $admin );
 		$_POST = array(
 			AttributePriceRuleFields::NONCE_FIELD => wp_create_nonce( AttributePriceRuleFields::NONCE_ACTION ),

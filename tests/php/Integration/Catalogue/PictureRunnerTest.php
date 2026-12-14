@@ -151,7 +151,6 @@ final class PictureRunnerTest extends WP_UnitTestCase {
 
 	public function test_a_runner_sent_without_a_login_cookie_carries_a_visitors_nonce(): void {
 		$manager = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		$this->assertIsInt( $manager );
 		// As a REST call signed in with an application password: a cookie, but no login cookie.
 		wp_set_current_user( $manager );
 		$cookies = $_COOKIE;
@@ -170,7 +169,6 @@ final class PictureRunnerTest extends WP_UnitTestCase {
 
 	public function test_a_runner_sent_by_a_signed_in_user_carries_their_nonce(): void {
 		$manager = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		$this->assertIsInt( $manager );
 		wp_set_current_user( $manager );
 		$cookies = $_COOKIE;
 		$expires = time() + HOUR_IN_SECONDS;

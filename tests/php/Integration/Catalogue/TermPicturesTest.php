@@ -71,7 +71,6 @@ final class TermPicturesTest extends WP_UnitTestCase {
 			$this->terms[ sanitize_title( $name ) ] = (int) $term['term_id'];
 		}
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->assertIsInt( $admin );
 		wp_set_current_user( $admin );
 		add_filter( 'pre_http_request', array( $this, 'answer_picture' ), 10, 3 );
 		global $wp_rest_server;
@@ -213,7 +212,6 @@ final class TermPicturesTest extends WP_UnitTestCase {
 		$this->assertSame( 'attachment', get_post_type( $second ) );
 
 		$editor = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		$this->assertIsInt( $editor );
 		$member = get_userdata( $editor );
 		$this->assertInstanceOf( \WP_User::class, $member );
 		$member->add_cap( 'upload_files', false );

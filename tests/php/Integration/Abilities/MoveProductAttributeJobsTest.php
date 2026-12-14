@@ -53,7 +53,7 @@ final class MoveProductAttributeJobsTest extends WP_UnitTestCase {
 			wp_insert_term( $size, self::TAXONOMY );
 		}
 		$manager = self::factory()->user->create( array( 'role' => 'shop_manager' ) );
-		wp_set_current_user( is_int( $manager ) ? $manager : 0 );
+		wp_set_current_user( $manager );
 		$GLOBALS['wc_deferred_product_sync'] = array();
 	}
 

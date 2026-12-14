@@ -338,6 +338,6 @@ abstract class ProductPanelTestCase extends WP_UnitTestCase {
 
 	protected function user( string $role ): int {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
-		return is_int( $id ) ? $id : 0;
+		return $id;
 	}
 }

@@ -400,7 +400,6 @@ final class SplitCardFacesTest extends WP_UnitTestCase {
 				'post_mime_type' => 'image/png',
 			)
 		);
-		$this->assertIsInt( $id );
 		return $id;
 	}
 }

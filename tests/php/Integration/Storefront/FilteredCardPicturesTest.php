@@ -284,7 +284,6 @@ final class FilteredCardPicturesTest extends WP_UnitTestCase {
 				'post_mime_type' => 'image/png',
 			)
 		);
-		$this->assertIsInt( $own );
 		SplitCardLooks::save(
 			$this->poster->get_id(),
 			array(
