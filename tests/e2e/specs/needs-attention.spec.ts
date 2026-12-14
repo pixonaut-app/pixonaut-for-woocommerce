@@ -73,9 +73,12 @@ test('an order that keeps failing is retried, then needs attention', async ({
 	await runJobs(request, { early: true });
 	expect(await statuses(fake, 'POST /v1/orders')).toHaveLength(ATTEMPTS);
 
+	// Its own order's notice: another spec's order may need attention too.
 	await admin.goto('/wp-admin/');
 	await expect(
-		admin.locator('.pixonaut-notice', { hasText: 'needs attention' }),
+		admin.locator('.pixonaut-notice', {
+			hasText: `order #${orderId} needs attention`,
+		}),
 	).toBeVisible();
 });
 

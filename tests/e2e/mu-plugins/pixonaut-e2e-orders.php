@@ -147,21 +147,39 @@ function pixonaut_e2e_order( WC_Order $order ): array {
 }
 
 /**
- * The plugin's pending Action Scheduler jobs, by action id.
+ * The plugin's pending Action Scheduler jobs, keyed by action id, in the
+ * order Action Scheduler's own runner claims them: by priority, then by
+ * when they are due, then by action id, so jobs due in the same second run
+ * in the order they were queued.
+ *
+ * `as_get_scheduled_actions()` sorts by the due date alone, to the second,
+ * and leaves the order of jobs due in the same second to the database: the
+ * webhook jobs of one delivery burst, e.g. a parcel's `parcel.shipped` and
+ * its items' `item.status_changed`, then ran in any order.
  *
  * @param array<string, mixed> $query More `as_get_scheduled_actions()` arguments.
  *
  * @return array<int, ActionScheduler_Action>
  */
 function pixonaut_e2e_pending_actions( array $query ): array {
-	return as_get_scheduled_actions(
+	$actions = as_get_scheduled_actions(
 		array(
 			'group'    => \Pixonaut\WooCommerce\Schema::ACTION_GROUP,
 			'status'   => ActionScheduler_Store::STATUS_PENDING,
 			'per_page' => -1,
+			'orderby'  => 'none',
 		) + $query,
 		'objects'
 	);
+	// A job queued to run at once loads without a due date: the store reads
+	// the one it was stored with.
+	$store = ActionScheduler::store();
+	$claim = array();
+	foreach ( $actions as $id => $action ) {
+		$claim[ $id ] = array( $action->get_priority(), $store->get_date( $id )->getTimestamp(), $id );
+	}
+	uksort( $actions, static fn ( int $a, int $b ): int => $claim[ $a ] <=> $claim[ $b ] );
+	return $actions;
 }
 
 add_action(
