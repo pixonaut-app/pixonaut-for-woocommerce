@@ -56,6 +56,39 @@ const PIXONAUT_E2E_PLAIN_PRICE = '10';
  */
 const PIXONAUT_E2E_REST_OF_WORLD_ZONE = 0;
 
+/**
+ * Hook of the probe jobs that record the order the tests site runs jobs in.
+ */
+const PIXONAUT_E2E_ORDER_PROBE_HOOK = 'pixonaut_e2e_order_probe';
+
+/**
+ * Option listing the probe jobs' names in the order they ran.
+ */
+const PIXONAUT_E2E_ORDER_PROBE_OPTION = 'pixonaut_e2e_order_probe_ran';
+
+/**
+ * Probe jobs to queue, in the order they are queued: name, priority, and
+ * seconds before now they are due. Action Scheduler's runner claims them by
+ * priority, then due date, then id: tie-1, tie-2, tie-3, sooner, first-queued.
+ * The date alone puts first-queued among the ties, ahead of them by id.
+ */
+const PIXONAUT_E2E_ORDER_PROBES = array(
+	array( 'first-queued', 20, 20 ),
+	array( 'sooner', 10, 10 ),
+	array( 'tie-1', 10, 20 ),
+	array( 'tie-2', 10, 20 ),
+	array( 'tie-3', 10, 20 ),
+);
+
+add_action(
+	PIXONAUT_E2E_ORDER_PROBE_HOOK,
+	static function ( string $name ): void {
+		$ran   = (array) get_option( PIXONAUT_E2E_ORDER_PROBE_OPTION, array() );
+		$ran[] = $name;
+		update_option( PIXONAUT_E2E_ORDER_PROBE_OPTION, $ran, false );
+	}
+);
+
 // Action Scheduler's own runners (WP-Cron and the async request) stay idle:
 // a test runs the plugin's jobs itself, through `/pixonaut-e2e/v1/jobs`, and
 // reads what is pending before it does. With no batch allowed, a runner
@@ -283,6 +316,33 @@ add_action(
 						}
 						return new WP_REST_Response( array( 'ran' => count( $due ) ) );
 					},
+				),
+			)
+		);
+
+		// Queues the probe jobs afresh (PIXONAUT_E2E_ORDER_PROBES); GET
+		// answers their names in the order they ran.
+		register_rest_route(
+			'pixonaut-e2e/v1',
+			'/jobs/order-probe',
+			array(
+				array(
+					'methods'             => 'POST',
+					'permission_callback' => '__return_true',
+					'callback'            => static function () {
+						as_unschedule_all_actions( PIXONAUT_E2E_ORDER_PROBE_HOOK );
+						delete_option( PIXONAUT_E2E_ORDER_PROBE_OPTION );
+						$now = time();
+						foreach ( PIXONAUT_E2E_ORDER_PROBES as list( $name, $priority, $seconds_ago ) ) {
+							as_schedule_single_action( $now - $seconds_ago, PIXONAUT_E2E_ORDER_PROBE_HOOK, array( $name ), \Pixonaut\WooCommerce\Schema::ACTION_GROUP, false, $priority );
+						}
+						return new WP_REST_Response( null, 204 );
+					},
+				),
+				array(
+					'methods'             => 'GET',
+					'permission_callback' => '__return_true',
+					'callback'            => static fn () => new WP_REST_Response( array_values( (array) get_option( PIXONAUT_E2E_ORDER_PROBE_OPTION, array() ) ) ),
 				),
 			)
 		);
