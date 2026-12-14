@@ -559,6 +559,9 @@ export const REACH = {
 		'assets/src/storefront/value-sets.ts',
 		'assets/src/storefront/variant.ts',
 	],
+	// About the tests site's jobs route, in the e2e mu-plugins, which select
+	// every spec already.
+	'jobs-order.spec.ts': [],
 	'journey.spec.ts': [
 		'src/Cart/OrderLines.php',
 		'src/Fulfilment/FulfilmentJobs.php',
