@@ -82,7 +82,7 @@ final class EndpointTest extends WP_UnitTestCase {
 		$this->endpoint   = new Endpoint( $this->connection, $client, new WcLogger() );
 		$this->endpoint->register();
 		$admin       = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->admin = is_int( $admin ) ? $admin : 0;
+		$this->admin = $admin;
 	}
 
 	public function tear_down(): void {

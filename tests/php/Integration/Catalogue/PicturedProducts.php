@@ -56,7 +56,6 @@ trait PicturedProducts {
 	 */
 	private function image(): int {
 		$image = self::factory()->attachment->create( array( 'post_mime_type' => 'image/jpeg' ) );
-		$this->assertIsInt( $image );
 		return $image;
 	}
 

@@ -863,7 +863,6 @@ final class LineActionsTest extends FulfilmentTestCase {
 	 */
 	private function sign_in( string $role ): void {
 		$user = self::factory()->user->create( array( 'role' => $role ) );
-		$this->assertIsInt( $user );
 		wp_set_current_user( $user );
 	}
 

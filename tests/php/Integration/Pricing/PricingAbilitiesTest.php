@@ -770,7 +770,6 @@ final class PricingAbilitiesTest extends PricingTestCase {
 	 */
 	private function user( string $role ): int {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
-		$this->assertIsInt( $id );
 		return $id;
 	}
 

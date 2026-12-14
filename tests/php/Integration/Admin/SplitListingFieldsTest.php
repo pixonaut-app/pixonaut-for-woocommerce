@@ -41,7 +41,6 @@ final class SplitListingFieldsTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$user = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->assertIsInt( $user );
 		wp_set_current_user( $user );
 		$this->fields = new SplitListingFields( Templates::for_plugin( dirname( __DIR__, 4 ) . '/pixonaut-for-woocommerce.php' ) );
 		$this->fields->register();
@@ -531,7 +530,6 @@ final class SplitListingFieldsTest extends WP_UnitTestCase {
 				'post_mime_type' => 'image/png',
 			)
 		);
-		$this->assertIsInt( $id );
 		return $id;
 	}
 

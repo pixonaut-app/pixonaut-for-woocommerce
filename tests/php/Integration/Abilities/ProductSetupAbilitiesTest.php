@@ -612,8 +612,6 @@ final class ProductSetupAbilitiesTest extends WP_UnitTestCase {
 		self::template_only( 'Small', self::SMALL_WIDTH_MM, self::SMALL_HEIGHT_MM )->save_to( $product );
 		$own     = self::factory()->attachment->create();
 		$picture = self::factory()->attachment->create();
-		$this->assertIsInt( $own );
-		$this->assertIsInt( $picture );
 		update_post_meta( $picture, PictureImage::PICTURE_OF_META, $product->get_id() );
 		update_post_meta( $product->get_id(), PictureImage::PREVIOUS_META, 0 );
 		update_post_meta( $product->get_id(), PictureImage::THUMBNAIL_META, $own );
@@ -632,7 +630,6 @@ final class ProductSetupAbilitiesTest extends WP_UnitTestCase {
 		$product = $this->product();
 		self::template_only( 'Small', self::SMALL_WIDTH_MM, self::SMALL_HEIGHT_MM )->save_to( $product );
 		$own = self::factory()->attachment->create();
-		$this->assertIsInt( $own );
 		// The first picture is still to be drawn: the image is not remembered yet.
 		update_post_meta( $product->get_id(), PictureImage::THUMBNAIL_META, $own );
 
@@ -871,7 +868,7 @@ final class ProductSetupAbilitiesTest extends WP_UnitTestCase {
 
 	private function user( string $role ): int {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
-		return is_int( $id ) ? $id : 0;
+		return $id;
 	}
 
 	private static function connection(): StoredConnection {

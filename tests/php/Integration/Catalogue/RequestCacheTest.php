@@ -36,8 +36,7 @@ final class RequestCacheTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_read_is_made_once_until_a_post_or_its_meta_is_written(): void {
-		$post = self::factory()->post->create();
-		$this->assertIsInt( $post );
+		$post  = self::factory()->post->create();
 		$reads = 0;
 		$read  = static function () use ( &$reads ): int {
 			return ++$reads;

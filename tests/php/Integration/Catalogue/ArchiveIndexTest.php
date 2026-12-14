@@ -557,7 +557,6 @@ final class ArchiveIndexTest extends WP_UnitTestCase {
 						'post_mime_type' => 'image/png',
 					)
 				);
-				$this->assertIsInt( $image );
 				$variation->set_image_id( $image );
 				$variation->save();
 			}

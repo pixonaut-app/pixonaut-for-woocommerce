@@ -273,9 +273,6 @@ final class SettingsPageTest extends WP_UnitTestCase {
 	 */
 	private function sign_in( string $role ): void {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
-		if ( ! is_int( $id ) ) {
-			$this->fail( 'Could not create a user.' );
-		}
 		wp_set_current_user( $id );
 	}
 

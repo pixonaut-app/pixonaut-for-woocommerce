@@ -251,7 +251,7 @@ final class DeveloperToolsTest extends WP_UnitTestCase {
 		update_option( DesignerLinkWithdrawals::WITHDRAWALS_OPTION, array( 'shl_waiting' ) );
 		$product = self::factory()->post->create( array( 'post_type' => 'product' ) );
 		update_post_meta(
-			is_int( $product ) ? $product : 0,
+			$product,
 			KeptDesignerLinks::META,
 			array(
 				'en' => array(
@@ -272,7 +272,7 @@ final class DeveloperToolsTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( DeveloperTools::RESULT_ARG . '=' . DeveloperTools::CLEARED, $cleared );
 		$this->assertStringEndsWith( '#' . DeveloperTools::ANCHOR, $cleared );
 		$this->assertSame( 5, (int) get_option( CatalogueCache::GENERATION_OPTION ) );
-		$this->assertSame( '', get_post_meta( is_int( $product ) ? $product : 0, KeptDesignerLinks::META, true ) );
+		$this->assertSame( '', get_post_meta( $product, KeptDesignerLinks::META, true ) );
 		$this->assertSame( array( 'shl_waiting', 'shl_kept' ), DesignerLinkWithdrawals::pending_withdrawals(), 'A cleared link is withdrawn, and one already waiting still is.' );
 		$this->assertNotFalse( as_next_scheduled_action( DesignerLinkWithdrawals::WITHDRAW_ACTION, null, DesignerLinkWithdrawals::GROUP ) );
 		$this->assertStringContainsString( DeveloperTools::RESULT_ARG . '=' . DeveloperTools::RECHECK_QUEUED, $queued );
@@ -465,7 +465,7 @@ final class DeveloperToolsTest extends WP_UnitTestCase {
 	 */
 	private function as( string $role ): void {
 		$user = self::factory()->user->create( array( 'role' => $role ) );
-		wp_set_current_user( is_int( $user ) ? $user : 0 );
+		wp_set_current_user( $user );
 	}
 
 	private function connect(): void {

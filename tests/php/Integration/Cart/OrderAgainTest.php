@@ -94,9 +94,6 @@ final class OrderAgainTest extends PersonalisedCartTestCase {
 
 	private function customer(): int {
 		$id = self::factory()->user->create( array( 'role' => 'customer' ) );
-		if ( ! is_int( $id ) ) {
-			$this->fail( 'Could not create a customer.' );
-		}
 		return $id;
 	}
 

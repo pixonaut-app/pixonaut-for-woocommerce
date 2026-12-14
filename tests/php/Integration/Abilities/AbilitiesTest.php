@@ -1000,7 +1000,7 @@ final class AbilitiesTest extends WP_UnitTestCase {
 
 	private function user( string $role ): int {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
-		return is_int( $id ) ? $id : 0;
+		return $id;
 	}
 
 	private static function connection(): StoredConnection {

@@ -464,7 +464,7 @@ final class ShopToolRouteTest extends WP_UnitTestCase {
 
 	public function test_a_call_runs_as_nobody_whoever_is_signed_in(): void {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		wp_set_current_user( is_int( $admin ) ? $admin : 0 );
+		wp_set_current_user( $admin );
 
 		$this->assertSame( 200, $this->call( 'list-products' )->get_status() );
 

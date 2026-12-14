@@ -194,7 +194,6 @@ final class StandingCartTest extends PersonalisedCartTestCase {
 
 	public function test_order_again_puts_a_line_of_standing_sides_back_with_its_standing_design(): void {
 		$customer = self::factory()->user->create( array( 'role' => 'customer' ) );
-		$this->assertIsInt( $customer );
 		wp_set_current_user( $customer );
 		$this->link( self::standing_front() );
 		$this->assertTrue( $this->post_add_to_cart( null ) );

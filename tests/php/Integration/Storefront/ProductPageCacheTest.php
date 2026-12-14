@@ -247,7 +247,6 @@ final class ProductPageCacheTest extends WP_UnitTestCase {
 	public function test_nothing_of_a_shopper_is_kept(): void {
 		$poster = $this->personalised();
 		$user   = self::factory()->user->create( array( 'role' => 'customer' ) );
-		$this->assertIsInt( $user );
 		wp_set_current_user( $user );
 		$this->page( $poster );
 
@@ -365,7 +364,6 @@ final class ProductPageCacheTest extends WP_UnitTestCase {
 	public function test_another_role_reads_its_own(): void {
 		$poster   = $this->personalised();
 		$customer = self::factory()->user->create( array( 'role' => 'customer' ) );
-		$this->assertIsInt( $customer );
 		wp_set_current_user( $customer );
 		$this->page( $poster );
 		$built = $this->built;
@@ -373,7 +371,6 @@ final class ProductPageCacheTest extends WP_UnitTestCase {
 		$this->assertSame( $built, $this->built, 'the same role takes what is kept' );
 
 		$subscriber = self::factory()->user->create( array( 'role' => 'subscriber' ) );
-		$this->assertIsInt( $subscriber );
 		wp_set_current_user( $subscriber );
 		$this->page( $poster );
 

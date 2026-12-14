@@ -204,7 +204,7 @@ final class WorkspaceSettingsTest extends WP_UnitTestCase {
 	 */
 	private function choose_brand( string $brand ): string {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		wp_set_current_user( is_int( $admin ) ? $admin : 0 );
+		wp_set_current_user( $admin );
 		$_REQUEST['_wpnonce']                 = wp_create_nonce( ConnectionScreen::BRAND_ACTION );
 		$_POST[ ConnectionScreen::BRAND_ARG ] = $brand;
 		add_filter(

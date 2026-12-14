@@ -26,7 +26,6 @@ final class QueryNameFieldTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$user = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->assertIsInt( $user );
 		wp_set_current_user( $user );
 		$this->field = new QueryNameField( Templates::for_plugin( dirname( __DIR__, 4 ) . '/pixonaut-for-woocommerce.php' ) );
 		$this->field->register();

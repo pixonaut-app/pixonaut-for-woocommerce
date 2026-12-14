@@ -568,7 +568,7 @@ final class StoreAccessTest extends WP_UnitTestCase {
 	public function test_a_connect_keeps_what_the_admin_chose_until_the_return(): void {
 		$attempts = new ConnectAttempts();
 		$created  = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$admin    = is_int( $created ) ? $created : 0;
+		$admin    = $created;
 
 		$begun = $attempts->begin( $admin, 'http://example.org/return', self::NOW, true );
 		$this->assertTrue( $attempts->take( $admin, $begun['state'], self::NOW )['store_access'] ?? null );

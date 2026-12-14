@@ -113,7 +113,7 @@ final class PrintFileFormTest extends WP_UnitTestCase {
 	 */
 	private function save( array $fields ): string {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		wp_set_current_user( is_int( $admin ) ? $admin : 0 );
+		wp_set_current_user( $admin );
 		$_REQUEST['_wpnonce'] = wp_create_nonce( ConnectionScreen::PRINT_FILE_ACTION );
 		$_POST                = $fields;
 		add_filter(
