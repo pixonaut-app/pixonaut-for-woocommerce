@@ -17,3 +17,25 @@ allowBuilds:
   fs-ext-extra-prebuilt: false
   # eslint's import resolver; the native binding is an optional dependency.
   unrs-resolver: false
+# Patched versions that the newest release of the package above them does not
+# accept yet. Remove an entry once that package asks for the patched version.
+overrides:
+  # @wordpress/scripts holds markdownlint-cli 0.49, which holds older
+  # js-yaml, minimatch and smol-toml.
+  "@wordpress/scripts>markdownlint-cli": ~0.50.1
+  # markdownlint's math syntax. It never renders HTML, the part katex is for.
+  # Exact, as 0.18.11 is deprecated for breaking changes.
+  "micromark-extension-math>katex": 0.18.10
+  # svgo 3, for @svgr/webpack and cssnano. css-what 8 is ESM only, which
+  # require() loads on the Node version this repository needs.
+  "css-select@5>css-what": ^8.1.0
+  "svgo@3>css-what": ^8.1.0
+  # @wordpress/env's rimraf, and the npm-packlist behind wp-scripts
+  # plugin-zip, which calls only glob.sync().
+  "rimraf@5>glob": ^14.0.9
+  "npm-packlist@3>glob": ^14.0.9
+  # wp-env's Playground runtime pins these: express 4.22.2, which holds an
+  # older qs, and ws 8.21.0.
+  "@wp-playground/cli>express": ~4.22.3
+  "@php-wasm/node>ws": ^8.23.2
+  "@php-wasm/xdebug-bridge>ws": ^8.23.2
