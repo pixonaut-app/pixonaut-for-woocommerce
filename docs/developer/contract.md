@@ -174,8 +174,8 @@ plugin treats as open sets.
 oasdiff is a Go binary with no npm package. The first run downloads the
 pinned release from GitHub, checks its sha256 against the pin in
 `bin/contracts/oasdiff.mjs`, and caches it under
-`~/.cache/pixonaut-for-woocommerce/oasdiff/`. `pnpm contracts:oasdiff` does
-just that.
+`~/.cache/pixonaut-for-woocommerce/oasdiff/`. The JS
+tests fetch it before the first test runs, never in one.
 
 ## Moving the pin
 

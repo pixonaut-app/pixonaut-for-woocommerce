@@ -46,7 +46,6 @@
 		"docs:generate": "node bin/docs-generate.mjs",
 		"contracts:pin": "node bin/contracts/pin.mjs",
 		"contracts:consumed": "node bin/contracts/consumed-generate.mjs",
-		"contracts:oasdiff": "node bin/contracts/oasdiff-install.mjs",
 		"contract:check": "node bin/contracts/check.mjs",
 		"check:conflicts": "node bin/check-conflict-markers.mjs",
 		"check:headers": "node bin/check-headers.mjs",

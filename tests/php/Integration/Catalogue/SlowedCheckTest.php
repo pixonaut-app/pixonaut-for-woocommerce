@@ -93,13 +93,13 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 	}
 
 	public function test_a_shorter_wait_noted_later_does_not_shorten_the_hold(): void {
+		$noted_at = TurningClock::hold();
 		CheckSlowdown::note( self::RETRY_AFTER_SECONDS );
-		$until = (int) get_option( CheckSlowdown::OPTION );
 
 		CheckSlowdown::note( 1 );
 
-		$this->assertSame( $until, (int) get_option( CheckSlowdown::OPTION ) );
-		$this->assertSame( $until, CheckSlowdown::until() );
+		$this->assertSame( $noted_at + self::RETRY_AFTER_SECONDS, (int) get_option( CheckSlowdown::OPTION ) );
+		$this->assertSame( self::RETRY_AFTER_SECONDS, CheckSlowdown::seconds_left() );
 	}
 
 	public function test_a_re_check_that_cannot_be_queued_again_fails_its_job_rather_than_ending(): void {

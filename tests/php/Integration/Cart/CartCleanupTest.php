@@ -119,11 +119,10 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 	}
 
 	public function test_emptying_the_cart_deletes_its_designs_at_once(): void {
+		$emptied_at = TurningClock::hold();
 		WC()->cart->empty_cart();
 
-		$due = ActionSchedulerRunner::due_at( CartCleanup::ACTION );
-		$this->assertCount( 1, $due );
-		$this->assertLessThanOrEqual( time(), $due[0] );
+		$this->assertSame( array( $emptied_at ), ActionSchedulerRunner::due_at( CartCleanup::ACTION ) );
 	}
 
 	public function test_logging_out_keeps_the_designs_of_the_persistent_cart(): void {

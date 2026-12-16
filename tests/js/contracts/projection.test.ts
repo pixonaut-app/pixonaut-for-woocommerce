@@ -11,7 +11,7 @@ import {
 /** oasdiff's levels in its JSON output. */
 const WARN = 2;
 const ERR = 3;
-/** Each diff runs oasdiff over every component; the first also fetches it. */
+/** Each diff runs oasdiff over every component. */
 const OASDIFF_TIMEOUT_MS = 120_000;
 
 const consumed = readConsumed();
