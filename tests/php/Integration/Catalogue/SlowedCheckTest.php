@@ -18,6 +18,7 @@ use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\FailingCheckAge;
+use Pixonaut\WooCommerce\Tests\Support\TurningClock;
 use Pixonaut\WooCommerce\Tests\Support\VerdictAnswers;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 use WC_Product;
@@ -98,7 +99,7 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 		CheckSlowdown::note( 1 );
 
 		$this->assertSame( $until, (int) get_option( CheckSlowdown::OPTION ) );
-		$this->assertGreaterThan( self::RETRY_AFTER_SECONDS - 1, CheckSlowdown::seconds_left() );
+		$this->assertSame( $until, CheckSlowdown::until() );
 	}
 
 	public function test_a_re_check_that_cannot_be_queued_again_fails_its_job_rather_than_ending(): void {
@@ -156,7 +157,8 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 			$this->script_blank( $this->blank() );
 		}
 
-		$saved_at = time();
+		// Saved within the wait, however long the saves take here.
+		$saved_at = TurningClock::hold();
 		foreach ( $variations as $loop => $variation ) {
 			$this->save_variation( $variation, $loop );
 		}

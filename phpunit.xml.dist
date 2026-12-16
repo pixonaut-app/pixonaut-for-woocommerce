@@ -11,6 +11,10 @@
         <!-- The suite decodes the pinned OpenAPI spec (several MB) as both arrays and objects. -->
         <ini name="memory_limit" value="512M"/>
     </php>
+    <extensions>
+        <!-- Starts each test on the real time again. -->
+        <extension class="Pixonaut\WooCommerce\Tests\Support\TurningClock"/>
+    </extensions>
     <testsuites>
         <testsuite name="unit">
             <directory>tests/php/Unit</directory>

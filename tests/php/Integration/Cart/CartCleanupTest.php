@@ -16,6 +16,7 @@ use Pixonaut\WooCommerce\Refs;
 use Pixonaut\WooCommerce\Storefront\PersonalisedDesigns;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\DesignFixture;
+use Pixonaut\WooCommerce\Tests\Support\TurningClock;
 use ReflectionProperty;
 use WC_Order;
 
@@ -31,11 +32,6 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 		'billing_city'       => 'Stockholm',
 		'billing_postcode'   => '11122',
 	);
-
-	/**
-	 * Seconds a test allows between scheduling a job and reading when it is due.
-	 */
-	private const CLOCK_SLACK = 5;
 
 	private string $cart_item_key;
 
@@ -54,11 +50,10 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 	}
 
 	public function test_removing_a_line_deletes_its_design_after_the_grace_period(): void {
+		$removed_at = TurningClock::hold();
 		WC()->cart->remove_cart_item( $this->cart_item_key );
 
-		$due = ActionSchedulerRunner::due_at( CartCleanup::ACTION );
-		$this->assertCount( 1, $due );
-		$this->assertEqualsWithDelta( time() + CartCleanup::REMOVAL_GRACE_SECONDS, $due[0], self::CLOCK_SLACK );
+		$this->assertSame( array( $removed_at + CartCleanup::REMOVAL_GRACE_SECONDS ), ActionSchedulerRunner::due_at( CartCleanup::ACTION ) );
 		$this->assertCount( 0, $this->recorder->requests, 'Nothing is deleted while the removal can be undone.' );
 
 		$this->recorder->raw( 204, '', 'application/json' );
@@ -177,7 +172,7 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 
 	public function test_an_expired_session_deletes_its_designs_before_woocommerce_drops_it(): void {
 		$item = WC()->cart->get_cart_item( $this->cart_item_key );
-		self::store_session( 'guest-expired', $item, time() - 1 );
+		self::store_session( 'guest-expired', $item, time() - HOUR_IN_SECONDS );
 		self::store_session( 'guest-alive', $item, time() + HOUR_IN_SECONDS );
 
 		do_action( 'woocommerce_cleanup_sessions' );
@@ -197,7 +192,7 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 			array(
 				'session_key'    => 'guest-waiting',
 				'session_value'  => maybe_serialize( array( PersonalisedDesigns::SESSION_KEY => maybe_serialize( array( '1:0' => array( CartLine::KEY => $data ) ) ) ) ),
-				'session_expiry' => time() - 1,
+				'session_expiry' => time() - HOUR_IN_SECONDS,
 			)
 		);
 
@@ -212,7 +207,7 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 		for ( $n = 0; $n < $sessions; ++$n ) {
 			$data                         = $item[ CartLine::KEY ];
 			$data['sides'][0]['designId'] = 'design-' . $n;
-			self::store_session( 'guest-' . $n, array( CartLine::KEY => $data ) + $item, time() - 1 );
+			self::store_session( 'guest-' . $n, array( CartLine::KEY => $data ) + $item, time() - HOUR_IN_SECONDS );
 		}
 
 		do_action( 'woocommerce_cleanup_sessions' );
@@ -224,7 +219,7 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 		$user_id = $this->user();
 		$item    = WC()->cart->get_cart_item( $this->cart_item_key );
 		update_user_meta( $user_id, '_woocommerce_persistent_cart_' . get_current_blog_id(), array( 'cart' => array( $this->cart_item_key => $item ) ) );
-		self::store_session( (string) $user_id, $item, time() - 1 );
+		self::store_session( (string) $user_id, $item, time() - HOUR_IN_SECONDS );
 
 		do_action( 'woocommerce_cleanup_sessions' );
 
@@ -261,11 +256,10 @@ final class CartCleanupTest extends PersonalisedCartTestCase {
 		as_schedule_single_action( time(), CartCleanup::ACTION, self::args(), CartCleanup::GROUP );
 		$this->recorder->json( 500, array( 'error' => 'db_error' ) );
 
+		$refused_at = TurningClock::hold();
 		$this->assertSame( 1, ActionSchedulerRunner::run_once( CartCleanup::ACTION ) );
 
-		$due = ActionSchedulerRunner::due_at( CartCleanup::ACTION );
-		$this->assertCount( 1, $due );
-		$this->assertEqualsWithDelta( time() + RetryPolicy::SCHEDULE[0], $due[0], self::CLOCK_SLACK );
+		$this->assertSame( array( $refused_at + RetryPolicy::SCHEDULE[0] ), ActionSchedulerRunner::due_at( CartCleanup::ACTION ) );
 
 		foreach ( RetryPolicy::SCHEDULE as $wait ) {
 			unset( $wait );

@@ -20,6 +20,7 @@ use Pixonaut\WooCommerce\Storefront\OpeningChoice;
 use Pixonaut\WooCommerce\Storefront\QueryNames;
 use Pixonaut\WooCommerce\Tests\Support\FreshRequest;
 use Pixonaut\WooCommerce\Tests\Support\SplitPosters;
+use Pixonaut\WooCommerce\Tests\Support\TurningClock;
 use WC_Product;
 use WC_Product_Attribute;
 use WC_Product_Grouped;
@@ -928,6 +929,7 @@ final class FilterMatchesTest extends WP_UnitTestCase {
 		$this->shop( array( 'filter_storlek' => '30x40' ) );
 		FilterIndex::keep();
 		$this->sell( $this->poster, '30x40', 'hangare', 'ek', '450' );
+		$this->hold_at_last_change( $this->poster );
 		$this->assertArrayHasKey( $this->poster->get_id(), $this->due()['products'] );
 		$actions = as_get_scheduled_actions(
 			array(
@@ -997,6 +999,7 @@ final class FilterMatchesTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_product_changed_moments_ago_is_not_kept(): void {
+		$this->hold_at_last_change( $this->poster );
 		$this->shop( array( 'filter_storlek' => '30x40' ) );
 		FilterIndex::keep();
 
@@ -1186,6 +1189,19 @@ final class FilterMatchesTest extends WP_UnitTestCase {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the test's own posts, dated back.
 		$wpdb->query( "UPDATE {$wpdb->posts} SET post_modified = '2020-01-01 00:00:00', post_modified_gmt = '2020-01-01 00:00:00' WHERE post_type IN ( 'product', 'product_variation' )" );
+	}
+
+	/**
+	 * Stops the clock when a product or a variation of it last changed, so
+	 * the change stays moments ago however long the test takes.
+	 *
+	 * @param WC_Product $product The product.
+	 */
+	private function hold_at_last_change( WC_Product $product ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the test's own posts, as stored.
+		$changed = (string) $wpdb->get_var( $wpdb->prepare( "SELECT MAX( post_modified_gmt ) FROM {$wpdb->posts} WHERE ID = %d OR post_parent = %d", $product->get_id(), $product->get_id() ) );
+		TurningClock::hold( (int) strtotime( $changed . ' UTC' ) );
 	}
 
 	/**
