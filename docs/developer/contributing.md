@@ -56,6 +56,11 @@ Run one PHP test: `node bin/php.mjs vendor/bin/phpunit --filter <name>`
   `pre_http_request`, Vitest's setup refuses non-loopback `fetch`, and the
   Playwright fixture aborts every request outside the tests site except the
   pinned SDK path on `cdn.pixonaut.app`.
+- Both PHP suites run on a clock that is a second later each time the plugin,
+  its SDK or a test calls `time()` (`Tests\Support\TurningClock`), so a test
+  that needs two reads in the same second fails every time. Compare with a
+  stored moment, or stop the clock with `TurningClock::hold()`. Call `time()`,
+  not `\time()`, which reads past it.
 - The pinned files in `contracts/pixonaut/` (the spec, vectors, `sdk/` and
   both locks) change only through `pnpm contracts:pin`; never edit them by
   hand. `consumed.json` is generated from `Api\Pixonaut::OPERATIONS`,

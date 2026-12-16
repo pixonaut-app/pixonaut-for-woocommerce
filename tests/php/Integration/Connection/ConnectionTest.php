@@ -26,6 +26,7 @@ use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Tests\Support\ConnectionAnswers;
 use Pixonaut\WooCommerce\Tests\Support\HttpRecorder;
 use Pixonaut\WooCommerce\Tests\Support\MemberKeys;
+use Pixonaut\WooCommerce\Tests\Support\TurningClock;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Credentials\Credential;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Webhooks\Endpoint;
@@ -455,11 +456,12 @@ final class ConnectionTest extends WP_UnitTestCase {
 		$this->recorder->raw( 204, '', 'application/json' );
 		Hosts::read_constants_with( static fn ( string $name ): string => Hosts::SERVER_API_CONSTANT === $name ? self::BASE_URL : '' );
 		$left = UninstallRevoke::TIMEOUT_SECONDS - 3;
+		$now  = TurningClock::hold();
 
 		try {
-			$this->assertFalse( UninstallRevoke::run( time() ), 'Nothing is sent once the budget is spent.' );
+			$this->assertFalse( UninstallRevoke::run( $now ), 'Nothing is sent once the budget is spent.' );
 			$this->assertCount( 1, $this->recorder->requests );
-			$this->assertTrue( UninstallRevoke::run( time() + $left ) );
+			$this->assertTrue( UninstallRevoke::run( $now + $left ) );
 		} finally {
 			Hosts::read_constants_with( null );
 		}

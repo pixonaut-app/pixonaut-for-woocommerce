@@ -47,9 +47,10 @@ export async function mounts(page: Page): Promise<number> {
 	return page.evaluate(() => (window as unknown as { mounts: number }).mounts);
 }
 
-/** Starts noting, at every painted frame, the height of each box. */
+/** Starts noting, at every painted frame, the height of each box; resolves
+ *  once the first is noted. */
 export async function watchBoxes(page: Page, boxes: Boxes): Promise<void> {
-	await page.evaluate((boxes) => {
+	await page.evaluate(async (boxes) => {
 		const samples: Array<Record<string, number>> = [];
 		(window as unknown as { samples: typeof samples }).samples = samples;
 		const read = (): void => {
@@ -65,15 +66,18 @@ export async function watchBoxes(page: Page, boxes: Boxes): Promise<void> {
 		};
 		// Read as the frame is about to be painted: after every animation
 		// frame callback and the layout, as a resize observer is told.
-		const note = (): void => {
-			const observer = new ResizeObserver(() => {
-				observer.disconnect();
-				read();
-			});
-			observer.observe(document.body);
+		await new Promise<void>((noted) => {
+			const note = (): void => {
+				const observer = new ResizeObserver(() => {
+					observer.disconnect();
+					read();
+					noted();
+				});
+				observer.observe(document.body);
+				requestAnimationFrame(note);
+			};
 			requestAnimationFrame(note);
-		};
-		requestAnimationFrame(note);
+		});
 	}, boxes);
 }
 
@@ -123,10 +127,11 @@ export type SwitchFrame = {
 
 /** Starts noting, at every painted frame, what `SwitchFrame` names: the
  *  preview and the strip are `#pixonaut-preview-<side>` and
- *  `#pixonaut-views-<side>`. */
+ *  `#pixonaut-views-<side>`. Resolves once the first frame is noted, so
+ *  `switchFrames()` always has the page as it stood. */
 export async function watchSwitch(page: Page, side: string): Promise<void> {
 	await page.evaluate(
-		([side, PRICE_SELECTOR]) => {
+		async ([side, PRICE_SELECTOR]) => {
 			const frames: SwitchFrame[] = [];
 			// The thumbnails' pictures seen with pixels in a frame: drawn
 			// again, one keeps showing them until its next has loaded.
@@ -217,15 +222,18 @@ export async function watchSwitch(page: Page, side: string): Promise<void> {
 				});
 			};
 			// As `watchBoxes()`: read as the frame is about to be painted.
-			const note = (): void => {
-				const observer = new ResizeObserver(() => {
-					observer.disconnect();
-					read();
-				});
-				observer.observe(document.body);
+			await new Promise<void>((noted) => {
+				const note = (): void => {
+					const observer = new ResizeObserver(() => {
+						observer.disconnect();
+						read();
+						noted();
+					});
+					observer.observe(document.body);
+					requestAnimationFrame(note);
+				};
 				requestAnimationFrame(note);
-			};
-			requestAnimationFrame(note);
+			});
 		},
 		[side, PRICE_SELECTOR] as const,
 	);

@@ -57,6 +57,15 @@ add_filter(
 // the setup wizard instead, which a test starting right after wp-env would hit.
 add_filter( 'woocommerce_enable_setup_wizard', '__return_false' );
 
+/*
+ * The product screen's editor fits its height to its text on timers, up to
+ * 2.5 seconds after the page has loaded, and moves everything below it: a tab
+ * of the product data box clicked at that moment is under the pointer as the
+ * button goes down and no longer as it comes up, so it does not open. The
+ * editor keeps one height here.
+ */
+add_filter( 'wp_editor_expand', '__return_false' );
+
 /**
  * A product marked so: the store's threshold for giving the add-to-cart
  * form every variation up front is below its count, so the form looks each

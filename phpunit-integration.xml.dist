@@ -6,6 +6,10 @@
          cacheResult="false"
          failOnRisky="true"
          failOnWarning="true">
+    <extensions>
+        <!-- Starts each test on the real time again. -->
+        <extension class="Pixonaut\WooCommerce\Tests\Support\TurningClock"/>
+    </extensions>
     <testsuites>
         <testsuite name="integration">
             <directory>tests/php/Integration</directory>

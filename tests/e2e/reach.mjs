@@ -546,6 +546,9 @@ export const REACH = {
 		'assets/src/storefront/side-preload.ts',
 		'assets/src/storefront/keyed-carry.ts',
 	],
+	// About the suite's own frame watch and the tests site's product screen,
+	// in files that select every spec already.
+	'harness.spec.ts': [],
 	'inline-personaliser.spec.ts': [
 		'src/Storefront/Storefront.php',
 		'src/Storefront/InlineDesigner.php',

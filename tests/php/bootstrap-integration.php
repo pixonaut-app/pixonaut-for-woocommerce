@@ -12,6 +12,8 @@ $pixonaut_plugin_root = dirname( __DIR__, 2 );
 
 require_once $pixonaut_plugin_root . '/vendor/autoload.php';
 
+\Pixonaut\WooCommerce\Tests\Support\TurningClock::install( $pixonaut_plugin_root . '/src', $pixonaut_plugin_root . '/vendor/pixonaut/pixonaut-php/src', __DIR__ );
+
 $pixonaut_tests_dir = getenv( 'WP_TESTS_DIR' );
 if ( false === $pixonaut_tests_dir || '' === $pixonaut_tests_dir ) {
 	$pixonaut_tests_dir = '/wordpress-phpunit';
