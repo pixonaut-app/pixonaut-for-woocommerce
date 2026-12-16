@@ -80,6 +80,43 @@ export function oasdiffBinary() {
 	return target;
 }
 
+/** Further requests for a file its host failed to answer, curl waiting 1 s
+ *  before the first and twice as long before each after it. */
+const FETCH_RETRIES = 4;
+
+/** One request's limit: the tarball is a few megabytes. */
+const FETCH_TIMEOUT_SECONDS = 60;
+
+/**
+ * Fetches `url` into `file`, asking again when the host does not answer it
+ * whole: GitHub's release host refuses one now and then, with statuses of its
+ * own (618) that curl does not count as passing. What arrives is checked
+ * against the pin, so asking again can never let a wrong file through.
+ *
+ * @param {string} url
+ * @param {string} file
+ */
+export function fetchFile(url, file) {
+	execFileSync(
+		'curl',
+		[
+			'--fail',
+			'--silent',
+			'--show-error',
+			'--location',
+			'--retry',
+			String(FETCH_RETRIES),
+			'--retry-all-errors',
+			'--max-time',
+			String(FETCH_TIMEOUT_SECONDS),
+			'--output',
+			file,
+			url,
+		],
+		{ stdio: ['ignore', 'ignore', 'inherit'] },
+	);
+}
+
 /** @param {string} target */
 function download(target) {
 	const tarball =
@@ -98,19 +135,7 @@ function download(target) {
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'oasdiff-'));
 	try {
 		const archive = path.join(scratch, name);
-		execFileSync(
-			'curl',
-			[
-				'--fail',
-				'--silent',
-				'--show-error',
-				'--location',
-				'--output',
-				archive,
-				url,
-			],
-			{ stdio: ['ignore', 'ignore', 'inherit'] },
-		);
+		fetchFile(url, archive);
 		const actual = createHash('sha256')
 			.update(fs.readFileSync(archive))
 			.digest('hex');

@@ -83,4 +83,6 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The spec comparison tests run it; fetched here, no test waits on GitHub.
+      - run: pnpm contracts:oasdiff
       - run: pnpm test:js
