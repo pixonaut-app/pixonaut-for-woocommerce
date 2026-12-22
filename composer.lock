@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fa5bb4eb4bde642c7c2dd59ab40a0e7f",
+    "content-hash": "2d920626b5368118acbde20cd0d32ef4",
     "packages": [
         {
             "name": "nyholm/psr7",
@@ -86,16 +86,16 @@
         },
         {
             "name": "pixonaut/pixonaut-php",
-            "version": "v41.0.0",
+            "version": "v42.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pixonaut-app/pixonaut-php.git",
-                "reference": "19f36ad844a3e9ea55157d59da5cd78283bf4bae"
+                "reference": "f87a861864df7271ed72a540db9c4355e482a677"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/19f36ad844a3e9ea55157d59da5cd78283bf4bae",
-                "reference": "19f36ad844a3e9ea55157d59da5cd78283bf4bae",
+                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/f87a861864df7271ed72a540db9c4355e482a677",
+                "reference": "f87a861864df7271ed72a540db9c4355e482a677",
                 "shasum": ""
             },
             "require": {
@@ -120,7 +120,7 @@
             "type": "library",
             "extra": {
                 "pixonaut": {
-                    "api-version": "18.2.0"
+                    "api-version": "19.0.0"
                 }
             },
             "autoload": {
@@ -144,8 +144,8 @@
                 "issues": "https://github.com/pixonaut-app/pixonaut-php/issues",
                 "source": "https://github.com/pixonaut-app/pixonaut-php"
             },
-            "time": "2026-11-29T18:49:33+00:00",
-            "published-time": "2026-11-29T18:49:48+00:00"
+            "time": "2026-12-22T12:01:56+00:00",
+            "published-time": "2026-12-22T12:02:32+00:00"
         },
         {
             "name": "psr/http-client",
@@ -197,7 +197,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-client"
             },
-            "time": "2023-09-23T14:17:50+00:00"
+            "time": "2023-09-23T14:17:50+00:00",
+            "published-time": "2023-09-23T14:18:12+00:00"
         },
         {
             "name": "psr/http-factory",
@@ -252,7 +253,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00"
+            "time": "2024-04-15T12:06:14+00:00",
+            "published-time": "2024-05-10T07:32:19+00:00"
         },
         {
             "name": "psr/http-message",
@@ -305,7 +307,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00"
+            "time": "2023-04-04T09:54:51+00:00",
+            "published-time": "2023-04-04T09:55:35+00:00"
         },
         {
             "name": "psr/log",
@@ -355,7 +358,8 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00"
+            "time": "2024-09-11T13:17:53+00:00",
+            "published-time": "2024-09-11T13:21:14+00:00"
         },
         {
             "name": "yahnis-elsts/plugin-update-checker",

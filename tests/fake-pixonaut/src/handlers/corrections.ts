@@ -176,8 +176,7 @@ export const readDesigner: Handler = (context) => {
 	if (!editable(design)) {
 		return refusal(CONFLICT_STATUS, 'not_editable');
 	}
-	const { template, values, blankId, placementId, variant, pickedColours } =
-		design.proof;
+	const { template, values, blankId, placementId, variant } = design.proof;
 	return {
 		status: 200,
 		body: {
@@ -189,7 +188,6 @@ export const readDesigner: Handler = (context) => {
 			placementId,
 			// What the customer last saw it in, which the mount opens on.
 			variant,
-			pickedColours,
 		},
 	};
 };
@@ -258,8 +256,6 @@ export function mintCorrectionProof(
 		printSize: current.printSize,
 		// A correction is previewed where the customer last saw the design.
 		variant: current.variant,
-		// A correction keeps the colours the design was committed in.
-		pickedColours: current.pickedColours,
 		viewId: current.viewId,
 		// The design keeps every value, so the next correction starts from them.
 		values: correctedValues(current.values, values),
