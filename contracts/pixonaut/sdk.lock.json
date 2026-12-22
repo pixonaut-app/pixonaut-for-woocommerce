@@ -1,13 +1,13 @@
 {
-	"version": "0.62.2",
-	"release": "sdk-v0.62.2",
-	"released": "2026-12-01",
-	"baseUrl": "https://cdn.pixonaut.app/sdk/0.62.2/",
+	"version": "0.64.0",
+	"release": "sdk-v0.64.0",
+	"released": "2026-12-22",
+	"baseUrl": "https://cdn.pixonaut.app/sdk/0.64.0/",
 	"script": "pixonaut.iife.js",
-	"integrity": "sha384-ZIuqPU9b50j8PJ60F5wAhgNuMBznRDL0rHKYY7eIQOPv8US0seKDYBTgHDlRkTS6",
+	"integrity": "sha384-+XiYwvo3Cl0TvMVFHa8vuuemS+3oEoN/1lsVzE6UAgl1+Lq2wFeAKRvQc8zXxOHn",
 	"types": {
-		"pixonaut.d.ts": "sha384-xmQWsmc08T0Y6FQ2YamMs2AXn3irMrjf3jRo5FTDitV1huYc7/hLd33eYP/dxguZ",
-		"schema.d.ts": "sha384-j3Vz0ncg0cvpPMuduBn1rIWEU+EnWuwFdlR8Prz27wU5EB45Egbz2quVKllzba6y",
+		"pixonaut.d.ts": "sha384-AdhB/vqj9pGrFiIi5sGr5OMCUD0nmImNXBbNDpRzQ7aIva5EG+3wFRFzKROEHcAs",
+		"schema.d.ts": "sha384-RzS4N1oKdm8g9awhZltubJ6T1z2/1OTm9xVe9XZ/yrcC0PN21bjNvJVdne/IIQ/2",
 		"LICENSE-MIT": "sha384-GfDAhGWC7TWUdEi3V+S/ssif42F4il3RjyDHMVf9SUI377mMrcZUwUu5N1m1IJrx"
 	}
 }

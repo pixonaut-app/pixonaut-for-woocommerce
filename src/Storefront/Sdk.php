@@ -20,14 +20,14 @@ use Pixonaut\WooCommerce\Settings\Settings;
  */
 final class Sdk {
 
-	public const VERSION = '0.62.2';
+	public const VERSION = '0.64.0';
 
 	/**
 	 * The script's path on a CDN, with no query string: a query would split
 	 * the browser's cache key, and the SDK resolves its wasm beside the
 	 * script under the same query.
 	 */
-	public const SCRIPT_PATH = '/sdk/0.62.2/pixonaut.iife.js';
+	public const SCRIPT_PATH = '/sdk/0.64.0/pixonaut.iife.js';
 
 	/**
 	 * The script on Pixonaut's own CDN.
@@ -38,7 +38,7 @@ final class Sdk {
 	 * Subresource Integrity of the script. The script checks the wasm it
 	 * boots against hashes of its own.
 	 */
-	public const INTEGRITY = 'sha384-ZIuqPU9b50j8PJ60F5wAhgNuMBznRDL0rHKYY7eIQOPv8US0seKDYBTgHDlRkTS6';
+	public const INTEGRITY = 'sha384-+XiYwvo3Cl0TvMVFHa8vuuemS+3oEoN/1lsVzE6UAgl1+Lq2wFeAKRvQc8zXxOHn';
 
 	/**
 	 * The Pixonaut operations the SDK calls from the customer's browser as

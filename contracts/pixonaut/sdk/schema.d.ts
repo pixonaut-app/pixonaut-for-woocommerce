@@ -174,7 +174,7 @@ export interface paths {
         };
         /**
          * Fetch a file of a scene
-         * @description A layer of a scene in the library by its content's hash, through the links `GET /v1/blanks/{id}/mockups` answers for a view showing a scene. No key is needed, and any cache may keep it for good, since the bytes at a hash never change. A retired scene's files still open: a product showing it still draws it.
+         * @description A layer of a scene in the library by its content's hash, through the links `GET /v1/blanks/{id}/mockups` answers for a view showing a scene. No key is needed, and any cache may keep it for good, since the bytes at a hash never change. A retired scene's files still open: a product showing it still draws it. The photo presets' sheets and thumbnails (`GET /v1/photo-presets`) open here too.
          */
         get: operations["scenes.layers.get"];
         put?: never;
@@ -1109,7 +1109,7 @@ export interface paths {
         };
         /**
          * List the tenant's blanks
-         * @description A page of the tenant's blanks by name. `q` keeps the blanks whose name holds it, case aside; `hasPlacements=true` keeps the ready ones with a placement to print on, leaving out one still importing or generating; `printshop` keeps the ones that printshop connection makes; `category` the ones in that blank category. Each row carries its placements and views, its options and variant count, `optionsConfirmedAt`, its photo coverage and a `thumbnailUrl` of its first photo on the source it shows. A deleted blank is left out; `deleted=only` lists the deleted ones instead, newest first, each with when and by whom it was deleted.
+         * @description A page of the tenant's blanks by name. `q` keeps the blanks whose name holds it, case aside; `hasPlacements=true` keeps the ready ones with a placement to print on, leaving out one still importing; `printshop` keeps the ones that printshop connection makes; `category` the ones in that blank category. Each row carries its placements and views, its options and variant count, `optionsConfirmedAt`, its photo coverage and a `thumbnailUrl` of its first photo on the source it shows. A deleted blank is left out; `deleted=only` lists the deleted ones instead, newest first, each with when and by whom it was deleted.
          */
         get: operations["blanks.list"];
         put?: never;
@@ -35126,15 +35126,6 @@ export interface operations {
                                     userId: string;
                                 } | null;
                             } | null;
-                            /** @description The draw a blank generated with AI waits on while it is `generating`, or while it is `importing` the catalogue product it is made as; null for any other blank. */
-                            generation: {
-                                /** @description Where the draw's purchase stands, as the draw reads it. */
-                                decision: string;
-                                /** @description The draw of its photo: read, approve, deny or redraw it at `/v1/pixel/blank-photos/{id}`. Approving writes the photo into the blank and makes it `ready`; denying removes the blank. */
-                                drawId: string;
-                                /** @description The photo the draw drew for its first view drawn, in the library, to show while it waits to be decided; null before one is drawn. */
-                                photoAssetId: string | null;
-                            } | null;
                             /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
                             heldScenes?: {
                                 /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
@@ -35184,8 +35175,6 @@ export interface operations {
                             name: string;
                             /** @description The blank's options with their values, in the order the shopper sees them, a value no variant uses yet included. `axes` is their names. */
                             options: {
-                                /** @description The values the shopper picks any colour for with a colour picker, their colour fill the one shown until they do: only on a blank made by a custom printshop. Absent when none does. */
-                                anyColour?: string[];
                                 /** @description How each value looks to a shopper, by value: a colour fill, an image, or null for none. Every value of `values` is named. */
                                 appearances: {
                                     [key: string]: {
@@ -35247,7 +35236,7 @@ export interface operations {
                             optionsConfirmedAt: number | null;
                             /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
                             order?: ({
-                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's. */
+                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
                                 source: string;
                                 /** @description The stored view's id. */
                                 viewId: string;
@@ -35431,6 +35420,80 @@ export interface operations {
                                     id: string;
                                     /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
                                     label: string;
+                                    /** @description On a generated view, the layers drawn over its plate. Read only. */
+                                    readonly layers?: {
+                                        /** @description The layer's image, full photo size; absent until drawn. */
+                                        assetId?: string;
+                                        /** @description The box the layer's pixels lie in; absent until drawn. */
+                                        boxPx?: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description The layer's id. */
+                                        id: string;
+                                        /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
+                                        kind: string;
+                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                        needsLook?: {
+                                            /** @description The check that asked for a look, such as `drift`. */
+                                            check: string;
+                                            /** @description The part of the photo to look at. */
+                                            cropPx: {
+                                                /** @description The box's height, in pixels. */
+                                                h: number;
+                                                /** @description The box's width, in pixels. */
+                                                w: number;
+                                                /** @description The box's left edge, in the photo's pixels. */
+                                                x: number;
+                                                /** @description The box's top edge, in the photo's pixels. */
+                                                y: number;
+                                            };
+                                            /** @description What the check measured. */
+                                            measured: number;
+                                            /** @description What it allows: past it, a person looks. */
+                                            threshold: number;
+                                        };
+                                        /** @description On a sheet, the placement whose print it shows. */
+                                        placementId?: string;
+                                        /** @description On a sheet, where the print lands on the photo at the layer's size. */
+                                        printQuadPx?: number[][];
+                                        /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
+                                        printWindowMm?: {
+                                            /** @description The window's height, in mm. */
+                                            heightMm: number;
+                                            /** @description The window's width, in mm. */
+                                            widthMm: number;
+                                            /** @description The window's left edge, in mm from the print's left. */
+                                            xMm: number;
+                                            /** @description The window's top edge, in mm from the print's top. */
+                                            yMm: number;
+                                        };
+                                        /** @description Where it came from: its base, prompts and model. */
+                                        provenance?: {
+                                            /** @description The approved base it was edited from; absent on a base. */
+                                            baseAssetId?: string;
+                                            /** @description The model that made it. */
+                                            model: string;
+                                            /** @description The model's version, when the provider gives one. */
+                                            modelVersion?: string;
+                                            /** @description The prompts it was made with, in order. */
+                                            prompts: string[];
+                                        };
+                                        /** @description Where the layer stands. */
+                                        state: string;
+                                        /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
+                                        tags: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
+                                        z: number;
+                                    }[];
                                     /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
                                     localizedLabels?: {
                                         da?: string;
@@ -35466,6 +35529,48 @@ export interface operations {
                                         /** @description The photo's width, in pixels. */
                                         widthPx: number;
                                     } | null;
+                                    /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
+                                    readonly photoStates?: {
+                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                        needsLook?: {
+                                            /** @description The check that asked for a look, such as `drift`. */
+                                            check: string;
+                                            /** @description The part of the photo to look at. */
+                                            cropPx: {
+                                                /** @description The box's height, in pixels. */
+                                                h: number;
+                                                /** @description The box's width, in pixels. */
+                                                w: number;
+                                                /** @description The box's left edge, in the photo's pixels. */
+                                                x: number;
+                                                /** @description The box's top edge, in the photo's pixels. */
+                                                y: number;
+                                            };
+                                            /** @description What the check measured. */
+                                            measured: number;
+                                            /** @description What it allows: past it, a person looks. */
+                                            threshold: number;
+                                        };
+                                        /** @description The view's photo of this row, once one is drawn. */
+                                        photoId?: string;
+                                        /** @description Where it came from: its base, prompts and model. */
+                                        provenance?: {
+                                            /** @description The approved base it was edited from; absent on a base. */
+                                            baseAssetId?: string;
+                                            /** @description The model that made it. */
+                                            model: string;
+                                            /** @description The model's version, when the provider gives one. */
+                                            modelVersion?: string;
+                                            /** @description The prompts it was made with, in order. */
+                                            prompts: string[];
+                                        };
+                                        /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
+                                        row: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Where the photo stands. */
+                                        state: string;
+                                    }[];
                                     /** @description The view's product photos. */
                                     photos: {
                                         /** @description The photo's asset id, as the assets feature returns it after an upload. */
@@ -35474,6 +35579,10 @@ export interface operations {
                                         displacementStrength?: number | null;
                                         /** @description The photo's id, unique within the blank: the `mockupId` a render and a mockup link name. */
                                         id: string;
+                                        /** @description On a generated view, this photo's own mask, of its size: where it is light the print shows. A colour photo's silhouette edge differs from the base's by a few pixels. Absent, the view's. Read only. */
+                                        readonly maskAssetId?: string;
+                                        /** @description On a generated view, this photo's own multiply pass: the light laid over the print. Absent, none of its own. Read only. */
+                                        readonly multiplyAssetId?: string;
                                         /** @description Own pixel size; absent, the view's. */
                                         photoSizePx?: {
                                             /** @description The photo's height, in pixels. */
@@ -35527,6 +35636,28 @@ export interface operations {
                                     } | null;
                                     /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
                                     position?: number;
+                                    /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
+                                    readonly printAreaLook?: {
+                                        /** @description The check that asked for a look, such as `drift`. */
+                                        check: string;
+                                        /** @description The part of the photo to look at. */
+                                        cropPx: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description What the check measured. */
+                                        measured: number;
+                                        /** @description What it allows: past it, a person looks. */
+                                        threshold: number;
+                                    };
+                                    /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
+                                    readonly printAreaTriesLeft?: number;
                                     /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
                                     printWindowMm?: {
                                         /** @description The window's height, in mm. */
@@ -35542,7 +35673,7 @@ export interface operations {
                                     sceneId?: string;
                                     /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
                                     scenePosition?: number;
-                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's) or `own` (the merchant's). Read only. */
+                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                     source?: string;
                                     /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                     sourceWindowMm?: {
@@ -35965,7 +36096,7 @@ export interface operations {
                                 } | null;
                                 viewId: string;
                             } | null;
-                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `generating` for a blank generated with AI until its photo is approved: `generation` says whether it is drawing, waits for the decision, or drew nothing. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
+                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
                             status: string;
                             /** @description The stock item the blank's scenes photograph; null for none. */
                             stockItemKey: string | null;
@@ -36105,15 +36236,6 @@ export interface operations {
                                 userId: string;
                             } | null;
                         } | null;
-                        /** @description The draw a blank generated with AI waits on while it is `generating`, or while it is `importing` the catalogue product it is made as; null for any other blank. */
-                        generation: {
-                            /** @description Where the draw's purchase stands, as the draw reads it. */
-                            decision: string;
-                            /** @description The draw of its photo: read, approve, deny or redraw it at `/v1/pixel/blank-photos/{id}`. Approving writes the photo into the blank and makes it `ready`; denying removes the blank. */
-                            drawId: string;
-                            /** @description The photo the draw drew for its first view drawn, in the library, to show while it waits to be decided; null before one is drawn. */
-                            photoAssetId: string | null;
-                        } | null;
                         /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
                         heldScenes?: {
                             /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
@@ -36163,8 +36285,6 @@ export interface operations {
                         name: string;
                         /** @description The blank's options with their values, in the order the shopper sees them, a value no variant uses yet included. `axes` is their names. */
                         options: {
-                            /** @description The values the shopper picks any colour for with a colour picker, their colour fill the one shown until they do: only on a blank made by a custom printshop. Absent when none does. */
-                            anyColour?: string[];
                             /** @description How each value looks to a shopper, by value: a colour fill, an image, or null for none. Every value of `values` is named. */
                             appearances: {
                                 [key: string]: {
@@ -36226,7 +36346,7 @@ export interface operations {
                         optionsConfirmedAt: number | null;
                         /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
                         order?: ({
-                            /** @description `catalogue` for the printshop's photos, `own` for the merchant's. */
+                            /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
                             source: string;
                             /** @description The stored view's id. */
                             viewId: string;
@@ -36410,6 +36530,80 @@ export interface operations {
                                 id: string;
                                 /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
                                 label: string;
+                                /** @description On a generated view, the layers drawn over its plate. Read only. */
+                                readonly layers?: {
+                                    /** @description The layer's image, full photo size; absent until drawn. */
+                                    assetId?: string;
+                                    /** @description The box the layer's pixels lie in; absent until drawn. */
+                                    boxPx?: {
+                                        /** @description The box's height, in pixels. */
+                                        h: number;
+                                        /** @description The box's width, in pixels. */
+                                        w: number;
+                                        /** @description The box's left edge, in the photo's pixels. */
+                                        x: number;
+                                        /** @description The box's top edge, in the photo's pixels. */
+                                        y: number;
+                                    };
+                                    /** @description The layer's id. */
+                                    id: string;
+                                    /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
+                                    kind: string;
+                                    /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                    needsLook?: {
+                                        /** @description The check that asked for a look, such as `drift`. */
+                                        check: string;
+                                        /** @description The part of the photo to look at. */
+                                        cropPx: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description What the check measured. */
+                                        measured: number;
+                                        /** @description What it allows: past it, a person looks. */
+                                        threshold: number;
+                                    };
+                                    /** @description On a sheet, the placement whose print it shows. */
+                                    placementId?: string;
+                                    /** @description On a sheet, where the print lands on the photo at the layer's size. */
+                                    printQuadPx?: number[][];
+                                    /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
+                                    printWindowMm?: {
+                                        /** @description The window's height, in mm. */
+                                        heightMm: number;
+                                        /** @description The window's width, in mm. */
+                                        widthMm: number;
+                                        /** @description The window's left edge, in mm from the print's left. */
+                                        xMm: number;
+                                        /** @description The window's top edge, in mm from the print's top. */
+                                        yMm: number;
+                                    };
+                                    /** @description Where it came from: its base, prompts and model. */
+                                    provenance?: {
+                                        /** @description The approved base it was edited from; absent on a base. */
+                                        baseAssetId?: string;
+                                        /** @description The model that made it. */
+                                        model: string;
+                                        /** @description The model's version, when the provider gives one. */
+                                        modelVersion?: string;
+                                        /** @description The prompts it was made with, in order. */
+                                        prompts: string[];
+                                    };
+                                    /** @description Where the layer stands. */
+                                    state: string;
+                                    /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
+                                    tags: {
+                                        [key: string]: string;
+                                    };
+                                    /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
+                                    z: number;
+                                }[];
                                 /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
                                 localizedLabels?: {
                                     da?: string;
@@ -36445,6 +36639,48 @@ export interface operations {
                                     /** @description The photo's width, in pixels. */
                                     widthPx: number;
                                 } | null;
+                                /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
+                                readonly photoStates?: {
+                                    /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                    needsLook?: {
+                                        /** @description The check that asked for a look, such as `drift`. */
+                                        check: string;
+                                        /** @description The part of the photo to look at. */
+                                        cropPx: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description What the check measured. */
+                                        measured: number;
+                                        /** @description What it allows: past it, a person looks. */
+                                        threshold: number;
+                                    };
+                                    /** @description The view's photo of this row, once one is drawn. */
+                                    photoId?: string;
+                                    /** @description Where it came from: its base, prompts and model. */
+                                    provenance?: {
+                                        /** @description The approved base it was edited from; absent on a base. */
+                                        baseAssetId?: string;
+                                        /** @description The model that made it. */
+                                        model: string;
+                                        /** @description The model's version, when the provider gives one. */
+                                        modelVersion?: string;
+                                        /** @description The prompts it was made with, in order. */
+                                        prompts: string[];
+                                    };
+                                    /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
+                                    row: {
+                                        [key: string]: string;
+                                    };
+                                    /** @description Where the photo stands. */
+                                    state: string;
+                                }[];
                                 /** @description The view's product photos. */
                                 photos: {
                                     /** @description The photo's asset id, as the assets feature returns it after an upload. */
@@ -36453,6 +36689,10 @@ export interface operations {
                                     displacementStrength?: number | null;
                                     /** @description The photo's id, unique within the blank: the `mockupId` a render and a mockup link name. */
                                     id: string;
+                                    /** @description On a generated view, this photo's own mask, of its size: where it is light the print shows. A colour photo's silhouette edge differs from the base's by a few pixels. Absent, the view's. Read only. */
+                                    readonly maskAssetId?: string;
+                                    /** @description On a generated view, this photo's own multiply pass: the light laid over the print. Absent, none of its own. Read only. */
+                                    readonly multiplyAssetId?: string;
                                     /** @description Own pixel size; absent, the view's. */
                                     photoSizePx?: {
                                         /** @description The photo's height, in pixels. */
@@ -36506,6 +36746,28 @@ export interface operations {
                                 } | null;
                                 /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
                                 position?: number;
+                                /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
+                                readonly printAreaLook?: {
+                                    /** @description The check that asked for a look, such as `drift`. */
+                                    check: string;
+                                    /** @description The part of the photo to look at. */
+                                    cropPx: {
+                                        /** @description The box's height, in pixels. */
+                                        h: number;
+                                        /** @description The box's width, in pixels. */
+                                        w: number;
+                                        /** @description The box's left edge, in the photo's pixels. */
+                                        x: number;
+                                        /** @description The box's top edge, in the photo's pixels. */
+                                        y: number;
+                                    };
+                                    /** @description What the check measured. */
+                                    measured: number;
+                                    /** @description What it allows: past it, a person looks. */
+                                    threshold: number;
+                                };
+                                /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
+                                readonly printAreaTriesLeft?: number;
                                 /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
                                 printWindowMm?: {
                                     /** @description The window's height, in mm. */
@@ -36521,7 +36783,7 @@ export interface operations {
                                 sceneId?: string;
                                 /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
                                 scenePosition?: number;
-                                /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's) or `own` (the merchant's). Read only. */
+                                /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                 source?: string;
                                 /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                 sourceWindowMm?: {
@@ -36944,7 +37206,7 @@ export interface operations {
                             } | null;
                             viewId: string;
                         } | null;
-                        /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `generating` for a blank generated with AI until its photo is approved: `generation` says whether it is drawing, waits for the decision, or drew nothing. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
+                        /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
                         status: string;
                         /** @description The stock item the blank's scenes photograph; null for none. */
                         stockItemKey: string | null;
@@ -37158,6 +37420,13 @@ export interface operations {
                                     widthPx: number;
                                 } | null;
                                 photos: {
+                                    /** @description On a photo of a generated view, how a design is drawn on it: the renderer's job and its pictures. A designer that draws it draws what the store's picture of the same variant shows. Absent on any other view, and while the view has no print area for the placement. */
+                                    generatedDraw?: {
+                                        /** @description Links to the pictures the job names, in its order: the photo or a framed row's layers, its masks, normals and light. */
+                                        imageUrls: string[];
+                                        /** @description The renderer's job for the photo, as JSON: which surface the print is laid on and which of `imageUrls` is which. */
+                                        job: string;
+                                    };
                                     /** @description The photo's height in pixels; null when `width` is. */
                                     height: number | null;
                                     /** @description The photo's id: the `mockupId` a render names. */
@@ -37329,7 +37598,7 @@ export interface operations {
                                 sceneId?: string;
                                 /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
                                 scenePosition?: number;
-                                /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's) or `own` (the merchant's). Read only. */
+                                /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                 source?: string;
                                 /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                 sourceWindowMm?: {
@@ -37601,7 +37870,7 @@ export interface operations {
                             sceneId?: string;
                             /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
                             scenePosition?: number;
-                            /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's) or `own` (the merchant's). Read only. */
+                            /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                             source?: string;
                             /** @description On a scene's view, whether a variant's colour recolours it. One that takes none shows only the variants of its colour. */
                             takesDye?: boolean;
@@ -38017,8 +38286,6 @@ export interface operations {
                         axes: string[];
                         /** @description The blank's options in that order, each with its values and how each value looks: a designer draws an option whose values have appearances as swatches. */
                         options: {
-                            /** @description The values the shopper picks any colour for with a colour picker, their colour fill the one shown until they do: only on a blank made by a custom printshop. Absent when none does. */
-                            anyColour?: string[];
                             /** @description Each value's appearance, by value: every value is named. */
                             appearances: {
                                 [key: string]: {
@@ -39780,10 +40047,6 @@ export interface operations {
                 } & {
                     /** @description The variant whose colour the design is drawn in, by ref (`v_…`), when it is not the one `variant` names: on a dark colour each layer takes its on-dark value. It sizes nothing. A proof keeps it as `proofVariant`, so its commit is drawn in the same colour, as a design committed without a proof does. Absent, `variant`'s colour; a ref the blank has no variant of draws as on a light product. */
                     garmentVariant?: string;
-                    /** @description The colours the shopper picked, by option name, `#rrggbb` each, such as `{"Colour": "#1b2a4a"}`, for a value of the blank that takes any colour: the product is drawn, and its tone judged, in the pick. A design keeps them, and its order is made in them; a pick for a value that takes no colour is kept and not used. Absent, each such value is its own colour. */
-                    pickedColours?: {
-                        [key: string]: string;
-                    };
                 } & {
                     /** @description Lays the design as a repeat of its template across the print area. Null, or absent, places it once. Through a designer link, a repeat the link offers, or null where its shopper may turn the repeat off; absent there, the link's own start. */
                     repeat?: {
@@ -40176,10 +40439,6 @@ export interface operations {
                     garmentVariant?: string;
                     /** @description The name of the blank's panel layout the design is drawn on. */
                     layout: string;
-                    /** @description The colours the shopper picked, by option name, `#rrggbb` each, such as `{"Colour": "#1b2a4a"}`, for a value of the blank that takes any colour: the product is drawn, and its tone judged, in the pick. A design keeps them, and its order is made in them; a pick for a value that takes no colour is kept and not used. Absent, each such value is its own colour. */
-                    pickedColours?: {
-                        [key: string]: string;
-                    };
                     /** @description Whether the customer opened the design's preview before ticking your approval checkbox, as the SDK's `wasPreviewOpened()` says, kept on the design as `previewOpened`. It is for your own tracking: nothing else in Pixonaut depends on it, so report it honestly. Leave it out when your store has no approval checkbox: the design then says this does not apply, or yes when the proof you commit came from a hosted designer's approve. */
                     previewOpened?: boolean;
                     /** @description Lays the design as a repeat of its template across the print area. Null, or absent, places it once. Through a designer link, a repeat the link offers, or null where its shopper may turn the repeat off; absent there, the link's own start. */
@@ -40801,10 +41060,6 @@ export interface operations {
                         pageCount: number | null;
                         /** @description When the design's own personal data was erased (`POST /v1/designs/{id}/erase-personal-data`), or null. An erased design's document holds none of the text or pictures its customer put in, and nothing more is printed, ordered or corrected from it. */
                         personalDataErasedAt: number | null;
-                        /** @description The colours the shopper picked, by option name, `#rrggbb` each, such as `{"Colour": "#1b2a4a"}`, as the design was committed: a value of its blank that takes any colour is made in its pick. Null when none was picked. */
-                        pickedColours: {
-                            [key: string]: string;
-                        } | null;
                         /** @description A link to a drawing of the design's current revision, as `GET /v1/designs/{id}/revisions/{revision}/image?format=png` draws it (a PNG that keeps the design's transparency, so white artwork shows on whatever it is laid on), that opens with no key for an hour or two. It opens that revision alone, and stops opening once the design's personal data is erased. Null once it was. */
                         pictureUrl: string | null;
                         /** @description The placement on the blank this design was fitted to when it was made; null whenever `blankId` is. Kept while the blank is, so it may name a placement since removed from the blank: the print box frozen into the document is what prints. */
@@ -42284,10 +42539,6 @@ export interface operations {
                         optionLabels?: {
                             [key: string]: string;
                         };
-                        /** @description The colours the shopper picked, by option name, as the design was committed, which a designer opened on it shows the product in; null when none was picked. A correction keeps them. */
-                        pickedColours: {
-                            [key: string]: string;
-                        } | null;
                         /** @description Whether the designer offers the customer Pixel (`POST /v1/pixel/designer`): the template has Pixel for customers on and the workspace has not turned it off. A round may still be refused, as that route says. */
                         pixel: boolean;
                         /** @description The placement on `blankId` the design was fitted to; null whenever `blankId` is. */
@@ -42612,10 +42863,6 @@ export interface operations {
                         pageCount: number | null;
                         /** @description When the design's own personal data was erased (`POST /v1/designs/{id}/erase-personal-data`), or null. An erased design's document holds none of the text or pictures its customer put in, and nothing more is printed, ordered or corrected from it. */
                         personalDataErasedAt: number | null;
-                        /** @description The colours the shopper picked, by option name, `#rrggbb` each, such as `{"Colour": "#1b2a4a"}`, as the design was committed: a value of its blank that takes any colour is made in its pick. Null when none was picked. */
-                        pickedColours: {
-                            [key: string]: string;
-                        } | null;
                         /** @description The placement on the blank this design was fitted to when it was made; null whenever `blankId` is. Kept while the blank is, so it may name a placement since removed from the blank: the print box frozen into the document is what prints. */
                         placementId: string | null;
                         /** @description Whether the customer saw the proof before approving. `true` when they approved on a deciding proof page, which showed them that revision's proof, whatever the commit said, and when they approved in a hosted designer and the commit said nothing. On an approval by a store's key or with consent, what the caller committing it said, from the SDK's `wasPreviewOpened()`. `null` means this does not apply: a review time ran out, or a member or an automation approved it with no consent, so no customer approved, short of what a hosted designer's customer already answered. A correction, a rejection and a request for changes set it back to `null`. It is for the merchant's own tracking: nothing else in Pixonaut depends on it, and a caller should report it honestly. */
@@ -44394,15 +44641,6 @@ export interface operations {
                                 status: string;
                                 /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                                 variant: {
-                                    /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                    colours?: {
-                                        [key: string]: {
-                                            /** @description The colour to make the value in, `#rrggbb`. */
-                                            colour: string;
-                                            /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                            from: string;
-                                        };
-                                    };
                                     /** @description Each declared field, in the printshop's order, as it was sent. */
                                     fields: {
                                         name: string;
@@ -44414,10 +44652,6 @@ export interface operations {
                                         [key: string]: string;
                                     };
                                     ref: string;
-                                    /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                    unusedPicks?: {
-                                        [key: string]: string;
-                                    };
                                 } | null;
                                 /** @description The variant the order names; `null` as `blankId` is. */
                                 variantRef: string | null;
@@ -44870,15 +45104,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -44890,10 +45115,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -45494,15 +45715,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -45514,10 +45726,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -45923,15 +46131,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -45943,10 +46142,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -46541,15 +46736,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -46561,10 +46747,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -47030,15 +47212,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -47050,10 +47223,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -47501,15 +47670,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -47521,10 +47681,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -47995,15 +48151,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -48015,10 +48162,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -48814,15 +48957,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -48834,10 +48968,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -49464,15 +49594,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -49484,10 +49605,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -49950,15 +50067,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -49970,10 +50078,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -50812,23 +50916,10 @@ export interface operations {
                              */
                             url?: string;
                         } | null;
-                        /** @description The variant the order is made in, as it was placed: its options, and the colour each is made in whose value lets the shopper pick any colour. `null` for an order of prints on no blank. */
+                        /** @description The variant the order is made in, as it was placed: its options. `null` for an order of prints on no blank. */
                         variant: {
-                            /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                            colours?: {
-                                [key: string]: {
-                                    /** @description The colour to make the value in, `#rrggbb`. */
-                                    colour: string;
-                                    /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                    from: string;
-                                };
-                            };
                             /** @description The variant's value of each option, by option name. */
                             options: {
-                                [key: string]: string;
-                            };
-                            /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                            unusedPicks?: {
                                 [key: string]: string;
                             };
                         } | null;
@@ -51569,23 +51660,10 @@ export interface operations {
                              */
                             url?: string;
                         } | null;
-                        /** @description The variant the order is made in, as it was placed: its options, and the colour each is made in whose value lets the shopper pick any colour. `null` for an order of prints on no blank. */
+                        /** @description The variant the order is made in, as it was placed: its options. `null` for an order of prints on no blank. */
                         variant: {
-                            /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                            colours?: {
-                                [key: string]: {
-                                    /** @description The colour to make the value in, `#rrggbb`. */
-                                    colour: string;
-                                    /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                    from: string;
-                                };
-                            };
                             /** @description The variant's value of each option, by option name. */
                             options: {
-                                [key: string]: string;
-                            };
-                            /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                            unusedPicks?: {
                                 [key: string]: string;
                             };
                         } | null;
@@ -52484,15 +52562,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -52504,10 +52573,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -52760,6 +52825,8 @@ export interface operations {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
+                                        /** @enum {boolean} */
+                                        unrefunded?: true;
                                     };
                                     input?: unknown;
                                     pictures?: {
@@ -53035,6 +53102,8 @@ export interface operations {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
+                                        /** @enum {boolean} */
+                                        unrefunded?: true;
                                     };
                                     input?: unknown;
                                     pictures?: {
@@ -53274,6 +53343,8 @@ export interface operations {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
+                                        /** @enum {boolean} */
+                                        unrefunded?: true;
                                     };
                                     input?: unknown;
                                     pictures?: {
@@ -53572,6 +53643,8 @@ export interface operations {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
+                                        /** @enum {boolean} */
+                                        unrefunded?: true;
                                     };
                                     input?: unknown;
                                     pictures?: {
@@ -54038,6 +54111,8 @@ export interface operations {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
+                                        /** @enum {boolean} */
+                                        unrefunded?: true;
                                     };
                                     input?: unknown;
                                     pictures?: {
@@ -56069,15 +56144,6 @@ export interface operations {
                             }[];
                             /** @description The variant as it was when the order was placed: its options and the variant fields its printshop was sent. A later edit of the variant does not change it. */
                             variant: {
-                                /** @description The colour each option of the variant is made in whose value lets the shopper pick any colour, by option name: the shopper's pick, else the value's own colour. Absent when no value of the variant takes any colour. */
-                                colours?: {
-                                    [key: string]: {
-                                        /** @description The colour to make the value in, `#rrggbb`. */
-                                        colour: string;
-                                        /** @description design: the shopper picked it; default: none was picked, and it is the value's own colour. */
-                                        from: string;
-                                    };
-                                };
                                 /** @description Each declared field, in the printshop's order, as it was sent. */
                                 fields: {
                                     name: string;
@@ -56089,10 +56155,6 @@ export interface operations {
                                     [key: string]: string;
                                 };
                                 ref: string;
-                                /** @description Colours the shopper picked, by option name, that the order is not made in: the variant's value of that option takes no colour, as when it was set to a fixed one since. Absent when every pick is used. */
-                                unusedPicks?: {
-                                    [key: string]: string;
-                                };
                             } | null;
                             /** @description The variant the order names; `null` as `blankId` is. */
                             variantRef: string | null;
@@ -56705,15 +56767,6 @@ export interface operations {
                                     userId: string;
                                 } | null;
                             } | null;
-                            /** @description The draw a blank generated with AI waits on while it is `generating`, or while it is `importing` the catalogue product it is made as; null for any other blank. */
-                            generation: {
-                                /** @description Where the draw's purchase stands, as the draw reads it. */
-                                decision: string;
-                                /** @description The draw of its photo: read, approve, deny or redraw it at `/v1/pixel/blank-photos/{id}`. Approving writes the photo into the blank and makes it `ready`; denying removes the blank. */
-                                drawId: string;
-                                /** @description The photo the draw drew for its first view drawn, in the library, to show while it waits to be decided; null before one is drawn. */
-                                photoAssetId: string | null;
-                            } | null;
                             /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
                             heldScenes?: {
                                 /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
@@ -56763,8 +56816,6 @@ export interface operations {
                             name: string;
                             /** @description The blank's options with their values, in the order the shopper sees them, a value no variant uses yet included. `axes` is their names. */
                             options: {
-                                /** @description The values the shopper picks any colour for with a colour picker, their colour fill the one shown until they do: only on a blank made by a custom printshop. Absent when none does. */
-                                anyColour?: string[];
                                 /** @description How each value looks to a shopper, by value: a colour fill, an image, or null for none. Every value of `values` is named. */
                                 appearances: {
                                     [key: string]: {
@@ -56826,7 +56877,7 @@ export interface operations {
                             optionsConfirmedAt: number | null;
                             /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
                             order?: ({
-                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's. */
+                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
                                 source: string;
                                 /** @description The stored view's id. */
                                 viewId: string;
@@ -57010,6 +57061,80 @@ export interface operations {
                                     id: string;
                                     /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
                                     label: string;
+                                    /** @description On a generated view, the layers drawn over its plate. Read only. */
+                                    readonly layers?: {
+                                        /** @description The layer's image, full photo size; absent until drawn. */
+                                        assetId?: string;
+                                        /** @description The box the layer's pixels lie in; absent until drawn. */
+                                        boxPx?: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description The layer's id. */
+                                        id: string;
+                                        /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
+                                        kind: string;
+                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                        needsLook?: {
+                                            /** @description The check that asked for a look, such as `drift`. */
+                                            check: string;
+                                            /** @description The part of the photo to look at. */
+                                            cropPx: {
+                                                /** @description The box's height, in pixels. */
+                                                h: number;
+                                                /** @description The box's width, in pixels. */
+                                                w: number;
+                                                /** @description The box's left edge, in the photo's pixels. */
+                                                x: number;
+                                                /** @description The box's top edge, in the photo's pixels. */
+                                                y: number;
+                                            };
+                                            /** @description What the check measured. */
+                                            measured: number;
+                                            /** @description What it allows: past it, a person looks. */
+                                            threshold: number;
+                                        };
+                                        /** @description On a sheet, the placement whose print it shows. */
+                                        placementId?: string;
+                                        /** @description On a sheet, where the print lands on the photo at the layer's size. */
+                                        printQuadPx?: number[][];
+                                        /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
+                                        printWindowMm?: {
+                                            /** @description The window's height, in mm. */
+                                            heightMm: number;
+                                            /** @description The window's width, in mm. */
+                                            widthMm: number;
+                                            /** @description The window's left edge, in mm from the print's left. */
+                                            xMm: number;
+                                            /** @description The window's top edge, in mm from the print's top. */
+                                            yMm: number;
+                                        };
+                                        /** @description Where it came from: its base, prompts and model. */
+                                        provenance?: {
+                                            /** @description The approved base it was edited from; absent on a base. */
+                                            baseAssetId?: string;
+                                            /** @description The model that made it. */
+                                            model: string;
+                                            /** @description The model's version, when the provider gives one. */
+                                            modelVersion?: string;
+                                            /** @description The prompts it was made with, in order. */
+                                            prompts: string[];
+                                        };
+                                        /** @description Where the layer stands. */
+                                        state: string;
+                                        /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
+                                        tags: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
+                                        z: number;
+                                    }[];
                                     /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
                                     localizedLabels?: {
                                         da?: string;
@@ -57045,6 +57170,48 @@ export interface operations {
                                         /** @description The photo's width, in pixels. */
                                         widthPx: number;
                                     } | null;
+                                    /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
+                                    readonly photoStates?: {
+                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                        needsLook?: {
+                                            /** @description The check that asked for a look, such as `drift`. */
+                                            check: string;
+                                            /** @description The part of the photo to look at. */
+                                            cropPx: {
+                                                /** @description The box's height, in pixels. */
+                                                h: number;
+                                                /** @description The box's width, in pixels. */
+                                                w: number;
+                                                /** @description The box's left edge, in the photo's pixels. */
+                                                x: number;
+                                                /** @description The box's top edge, in the photo's pixels. */
+                                                y: number;
+                                            };
+                                            /** @description What the check measured. */
+                                            measured: number;
+                                            /** @description What it allows: past it, a person looks. */
+                                            threshold: number;
+                                        };
+                                        /** @description The view's photo of this row, once one is drawn. */
+                                        photoId?: string;
+                                        /** @description Where it came from: its base, prompts and model. */
+                                        provenance?: {
+                                            /** @description The approved base it was edited from; absent on a base. */
+                                            baseAssetId?: string;
+                                            /** @description The model that made it. */
+                                            model: string;
+                                            /** @description The model's version, when the provider gives one. */
+                                            modelVersion?: string;
+                                            /** @description The prompts it was made with, in order. */
+                                            prompts: string[];
+                                        };
+                                        /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
+                                        row: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Where the photo stands. */
+                                        state: string;
+                                    }[];
                                     /** @description The view's product photos. */
                                     photos: {
                                         /** @description The photo's asset id, as the assets feature returns it after an upload. */
@@ -57053,6 +57220,10 @@ export interface operations {
                                         displacementStrength?: number | null;
                                         /** @description The photo's id, unique within the blank: the `mockupId` a render and a mockup link name. */
                                         id: string;
+                                        /** @description On a generated view, this photo's own mask, of its size: where it is light the print shows. A colour photo's silhouette edge differs from the base's by a few pixels. Absent, the view's. Read only. */
+                                        readonly maskAssetId?: string;
+                                        /** @description On a generated view, this photo's own multiply pass: the light laid over the print. Absent, none of its own. Read only. */
+                                        readonly multiplyAssetId?: string;
                                         /** @description Own pixel size; absent, the view's. */
                                         photoSizePx?: {
                                             /** @description The photo's height, in pixels. */
@@ -57106,6 +57277,28 @@ export interface operations {
                                     } | null;
                                     /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
                                     position?: number;
+                                    /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
+                                    readonly printAreaLook?: {
+                                        /** @description The check that asked for a look, such as `drift`. */
+                                        check: string;
+                                        /** @description The part of the photo to look at. */
+                                        cropPx: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description What the check measured. */
+                                        measured: number;
+                                        /** @description What it allows: past it, a person looks. */
+                                        threshold: number;
+                                    };
+                                    /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
+                                    readonly printAreaTriesLeft?: number;
                                     /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
                                     printWindowMm?: {
                                         /** @description The window's height, in mm. */
@@ -57121,7 +57314,7 @@ export interface operations {
                                     sceneId?: string;
                                     /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
                                     scenePosition?: number;
-                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's) or `own` (the merchant's). Read only. */
+                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                     source?: string;
                                     /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                     sourceWindowMm?: {
@@ -57544,7 +57737,7 @@ export interface operations {
                                 } | null;
                                 viewId: string;
                             } | null;
-                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `generating` for a blank generated with AI until its photo is approved: `generation` says whether it is drawing, waits for the decision, or drew nothing. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
+                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
                             status: string;
                             /** @description The stock item the blank's scenes photograph; null for none. */
                             stockItemKey: string | null;
@@ -57636,15 +57829,6 @@ export interface operations {
                                     userId: string;
                                 } | null;
                             } | null;
-                            /** @description The draw a blank generated with AI waits on while it is `generating`, or while it is `importing` the catalogue product it is made as; null for any other blank. */
-                            generation: {
-                                /** @description Where the draw's purchase stands, as the draw reads it. */
-                                decision: string;
-                                /** @description The draw of its photo: read, approve, deny or redraw it at `/v1/pixel/blank-photos/{id}`. Approving writes the photo into the blank and makes it `ready`; denying removes the blank. */
-                                drawId: string;
-                                /** @description The photo the draw drew for its first view drawn, in the library, to show while it waits to be decided; null before one is drawn. */
-                                photoAssetId: string | null;
-                            } | null;
                             /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
                             heldScenes?: {
                                 /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
@@ -57694,8 +57878,6 @@ export interface operations {
                             name: string;
                             /** @description The blank's options with their values, in the order the shopper sees them, a value no variant uses yet included. `axes` is their names. */
                             options: {
-                                /** @description The values the shopper picks any colour for with a colour picker, their colour fill the one shown until they do: only on a blank made by a custom printshop. Absent when none does. */
-                                anyColour?: string[];
                                 /** @description How each value looks to a shopper, by value: a colour fill, an image, or null for none. Every value of `values` is named. */
                                 appearances: {
                                     [key: string]: {
@@ -57757,7 +57939,7 @@ export interface operations {
                             optionsConfirmedAt: number | null;
                             /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
                             order?: ({
-                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's. */
+                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
                                 source: string;
                                 /** @description The stored view's id. */
                                 viewId: string;
@@ -57941,6 +58123,80 @@ export interface operations {
                                     id: string;
                                     /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
                                     label: string;
+                                    /** @description On a generated view, the layers drawn over its plate. Read only. */
+                                    readonly layers?: {
+                                        /** @description The layer's image, full photo size; absent until drawn. */
+                                        assetId?: string;
+                                        /** @description The box the layer's pixels lie in; absent until drawn. */
+                                        boxPx?: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description The layer's id. */
+                                        id: string;
+                                        /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
+                                        kind: string;
+                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                        needsLook?: {
+                                            /** @description The check that asked for a look, such as `drift`. */
+                                            check: string;
+                                            /** @description The part of the photo to look at. */
+                                            cropPx: {
+                                                /** @description The box's height, in pixels. */
+                                                h: number;
+                                                /** @description The box's width, in pixels. */
+                                                w: number;
+                                                /** @description The box's left edge, in the photo's pixels. */
+                                                x: number;
+                                                /** @description The box's top edge, in the photo's pixels. */
+                                                y: number;
+                                            };
+                                            /** @description What the check measured. */
+                                            measured: number;
+                                            /** @description What it allows: past it, a person looks. */
+                                            threshold: number;
+                                        };
+                                        /** @description On a sheet, the placement whose print it shows. */
+                                        placementId?: string;
+                                        /** @description On a sheet, where the print lands on the photo at the layer's size. */
+                                        printQuadPx?: number[][];
+                                        /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
+                                        printWindowMm?: {
+                                            /** @description The window's height, in mm. */
+                                            heightMm: number;
+                                            /** @description The window's width, in mm. */
+                                            widthMm: number;
+                                            /** @description The window's left edge, in mm from the print's left. */
+                                            xMm: number;
+                                            /** @description The window's top edge, in mm from the print's top. */
+                                            yMm: number;
+                                        };
+                                        /** @description Where it came from: its base, prompts and model. */
+                                        provenance?: {
+                                            /** @description The approved base it was edited from; absent on a base. */
+                                            baseAssetId?: string;
+                                            /** @description The model that made it. */
+                                            model: string;
+                                            /** @description The model's version, when the provider gives one. */
+                                            modelVersion?: string;
+                                            /** @description The prompts it was made with, in order. */
+                                            prompts: string[];
+                                        };
+                                        /** @description Where the layer stands. */
+                                        state: string;
+                                        /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
+                                        tags: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
+                                        z: number;
+                                    }[];
                                     /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
                                     localizedLabels?: {
                                         da?: string;
@@ -57976,6 +58232,48 @@ export interface operations {
                                         /** @description The photo's width, in pixels. */
                                         widthPx: number;
                                     } | null;
+                                    /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
+                                    readonly photoStates?: {
+                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
+                                        needsLook?: {
+                                            /** @description The check that asked for a look, such as `drift`. */
+                                            check: string;
+                                            /** @description The part of the photo to look at. */
+                                            cropPx: {
+                                                /** @description The box's height, in pixels. */
+                                                h: number;
+                                                /** @description The box's width, in pixels. */
+                                                w: number;
+                                                /** @description The box's left edge, in the photo's pixels. */
+                                                x: number;
+                                                /** @description The box's top edge, in the photo's pixels. */
+                                                y: number;
+                                            };
+                                            /** @description What the check measured. */
+                                            measured: number;
+                                            /** @description What it allows: past it, a person looks. */
+                                            threshold: number;
+                                        };
+                                        /** @description The view's photo of this row, once one is drawn. */
+                                        photoId?: string;
+                                        /** @description Where it came from: its base, prompts and model. */
+                                        provenance?: {
+                                            /** @description The approved base it was edited from; absent on a base. */
+                                            baseAssetId?: string;
+                                            /** @description The model that made it. */
+                                            model: string;
+                                            /** @description The model's version, when the provider gives one. */
+                                            modelVersion?: string;
+                                            /** @description The prompts it was made with, in order. */
+                                            prompts: string[];
+                                        };
+                                        /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
+                                        row: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Where the photo stands. */
+                                        state: string;
+                                    }[];
                                     /** @description The view's product photos. */
                                     photos: {
                                         /** @description The photo's asset id, as the assets feature returns it after an upload. */
@@ -57984,6 +58282,10 @@ export interface operations {
                                         displacementStrength?: number | null;
                                         /** @description The photo's id, unique within the blank: the `mockupId` a render and a mockup link name. */
                                         id: string;
+                                        /** @description On a generated view, this photo's own mask, of its size: where it is light the print shows. A colour photo's silhouette edge differs from the base's by a few pixels. Absent, the view's. Read only. */
+                                        readonly maskAssetId?: string;
+                                        /** @description On a generated view, this photo's own multiply pass: the light laid over the print. Absent, none of its own. Read only. */
+                                        readonly multiplyAssetId?: string;
                                         /** @description Own pixel size; absent, the view's. */
                                         photoSizePx?: {
                                             /** @description The photo's height, in pixels. */
@@ -58037,6 +58339,28 @@ export interface operations {
                                     } | null;
                                     /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
                                     position?: number;
+                                    /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
+                                    readonly printAreaLook?: {
+                                        /** @description The check that asked for a look, such as `drift`. */
+                                        check: string;
+                                        /** @description The part of the photo to look at. */
+                                        cropPx: {
+                                            /** @description The box's height, in pixels. */
+                                            h: number;
+                                            /** @description The box's width, in pixels. */
+                                            w: number;
+                                            /** @description The box's left edge, in the photo's pixels. */
+                                            x: number;
+                                            /** @description The box's top edge, in the photo's pixels. */
+                                            y: number;
+                                        };
+                                        /** @description What the check measured. */
+                                        measured: number;
+                                        /** @description What it allows: past it, a person looks. */
+                                        threshold: number;
+                                    };
+                                    /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
+                                    readonly printAreaTriesLeft?: number;
                                     /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
                                     printWindowMm?: {
                                         /** @description The window's height, in mm. */
@@ -58052,7 +58376,7 @@ export interface operations {
                                     sceneId?: string;
                                     /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
                                     scenePosition?: number;
-                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's) or `own` (the merchant's). Read only. */
+                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                     source?: string;
                                     /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                     sourceWindowMm?: {
@@ -58475,7 +58799,7 @@ export interface operations {
                                 } | null;
                                 viewId: string;
                             } | null;
-                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `generating` for a blank generated with AI until its photo is approved: `generation` says whether it is drawing, waits for the decision, or drew nothing. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
+                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
                             status: string;
                             /** @description The stock item the blank's scenes photograph; null for none. */
                             stockItemKey: string | null;
@@ -59135,10 +59459,6 @@ export interface operations {
                 } & {
                     /** @description The variant whose colour the design is drawn in, by ref (`v_…`), when it is not the one `variant` names: on a dark colour each layer takes its on-dark value. It sizes nothing. A proof keeps it as `proofVariant`, so its commit is drawn in the same colour, as a design committed without a proof does. Absent, `variant`'s colour; a ref the blank has no variant of draws as on a light product. */
                     garmentVariant?: string;
-                    /** @description The colours the shopper picked, by option name, `#rrggbb` each, such as `{"Colour": "#1b2a4a"}`, for a value of the blank that takes any colour: the product is drawn, and its tone judged, in the pick. A design keeps them, and its order is made in them; a pick for a value that takes no colour is kept and not used. Absent, each such value is its own colour. */
-                    pickedColours?: {
-                        [key: string]: string;
-                    };
                 } & {
                     /** @description Lays the design as a repeat of its template across the print area. Null, or absent, places it once. Through a designer link, a repeat the link offers, or null where its shopper may turn the repeat off; absent there, the link's own start. */
                     repeat?: {
@@ -59367,10 +59687,6 @@ export interface operations {
                     garmentVariant?: string;
                     /** @description The name of the blank's panel layout the design is drawn on. */
                     layout: string;
-                    /** @description The colours the shopper picked, by option name, `#rrggbb` each, such as `{"Colour": "#1b2a4a"}`, for a value of the blank that takes any colour: the product is drawn, and its tone judged, in the pick. A design keeps them, and its order is made in them; a pick for a value that takes no colour is kept and not used. Absent, each such value is its own colour. */
-                    pickedColours?: {
-                        [key: string]: string;
-                    };
                     /** @description Lays the design as a repeat of its template across the print area. Null, or absent, places it once. Through a designer link, a repeat the link offers, or null where its shopper may turn the repeat off; absent there, the link's own start. */
                     repeat?: {
                         /**
@@ -64565,10 +64881,6 @@ export interface operations {
                 } & {
                     /** @description The variant whose colour the design is drawn in, by ref (`v_…`), when it is not the one `variant` names: on a dark colour each layer takes its on-dark value. It sizes nothing. A proof keeps it as `proofVariant`, so its commit is drawn in the same colour, as a design committed without a proof does. Absent, `variant`'s colour; a ref the blank has no variant of draws as on a light product. */
                     garmentVariant?: string;
-                    /** @description The colours the shopper picked, by option name, `#rrggbb` each, such as `{"Colour": "#1b2a4a"}`, for a value of the blank that takes any colour: the product is drawn, and its tone judged, in the pick. A design keeps them, and its order is made in them; a pick for a value that takes no colour is kept and not used. Absent, each such value is its own colour. */
-                    pickedColours?: {
-                        [key: string]: string;
-                    };
                 } & {
                     /** @description Lays the design as a repeat of its template across the print area. Null, or absent, places it once. Through a designer link, a repeat the link offers, or null where its shopper may turn the repeat off; absent there, the link's own start. */
                     repeat?: {

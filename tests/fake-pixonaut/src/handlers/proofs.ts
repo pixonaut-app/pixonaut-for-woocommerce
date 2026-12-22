@@ -24,8 +24,6 @@ type ProofBody = {
 	heightMm?: number;
 	/** Kept with the proof for display, never checked against the blank. */
 	variant?: string;
-	/** Kept with the proof, and with the design committed from it. */
-	pickedColours?: Record<string, string>;
 	viewId?: string;
 	/** On a placement printed as pages, the page proofed and the pages the
 	 *  item has; on another placement of its blank, `pageCount` alone. */
@@ -183,7 +181,6 @@ export const createProof: Handler = (context) => {
 		// Without a placement nothing fits a size: the proof keeps none.
 		printSize: named ?? (blankId === undefined ? null : undefined),
 		variant: request.variant ?? null,
-		pickedColours: request.pickedColours ?? null,
 		viewId: request.viewId ?? null,
 		values: request.values,
 		sessionId: sessionOf(context.headers),

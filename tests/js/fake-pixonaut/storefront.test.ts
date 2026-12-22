@@ -168,28 +168,15 @@ describe('POST /v1/proofs', () => {
 		});
 	});
 
-	it('keeps the colours the customer picked, which the design reads back', async () => {
-		const pickedColours = { Colour: '#1b2a4a' };
-		const { proofToken } = await (
-			await proof({ ...onBack, pickedColours })
-		).json();
-
-		const { designId } = await (await commit(proofToken)).json();
-		const design = await send(fake, `/v1/designs/${designId}`, {
-			headers: bearer(MAIN.integrationKey),
-		});
-		expect(await design.json()).toMatchObject({ pickedColours });
-		expect(fake.violations).toEqual([]);
-	});
-
-	it('reads a design nobody picked a colour for with none', async () => {
+	it('reads a design with no picked colours, which API 19 removed', async () => {
 		const { proofToken } = await (await proof(onBack)).json();
 
 		const { designId } = await (await commit(proofToken)).json();
 		const design = await send(fake, `/v1/designs/${designId}`, {
 			headers: bearer(MAIN.integrationKey),
 		});
-		expect(await design.json()).toMatchObject({ pickedColours: null });
+		expect(await design.json()).not.toHaveProperty('pickedColours');
+		expect(fake.violations).toEqual([]);
 	});
 
 	it('keeps a previewed variant unchecked, and reads none back as null', async () => {

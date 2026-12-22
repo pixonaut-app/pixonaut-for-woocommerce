@@ -170,7 +170,6 @@ final class BlankFixture {
 			'status'             => Catalogue::BLANK_READY,
 			'importFailure'      => null,
 			// A blank drawn with AI waits on its draw; this one is not.
-			'generation'         => null,
 		);
 	}
 

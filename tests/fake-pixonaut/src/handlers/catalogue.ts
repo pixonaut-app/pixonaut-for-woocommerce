@@ -359,8 +359,6 @@ export function blankBody(blank: Blank): Record<string, unknown> {
 		productModels: [],
 		status: blank.status ?? 'ready',
 		importFailure: null,
-		// The fake draws no blank with AI.
-		generation: null,
 	};
 }
 
