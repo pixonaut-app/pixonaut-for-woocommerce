@@ -190,6 +190,7 @@ use Pixonaut\WooCommerce\Connection\Credentials;
 use Pixonaut\WooCommerce\Connection\StoreAccess;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
 use Pixonaut\WooCommerce\Connection\WorkspaceSettings;
+use Pixonaut\WooCommerce\Conversion\BlankIdsCommand;
 use Pixonaut\WooCommerce\Emails\Emails;
 use Pixonaut\WooCommerce\Fulfilment\AttentionAlerts;
 use Pixonaut\WooCommerce\Fulfilment\CancelTriggers;
@@ -480,6 +481,24 @@ final class Plugin {
 		load_plugin_textdomain( self::TEXT_DOMAIN, false, dirname( plugin_basename( $this->file ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- loads the bundled translations, which WordPress does not find on its own.
 	}
 
+	/**
+	 * Registers the plugin's WP-CLI commands.
+	 */
+	private function register_commands(): void {
+		\WP_CLI::add_command(
+			'pixonaut blank-ids',
+			new BlankIdsCommand(
+				fn (): ?StoredConnection => $this->connection_store()->load(),
+				static function ( string $line ): void {
+					\WP_CLI::log( $line );
+				},
+				static function ( string $reason ): void {
+					\WP_CLI::error( $reason );
+				}
+			)
+		);
+	}
+
 	public function on_plugins_loaded(): void {
 		// Updates come first: a store without WooCommerce still gets the release that may fix that.
 		$this->updates()->register();
@@ -493,6 +512,9 @@ final class Plugin {
 		}
 		require_once __DIR__ . '/functions.php';
 		$this->migrations->run();
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			$this->register_commands();
+		}
 		$this->request_log()->register();
 		$this->notices()->register();
 		( new InvalidProductNotice( $this->notices() ) )->register();

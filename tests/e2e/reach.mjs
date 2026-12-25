@@ -113,6 +113,7 @@ export const NO_SPEC = [
 	'templates/admin/upgrade-notice.php',
 	'src/Privacy/',
 	'src/Bridge/',
+	'src/Conversion/', // WP-CLI commands of the blank conversion; no spec runs WP-CLI, BlankIdsTest covers them
 	'src/TemplateOverride.php', // the status report's template overrides
 	'src/Admin/StatusReport.php',
 	'templates/admin/status-report.php',

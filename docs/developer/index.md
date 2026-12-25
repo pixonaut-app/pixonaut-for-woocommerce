@@ -33,6 +33,8 @@ What the plugin does for a store, and how a merchant sets it up, is in the
 - [Abilities](./abilities/): the abilities an MCP client runs on the store.
 - [Prices from costs](./pricing/): reading printshop costs, the pricing
   rule, what follows it, and the daily cost job.
+- [Blank conversion](./blank-conversion/): the WP-CLI commands that list
+  the shop's blank ids for Pixonaut's conversion and write its rewrites.
 - [Bridge functions](./bridge/): the functions another plugin reads the
   connection and abilities with.
 - [Product page](./storefront/): the inline designer's markup, its
