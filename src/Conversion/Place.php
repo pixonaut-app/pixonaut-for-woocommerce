@@ -35,6 +35,17 @@ final class Place {
 
 	public const VARIANT_REF = 'variantRef';
 
+	/**
+	 * A whole list of ids, as the report gives it: the ids joined by `,`.
+	 */
+	public const VIEWS = 'views';
+
+	/**
+	 * The designer's whole list of views, which the report rewrites as one
+	 * where a product's variations moved to views of their own.
+	 */
+	public const CONFIG_VIEWS = Schema::PRODUCT_CONFIG_META . '.views';
+
 	public const VARIANT = Schema::PRODUCT_VARIANT_META;
 
 	public const PICTURE_VIEW = Schema::PICTURE_VIEW_META;
@@ -126,6 +137,9 @@ final class Place {
 		}
 		if ( self::INITIAL_VIEW === $where ) {
 			return self::initial_view();
+		}
+		if ( self::CONFIG_VIEWS === $where ) {
+			return new self( self::CONFIG_VIEWS, Schema::PRODUCT_CONFIG_META, array( self::VIEWS => array( array( 'views' ) ) ) );
 		}
 		if ( 1 !== preg_match( self::LISTED, $where, $match ) ) {
 			return null;

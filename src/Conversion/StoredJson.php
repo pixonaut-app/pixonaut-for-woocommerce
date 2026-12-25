@@ -94,18 +94,18 @@ final class StoredJson {
 	 * Sets the value at a path that holds one (`get()` gives it).
 	 *
 	 * @param list<string|int> $path  The path.
-	 * @param string           $value The new value.
+	 * @param string|string[]  $value The new value: an id, or a list of them.
 	 */
-	public function set( array $path, string $value ): void {
+	public function set( array $path, string|array $value ): void {
 		$this->value = self::set_in( $this->value, $path, $value );
 	}
 
 	/**
 	 * @param mixed            $at    Where the path starts.
 	 * @param list<string|int> $path  The path.
-	 * @param string           $value The new value.
+	 * @param string|string[]  $value The new value.
 	 */
-	private static function set_in( mixed $at, array $path, string $value ): mixed {
+	private static function set_in( mixed $at, array $path, string|array $value ): mixed {
 		if ( array() === $path ) {
 			return $value;
 		}

@@ -408,6 +408,33 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->assertSame( $before, $this->meta() );
 	}
 
+	public function test_a_products_designer_views_gain_the_views_its_variations_moved_to_and_lose_them_back(): void {
+		$before = $this->meta();
+		$report = $this->designer_views( self::FRONT . ',' . self::BACK, self::FRONT . ',' . self::FRONT_FIT . ',' . self::BACK );
+
+		$this->rewrite( $report, array( 'write' => true ) );
+		$this->assertSame( array( self::FRONT, self::FRONT_FIT, self::BACK ), ProductConfig::stored_on( $this->reload( $this->tee ) )->views );
+		$this->assertContains( 'Written: ids 1, in meta values 1, of products 1.', $this->printed );
+		$this->rewrite(
+			$report,
+			array(
+				'write' => true,
+				'back'  => true,
+			)
+		);
+
+		$this->assertSame( $before, $this->meta() );
+	}
+
+	public function test_designer_views_that_are_not_the_reports_list_are_left_as_they_are(): void {
+		$before = $this->meta();
+
+		$this->rewrite( $this->designer_views( self::FRONT, self::FRONT . ',' . self::FRONT_FIT ), array( 'write' => true ) );
+
+		$this->assertSame( $before, $this->meta() );
+		$this->assertContains( 'Ids holding another id, left as they are: 1.', $this->printed );
+	}
+
 	public function test_no_write_and_a_false_write_are_dry_runs(): void {
 		$before = $this->meta();
 
@@ -620,6 +647,21 @@ final class BlankIdsTest extends WP_UnitTestCase {
 				self::moved( $hoodie, (string) $this->red->get_id(), '_pixonaut_picture_view', 'photoId', self::SHARED_PHOTO, 'ph_red' ),
 				self::moved( $hoodie, (string) $this->blue->get_id(), '_pixonaut_variant.views[0]', 'viewId', self::FRONT, null, 'it names no view of the blank' ),
 			),
+		);
+	}
+
+	/**
+	 * A report rewriting the tee's whole list of designer views.
+	 *
+	 * @param string $from The list today, joined by commas.
+	 * @param string $to   The list once converted.
+	 * @return array<string, mixed>
+	 */
+	private function designer_views( string $from, string $to ): array {
+		return array(
+			'workspaceId' => self::WORKSPACE,
+			'dryRun'      => false,
+			'shop'        => array( self::moved( (string) $this->tee->get_id(), null, '_pixonaut_config.views', 'views', $from, $to ) ),
 		);
 	}
 

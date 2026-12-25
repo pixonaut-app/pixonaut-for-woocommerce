@@ -46,7 +46,12 @@ final class IdRewrite {
 	/**
 	 * The fields an entry of the report rewrites.
 	 */
-	private const FIELDS = array( Place::VIEW_ID, Place::PHOTO_ID, Place::VARIANT_REF );
+	private const FIELDS = array( Place::VIEW_ID, Place::PHOTO_ID, Place::VARIANT_REF, Place::VIEWS );
+
+	/**
+	 * How the report joins the ids of a list (`views`).
+	 */
+	private const LIST_SEPARATOR = ',';
 
 	/**
 	 * The field of an entry the conversion could not check, as for a blank
@@ -179,7 +184,8 @@ final class IdRewrite {
 				++$plan->other;
 				continue;
 			}
-			$held = $doc->get( $aim['paths'][0] );
+			$list = Place::VIEWS === $finding['field'];
+			$held = self::held( $doc->get( $aim['paths'][0] ), $list );
 			if ( $held === $new ) {
 				++$plan->already;
 				$plan->holding[ $target['product'] ] = true;
@@ -191,7 +197,7 @@ final class IdRewrite {
 			}
 			foreach ( $aim['paths'] as $at => $path ) {
 				if ( 0 === $at || $doc->get( $path ) === $old ) {
-					$doc->set( $path, $new );
+					$doc->set( $path, $list ? explode( self::LIST_SEPARATOR, $new ) : $new );
 				}
 			}
 			++$docs[ $row['meta_id'] ]['ids'];
@@ -216,6 +222,23 @@ final class IdRewrite {
 			);
 		}
 		return $plan;
+	}
+
+	/**
+	 * What a place holds, as the report names it: an id, or a list of ids
+	 * joined as the report joins them; null for anything else.
+	 *
+	 * @param mixed $value The value at the place.
+	 * @param bool  $list  Whether the report names a list.
+	 */
+	private static function held( mixed $value, bool $list ): ?string {
+		if ( ! $list ) {
+			return is_string( $value ) ? $value : null;
+		}
+		if ( ! is_array( $value ) || ! array_is_list( $value ) || array() !== array_filter( $value, static fn ( mixed $id ): bool => ! is_string( $id ) ) ) {
+			return null;
+		}
+		return implode( self::LIST_SEPARATOR, $value );
 	}
 
 	/**

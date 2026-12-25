@@ -67,7 +67,10 @@ check (`field: blankId`, for a blank it did not convert). A place that holds
 another id now, or a post on another blank, is counted and left as it is,
 and so is a value not stored as the plugin writes it (spaces, say), which
 could not be written back word for word; each is named by post and place.
-A second run finds nothing to write.
+The report can also rewrite a product's whole list of designer views
+(`_pixonaut_config.views`, field `views`, the ids joined by commas), giving
+it the views its variations moved to beside those they came from; it is
+written only where the stored list is the report's `from`. A second run finds nothing to write.
 
 Without `--write` (or with `--no-write`) it prints what it would write and
 writes nothing. It stops before the first write, naming why, when the report
