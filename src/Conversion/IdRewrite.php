@@ -228,11 +228,11 @@ final class IdRewrite {
 	 * What a place holds, as the report names it: an id, or a list of ids
 	 * joined as the report joins them; null for anything else.
 	 *
-	 * @param mixed $value The value at the place.
-	 * @param bool  $list  Whether the report names a list.
+	 * @param mixed $value   The value at the place.
+	 * @param bool  $is_list Whether the report names a list.
 	 */
-	private static function held( mixed $value, bool $list ): ?string {
-		if ( ! $list ) {
+	private static function held( mixed $value, bool $is_list ): ?string {
+		if ( ! $is_list ) {
 			return is_string( $value ) ? $value : null;
 		}
 		if ( ! is_array( $value ) || ! array_is_list( $value ) || array() !== array_filter( $value, static fn ( mixed $id ): bool => ! is_string( $id ) ) ) {
