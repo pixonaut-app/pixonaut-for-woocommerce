@@ -38,6 +38,11 @@ final class ShopIdList {
 	public const FORMAT = 1;
 
 	/**
+	 * The longest text of an entry the conversion reads.
+	 */
+	public const MAX_TEXT = 200;
+
+	/**
 	 * The list of the ids the posts hold.
 	 *
 	 * @param StoredIds $stored    The shop's rows.
@@ -48,13 +53,14 @@ final class ShopIdList {
 	public static function of( StoredIds $stored, string $workspace, string $store ): array {
 		$entries = array();
 		foreach ( $stored->posts() as $post_id => $post ) {
-			$blank = $stored->blank_of( $post_id );
-			if ( null === $blank ) {
+			$blank     = $stored->blank_of( $post_id );
+			$variation = StoredIds::VARIATION_TYPE === $post['type'];
+			// A variation whose product is gone is sold by none.
+			if ( null === $blank || ( $variation && StoredIds::PRODUCT_TYPE !== $post['parent_type'] ) ) {
 				continue;
 			}
-			$variation = StoredIds::VARIATION_TYPE === $post['type'];
-			$variant   = $stored->variant_of( $post_id );
-			$base      = array(
+			$variant = $stored->variant_of( $post_id );
+			$base    = array(
 				'workspaceId' => $workspace,
 				'store'       => $store,
 				'productId'   => (string) ( $variation ? $post['parent'] : $post_id ),
@@ -74,6 +80,28 @@ final class ShopIdList {
 			'format'  => self::FORMAT,
 			'entries' => $entries,
 		);
+	}
+
+	/**
+	 * The first entry holding a text the conversion refuses, which would
+	 * refuse the whole list: empty, longer than `MAX_TEXT`, or with a
+	 * control character; null when there is none.
+	 *
+	 * @param array{format: int, entries: list<Entry>} $shop_list As `of()` makes it.
+	 * @return array{index: int, entry: Entry}|null
+	 */
+	public static function unreadable( array $shop_list ): ?array {
+		foreach ( $shop_list['entries'] as $index => $entry ) {
+			foreach ( $entry as $text ) {
+				if ( null !== $text && ( '' === $text || mb_strlen( $text ) > self::MAX_TEXT || 1 === preg_match( '/\p{Cc}/u', $text ) ) ) {
+					return array(
+						'index' => $index,
+						'entry' => $entry,
+					);
+				}
+			}
+		}
+		return null;
 	}
 
 	/**

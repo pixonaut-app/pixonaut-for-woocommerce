@@ -20,7 +20,7 @@ use stdClass;
  * single value. Nothing else is read: no order, cart or customer.
  *
  * @phpstan-type Row array{meta_id: int, value: string}
- * @phpstan-type Post array{parent: int, type: string, meta: array<string, Row>}
+ * @phpstan-type Post array{parent: int, type: string, parent_type: string, meta: array<string, Row>}
  */
 final class StoredIds {
 
@@ -65,9 +65,10 @@ final class StoredIds {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the keys' placeholders are built from KEYS, which fills them.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT p.ID AS post_id, p.post_parent AS parent, p.post_type AS type, m.meta_id, m.meta_key, m.meta_value
+				"SELECT p.ID AS post_id, p.post_parent AS parent, p.post_type AS type, parent.post_type AS parent_type, m.meta_id, m.meta_key, m.meta_value
 				FROM {$wpdb->posts} AS p
 				INNER JOIN {$wpdb->postmeta} AS m ON m.post_id = p.ID
+				LEFT JOIN {$wpdb->posts} AS parent ON parent.ID = p.post_parent
 				WHERE p.post_type IN (%s, %s) AND m.meta_key IN ( {$keys} )
 				ORDER BY p.ID, m.meta_key, m.meta_id",
 				self::PRODUCT_TYPE,
@@ -76,14 +77,14 @@ final class StoredIds {
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		return self::of_rows( is_array( $rows ) ? $rows : array() );
 	}
 
 	/**
 	 * The rows of a query of `read()`'s shape.
 	 *
-	 * @param array<mixed> $rows Each with `post_id`, `parent`, `type`, `meta_id`, `meta_key` and `meta_value`.
+	 * @param array<mixed> $rows Each with `post_id`, `parent`, `type`, `parent_type` (null without a parent), `meta_id`, `meta_key` and `meta_value`.
 	 */
 	public static function of_rows( array $rows ): self {
 		$posts = array();
@@ -93,9 +94,10 @@ final class StoredIds {
 			}
 			$id                             = (int) $row['post_id'];
 			$posts[ $id ]                 ??= array(
-				'parent' => (int) $row['parent'],
-				'type'   => (string) $row['type'],
-				'meta'   => array(),
+				'parent'      => (int) $row['parent'],
+				'type'        => (string) $row['type'],
+				'parent_type' => (string) ( $row['parent_type'] ?? '' ),
+				'meta'        => array(),
 			);
 			$key                            = (string) $row['meta_key'];
 			$posts[ $id ]['meta'][ $key ] ??= array(

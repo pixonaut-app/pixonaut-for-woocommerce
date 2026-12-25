@@ -9,8 +9,11 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Conversion;
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the reasons here are plain text WP-CLI prints on a terminal, never HTML.
+
 use Closure;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
+use RuntimeException;
 
 /**
  * Lists the ids the shop holds of Pixonaut blanks, for the conversion, and
@@ -66,7 +69,11 @@ final class BlankIdsCommand {
 			function () use ( $args ): void {
 				[ $workspace, $store ] = $this->shop();
 				$list                  = ShopIdList::of( $this->stored(), $workspace, $store );
-				$json                  = wp_json_encode( $list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+				$refused               = ShopIdList::unreadable( $list );
+				if ( null !== $refused ) {
+					throw new RewriteRefused( sprintf( 'Entry %d (product %s, %s) holds a text the conversion refuses: empty, longer than %d characters, or with a control character.', $refused['index'] + 1, $refused['entry']['productId'], $refused['entry']['where'], ShopIdList::MAX_TEXT ) );
+				}
+				$json = wp_json_encode( $list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a file the operator names, written from the command line.
 				if ( false === $json || false === file_put_contents( $args[0], $json . "\n" ) ) {
 					throw new RewriteRefused( sprintf( 'The list could not be written to %s.', $args[0] ) );
@@ -98,8 +105,8 @@ final class BlankIdsCommand {
 	 * @param array<string, string|bool> $assoc_args `write`, `back`.
 	 */
 	public function rewrite( array $args, array $assoc_args = array() ): void {
-		$write = isset( $assoc_args['write'] );
-		$back  = isset( $assoc_args['back'] );
+		$write = self::flag( $assoc_args, 'write' );
+		$back  = self::flag( $assoc_args, 'back' );
 		$this->stopping(
 			function () use ( $args, $write, $back ): void {
 				$plan = $this->rewrite_of()->plan( $this->report( $args[0] ), $back );
@@ -135,8 +142,8 @@ final class BlankIdsCommand {
 	 * @param array<string, string|bool> $assoc_args `write`, `back`.
 	 */
 	public function redraw( array $args, array $assoc_args = array() ): void {
-		$write = isset( $assoc_args['write'] );
-		$back  = isset( $assoc_args['back'] );
+		$write = self::flag( $assoc_args, 'write' );
+		$back  = self::flag( $assoc_args, 'back' );
 		$this->stopping(
 			function () use ( $args, $write, $back ): void {
 				$plan  = $this->rewrite_of()->plan( $this->report( $args[0] ), $back );
@@ -203,6 +210,17 @@ final class BlankIdsCommand {
 	}
 
 	/**
+	 * Whether a flag is on: `--write` is, `--no-write` and `--write=0` are not.
+	 *
+	 * @param array<string, string|bool> $assoc_args The command's flags.
+	 * @param string                     $name       The flag.
+	 */
+	private static function flag( array $assoc_args, string $name ): bool {
+		$value = $assoc_args[ $name ] ?? false;
+		return true === $value || ( is_string( $value ) && in_array( strtolower( $value ), array( '1', 'true', 'yes' ), true ) );
+	}
+
+	/**
 	 * Runs a command, ending it with its reason when it stops.
 	 *
 	 * @param Closure $run `fn(): void` the command.
@@ -210,7 +228,8 @@ final class BlankIdsCommand {
 	private function stopping( Closure $run ): void {
 		try {
 			$run();
-		} catch ( RewriteRefused $stopped ) {
+		} catch ( RuntimeException $stopped ) {
+			// A refusal, or a transaction the database would not open or commit.
 			( $this->fail )( $stopped->getMessage() );
 		}
 	}

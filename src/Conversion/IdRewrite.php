@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Conversion;
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the reasons here are plain text WP-CLI prints on a terminal, never HTML.
+
 use JsonException;
 use Pixonaut\WooCommerce\Catalogue\ProductMeta;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
@@ -36,7 +38,7 @@ use WC_Product;
  * out.
  *
  * @phpstan-type Finding array{blankId: string, on: string, field: string, from: string, to: string|null, why: string|null}
- * @phpstan-type Target array{post: int, product: int, variation: int|null, place: Place, aim: array{key: string, paths: list<list<string|int>>}, finding: Finding}
+ * @phpstan-type Target array{post: int, product: int, variation: int|null, place: Place, aim: array{key: string, paths: list<list<string|int>>}|null, finding: Finding}
  * @phpstan-type Write array{post: int, product: int, meta_id: int, old: string, new: string}
  */
 final class IdRewrite {
@@ -45,6 +47,13 @@ final class IdRewrite {
 	 * The fields an entry of the report rewrites.
 	 */
 	private const FIELDS = array( Place::VIEW_ID, Place::PHOTO_ID, Place::VARIANT_REF );
+
+	/**
+	 * The field of an entry the conversion could not check, as for a blank
+	 * the workspace no longer holds or the run did not convert: it names
+	 * the blank, with nothing to write.
+	 */
+	private const UNCHECKED = 'blankId';
 
 	/**
 	 * What follows the shop's name in an entry's `on`: the product, the
@@ -132,12 +141,20 @@ final class IdRewrite {
 		foreach ( $targets as $target ) {
 			$finding = $target['finding'];
 			if ( null === $finding['to'] ) {
+				$once = implode( "\0", array( $target['post'], $target['place']->where, $finding['field'], $finding['from'] ) );
+				if ( isset( $seen[ $once ] ) ) {
+					continue;
+				}
+				$seen[ $once ]   = true;
 				$plan->nothing[] = sprintf( 'product %d%s %s %s %s: %s', $target['product'], null === $target['variation'] ? '' : ' variation ' . $target['variation'], $target['place']->where, $finding['field'], $finding['from'], $finding['why'] ?? '' );
 				continue;
 			}
 			$old = $back ? $finding['to'] : $finding['from'];
 			$new = $back ? $finding['from'] : $finding['to'];
 			$aim = $target['aim'];
+			if ( null === $aim ) {
+				continue;
+			}
 			$row = $this->stored->row( $target['post'], $aim['key'] );
 			// A field named by several entries, as a post's variant is by each of its places, is counted once.
 			$once = implode( "\0", array( $target['post'], $aim['key'], (string) wp_json_encode( $aim['paths'][0] ), $old, $new ) );
@@ -155,7 +172,7 @@ final class IdRewrite {
 				'where'   => $target['place']->where,
 				'old'     => $row['value'],
 				'doc'     => StoredJson::read( $row['value'] ),
-				'changed' => false,
+				'ids'     => 0,
 			);
 			$doc                       = $docs[ $row['meta_id'] ]['doc'];
 			if ( null === $doc ) {
@@ -177,18 +194,20 @@ final class IdRewrite {
 					$doc->set( $path, $new );
 				}
 			}
-			$docs[ $row['meta_id'] ]['changed'] = true;
-			++$plan->ids;
-			$plan->products[ $target['product'] ] = true;
+			++$docs[ $row['meta_id'] ]['ids'];
 		}
 		foreach ( $docs as $meta_id => $planned ) {
-			if ( ! $planned['changed'] || null === $planned['doc'] ) {
+			if ( 0 === $planned['ids'] || null === $planned['doc'] ) {
 				continue;
 			}
 			if ( ! $planned['doc']->writable() ) {
-				throw new RewriteRefused( sprintf( 'Post %d keeps %s in a form the plugin does not write, so it cannot be rewritten word for word.', $planned['post'], $planned['where'] ) );
+				// Writing it would change more than its ids: left as it is, and named.
+				$plan->unwritable[] = sprintf( 'post %d %s: %d ids', $planned['post'], $planned['where'], $planned['ids'] );
+				continue;
 			}
-			$plan->writes[] = array(
+			$plan->ids                            += $planned['ids'];
+			$plan->products[ $planned['product'] ] = true;
+			$plan->writes[]                        = array(
 				'post'    => $planned['post'],
 				'product' => $planned['product'],
 				'meta_id' => $meta_id,
@@ -227,7 +246,10 @@ final class IdRewrite {
 								'meta_value' => $write['old'],
 							)
 						);
-						// phpcs:enable
+						// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						if ( false === $updated ) {
+							throw new RewriteRefused( sprintf( 'The database refused the write of post %d: nothing was written. %s', $write['post'], $wpdb->last_error ) );
+						}
 						if ( 1 !== $updated ) {
 							throw new RewriteRefused( sprintf( 'Post %d changed while its ids were written: nothing was written. Run it again.', $write['post'] ) );
 						}
@@ -289,7 +311,7 @@ final class IdRewrite {
 				throw new RewriteRefused( sprintf( 'Entry %d names %s, where the plugin keeps no blank id.', $number, $match[3] ) );
 			}
 			$aim = $place->target( $finding['field'] );
-			if ( null === $aim ) {
+			if ( null === $aim && null !== $finding['to'] ) {
 				throw new RewriteRefused( sprintf( 'Entry %d names %s of %s, which holds none.', $number, $finding['field'], $place->where ) );
 			}
 			$variation = '' !== $match[2] ? (int) $match[2] : null;
@@ -325,7 +347,7 @@ final class IdRewrite {
 		// One read of every post the report names, before anything is written.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- a placeholder for each id.
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_type, post_parent FROM {$wpdb->posts} WHERE ID IN ( {$placeholders} )", ...$ids ), ARRAY_A );
-		// phpcs:enable
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		$posts = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			$posts[ (int) $row['ID'] ] = array(
@@ -362,9 +384,10 @@ final class IdRewrite {
 				return null;
 			}
 		}
-		$to  = $entry['to'] ?? null;
-		$why = $entry['why'] ?? null;
-		if ( ! in_array( $entry['field'], self::FIELDS, true ) || ! ( null === $to || ( is_string( $to ) && '' !== $to ) ) || ! ( null === $why || is_string( $why ) ) ) {
+		$to        = $entry['to'] ?? null;
+		$why       = $entry['why'] ?? null;
+		$unchecked = self::UNCHECKED === $entry['field'] && null === $to;
+		if ( ! ( $unchecked || in_array( $entry['field'], self::FIELDS, true ) ) || ! ( null === $to || ( is_string( $to ) && '' !== $to ) ) || ! ( null === $why || is_string( $why ) ) ) {
 			return null;
 		}
 		return array(

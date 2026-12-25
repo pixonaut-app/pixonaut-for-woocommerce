@@ -37,7 +37,8 @@ product or variation names a blank's variant, view or photo, each with the
 connection's workspace, the shop as its store connection names it (the
 address the store connected from), the product, the variation, the place
 (`where`), the blank, the variant the post sells where it sells one, and
-the view and photo the place names.
+the view and photo the place names. A variation whose product is gone is
+left out: no product sells it.
 
 | `where` | What it names |
 |---|---|
@@ -61,20 +62,25 @@ keeps every variant's id.
 `field`, `from`, `to`, `why`). It writes `to` in place of `from` where the
 place still holds `from`, and leaves an entry with `to: null` as it is,
 listing it: it names an id the blank no longer has, and the plugin falls
-back as it does for a removed view or photo. A place that holds another id
-now, or a post on another blank, is counted and left as it is. A second run
-finds nothing to write.
+back as it does for a removed view or photo, or one the conversion could not
+check (`field: blankId`, for a blank it did not convert). A place that holds
+another id now, or a post on another blank, is counted and left as it is,
+and so is a value not stored as the plugin writes it (spaces, say), which
+could not be written back word for word; each is named by post and place.
+A second run finds nothing to write.
 
-Without `--write` it prints what it would write and writes nothing. It stops
-before the first write, naming why, when the report is not of the
-connection's workspace or is of a dry run, when an entry names another shop,
-a product or variation the shop does not have, or a place the plugin keeps
-no id in, and when a value is not stored as the plugin writes it, so that it
-could not be written back word for word. Every write lands in one
-transaction, each over the value it was planned from; it queues no picture.
+Without `--write` (or with `--no-write`) it prints what it would write and
+writes nothing. It stops before the first write, naming why, when the report
+is not of the connection's workspace or is of a dry run, and when an entry
+names another shop, a product or variation the shop does not have, or a
+place the plugin keeps no id in. Every write lands in one transaction, each
+over the value it was planned from; it queues no picture.
 
 `--back` puts `from` back where the place still holds `to`. A run forward
-then back leaves every meta value as it was, byte for byte.
+then back leaves every meta value as it was, byte for byte, when nothing
+else wrote them in between: `--back` cannot tell a `to` the run wrote from
+one written since, by the store manager or a re-check, so run it before the
+shop opens again.
 
 ## Drawing again
 

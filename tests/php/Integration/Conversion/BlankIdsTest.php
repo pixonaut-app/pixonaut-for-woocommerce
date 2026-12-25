@@ -149,6 +149,52 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->requests );
 	}
 
+	public function test_the_list_leaves_out_variations_whose_product_is_gone(): void {
+		foreach ( array(
+			$this->red->get_id()  => 0,
+			$this->blue->get_id() => 999999,
+		) as $variation => $parent ) {
+			wp_update_post(
+				array(
+					'ID'          => $variation,
+					'post_parent' => $parent,
+				)
+			);
+			add_post_meta( $variation, Schema::PRODUCT_BLANK_INDEX_META, self::BLANK );
+		}
+
+		$listed = array_column( $this->listed()['entries'], 'variationId' );
+
+		$this->assertNotContains( (string) $this->red->get_id(), $listed );
+		$this->assertNotContains( (string) $this->blue->get_id(), $listed );
+	}
+
+	public function test_the_list_is_not_written_with_a_text_the_conversion_refuses(): void {
+		PictureView::save(
+			$this->reload( $this->red ),
+			array(
+				'kind' => PictureView::MOCKUP,
+				'view' => str_repeat( 'v', ShopIdList::MAX_TEXT + 1 ),
+			)
+		);
+
+		$this->expectException( RewriteRefused::class );
+		$this->expectExceptionMessage( 'Entry 10 (product ' . $this->hoodie->get_id() . ', _pixonaut_picture_view) holds a text the conversion refuses' );
+		$this->listed();
+	}
+
+	public function test_an_entry_the_conversion_could_not_check_is_listed_and_left(): void {
+		$report           = $this->report();
+		$report['shop'][] = self::moved( (string) $this->tee->get_id(), null, '_pixonaut_variant', 'blankId', self::BLANK, null, 'the blank was not converted' );
+		$before           = $this->meta();
+
+		$this->rewrite( $report );
+
+		$this->assertSame( $before, $this->meta() );
+		$this->assertContains( 'Ids without a rewrite (to: null), left as they are: 2.', $this->printed );
+		$this->assertContains( '  product ' . $this->tee->get_id() . ' _pixonaut_variant blankId ' . self::BLANK . ': the blank was not converted', $this->printed );
+	}
+
 	public function test_a_dry_run_counts_what_it_would_write_and_writes_nothing(): void {
 		$before = $this->meta();
 
@@ -161,7 +207,7 @@ final class BlankIdsTest extends WP_UnitTestCase {
 				'To write: ids 7, in meta values 5, of products 2.',
 				'Ids holding them already: 0.',
 				'Ids holding another id, left as they are: 0.',
-				'Ids naming an id the blank no longer has, left as they are: 1.',
+				'Ids without a rewrite (to: null), left as they are: 1.',
 				'  product ' . $this->hoodie->get_id() . ' variation ' . $this->blue->get_id() . ' _pixonaut_variant.views[0] viewId view_front: it names no view of the blank',
 				'Dry run: nothing was written. Add --write to write.',
 			),
@@ -279,8 +325,9 @@ final class BlankIdsTest extends WP_UnitTestCase {
 	}
 
 	public function test_it_stops_on_a_report_naming_an_order_as_a_product(): void {
-		$order  = wc_create_order();
-		$report = $this->report();
+		$order = wc_create_order();
+		$this->assertInstanceOf( \WC_Order::class, $order );
+		$report           = $this->report();
 		$report['shop'][] = self::moved( (string) $order->get_id(), null, '_pixonaut_picture_view', 'photoId', self::SHARED_PHOTO, 'ph_x' );
 
 		$this->assert_refused( $report, 'The report names what this shop does not have: product ' . $order->get_id() . '.' );
@@ -300,10 +347,74 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->assert_refused( $report, 'Entry 1 names _pixonaut_picture, where the plugin keeps no blank id.' );
 	}
 
-	public function test_it_stops_on_a_value_it_cannot_write_back_word_for_word(): void {
-		update_post_meta( $this->red->get_id(), Schema::PICTURE_VIEW_META, wp_slash( '{"kind": "mockup", "view": "view_front", "photo": "ph_shared"}' ) );
+	public function test_a_value_it_cannot_write_back_word_for_word_is_left_and_named(): void {
+		$spaced = '{"kind": "mockup", "view": "view_front", "photo": "ph_shared"}';
+		update_post_meta( $this->red->get_id(), Schema::PICTURE_VIEW_META, wp_slash( $spaced ) );
 
-		$this->assert_refused( $this->report(), 'Post ' . $this->red->get_id() . ' keeps _pixonaut_picture_view in a form the plugin does not write, so it cannot be rewritten word for word.' );
+		$this->rewrite( $this->report(), array( 'write' => true ) );
+
+		$this->assertSame( $spaced, get_post_meta( $this->red->get_id(), Schema::PICTURE_VIEW_META, true ) );
+		$this->assertContains( 'Written: ids 6, in meta values 4, of products 1.', $this->printed );
+		$this->assertContains( 'Meta values not stored as the plugin writes them, left as they are: 1.', $this->printed );
+		$this->assertContains( '  post ' . $this->red->get_id() . ' _pixonaut_picture_view: 1 ids', $this->printed );
+	}
+
+	public function test_a_value_stored_with_unescaped_slashes_goes_forward_and_back_word_for_word(): void {
+		$stored = '{"kind":"mockup","view":"view/front","photo":"ph_shared"}';
+		update_post_meta( $this->red->get_id(), Schema::PICTURE_VIEW_META, wp_slash( $stored ) );
+		$report = array(
+			'workspaceId' => self::WORKSPACE,
+			'dryRun'      => false,
+			'shop'        => array( self::moved( (string) $this->hoodie->get_id(), (string) $this->red->get_id(), '_pixonaut_picture_view', 'viewId', 'view/front', 'view/fit' ) ),
+		);
+
+		$this->rewrite( $report, array( 'write' => true ) );
+		$this->assertSame( '{"kind":"mockup","view":"view/fit","photo":"ph_shared"}', get_post_meta( $this->red->get_id(), Schema::PICTURE_VIEW_META, true ) );
+		$this->rewrite(
+			$report,
+			array(
+				'write' => true,
+				'back'  => true,
+			)
+		);
+
+		$this->assertSame( $stored, get_post_meta( $this->red->get_id(), Schema::PICTURE_VIEW_META, true ) );
+	}
+
+	public function test_a_variant_and_the_store_managers_pick_of_it_are_written_together_and_put_back(): void {
+		( new ProductVariant( self::BLANK, 'v_tee', 'v_tee', 'Label', null, array(), null ) )->save_to( $this->reload( $this->tee ) );
+		$before = $this->meta();
+		$report = array(
+			'workspaceId' => self::WORKSPACE,
+			'dryRun'      => false,
+			'shop'        => array(
+				self::moved( (string) $this->tee->get_id(), null, '_pixonaut_variant', 'variantRef', 'v_tee', 'v_tee_2' ),
+				self::moved( (string) $this->tee->get_id(), null, '_pixonaut_picture_view', 'variantRef', 'v_tee', 'v_tee_2' ),
+			),
+		);
+
+		$this->rewrite( $report, array( 'write' => true ) );
+		$variant = ProductVariant::from_document( ProductVariant::document_on( $this->reload( $this->tee ) ) );
+		$this->assertSame( array( 'v_tee_2', 'v_tee_2' ), array( $variant?->ref, $variant?->pick ) );
+		$this->assertContains( 'Written: ids 1, in meta values 1, of products 1.', $this->printed );
+		$this->rewrite(
+			$report,
+			array(
+				'write' => true,
+				'back'  => true,
+			)
+		);
+
+		$this->assertSame( $before, $this->meta() );
+	}
+
+	public function test_no_write_and_a_false_write_are_dry_runs(): void {
+		$before = $this->meta();
+
+		$this->rewrite( $this->report(), array( 'write' => false ) );
+		$this->rewrite( $this->report(), array( 'write' => '0' ) );
+
+		$this->assertSame( $before, $this->meta() );
 	}
 
 	public function test_the_rewrite_queues_no_picture_and_the_redraw_moves_each_changed_products_generation(): void {
@@ -551,8 +662,8 @@ final class BlankIdsTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * @param array<string, mixed> $report     The report.
-	 * @param array<string, bool>  $assoc_args The flags.
+	 * @param array<string, mixed>       $report     The report.
+	 * @param array<string, bool|string> $assoc_args The flags.
 	 */
 	private function rewrite( array $report, array $assoc_args = array() ): void {
 		$this->command()->rewrite( array( $this->file( $report ) ), $assoc_args );

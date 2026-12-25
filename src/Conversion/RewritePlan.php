@@ -49,6 +49,15 @@ final class RewritePlan {
 	public array $nothing = array();
 
 	/**
+	 * Each meta value holding ids to write that is not stored as the plugin
+	 * writes it, so that writing it would change more than its ids: left as
+	 * it is, by post, place and ids.
+	 *
+	 * @var list<string>
+	 */
+	public array $unwritable = array();
+
+	/**
 	 * The meta values to write, each over the value it was planned from.
 	 *
 	 * @var list<Write>
@@ -89,10 +98,16 @@ final class RewritePlan {
 			sprintf( '%s: ids %d, in meta values %d, of products %d.', $verb, $this->ids, count( $this->writes ), count( $this->products ) ),
 			sprintf( 'Ids holding them already: %d.', $this->already ),
 			sprintf( 'Ids holding another id, left as they are: %d.', $this->other ),
-			sprintf( 'Ids naming an id the blank no longer has, left as they are: %d.', count( $this->nothing ) ),
+			sprintf( 'Ids without a rewrite (to: null), left as they are: %d.', count( $this->nothing ) ),
 		);
 		foreach ( $this->nothing as $line ) {
 			$lines[] = '  ' . $line;
+		}
+		if ( array() !== $this->unwritable ) {
+			$lines[] = sprintf( 'Meta values not stored as the plugin writes them, left as they are: %d.', count( $this->unwritable ) );
+			foreach ( $this->unwritable as $line ) {
+				$lines[] = '  ' . $line;
+			}
 		}
 		return $lines;
 	}
