@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Catalogue;
 use ActionScheduler;
 use ActionScheduler_Action;
 use ActionScheduler_Store;
+use Pixonaut\WooCommerce\Conversion\IdRewrite;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Settings\Settings;
 use RuntimeException;
@@ -190,8 +191,8 @@ final class PictureQueue {
 	 * @param mixed $post_id The post that changed.
 	 */
 	public function changed( mixed $post_id ): void {
-		// A move changes no picture, and is no time to try one that failed.
-		if ( AttributeMove::writing() ) {
+		// A move changes no picture, and is no time to try one that failed; the blank conversion's rewrites are drawn in a step of their own.
+		if ( AttributeMove::writing() || IdRewrite::writing() ) {
 			return;
 		}
 		$post_id = (int) $post_id;
