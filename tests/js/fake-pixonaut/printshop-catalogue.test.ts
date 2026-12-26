@@ -18,12 +18,21 @@ function products(connection: string, query = '') {
 	);
 }
 
-function importPoster(json: unknown = undefined, product: string = POSTER) {
-	return send(
-		fake,
-		`/v1/printshop-catalogue-products/${product}/blank?connectionId=${GELATO}`,
-		{ ...asStore, method: 'POST', json },
-	);
+function importPoster(
+	products: { productId: string; name?: string }[] = [{ productId: POSTER }],
+) {
+	return send(fake, '/v1/blanks/from-catalogue', {
+		...asStore,
+		method: 'POST',
+		json: { connectionId: GELATO, products },
+	});
+}
+
+/** The blank a product's import started. */
+async function startedBlank(response: Response): Promise<string> {
+	const { results } = await response.json();
+	expect(results[0]).toMatchObject({ state: 'started' });
+	return results[0].blankId;
 }
 
 function control(path: string, json: unknown) {
@@ -60,7 +69,7 @@ describe('GET /v1/printshop-catalogue-products', () => {
 	});
 
 	it('marks a product with the blank it was imported as', async () => {
-		const imported = await (await importPoster()).json();
+		const imported = await startedBlank(await importPoster());
 
 		const listed = await (await products(GELATO)).json();
 
@@ -70,7 +79,7 @@ describe('GET /v1/printshop-catalogue-products', () => {
 			),
 		).toMatchObject({
 			hasImportedBlank: true,
-			importedBlankId: imported.blank.id,
+			importedBlankId: imported,
 		});
 	});
 
@@ -92,12 +101,18 @@ describe('GET /v1/printshop-catalogue-products', () => {
 	});
 });
 
-describe('POST /v1/printshop-catalogue-products/{productId}/blank', () => {
+describe('POST /v1/blanks/from-catalogue', () => {
 	it('makes a ready blank of the product, its sizes its variants', async () => {
 		const response = await importPoster();
 
-		expect(response.status).toBe(202);
-		const { blank } = await response.json();
+		expect(response.status).toBe(200);
+		const { results } = await response.json();
+		expect(results).toEqual([
+			{ productId: POSTER, state: 'started', blankId: expect.any(String) },
+		]);
+		const blank = await (
+			await send(fake, `/v1/blanks/${results[0].blankId}`, asStore)
+		).json();
 		expect(blank).toMatchObject({ name: 'Classic poster', status: 'ready' });
 		const variants = await (
 			await send(fake, `/v1/blanks/${blank.id}/variants`, asStore)
@@ -111,15 +126,18 @@ describe('POST /v1/printshop-catalogue-products/{productId}/blank', () => {
 
 	it('keeps a held import importing until the control API finishes it', async () => {
 		await control('catalogue/imports', { held: true });
-		const { blank } = await (await importPoster()).json();
+		const blankId = await startedBlank(await importPoster());
 
-		expect(blank.status).toBe('importing');
+		const importing = await (
+			await send(fake, `/v1/blanks/${blankId}`, asStore)
+		).json();
+		expect(importing.status).toBe('importing');
 
-		const finished = await control('blanks/finish-import', { blank: blank.id });
+		const finished = await control('blanks/finish-import', { blank: blankId });
 
 		expect(finished.status).toBe(200);
 		const read = await (
-			await send(fake, `/v1/blanks/${blank.id}`, asStore)
+			await send(fake, `/v1/blanks/${blankId}`, asStore)
 		).json();
 		expect(read).toMatchObject({ status: 'ready', areasVaryBy: ['Size'] });
 		const events = await (await send(fake, '/v1/events', asStore)).json();
@@ -127,7 +145,7 @@ describe('POST /v1/printshop-catalogue-products/{productId}/blank', () => {
 			expect.objectContaining({
 				type: 'blank.updated',
 				payload: {
-					blankId: blank.id,
+					blankId,
 					fields: ['status', 'placements', 'variants'],
 				},
 			}),
@@ -135,21 +153,55 @@ describe('POST /v1/printshop-catalogue-products/{productId}/blank', () => {
 	});
 
 	it('answers the blank imported before rather than importing again', async () => {
-		const first = await (await importPoster()).json();
+		const first = await startedBlank(await importPoster());
 
 		const again = await importPoster();
 
-		expect(again.status).toBe(200);
-		expect((await again.json()).blank.id).toBe(first.blank.id);
+		expect((await again.json()).results).toEqual([
+			{ productId: POSTER, state: 'already_here', blankId: first },
+		]);
 	});
 
-	it('refuses a product with nothing to print on', async () => {
-		const response = await importPoster(
-			undefined,
-			FIXTURE.catalogue.unprintable,
-		);
+	it('answers each product its own result, a name taken and nothing to print on among them', async () => {
+		await importPoster([{ productId: POSTER, name: 'Taken' }]);
 
-		expect(response.status).toBe(422);
-		expect(await response.json()).toEqual({ error: 'no_printable_placement' });
+		const response = await importPoster([
+			{ productId: FIXTURE.catalogue.unprintable },
+			{ productId: POSTER, name: 'Taken' },
+		]);
+
+		expect((await response.json()).results).toEqual([
+			{
+				productId: FIXTURE.catalogue.unprintable,
+				state: 'refused',
+				code: 'no_printable_placement',
+				reason: expect.any(String),
+			},
+			{ productId: POSTER, state: 'already_here', blankId: expect.any(String) },
+		]);
+	});
+
+	it('answers a name the workspace has as taken', async () => {
+		await importPoster();
+		const other = FIXTURE.catalogue.unprintable;
+
+		const response = await importPoster([
+			{ productId: other, name: 'Classic poster' },
+		]);
+
+		expect((await response.json()).results).toEqual([
+			{ productId: other, state: 'name_taken' },
+		]);
+	});
+
+	it("refuses another workspace's printshop", async () => {
+		const response = await send(fake, '/v1/blanks/from-catalogue', {
+			...asSandbox,
+			method: 'POST',
+			json: { connectionId: GELATO, products: [{ productId: POSTER }] },
+		});
+
+		expect(response.status).toBe(404);
+		expect(await response.json()).toEqual({ error: 'connection_not_found' });
 	});
 });

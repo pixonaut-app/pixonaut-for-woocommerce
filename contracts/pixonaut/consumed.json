@@ -44,6 +44,7 @@
 		"POST /v1/assets/{id}/cut-out",
 		"POST /v1/assets/{id}/improve-resolution",
 		"POST /v1/assets/{id}/threads",
+		"POST /v1/blanks/from-catalogue",
 		"POST /v1/connect/token",
 		"POST /v1/designs",
 		"POST /v1/designs/standing",
@@ -59,7 +60,6 @@
 		"POST /v1/orders/{id}/items/{itemId}/cancel",
 		"POST /v1/orders/{id}/items/{itemId}/retry",
 		"POST /v1/pixel/designer",
-		"POST /v1/printshop-catalogue-products/{productId}/blank",
 		"POST /v1/proofs",
 		"POST /v1/share-links",
 		"POST /v1/templates/{id}/designer-links",
@@ -145,6 +145,7 @@
 		"POST /v1/assets/{id}/cut-out": ["publishableKey", "shareLink"],
 		"POST /v1/assets/{id}/improve-resolution": ["publishableKey", "shareLink"],
 		"POST /v1/assets/{id}/threads": ["publishableKey", "shareLink"],
+		"POST /v1/blanks/from-catalogue": "integrationKey",
 		"POST /v1/designs": "integrationKey",
 		"POST /v1/designs/standing": "integrationKey",
 		"POST /v1/designs/{id}/approve": "integrationKey",
@@ -159,7 +160,6 @@
 		"POST /v1/orders/{id}/items/{itemId}/cancel": "integrationKey",
 		"POST /v1/orders/{id}/items/{itemId}/retry": "integrationKey",
 		"POST /v1/pixel/designer": "publishableKey",
-		"POST /v1/printshop-catalogue-products/{productId}/blank": "integrationKey",
 		"POST /v1/proofs": "publishableKey",
 		"POST /v1/share-links": "integrationKey",
 		"POST /v1/templates/{id}/designer-links": "integrationKey",
@@ -171,5 +171,7 @@
 		"PUT /v1/connect/store-access": "integrationKey",
 		"PUT /v1/designs/{id}/external-ref": "integrationKey"
 	},
-	"pending": []
+	"pending": [
+		{ "op": "POST /v1/blanks/from-catalogue", "requirement": "pixonaut-app/pixonaut#4956" }
+	]
 }
