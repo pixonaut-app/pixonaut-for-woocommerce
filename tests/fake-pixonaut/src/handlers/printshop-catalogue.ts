@@ -1,7 +1,7 @@
 // An integrated printshop's catalogue, which a store browses and imports
 // from with its integration key: a page of the products, each marked with the
-// blank it was imported as, and an import that makes a blank of one, or
-// answers the one made before. An import is whole at once, or stays `importing` while the control API holds
+// blank it was imported as, and an import that makes a blank of each
+// product asked, or answers the one made before. An import is whole at once, or stays `importing` while the control API holds
 // imports (`POST /__fake/catalogue/imports`) until it finishes it
 // (`POST /__fake/blanks/finish-import`), as Pixonaut's background job does.
 import {
@@ -10,7 +10,7 @@ import {
 	CUSTOM_ADAPTER,
 	type State,
 } from '../state';
-import { blankBody, holds } from './catalogue';
+import { holds } from './catalogue';
 import {
 	callerOf,
 	type Handler,
@@ -27,8 +27,8 @@ const NOT_FOUND = refusal(404, 'not_found');
 /** The tenant's integrated printshop the request names, or why not. */
 function catalogueConnection(
 	context: HandlerContext,
+	id: string,
 ): { ok: true; id: string } | { ok: false; refused: HandlerResult } {
-	const id = context.query.get('connectionId') ?? '';
 	const printshop = context.state.printshops.get(id);
 	if (printshop?.tenantId !== callerOf(context).tenantId) {
 		return { ok: false, refused: NOT_FOUND };
@@ -59,7 +59,10 @@ export function importedBlank(
 
 /** `GET /v1/printshop-catalogue-products`. */
 export const listCatalogueProducts: Handler = (context) => {
-	const connection = catalogueConnection(context);
+	const connection = catalogueConnection(
+		context,
+		context.query.get('connectionId') ?? '',
+	);
 	if (!connection.ok) {
 		return connection.refused;
 	}
@@ -103,24 +106,50 @@ export const listCatalogueProducts: Handler = (context) => {
 	};
 };
 
-/** `POST /v1/printshop-catalogue-products/{productId}/blank`. */
-export const importCatalogueBlank: Handler = (context) => {
-	const connection = catalogueConnection(context);
+/** `POST /v1/blanks/from-catalogue`: each product imported as a blank of its
+ *  own, each with its own result. */
+export const importFromCatalogue: Handler = (context) => {
+	const body = (context.body ?? {}) as {
+		connectionId?: unknown;
+		products?: { productId: string; name?: string }[];
+	};
+	const connection = catalogueConnection(
+		context,
+		typeof body.connectionId === 'string' ? body.connectionId : '',
+	);
 	if (!connection.ok) {
-		return connection.refused;
-	}
-	const product = context.state.catalogue.get(context.params.productId ?? '');
-	if (product?.connectionId !== connection.id) {
-		return NOT_FOUND;
+		return refusal(404, 'connection_not_found');
 	}
 	const { tenantId } = callerOf(context);
-	// An integration key is answered the blank imported before, not a second one.
+	const results = (body.products ?? []).map((asked) =>
+		importProduct(context, tenantId, connection.id, asked),
+	);
+	return { status: 200, body: { results } };
+};
+
+/** One product's import and its result. */
+function importProduct(
+	context: HandlerContext,
+	tenantId: string,
+	connectionId: string,
+	asked: { productId: string; name?: string },
+): Record<string, unknown> {
+	const { productId } = asked;
+	const product = context.state.catalogue.get(productId);
+	if (product?.connectionId !== connectionId) {
+		return {
+			productId,
+			state: 'refused',
+			code: 'printshop_refused',
+			reason: 'The printshop has no such product.',
+		};
+	}
+	// A product imported before is answered its blank, not a second one.
 	const imported = importedBlank(context.state, tenantId, product);
 	if (imported !== undefined && imported.status !== 'failed') {
-		return { status: 200, body: importAnswer(imported) };
+		return { productId, state: 'already_here', blankId: imported.id };
 	}
-	const body = (context.body ?? {}) as { name?: unknown };
-	const name = typeof body.name === 'string' ? body.name : product.name;
+	const name = asked.name ?? product.name;
 	const taken = [...context.state.blanks.values()].some(
 		(blank) =>
 			blank.tenantId === tenantId &&
@@ -128,12 +157,17 @@ export const importCatalogueBlank: Handler = (context) => {
 			blank.name === name,
 	);
 	if (taken) {
-		return refusal(409, 'duplicate_name');
+		return { productId, state: 'name_taken' };
 	}
 	const id = `blank_${product.productId}_${context.state.blanks.size + 1}`;
 	const made = product.makes(id);
 	if (made.placements.length === 0) {
-		return refusal(422, 'no_printable_placement');
+		return {
+			productId,
+			state: 'refused',
+			code: 'no_printable_placement',
+			reason: 'The product has nothing to print on.',
+		};
 	}
 	const now = context.clock.now();
 	const held = context.state.catalogueImportsHeld;
@@ -141,7 +175,7 @@ export const importCatalogueBlank: Handler = (context) => {
 		id,
 		tenantId,
 		name,
-		defaultPrintshopId: connection.id,
+		defaultPrintshopId: connectionId,
 		partnerLocked: true,
 		machineProfileId: null,
 		// While importing, it has its name and nothing else yet.
@@ -152,33 +186,8 @@ export const importCatalogueBlank: Handler = (context) => {
 		updatedAt: now,
 		deletedAt: null,
 		status: held ? 'importing' : 'ready',
-		importedFrom: { connectionId: connection.id, productId: product.productId },
+		importedFrom: { connectionId, productId: product.productId },
 	};
 	context.state.blanks.set(id, blank);
-	return {
-		status: 202,
-		// The fake's products name no kind a picture is drawn from: nothing to ask.
-		body: { ...importAnswer(blank), productModelMissing: [] },
-	};
-};
-
-/** The import's answer: the blank and the job filling it in. */
-function importAnswer(blank: Blank): Record<string, unknown> {
-	const finished = blank.status === 'importing' ? null : blank.updatedAt;
-	return {
-		blank: blankBody(blank),
-		job: {
-			id: `job_import_${blank.id}`,
-			kind: 'blank.import',
-			subjectId: blank.id,
-			state: finished === null ? 'queued' : 'done',
-			attempts: finished === null ? 0 : 1,
-			runAt: blank.createdAt,
-			parkReason: null,
-			lastError: null,
-			lastRunAt: finished,
-			createdAt: blank.createdAt,
-			finishedAt: finished,
-		},
-	};
+	return { productId, state: 'started', blankId: id };
 }

@@ -83,10 +83,11 @@ test("links a variable product by the printshop's catalogue product and pairs it
 	expect((await picked).ok()).toBe(true);
 	await expect(pairing).toBeVisible();
 	expect(await panel.locator('#pixonaut_blank').inputValue()).toBe(blankId);
-	const imports = (await fake.requests()).filter(
-		(r) =>
-			r.operation === 'POST /v1/printshop-catalogue-products/{productId}/blank',
-	);
-	// Pixonaut answers the blank imported before rather than importing again.
-	expect(imports.map((r) => r.status)).toEqual([202, 200]);
+	const operations = (await fake.requests()).map((r) => r.operation);
+	// Pixonaut answers the blank imported before (already_here), which the
+	// plugin then reads for its name, rather than importing again.
+	expect(
+		operations.filter((op) => op === 'POST /v1/blanks/from-catalogue'),
+	).toHaveLength(2);
+	expect(operations).toContain('GET /v1/blanks/{id}');
 });

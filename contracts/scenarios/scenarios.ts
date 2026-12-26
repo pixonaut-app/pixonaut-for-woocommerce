@@ -67,12 +67,6 @@ const COSTS_READ = [200, 422];
 /** The pictures a scenario's store reports keeping, and what each takes. */
 const PICTURE_COUNT = 3;
 const PICTURE_BYTES = 250_000;
-/** A catalogue import is written at once and filled in in the background. */
-const ACCEPTED = 202;
-/** A product imported before is answered with its blank, not imported again. */
-const IMPORTED_BEFORE = 200;
-/** A catalogue product with no print position is refused, before anything is written. */
-const UNPRINTABLE = 422;
 /** A machine's threads, as a placement's stitch block lists them. */
 const THREADS = {
 	maxThreads: 6,
@@ -440,17 +434,24 @@ export const SCENARIOS: Scenario[] = [
 				})
 			).body.products as { productId: string }[];
 			// A name of its own, so a blank another product left under the printshop's name does not refuse it.
-			await session.call(
-				'POST /v1/printshop-catalogue-products/{productId}/blank',
-				{
-					params: {
-						productId: need(products[0]?.productId, 'a catalogue product'),
+			const { results } = (
+				await session.call('POST /v1/blanks/from-catalogue', {
+					json: {
+						connectionId,
+						products: [
+							{
+								productId: need(products[0]?.productId, 'a catalogue product'),
+								name: `Store import ${randomUUID()}`,
+							},
+						],
 					},
-					query: { connectionId },
-					json: { name: `Store import ${randomUUID()}` },
-					expect: [ACCEPTED, IMPORTED_BEFORE, UNPRINTABLE],
-				},
-			);
+				})
+			).body as { results: { state: string; blankId?: string }[] };
+			// The pick then reads the blank the product's own result names.
+			const blankId = results[0]?.blankId;
+			if (blankId !== undefined) {
+				await session.call('GET /v1/blanks/{id}', { params: { id: blankId } });
+			}
 		},
 	},
 	{

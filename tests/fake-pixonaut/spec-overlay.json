@@ -1,3 +1,489 @@
 {
-	"entries": []
+	"entries": [
+		{
+			"pointer": "/paths/~1v1~1blanks~1from-catalogue",
+			"awaits": "pixonaut-app/pixonaut#4956",
+			"value": {
+				"post": {
+					"description": "Imports each product named as a blank of the workspace, in the background: options and values, the variants the printshop sells of the values kept (each option named keeps only the values given), print areas per size, the printshop's photos with their print areas, and the measures it states. The item description is left empty; the printshop's own words about the product are kept as a fact from the catalogue. Each product is answered on its own, in order: `started` with its blank, `already_here` with the blank already imported from it through the connection, `name_taken`, or `refused` with the reason. A started blank is `importing` until its job ends; `GET /v1/blanks/{id}/import` says how it stands.",
+					"operationId": "blanks.fromCatalogue",
+					"requestBody": {
+						"content": {
+							"application/json": {
+								"examples": {
+									"example": {
+										"summary": "Example",
+										"value": {
+											"connectionId": "conn_7d2e9a41",
+											"products": [
+												{
+													"name": "Classic tee",
+													"options": [
+														{
+															"name": "Color",
+															"values": ["Black", "White"]
+														}
+													],
+													"productId": "71"
+												},
+												{
+													"productId": "380"
+												},
+												{
+													"productId": "12"
+												}
+											]
+										}
+									}
+								},
+								"schema": {
+									"additionalProperties": false,
+									"properties": {
+										"connectionId": {
+											"description": "The printshop connection the products are listed through.",
+											"minLength": 1,
+											"type": "string"
+										},
+										"products": {
+											"description": "The products, each imported as a blank of its own.",
+											"items": {
+												"additionalProperties": false,
+												"properties": {
+													"name": {
+														"description": "The blank's name. Omitted, the printshop's product name.",
+														"maxLength": 120,
+														"minLength": 1,
+														"type": "string"
+													},
+													"options": {
+														"description": "The values kept of each option named; an option not named keeps every value.",
+														"items": {
+															"additionalProperties": false,
+															"properties": {
+																"name": {
+																	"description": "The option, by the printshop's name of it.",
+																	"maxLength": 80,
+																	"minLength": 1,
+																	"type": "string"
+																},
+																"values": {
+																	"description": "The values kept, by the printshop's names of them.",
+																	"items": {
+																		"maxLength": 80,
+																		"minLength": 1,
+																		"type": "string"
+																	},
+																	"maxItems": 500,
+																	"minItems": 1,
+																	"type": "array"
+																}
+															},
+															"required": ["name", "values"],
+															"type": "object"
+														},
+														"maxItems": 5,
+														"type": "array"
+													},
+													"productId": {
+														"description": "The catalogue product's id, as the catalogue lists it.",
+														"maxLength": 200,
+														"minLength": 1,
+														"type": "string"
+													}
+												},
+												"required": ["productId"],
+												"type": "object"
+											},
+											"maxItems": 50,
+											"minItems": 1,
+											"type": "array"
+										}
+									},
+									"required": ["connectionId", "products"],
+									"type": "object"
+								}
+							}
+						},
+						"required": true
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"example": {
+											"summary": "Example",
+											"value": {
+												"results": [
+													{
+														"blankId": "blk_5c1f0e9b2a7d4e36",
+														"productId": "71",
+														"state": "started"
+													},
+													{
+														"blankId": "blk_0a9d3c7e1f2b8a54",
+														"productId": "380",
+														"state": "already_here"
+													},
+													{
+														"code": "printshop_unavailable",
+														"productId": "12",
+														"reason": "The printshop did not answer in time.",
+														"state": "refused"
+													}
+												]
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"results": {
+												"description": "One per product, in order.",
+												"items": {
+													"oneOf": [
+														{
+															"properties": {
+																"blankId": {
+																	"type": "string"
+																},
+																"productId": {
+																	"type": "string"
+																},
+																"state": {
+																	"enum": ["started"],
+																	"type": "string"
+																}
+															},
+															"required": ["productId", "state", "blankId"],
+															"type": "object"
+														},
+														{
+															"properties": {
+																"blankId": {
+																	"type": "string"
+																},
+																"productId": {
+																	"type": "string"
+																},
+																"state": {
+																	"enum": ["already_here"],
+																	"type": "string"
+																}
+															},
+															"required": ["productId", "state", "blankId"],
+															"type": "object"
+														},
+														{
+															"properties": {
+																"productId": {
+																	"type": "string"
+																},
+																"state": {
+																	"enum": ["name_taken"],
+																	"type": "string"
+																}
+															},
+															"required": ["productId", "state"],
+															"type": "object"
+														},
+														{
+															"properties": {
+																"code": {
+																	"type": "string",
+																	"x-extensible-enum": [
+																		"option_not_found",
+																		"value_not_found",
+																		"no_kept_variant",
+																		"too_many_variants",
+																		"no_printable_placement",
+																		"too_many_areas",
+																		"printshop_unavailable",
+																		"printshop_refused",
+																		"connection_not_found"
+																	]
+																},
+																"productId": {
+																	"type": "string"
+																},
+																"reason": {
+																	"type": "string"
+																},
+																"state": {
+																	"enum": ["refused"],
+																	"type": "string"
+																}
+															},
+															"required": [
+																"productId",
+																"state",
+																"code",
+																"reason"
+															],
+															"type": "object"
+														}
+													]
+												},
+												"type": "array"
+											}
+										},
+										"required": ["results"],
+										"type": "object"
+									}
+								}
+							},
+							"description": "Each product's answer",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						},
+						"400": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"invalid_body": {
+											"summary": "invalid_body",
+											"value": {
+												"error": "invalid_body",
+												"fields": ["string"]
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"error": {
+												"type": "string",
+												"x-extensible-enum": ["invalid_body"]
+											},
+											"fields": {
+												"description": "Always sent with `invalid_body`.",
+												"items": {
+													"type": "string"
+												},
+												"type": "array"
+											}
+										},
+										"required": ["error"],
+										"type": "object"
+									}
+								}
+							},
+							"description": "Refused: invalid_body",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						},
+						"401": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"unauthorized": {
+											"summary": "unauthorized",
+											"value": {
+												"error": "unauthorized"
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"error": {
+												"type": "string",
+												"x-extensible-enum": ["unauthorized"]
+											}
+										},
+										"required": ["error"],
+										"type": "object"
+									}
+								}
+							},
+							"description": "Refused: unauthorized",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						},
+						"403": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"feature_disabled": {
+											"summary": "feature_disabled",
+											"value": {
+												"error": "feature_disabled",
+												"feature": "api"
+											}
+										},
+										"forbidden": {
+											"summary": "forbidden",
+											"value": {
+												"error": "forbidden"
+											}
+										},
+										"origin_forbidden": {
+											"summary": "origin_forbidden",
+											"value": {
+												"error": "origin_forbidden"
+											}
+										},
+										"workspace_suspended": {
+											"summary": "workspace_suspended",
+											"value": {
+												"error": "workspace_suspended"
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"error": {
+												"type": "string",
+												"x-extensible-enum": [
+													"origin_forbidden",
+													"feature_disabled",
+													"forbidden",
+													"workspace_suspended"
+												]
+											},
+											"feature": {
+												"description": "The feature the tenant does not have. Always sent with `feature_disabled`.",
+												"type": "string",
+												"x-extensible-enum": [
+													"api",
+													"automations",
+													"embroidery",
+													"mcp"
+												]
+											}
+										},
+										"required": ["error"],
+										"type": "object"
+									}
+								}
+							},
+							"description": "Refused: origin_forbidden, feature_disabled, forbidden, workspace_suspended",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						},
+						"404": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"connection_not_found": {
+											"summary": "connection_not_found",
+											"value": {
+												"error": "connection_not_found"
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"error": {
+												"type": "string",
+												"x-extensible-enum": ["connection_not_found"]
+											}
+										},
+										"required": ["error"],
+										"type": "object"
+									}
+								}
+							},
+							"description": "Refused: connection_not_found",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						},
+						"422": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"payload_too_large": {
+											"summary": "payload_too_large",
+											"value": {
+												"error": "payload_too_large",
+												"maxBytes": 0
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"bytes": {
+												"type": "number"
+											},
+											"error": {
+												"type": "string",
+												"x-extensible-enum": ["payload_too_large"]
+											},
+											"maxBytes": {
+												"description": "Always sent with `payload_too_large`.",
+												"type": "number"
+											}
+										},
+										"required": ["error"],
+										"type": "object"
+									}
+								}
+							},
+							"description": "Refused: payload_too_large",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						},
+						"500": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"db_error": {
+											"summary": "db_error",
+											"value": {
+												"error": "db_error"
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"error": {
+												"type": "string",
+												"x-extensible-enum": ["db_error"]
+											}
+										},
+										"required": ["error"],
+										"type": "object"
+									}
+								},
+								"text/plain": {
+									"schema": {
+										"const": "Internal Server Error",
+										"type": "string"
+									}
+								}
+							},
+							"description": "Refused: db_error. A request that failed unexpectedly answers as text instead.",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						}
+					},
+					"security": [
+						{
+							"integrationKey": []
+						}
+					],
+					"summary": "Import products of a printshop's catalogue as blanks",
+					"tags": ["Blanks"]
+				}
+			}
+		}
+	]
 }

@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-11-29T17:30:31+00:00\n"
+"POT-Creation-Date: 2026-12-26T00:16:43+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: da_DK\n"
@@ -19,12 +19,12 @@ msgstr ""
 "X-Domain: pixonaut-for-woocommerce\n"
 
 #. Plugin Name of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:3
 msgid "Pixonaut for WooCommerce"
 msgstr "Pixonaut for WooCommerce"
 
 #. Plugin URI of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:4
 msgid ""
 "https://github.com/pixonaut-app/pixonaut-for-woocommerce/blob/main/docs/"
 "merchant/index.md"
@@ -33,7 +33,7 @@ msgstr ""
 "merchant/index.md"
 
 #. Description of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:5
 msgid ""
 "Personalised products for WooCommerce through Pixonaut: customers design on "
 "the product page, paid lines become printshop orders."
@@ -47,14 +47,14 @@ msgstr ""
 #. translators: Title of the Pixonaut tab on the product edit page, shown to the merchant; the product name, keep it as it is.
 #. translators: The plugin's item in the admin menu, shown to the merchant; the product name, keep it as it is.
 #. translators: Heading of the Pixonaut fields on a variation of a variable product, shown to the merchant; the product name, keep it as it is.
-#: pixonaut-for-woocommerce.php src/Abilities/Abilities.php:63
+#: pixonaut-for-woocommerce.php:15 src/Abilities/Abilities.php:63
 #: src/Admin/OrderBox.php:118 src/Admin/ProductPanel.php:228
 #: src/Settings/SettingsPage.php:278 templates/admin/product-variation.php:42
 msgid "Pixonaut"
 msgstr "Pixonaut"
 
 #. Author URI of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:16
 msgid "https://pixonaut.app"
 msgstr "https://pixonaut.app"
 
@@ -5264,18 +5264,18 @@ msgid "No such product."
 msgstr "Varen findes ikke."
 
 #. translators: Message in the blank search on the product edit page, shown to the merchant.
-#: src/Admin/CatalogueProducts.php:148 src/Admin/CatalogueProducts.php:222
+#: src/Admin/CatalogueProducts.php:177 src/Admin/CatalogueProducts.php:295
 #: src/Admin/CatalogueSearch.php:374
 msgid "Connect the store to Pixonaut to search its catalogue."
 msgstr "Forbind webshoppen med Pixonaut for at søge i kataloget."
 
-#: src/Admin/CatalogueProducts.php:149 src/Admin/CatalogueSearch.php:284
+#: src/Admin/CatalogueProducts.php:178 src/Admin/CatalogueSearch.php:284
 #: src/Admin/CatalogueSearch.php:375
 msgid "Pixonaut could not be searched. Try again in a moment."
 msgstr "Der kunne ikke søges i Pixonaut. Prøv igen om et øjeblik."
 
 #. translators: %s: the name of a printshop's product, such as "Classic poster". Shown under the Printed on field of the product edit page.
-#: src/Admin/CatalogueProducts.php:201
+#: src/Admin/CatalogueProducts.php:234
 #, php-format
 msgid ""
 "Pixonaut already has a blank called %s. Choose it under Your blanks in "
@@ -5285,22 +5285,55 @@ msgstr ""
 "basisprodukter i Pixonaut, eller omdøb det i Pixonaut, og vælg dette produkt "
 "igen."
 
-#: src/Admin/CatalogueProducts.php:206
+#: src/Admin/CatalogueProducts.php:269
 msgid "Pixonaut cannot print on this product: it has no print position."
 msgstr "Pixonaut kan ikke trykke på dette produkt: det har ingen trykposition."
 
+#: src/Admin/CatalogueProducts.php:270
+msgid ""
+"Pixonaut cannot import this product: it is sold in more variants than a "
+"blank can hold."
+msgstr "Pixonaut kan ikke importere dette produkt: det sælges i flere varianter, end et basisprodukt kan have."
+
+#: src/Admin/CatalogueProducts.php:271
+msgid ""
+"Pixonaut cannot import this product: it has more print areas than a blank "
+"can hold."
+msgstr "Pixonaut kan ikke importere dette produkt: det har flere trykområder, end et basisprodukt kan have."
+
+#: src/Admin/CatalogueProducts.php:272
+msgid "The printshop did not answer Pixonaut. Try again in a moment."
+msgstr "Trykkeriet svarede ikke Pixonaut. Prøv igen om et øjeblik."
+
+#: src/Admin/CatalogueProducts.php:273
+msgid "The printshop refused to give Pixonaut this product."
+msgstr "Trykkeriet afviste at give Pixonaut dette produkt."
+
+#: src/Admin/CatalogueProducts.php:274
+msgid ""
+"This printshop is no longer connected to Pixonaut. Choose another under "
+"Choose from."
+msgstr "Trykkeriet er ikke længere forbundet med Pixonaut. Vælg et andet under Vælg fra."
+
 #. translators: Shown under Printed on in the product edit page when a printshop's product could not be turned into a blank.
-#: src/Admin/CatalogueProducts.php:223 templates/admin/product-panel.php:32
+#: src/Admin/CatalogueProducts.php:278 src/Admin/CatalogueProducts.php:296
+#: templates/admin/product-panel.php:32
 msgid "Pixonaut could not import this product. Try again in a moment."
 msgstr "Pixonaut kunne ikke importere dette produkt. Prøv igen om et øjeblik."
 
+#. translators: %s: Pixonaut's reason, in English, such as "The product has no variant left.". Shown under the Printed on field of the product edit page.
+#: src/Admin/CatalogueProducts.php:280
+#, php-format
+msgid "Pixonaut could not import this product: %s"
+msgstr "Pixonaut kunne ikke importere dette produkt: %s"
+
 #. translators: Under a printshop's product in the catalogue picker of the product edit page: the printshop did not say how many variants it is sold in.
-#: src/Admin/CatalogueProducts.php:255
+#: src/Admin/CatalogueProducts.php:328
 msgid "Variants not stated"
 msgstr "Antal varianter ikke oplyst"
 
 #. translators: %d: how many variants, such as sizes, a printshop's product is sold in. Under the product in the catalogue picker of the product edit page.
-#: src/Admin/CatalogueProducts.php:257
+#: src/Admin/CatalogueProducts.php:330
 #, php-format
 msgid "%d variant"
 msgid_plural "%d variants"
@@ -5308,7 +5341,7 @@ msgstr[0] "%d variant"
 msgstr[1] "%d varianter"
 
 #. translators: %s: how many variants the product is sold in, such as "30 variants". Under a printshop's product in the catalogue picker of the product edit page: Pixonaut already has it as a blank.
-#: src/Admin/CatalogueProducts.php:260
+#: src/Admin/CatalogueProducts.php:333
 #, php-format
 msgid "%s · Imported"
 msgstr "%s · Importeret"
@@ -7571,7 +7604,9 @@ msgstr "Kortets billede kunne ikke kopieres fra dets URL."
 msgid ""
 "The picture the product form shows this value with: `{ src }`, a public "
 "address the store keeps a copy of; `{}` takes it off."
-msgstr "Billedet, som produktformularen viser denne værdi med: `{ src }`, en offentlig adresse, som butikken gemmer en kopi af; `{}` fjerner det."
+msgstr ""
+"Billedet, som produktformularen viser denne værdi med: `{ src }`, en "
+"offentlig adresse, som butikken gemmer en kopi af; `{}` fjerner det."
 
 #: src/Catalogue/TermPictures.php:174
 msgid "Adding a picture to the media library is not allowed for this member."
@@ -7581,10 +7616,12 @@ msgstr "Dette medlem må ikke tilføje billeder til mediebiblioteket."
 msgid ""
 "Give the picture's public address as pixonaut_picture.src, or {} to take it "
 "off."
-msgstr "Angiv billedets offentlige adresse som pixonaut_picture.src, eller {} for at fjerne det."
+msgstr ""
+"Angiv billedets offentlige adresse som pixonaut_picture.src, eller {} for at "
+"fjerne det."
 
-#: src/Catalogue/TermPictures.php:319
 #
+#: src/Catalogue/TermPictures.php:319
 msgid "The picture could not be downloaded."
 msgstr "Billedet kunne ikke downloades."
 
@@ -7594,8 +7631,8 @@ msgstr "Billedet kunne ikke downloades."
 msgid "The picture is larger than %s."
 msgstr "Billedet er større end %s."
 
-#: src/Catalogue/TermPictures.php:329
 #
+#: src/Catalogue/TermPictures.php:329
 msgid "The address does not answer with a picture."
 msgstr "Adressen svarer ikke med et billede."
 
@@ -15831,10 +15868,6 @@ msgstr[1] "%s visninger"
 #~ msgstr ""
 #~ "Samtalen kunne ikke hentes fra Pixonaut. Genindlæs siden for at prøve "
 #~ "igen."
-
-#~ msgid ""
-#~ "The conversation could not be ended in Pixonaut. Try again in a moment."
-#~ msgstr "Samtalen kunne ikke afsluttes i Pixonaut. Prøv igen om et øjeblik."
 
 #~ msgid "Connect to your Pixonaut account"
 #~ msgstr "Forbind med din Pixonaut-konto"

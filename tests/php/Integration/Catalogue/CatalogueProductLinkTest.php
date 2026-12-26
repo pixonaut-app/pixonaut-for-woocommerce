@@ -126,7 +126,15 @@ final class CatalogueProductLinkTest extends ProductPanelTestCase {
 
 	public function test_a_product_not_imported_yet_is_imported_as_a_blank(): void {
 		wp_set_current_user( $this->user( 'shop_manager' ) );
-		$this->recorder->json( 202, self::imported( 'importing' ) );
+		$this->recorder->json(
+			200,
+			self::results(
+				array(
+					'state'   => 'started',
+					'blankId' => self::IMPORTED_ID,
+				)
+			)
+		);
 
 		$response = $this->pick();
 
@@ -140,12 +148,68 @@ final class CatalogueProductLinkTest extends ProductPanelTestCase {
 			$response->get_data()
 		);
 		$this->assertSame( array( 'POST' ), array_column( $this->recorder->requests, 'method' ) );
-		$this->assertStringContainsString( '/v1/printshop-catalogue-products/' . self::PRODUCT_ID . '/blank?connectionId=' . self::INTEGRATED_ID, $this->recorder->requests[0]['url'] );
+		$this->assertStringEndsWith( '/v1/blanks/from-catalogue', $this->recorder->requests[0]['url'] );
+		$this->assertSame(
+			array(
+				'connectionId' => self::INTEGRATED_ID,
+				'products'     => array( array( 'productId' => self::PRODUCT_ID ) ),
+			),
+			json_decode( (string) $this->recorder->requests[0]['body'], true )
+		);
 	}
 
-	public function test_a_product_imported_before_reuses_its_blank(): void {
+	public function test_a_product_imported_before_reuses_its_blank_under_its_name_in_pixonaut(): void {
 		wp_set_current_user( $this->user( 'shop_manager' ) );
-		$this->recorder->json( 200, self::imported( 'ready' ) );
+		$this->recorder->json(
+			200,
+			self::results(
+				array(
+					'state'   => 'already_here',
+					'blankId' => self::IMPORTED_ID,
+				)
+			)
+		);
+		$this->recorder->json( 200, array( 'name' => 'Our poster' ) + self::poster_blank() );
+
+		$this->assertSame(
+			array(
+				'id'        => self::IMPORTED_ID,
+				'text'      => 'Our poster',
+				'importing' => false,
+			),
+			$this->pick()->get_data()
+		);
+		$this->assertStringEndsWith( '/v1/blanks/' . self::IMPORTED_ID, $this->recorder->requests[1]['url'] );
+	}
+
+	public function test_a_product_imported_before_and_still_importing_says_so(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json(
+			200,
+			self::results(
+				array(
+					'state'   => 'already_here',
+					'blankId' => self::IMPORTED_ID,
+				)
+			)
+		);
+		$this->recorder->json( 200, self::poster_blank( 'importing' ) );
+
+		$this->assertTrue( $this->pick()->get_data()['importing'] );
+	}
+
+	public function test_a_product_imported_before_whose_blank_cannot_be_read_now_keeps_the_products_name(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json(
+			200,
+			self::results(
+				array(
+					'state'   => 'already_here',
+					'blankId' => self::IMPORTED_ID,
+				)
+			)
+		);
+		$this->recorder->json( 500, array( 'error' => 'internal_error' ) );
 
 		$this->assertSame(
 			array(
@@ -157,17 +221,43 @@ final class CatalogueProductLinkTest extends ProductPanelTestCase {
 		);
 	}
 
-	public function test_a_product_imported_before_answered_without_a_body_is_found_in_the_catalogue(): void {
+	public function test_the_products_own_result_is_shown_when_the_answer_holds_others(): void {
 		wp_set_current_user( $this->user( 'shop_manager' ) );
-		$this->recorder->empty_body( 200 );
-		$this->recorder->json( 200, self::catalogue( self::IMPORTED_ID ) );
+		$this->recorder->json(
+			200,
+			array(
+				'results' => array(
+					array(
+						'productId' => 'gelato_mug',
+						'state'     => 'refused',
+						'code'      => 'printshop_refused',
+						'reason'    => 'The printshop refused.',
+					),
+					array(
+						'productId' => self::PRODUCT_ID,
+						'state'     => 'started',
+						'blankId'   => self::IMPORTED_ID,
+					),
+				),
+			)
+		);
 
 		$this->assertSame( self::IMPORTED_ID, $this->pick()->get_data()['id'] );
 	}
 
+	public function test_an_answer_without_the_products_result_says_the_import_failed(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json( 200, array( 'results' => array() ) );
+
+		$response = $this->pick();
+
+		$this->assertSame( 502, $response->get_status() );
+		$this->assertSame( 'Pixonaut could not import this product. Try again in a moment.', $this->error_message( $response ) );
+	}
+
 	public function test_an_import_refused_for_its_name_says_which_blank_has_it(): void {
 		wp_set_current_user( $this->user( 'shop_manager' ) );
-		$this->recorder->json( 409, array( 'error' => 'duplicate_name' ) );
+		$this->recorder->json( 200, self::results( array( 'state' => 'name_taken' ) ) );
 
 		$response = $this->pick();
 
@@ -177,12 +267,39 @@ final class CatalogueProductLinkTest extends ProductPanelTestCase {
 
 	public function test_a_product_with_nothing_to_print_on_says_so(): void {
 		wp_set_current_user( $this->user( 'shop_manager' ) );
-		$this->recorder->json( 422, array( 'error' => 'no_printable_placement' ) );
+		$this->recorder->json( 200, self::results( self::refusal( 'no_printable_placement' ) ) );
 
 		$response = $this->pick();
 
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame( 'Pixonaut cannot print on this product: it has no print position.', $this->error_message( $response ) );
+	}
+
+	public function test_a_printshop_that_did_not_answer_says_to_try_again(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json( 200, self::results( self::refusal( 'printshop_unavailable' ) ) );
+
+		$this->assertSame( 'The printshop did not answer Pixonaut. Try again in a moment.', $this->error_message( $this->pick() ) );
+	}
+
+	public function test_a_refusal_the_plugin_does_not_know_gives_pixonauts_reason(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json( 200, self::results( self::refusal( 'no_kept_variant', 'No variant is left.' ) ) );
+
+		$response = $this->pick();
+
+		$this->assertSame( 422, $response->get_status() );
+		$this->assertSame( 'Pixonaut could not import this product: No variant is left.', $this->error_message( $response ) );
+	}
+
+	public function test_a_connection_gone_says_to_choose_another(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json( 404, array( 'error' => 'connection_not_found' ) );
+
+		$response = $this->pick();
+
+		$this->assertSame( 422, $response->get_status() );
+		$this->assertSame( 'This printshop is no longer connected to Pixonaut. Choose another under Choose from.', $this->error_message( $response ) );
 	}
 
 	public function test_only_someone_who_may_edit_products_picks_one(): void {
@@ -420,35 +537,27 @@ final class CatalogueProductLinkTest extends ProductPanelTestCase {
 	}
 
 	/**
-	 * The import's answer.
+	 * Pixonaut's answer to the import, the product's result alone.
 	 *
-	 * @param string $status The blank's status.
+	 * @param array<string, string> $result The result, without the product.
 	 * @return array<string, mixed>
 	 */
-	private static function imported( string $status ): array {
-		$blank = array(
-			'id'         => self::IMPORTED_ID,
-			'name'       => self::PRODUCT_NAME,
-			'status'     => $status,
-			'generation' => null,
-		) + BlankFixture::answer( array(), self::INTEGRATED_ID );
-		// Only an import that was started says what it could not measure.
-		$started = 'importing' === $status ? array( 'productModelMissing' => array() ) : array();
-		return $started + array(
-			'blank' => $blank,
-			'job'   => array(
-				'id'         => 'job_1',
-				'kind'       => 'blank.import',
-				'subjectId'  => self::IMPORTED_ID,
-				'state'      => 'importing' === $status ? 'queued' : 'done',
-				'attempts'   => 1,
-				'runAt'      => 1,
-				'parkReason' => null,
-				'lastError'  => null,
-				'lastRunAt'  => null,
-				'createdAt'  => 1,
-				'finishedAt' => null,
-			),
+	private static function results( array $result ): array {
+		return array( 'results' => array( array( 'productId' => self::PRODUCT_ID ) + $result ) );
+	}
+
+	/**
+	 * A product's result refused for a code.
+	 *
+	 * @param string $code   Pixonaut's code.
+	 * @param string $reason Its reason.
+	 * @return array<string, string>
+	 */
+	private static function refusal( string $code, string $reason = 'Refused.' ): array {
+		return array(
+			'state'  => 'refused',
+			'code'   => $code,
+			'reason' => $reason,
 		);
 	}
 
