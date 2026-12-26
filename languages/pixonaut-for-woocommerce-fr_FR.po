@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-26T00:16:43+00:00\n"
+"POT-Creation-Date: 2026-12-26T00:40:13+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -5463,19 +5463,19 @@ msgid "No such product."
 msgstr "Ce produit n'existe pas."
 
 #. translators: Message in the blank search on the product edit page, shown to the merchant.
-#: src/Admin/CatalogueProducts.php:177 src/Admin/CatalogueProducts.php:295
+#: src/Admin/CatalogueProducts.php:190 src/Admin/CatalogueProducts.php:313
 #: src/Admin/CatalogueSearch.php:374
 msgid "Connect the store to Pixonaut to search its catalogue."
 msgstr "Connectez la boutique à Pixonaut pour rechercher dans son catalogue."
 
-#: src/Admin/CatalogueProducts.php:178 src/Admin/CatalogueSearch.php:284
+#: src/Admin/CatalogueProducts.php:191 src/Admin/CatalogueSearch.php:284
 #: src/Admin/CatalogueSearch.php:375
 msgid "Pixonaut could not be searched. Try again in a moment."
 msgstr ""
 "Impossible de lancer la recherche dans Pixonaut. Réessayez dans un instant."
 
 #. translators: %s: the name of a printshop's product, such as "Classic poster". Shown under the Printed on field of the product edit page.
-#: src/Admin/CatalogueProducts.php:234
+#: src/Admin/CatalogueProducts.php:249
 #, php-format
 msgid ""
 "Pixonaut already has a blank called %s. Choose it under Your blanks in "
@@ -5485,57 +5485,80 @@ msgstr ""
 "vierges dans Pixonaut, ou renommez-le dans Pixonaut et choisissez à nouveau "
 "ce produit."
 
-#: src/Admin/CatalogueProducts.php:269
+#: src/Admin/CatalogueProducts.php:284
 msgid "Pixonaut cannot print on this product: it has no print position."
 msgstr ""
 "Pixonaut ne peut pas imprimer sur ce produit : il n'a aucun emplacement "
 "d'impression."
 
-#: src/Admin/CatalogueProducts.php:270
+#: src/Admin/CatalogueProducts.php:285
 msgid ""
 "Pixonaut cannot import this product: it is sold in more variants than a "
 "blank can hold."
-msgstr "Pixonaut ne peut pas importer ce produit : il est vendu en plus de variantes qu'un produit vierge ne peut en contenir."
+msgstr ""
+"Pixonaut ne peut pas importer ce produit : il est vendu en plus de variantes "
+"qu'un produit vierge ne peut en contenir."
 
-#: src/Admin/CatalogueProducts.php:271
+#: src/Admin/CatalogueProducts.php:286
 msgid ""
 "Pixonaut cannot import this product: it has more print areas than a blank "
 "can hold."
-msgstr "Pixonaut ne peut pas importer ce produit : il a plus de zones d'impression qu'un produit vierge ne peut en contenir."
+msgstr ""
+"Pixonaut ne peut pas importer ce produit : il a plus de zones d'impression "
+"qu'un produit vierge ne peut en contenir."
 
-#: src/Admin/CatalogueProducts.php:272
+#: src/Admin/CatalogueProducts.php:287
 msgid "The printshop did not answer Pixonaut. Try again in a moment."
 msgstr "L'imprimeur n'a pas répondu à Pixonaut. Réessayez dans un instant."
 
-#: src/Admin/CatalogueProducts.php:273
+#: src/Admin/CatalogueProducts.php:288
 msgid "The printshop refused to give Pixonaut this product."
 msgstr "L'imprimeur a refusé de fournir ce produit à Pixonaut."
 
-#: src/Admin/CatalogueProducts.php:274
+#. translators: "Choose from" is the label of the field above Printed on that picks the printshop; keep its translation. Shown under the Printed on field of the product edit page.
+#: src/Admin/CatalogueProducts.php:290
 msgid ""
 "This printshop is no longer connected to Pixonaut. Choose another under "
 "Choose from."
-msgstr "Cet imprimeur n'est plus connecté à Pixonaut. Choisissez-en un autre sous Choisir dans."
+msgstr ""
+"Cet imprimeur n'est plus connecté à Pixonaut. Choisissez-en un autre sous "
+"Choisir dans."
+
+#: src/Admin/CatalogueProducts.php:291
+msgid ""
+"Pixonaut can no longer reach this printshop. Connect the printshop again in "
+"Pixonaut, then pick this product again."
+msgstr ""
+"Pixonaut ne peut plus joindre cet imprimeur. Connectez à nouveau l'imprimeur "
+"dans Pixonaut, puis choisissez à nouveau ce produit."
+
+#: src/Admin/CatalogueProducts.php:292
+msgid ""
+"A sandbox workspace in Pixonaut reaches no printshop, so this product cannot "
+"be imported."
+msgstr ""
+"Un espace de travail sandbox dans Pixonaut ne joint aucun imprimeur : ce "
+"produit ne peut donc pas être importé."
 
 #. translators: Shown under Printed on in the product edit page when a printshop's product could not be turned into a blank.
-#: src/Admin/CatalogueProducts.php:278 src/Admin/CatalogueProducts.php:296
+#: src/Admin/CatalogueProducts.php:296 src/Admin/CatalogueProducts.php:314
 #: templates/admin/product-panel.php:32
 msgid "Pixonaut could not import this product. Try again in a moment."
 msgstr "Pixonaut n'a pas pu importer ce produit. Réessayez dans un instant."
 
 #. translators: %s: Pixonaut's reason, in English, such as "The product has no variant left.". Shown under the Printed on field of the product edit page.
-#: src/Admin/CatalogueProducts.php:280
+#: src/Admin/CatalogueProducts.php:298
 #, php-format
 msgid "Pixonaut could not import this product: %s"
 msgstr "Pixonaut n'a pas pu importer ce produit : %s"
 
 #. translators: Under a printshop's product in the catalogue picker of the product edit page: the printshop did not say how many variants it is sold in.
-#: src/Admin/CatalogueProducts.php:328
+#: src/Admin/CatalogueProducts.php:346
 msgid "Variants not stated"
 msgstr "Nombre de variantes non précisé"
 
 #. translators: %d: how many variants, such as sizes, a printshop's product is sold in. Under the product in the catalogue picker of the product edit page.
-#: src/Admin/CatalogueProducts.php:330
+#: src/Admin/CatalogueProducts.php:348
 #, php-format
 msgid "%d variant"
 msgid_plural "%d variants"
@@ -5543,7 +5566,7 @@ msgstr[0] "%d variante"
 msgstr[1] "%d variantes"
 
 #. translators: %s: how many variants the product is sold in, such as "30 variants". Under a printshop's product in the catalogue picker of the product edit page: Pixonaut already has it as a blank.
-#: src/Admin/CatalogueProducts.php:333
+#: src/Admin/CatalogueProducts.php:351
 #, php-format
 msgid "%s · Imported"
 msgstr "%s · Importé"

@@ -44,7 +44,7 @@ function catalogueConnection(
 export function importedBlank(
 	state: State,
 	tenantId: string,
-	product: CatalogueProduct,
+	product: Pick<CatalogueProduct, 'connectionId' | 'productId'>,
 ): Blank | undefined {
 	return [...state.blanks.values()]
 		.filter(
@@ -135,6 +135,15 @@ function importProduct(
 	asked: { productId: string; name?: string },
 ): Record<string, unknown> {
 	const { productId } = asked;
+	// A product imported before is answered its blank, not a second one,
+	// without asking the printshop.
+	const imported = importedBlank(context.state, tenantId, {
+		connectionId,
+		productId,
+	});
+	if (imported !== undefined && imported.status !== 'failed') {
+		return { productId, state: 'already_here', blankId: imported.id };
+	}
 	const product = context.state.catalogue.get(productId);
 	if (product?.connectionId !== connectionId) {
 		return {
@@ -143,11 +152,6 @@ function importProduct(
 			code: 'printshop_refused',
 			reason: 'The printshop has no such product.',
 		};
-	}
-	// A product imported before is answered its blank, not a second one.
-	const imported = importedBlank(context.state, tenantId, product);
-	if (imported !== undefined && imported.status !== 'failed') {
-		return { productId, state: 'already_here', blankId: imported.id };
 	}
 	const name = asked.name ?? product.name;
 	const taken = [...context.state.blanks.values()].some(

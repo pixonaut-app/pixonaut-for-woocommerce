@@ -245,6 +245,24 @@ final class CatalogueProductLinkTest extends ProductPanelTestCase {
 		$this->assertSame( self::IMPORTED_ID, $this->pick()->get_data()['id'] );
 	}
 
+	public function test_the_only_result_is_the_products_own_under_an_id_written_another_way(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json(
+			200,
+			array(
+				'results' => array(
+					array(
+						'productId' => strtoupper( self::PRODUCT_ID ),
+						'state'     => 'started',
+						'blankId'   => self::IMPORTED_ID,
+					),
+				),
+			)
+		);
+
+		$this->assertSame( self::IMPORTED_ID, $this->pick()->get_data()['id'] );
+	}
+
 	public function test_an_answer_without_the_products_result_says_the_import_failed(): void {
 		wp_set_current_user( $this->user( 'shop_manager' ) );
 		$this->recorder->json( 200, array( 'results' => array() ) );
@@ -300,6 +318,16 @@ final class CatalogueProductLinkTest extends ProductPanelTestCase {
 
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame( 'This printshop is no longer connected to Pixonaut. Choose another under Choose from.', $this->error_message( $response ) );
+	}
+
+	public function test_a_connection_without_a_usable_token_says_to_connect_the_printshop_again(): void {
+		wp_set_current_user( $this->user( 'shop_manager' ) );
+		$this->recorder->json( 409, array( 'error' => 'no_credentials' ) );
+
+		$response = $this->pick();
+
+		$this->assertSame( 422, $response->get_status() );
+		$this->assertSame( 'Pixonaut can no longer reach this printshop. Connect the printshop again in Pixonaut, then pick this product again.', $this->error_message( $response ) );
 	}
 
 	public function test_only_someone_who_may_edit_products_picks_one(): void {

@@ -39,6 +39,11 @@ final class CatalogueProducts {
 	private const MAX_QUERY_LENGTH = 200;
 
 	/**
+	 * Pixonaut's longest catalogue product id.
+	 */
+	private const MAX_PRODUCT_ID_LENGTH = 200;
+
+	/**
 	 * Pixonaut's last page.
 	 */
 	private const MAX_PAGE = 100000;
@@ -92,6 +97,14 @@ final class CatalogueProducts {
 	private const CONNECTION_NOT_FOUND = 'connection_not_found';
 
 	/**
+	 * The whole request's `409`: the connection holds no token Pixonaut can
+	 * use, or it is a sandbox's, which reaches no printshop.
+	 */
+	private const NO_CREDENTIALS = 'no_credentials';
+
+	private const SANDBOX_TENANT = 'sandbox_tenant';
+
+	/**
 	 * @param PrintshopCatalogue $catalogue The printshops' catalogues.
 	 */
 	public function __construct( private readonly PrintshopCatalogue $catalogue ) {
@@ -139,7 +152,7 @@ final class CatalogueProducts {
 				'permission_callback' => array( $this, 'can_link' ),
 				'args'                => array(
 					'connection' => $id,
-					'product'    => $id,
+					'product'    => $id + array( 'maxLength' => self::MAX_PRODUCT_ID_LENGTH ),
 					'name'       => array(
 						'type'      => 'string',
 						'required'  => true,
@@ -212,14 +225,16 @@ final class CatalogueProducts {
 		$product    = sanitize_text_field( (string) $request->get_param( 'product' ) );
 		$name       = sanitize_text_field( (string) $request->get_param( 'name' ) );
 		try {
-			$result = $this->catalogue->import( $connection, array( $product ) )[ $product ] ?? null;
+			$results = $this->catalogue->import( $connection, array( $product ) );
 		} catch ( ApiException $e ) {
-			if ( self::CONNECTION_NOT_FOUND === $e->errorCode ) {
-				return self::refused( self::CONNECTION_NOT_FOUND, null );
+			if ( in_array( $e->errorCode, array( self::CONNECTION_NOT_FOUND, self::NO_CREDENTIALS, self::SANDBOX_TENANT ), true ) ) {
+				return self::refused( $e->errorCode, null );
 			}
 			return self::import_failed( $e );
 		}
-		if ( null === $result ) {
+		// One product asked, one result: its own, even under an id Pixonaut wrote another way.
+		$result = $results[ $product ] ?? ( 1 === count( $results ) ? reset( $results ) : null );
+		if ( ! is_array( $result ) ) {
 			return self::import_failed( null );
 		}
 		switch ( $result['state'] ) {
@@ -271,7 +286,10 @@ final class CatalogueProducts {
 			self::TOO_MANY_AREAS         => __( 'Pixonaut cannot import this product: it has more print areas than a blank can hold.', 'pixonaut-for-woocommerce' ),
 			self::PRINTSHOP_UNAVAILABLE  => __( 'The printshop did not answer Pixonaut. Try again in a moment.', 'pixonaut-for-woocommerce' ),
 			self::PRINTSHOP_REFUSED      => __( 'The printshop refused to give Pixonaut this product.', 'pixonaut-for-woocommerce' ),
+			/* translators: "Choose from" is the label of the field above Printed on that picks the printshop; keep its translation. Shown under the Printed on field of the product edit page. */
 			self::CONNECTION_NOT_FOUND   => __( 'This printshop is no longer connected to Pixonaut. Choose another under Choose from.', 'pixonaut-for-woocommerce' ),
+			self::NO_CREDENTIALS         => __( 'Pixonaut can no longer reach this printshop. Connect the printshop again in Pixonaut, then pick this product again.', 'pixonaut-for-woocommerce' ),
+			self::SANDBOX_TENANT         => __( 'A sandbox workspace in Pixonaut reaches no printshop, so this product cannot be imported.', 'pixonaut-for-woocommerce' ),
 		);
 		$message  = $messages[ $code ] ?? (
 			null === $reason || '' === trim( $reason )

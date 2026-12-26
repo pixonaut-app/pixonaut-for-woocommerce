@@ -5,7 +5,7 @@
 			"awaits": "pixonaut-app/pixonaut#4956",
 			"value": {
 				"post": {
-					"description": "Imports each product named as a blank of the workspace, in the background: options and values, the variants the printshop sells of the values kept (each option named keeps only the values given), print areas per size, the printshop's photos with their print areas, and the measures it states. The item description is left empty; the printshop's own words about the product are kept as a fact from the catalogue. Each product is answered on its own, in order: `started` with its blank, `already_here` with the blank already imported from it through the connection, `name_taken`, or `refused` with the reason. A started blank is `importing` until its job ends; `GET /v1/blanks/{id}/import` says how it stands.",
+					"description": "Imports each product named as a blank of the workspace, in the background: options and values, the variants the printshop sells of the values kept (each option named keeps only the values given), print areas per size, the printshop's photos with their print areas, and the measures it states. The item description is left empty; the printshop's own words about the product are kept as a fact from the catalogue. Each product is answered on its own, in order: `started` with its blank, `already_here` with the blank already imported from it through the connection, `name_taken`, or `refused` with the reason. A product already imported is answered so without the printshop being asked. A started blank is `importing` until its job ends; `GET /v1/blanks/{id}/import` says how it stands. A connection whose token cannot be used, or a sandbox's, is refused whole with 409: reconnect it.",
 					"operationId": "blanks.fromCatalogue",
 					"requestBody": {
 						"content": {
@@ -116,12 +116,12 @@
 											"value": {
 												"results": [
 													{
-														"blankId": "blk_5c1f0e9b2a7d4e36",
+														"blankId": "blank_5c1f0e9b2a7d4e36a1b2c3d4",
 														"productId": "71",
 														"state": "started"
 													},
 													{
-														"blankId": "blk_0a9d3c7e1f2b8a54",
+														"blankId": "blank_0a9d3c7e1f2b8a54e5f60718",
 														"productId": "380",
 														"state": "already_here"
 													},
@@ -144,12 +144,15 @@
 														{
 															"properties": {
 																"blankId": {
+																	"description": "The blank it is imported as.",
 																	"type": "string"
 																},
 																"productId": {
+																	"description": "The product's id, as the request named it.",
 																	"type": "string"
 																},
 																"state": {
+																	"description": "Its import was started.",
 																	"enum": ["started"],
 																	"type": "string"
 																}
@@ -160,12 +163,15 @@
 														{
 															"properties": {
 																"blankId": {
+																	"description": "The blank already imported from it.",
 																	"type": "string"
 																},
 																"productId": {
+																	"description": "The product's id, as the request named it.",
 																	"type": "string"
 																},
 																"state": {
+																	"description": "The product is already a present blank of the workspace, imported through the connection and not failed; no blank is written.",
 																	"enum": ["already_here"],
 																	"type": "string"
 																}
@@ -176,9 +182,11 @@
 														{
 															"properties": {
 																"productId": {
+																	"description": "The product's id, as the request named it.",
 																	"type": "string"
 																},
 																"state": {
+																	"description": "Another present blank of the workspace holds the name.",
 																	"enum": ["name_taken"],
 																	"type": "string"
 																}
@@ -189,6 +197,7 @@
 														{
 															"properties": {
 																"code": {
+																	"description": "Why, as a code.",
 																	"type": "string",
 																	"x-extensible-enum": [
 																		"option_not_found",
@@ -203,12 +212,15 @@
 																	]
 																},
 																"productId": {
+																	"description": "The product's id, as the request named it.",
 																	"type": "string"
 																},
 																"reason": {
+																	"description": "Why, for a person: it may be the printshop's own words.",
 																	"type": "string"
 																},
 																"state": {
+																	"description": "It was not imported.",
 																	"enum": ["refused"],
 																	"type": "string"
 																}
@@ -394,6 +406,45 @@
 								}
 							},
 							"description": "Refused: connection_not_found",
+							"headers": {
+								"X-Request-Id": {
+									"$ref": "#/components/headers/RequestId"
+								}
+							}
+						},
+						"409": {
+							"content": {
+								"application/json": {
+									"examples": {
+										"no_credentials": {
+											"summary": "no_credentials",
+											"value": {
+												"error": "no_credentials"
+											}
+										},
+										"sandbox_tenant": {
+											"summary": "sandbox_tenant",
+											"value": {
+												"error": "sandbox_tenant"
+											}
+										}
+									},
+									"schema": {
+										"properties": {
+											"error": {
+												"type": "string",
+												"x-extensible-enum": [
+													"no_credentials",
+													"sandbox_tenant"
+												]
+											}
+										},
+										"required": ["error"],
+										"type": "object"
+									}
+								}
+							},
+							"description": "Refused: no_credentials, sandbox_tenant",
 							"headers": {
 								"X-Request-Id": {
 									"$ref": "#/components/headers/RequestId"
