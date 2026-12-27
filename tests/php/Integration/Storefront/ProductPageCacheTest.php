@@ -17,6 +17,7 @@ use Pixonaut\WooCommerce\Storefront\ProductPageCache;
 use Pixonaut\WooCommerce\Tests\Support\DesignFixture;
 use Pixonaut\WooCommerce\Tests\Support\FreshRequest;
 use Pixonaut\WooCommerce\Tests\Support\SplitPosters;
+use ReflectionMethod;
 use ReflectionProperty;
 use WC_Product;
 use WC_Product_Variable;
@@ -87,6 +88,46 @@ final class ProductPageCacheTest extends WP_UnitTestCase {
 
 		$this->assertSame( $first, $this->page( $poster ) );
 		$this->assertSame( count( $poster->get_children() ), $this->built, 'taken from what is kept' );
+	}
+
+	public function test_two_products_first_read_in_one_request_read_their_own(): void {
+		$first  = $this->personalised();
+		$second = $this->personalised();
+		// Neither has a version kept (a day passed, or the store dropped them): the request's start is each one's.
+		delete_transient( Schema::PRODUCT_PAGE_CACHE_PREFIX . 'version_' . $first->get_id() );
+		delete_transient( Schema::PRODUCT_PAGE_CACHE_PREFIX . 'version_' . $second->get_id() );
+
+		$this->next_request( $first );
+		$shared = array(
+			$first->get_id()  => $this->page( $first, array(), false ),
+			$second->get_id() => $this->page( $second, array(), false ),
+		);
+		$this->assertSame(
+			get_transient( Schema::PRODUCT_PAGE_CACHE_PREFIX . 'version_' . $first->get_id() ),
+			get_transient( Schema::PRODUCT_PAGE_CACHE_PREFIX . 'version_' . $second->get_id() ),
+			'both read with one version'
+		);
+		foreach ( array( $first, $second ) as $product ) {
+			$own = $product->get_children();
+			sort( $own );
+			$this->assertSame( $own, self::variation_ids( $shared[ $product->get_id() ] ), 'its own variations in the request that read both' );
+			$this->assertSame( $own, self::variation_ids( $this->page( $product ) ), 'its own variations as kept' );
+		}
+	}
+
+	public function test_a_read_kept_under_a_key_without_the_product_is_never_taken(): void {
+		$poster = $this->personalised();
+		$this->page( $poster );
+		$version = get_transient( Schema::PRODUCT_PAGE_CACHE_PREFIX . 'version_' . $poster->get_id() );
+		$this->assertIsString( $version );
+		// As a release before the product's id was in the key kept the form's variations: another product's.
+		$shared = ( new ReflectionMethod( ProductPageCache::class, 'shared_context' ) )->invoke( null );
+		$old    = Schema::PRODUCT_PAGE_CACHE_PREFIX . md5( implode( "\n", array( $version, (string) get_option( Schema::PRODUCT_PAGE_GENERATION_OPTION, '' ), 'variations', '', $shared ) ) );
+		set_transient( $old, array( 'read' => array( array( 'variation_id' => PHP_INT_MAX ) ) ), DAY_IN_SECONDS );
+
+		$own = $poster->get_children();
+		sort( $own );
+		$this->assertSame( $own, self::variation_ids( $this->page( $poster ) ) );
 	}
 
 	public function test_the_form_is_handed_every_variation_as_woocommerce_tells_them(): void {
@@ -432,10 +473,11 @@ final class ProductPageCacheTest extends WP_UnitTestCase {
 	 *
 	 * @param WC_Product            $product The variable product.
 	 * @param array<string, string> $query   The values the address names.
+	 * @param bool                  $fresh   False to build it in the request already started.
 	 * @return array{variations: mixed, designer: bool, template_version: int|null, rows: string}
 	 */
-	private function page( WC_Product $product, array $query = array() ): array {
-		$product = $this->next_request( $product, $query );
+	private function page( WC_Product $product, array $query = array(), bool $fresh = true ): array {
+		$product = $fresh ? $this->next_request( $product, $query ) : $this->same_request( $product );
 		$plugin  = Plugin::boot( dirname( __DIR__, 4 ) . '/pixonaut-for-woocommerce.php' );
 
 		$GLOBALS['product'] = $product;
@@ -505,6 +547,32 @@ final class ProductPageCacheTest extends WP_UnitTestCase {
 		$fresh    = wc_get_product( $product->get_id() );
 		$this->assertInstanceOf( WC_Product::class, $fresh );
 		return $fresh;
+	}
+
+	/**
+	 * The product as the request already started reads it next: what it
+	 * read of other products is held.
+	 *
+	 * @param WC_Product $product The variable product.
+	 */
+	private function same_request( WC_Product $product ): WC_Product {
+		RequestCache::forget();
+		$this->go_to( (string) get_permalink( $product->get_id() ) );
+		$fresh = wc_get_product( $product->get_id() );
+		$this->assertInstanceOf( WC_Product::class, $fresh );
+		return $fresh;
+	}
+
+	/**
+	 * The ids of the variations a page's form is handed, in order.
+	 *
+	 * @param array{variations: mixed} $page The page.
+	 * @return list<int>
+	 */
+	private static function variation_ids( array $page ): array {
+		$ids = array_map( static fn ( array $variation ): int => (int) $variation['variation_id'], (array) $page['variations'] );
+		sort( $ids );
+		return $ids;
 	}
 
 	private function personalised(): WC_Product_Variable {
