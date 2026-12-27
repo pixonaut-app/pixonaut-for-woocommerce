@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T01:34:26+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -7688,30 +7688,44 @@ msgid ""
 msgid_plural ""
 "After the update, Pixonaut checked the %d products linked to a blank and "
 "found their blanks, variants, views and photos. Nothing was changed."
-msgstr[0] "Après la mise à jour, Pixonaut a vérifié le %d produit lié à un produit vierge et a trouvé son produit vierge, ses variantes, vues et photos. Rien n'a été modifié."
-msgstr[1] "Après la mise à jour, Pixonaut a vérifié les %d produits liés à un produit vierge et a trouvé leurs produits vierges, variantes, vues et photos. Rien n'a été modifié."
+msgstr[0] ""
+"Après la mise à jour, Pixonaut a vérifié le %d produit lié à un produit "
+"vierge et a trouvé son produit vierge, ses variantes, vues et photos. Rien "
+"n'a été modifié."
+msgstr[1] ""
+"Après la mise à jour, Pixonaut a vérifié les %d produits liés à un produit "
+"vierge et a trouvé leurs produits vierges, variantes, vues et photos. Rien "
+"n'a été modifié."
 
 #: src/Catalogue/LinkCheckReport.php:41
 msgid ""
 "After the update, Pixonaut checked the products linked to a blank. Nothing "
 "was changed."
-msgstr "Après la mise à jour, Pixonaut a vérifié les produits liés à un produit vierge. Rien n'a été modifié."
+msgstr ""
+"Après la mise à jour, Pixonaut a vérifié les produits liés à un produit "
+"vierge. Rien n'a été modifié."
 
 #: src/Catalogue/LinkCheckReport.php:43
 msgid ""
 "These products name something of their blank that Pixonaut no longer has. "
 "Open each and choose again:"
-msgstr "Ces produits mentionnent un élément de leur produit vierge que Pixonaut n'a plus. Ouvrez chacun d'eux et choisissez à nouveau :"
+msgstr ""
+"Ces produits mentionnent un élément de leur produit vierge que Pixonaut n'a "
+"plus. Ouvrez chacun d'eux et choisissez à nouveau :"
 
-#. translators: %d: how many more products the notice does not name.
+#. translators: %d: how many more products, each with what it names, the notice does not name.
 #: src/Catalogue/LinkCheckReport.php:54
 #, php-format
 msgid ""
 "And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
 msgid_plural ""
 "And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
-msgstr[0] "Et %d autre, listé dans le journal Pixonaut sous WooCommerce > État > Journaux."
-msgstr[1] "Et %d autres, listés dans le journal Pixonaut sous WooCommerce > État > Journaux."
+msgstr[0] ""
+"Et %d autre, listé dans le journal Pixonaut sous WooCommerce > État > "
+"Journaux."
+msgstr[1] ""
+"Et %d autres, listés dans le journal Pixonaut sous WooCommerce > État > "
+"Journaux."
 
 #. translators: %d: how many blanks Pixonaut could not be asked about.
 #: src/Catalogue/LinkCheckReport.php:64
@@ -7722,35 +7736,41 @@ msgid ""
 msgid_plural ""
 "Pixonaut could not be asked about %d blanks, so their products were not "
 "checked. The Pixonaut log under WooCommerce > Status > Logs names them."
-msgstr[0] "Pixonaut n'a pas pu être interrogé sur %d produit vierge, ses produits n'ont donc pas été vérifiés. Le journal Pixonaut sous WooCommerce > État > Journaux l'indique."
-msgstr[1] "Pixonaut n'a pas pu être interrogé sur %d produits vierges, leurs produits n'ont donc pas été vérifiés. Le journal Pixonaut sous WooCommerce > État > Journaux les indique."
+msgstr[0] ""
+"Pixonaut n'a pas pu être interrogé sur %d produit vierge, ses produits n'ont "
+"donc pas été vérifiés. Le journal Pixonaut sous WooCommerce > État > "
+"Journaux l'indique."
+msgstr[1] ""
+"Pixonaut n'a pas pu être interrogé sur %d produits vierges, leurs produits "
+"n'ont donc pas été vérifiés. Le journal Pixonaut sous WooCommerce > État > "
+"Journaux les indique."
 
 #. translators: 1: the product's name, 2: the variation's number.
-#: src/Catalogue/LinkCheckReport.php:84
+#: src/Catalogue/LinkCheckReport.php:104
 #, php-format
 msgid "%1$s, variation #%2$d"
 msgstr "%1$s, variation #%2$d"
 
 #. translators: %s: the id of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:102
+#: src/Catalogue/LinkCheckReport.php:122
 #, php-format
 msgid "the blank %s"
 msgstr "le produit vierge %s"
 
 #. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
-#: src/Catalogue/LinkCheckReport.php:104
+#: src/Catalogue/LinkCheckReport.php:124
 #, php-format
 msgid "the blank variant %s"
 msgstr "la variante de produit vierge %s"
 
 #. translators: %s: the id of a view of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:106
+#: src/Catalogue/LinkCheckReport.php:126
 #, php-format
 msgid "the view %s"
 msgstr "la vue %s"
 
 #. translators: %s: the id of a photo of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:108
+#: src/Catalogue/LinkCheckReport.php:128
 #, php-format
 msgid "the photo %s"
 msgstr "la photo %s"

@@ -41,16 +41,16 @@ final class LinkCheckReport {
 		$text = esc_html__( 'After the update, Pixonaut checked the products linked to a blank. Nothing was changed.', 'pixonaut-for-woocommerce' );
 		if ( array() !== $findings ) {
 			$text .= ' ' . esc_html__( 'These products name something of their blank that Pixonaut no longer has. Open each and choose again:', 'pixonaut-for-woocommerce' );
-			$items = array();
-			foreach ( array_slice( $findings, 0, LinkCheck::NAMED_IN_NOTICE ) as $finding ) {
-				$items[] = '<li>' . self::product_link( $finding ) . ': ' . esc_html( self::missing( $finding ) ) . '</li>';
+			$lines = self::lines( $findings );
+			foreach ( array_slice( $lines, 0, LinkCheck::NAMED_IN_NOTICE ) as $finding ) {
+				// Lines rather than a list: the notice is one paragraph.
+				$text .= '<br>' . self::product_link( $finding ) . ': ' . esc_html( self::missing( $finding ) );
 			}
-			$text .= '<ul>' . implode( '', $items ) . '</ul>';
-			$more  = count( $findings ) - LinkCheck::NAMED_IN_NOTICE;
+			$more = count( $lines ) - LinkCheck::NAMED_IN_NOTICE;
 			if ( $more > 0 ) {
-				$text .= ' ' . esc_html(
+				$text .= '<br>' . esc_html(
 					sprintf(
-						/* translators: %d: how many more products the notice does not name. */
+						/* translators: %d: how many more products, each with what it names, the notice does not name. */
 						_n( 'And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs.', 'And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs.', $more, 'pixonaut-for-woocommerce' ),
 						$more
 					)
@@ -58,7 +58,7 @@ final class LinkCheckReport {
 			}
 		}
 		if ( $unchecked > 0 ) {
-			$text .= ' ' . esc_html(
+			$text .= ( array() === $findings ? ' ' : '<br>' ) . esc_html(
 				sprintf(
 					/* translators: %d: how many blanks Pixonaut could not be asked about. */
 					_n( 'Pixonaut could not be asked about %d blank, so its products were not checked. The Pixonaut log under WooCommerce > Status > Logs names it.', 'Pixonaut could not be asked about %d blanks, so their products were not checked. The Pixonaut log under WooCommerce > Status > Logs names them.', $unchecked, 'pixonaut-for-woocommerce' ),
@@ -67,6 +67,26 @@ final class LinkCheckReport {
 			);
 		}
 		return $text;
+	}
+
+	/**
+	 * The places not found, once for each product and what it names: a
+	 * variation stands for its product, but for the variant it is sold as,
+	 * so a variable product on a blank Pixonaut no longer has is one line.
+	 *
+	 * @param array $findings The places not found.
+	 * @phpstan-param list<Finding> $findings
+	 * @return list<Finding>
+	 */
+	private static function lines( array $findings ): array {
+		$lines = array();
+		foreach ( $findings as $finding ) {
+			if ( LinkCheck::MISSING_VARIANT !== $finding['missing'] ) {
+				$finding['variation'] = null;
+			}
+			$lines[ implode( "\n", array( $finding['product'], $finding['variation'] ?? '', $finding['missing'], $finding['id'] ) ) ] ??= $finding;
+		}
+		return array_values( $lines );
 	}
 
 	/**

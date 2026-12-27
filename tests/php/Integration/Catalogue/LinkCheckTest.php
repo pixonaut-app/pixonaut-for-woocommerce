@@ -143,7 +143,7 @@ final class LinkCheckTest extends WP_UnitTestCase {
 
 		$progress = get_option( LinkCheck::OPTION );
 		$this->assertIsArray( $progress );
-		$this->assertSame( 1, $progress['tries'] );
+		$this->assertSame( array( DesignFixture::BLANK_ID => 1 ), $progress['tries'] );
 		$this->assertSame( array(), $progress['done'] );
 		$this->assertArrayNotHasKey( LinkCheck::NOTICE, $this->notices->all() );
 		$this->assertNotFalse( as_next_scheduled_action( LinkCheck::HOOK ) );
@@ -157,6 +157,92 @@ final class LinkCheckTest extends WP_UnitTestCase {
 		$notice = $this->notices->all()[ LinkCheck::NOTICE ] ?? null;
 		$this->assertIsArray( $notice );
 		$this->assertStringContainsString( 'could not be asked about 1 blank', $notice['message'] );
+	}
+
+	public function test_a_shop_with_no_linked_product_is_told_nothing(): void {
+		foreach ( array( $this->tee, $this->red, $this->hoodie, $this->mug ) as $product ) {
+			$product->delete( true );
+		}
+		LinkCheck::ask();
+
+		$this->check()->run();
+
+		$this->assertFalse( get_option( LinkCheck::OPTION ) );
+		$this->assertArrayNotHasKey( LinkCheck::NOTICE, $this->notices->all() );
+		$this->assertSame( array(), $this->recorder->requests );
+	}
+
+	public function test_a_blank_deleted_in_pixonaut_is_reported_once_for_a_variable_product(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->tee->delete( true );
+		$this->mug->delete( true );
+		$blue = new WC_Product_Variation();
+		$blue->set_parent_id( $this->hoodie->get_id() );
+		$blue->save();
+		$this->variant( $blue, DesignFixture::BLANK_ID, BlankFixture::VARIANT_REF );
+		$this->variant( $this->red, DesignFixture::BLANK_ID, BlankFixture::VARIANT_REF );
+		LinkCheck::ask();
+		$this->recorder->json( 200, BlankFixture::deleted() );
+
+		$this->check()->run();
+
+		$text = (string) ( $this->notices->all()[ LinkCheck::NOTICE ]['message'] ?? '' );
+		$this->assertSame( 1, substr_count( $text, 'the blank ' . DesignFixture::BLANK_ID ), $text );
+		$this->assertStringContainsString( 'Hoodie</a>: the blank', $text );
+		$this->assertStringNotContainsString( 'variation #', $text );
+	}
+
+	public function test_an_outage_reports_every_blank_not_read_after_one_blank_s_tries(): void {
+		LinkCheck::ask();
+		for ( $try = 0; $try < LinkCheck::MAX_TRIES; $try++ ) {
+			$this->recorder->json( 500, array( 'error' => 'internal' ) );
+			$this->check()->run();
+		}
+
+		$this->assertFalse( get_option( LinkCheck::OPTION ) );
+		$this->assertCount( LinkCheck::MAX_TRIES, $this->recorder->requests, 'The second blank is not read.' );
+		$this->assertStringContainsString( 'could not be asked about 2 blanks', (string) ( $this->notices->all()[ LinkCheck::NOTICE ]['message'] ?? '' ) );
+	}
+
+	public function test_a_blank_pixonaut_keeps_refusing_is_not_checked_and_the_next_one_is(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		LinkCheck::ask();
+		// The blank is being imported again: its mockups answer `409`.
+		for ( $try = 1; $try < LinkCheck::MAX_TRIES; $try++ ) {
+			$this->recorder->json( 200, BlankFixture::answer() )->json( 409, array( 'error' => 'blank_importing' ) );
+			$this->check()->run();
+		}
+		$this->recorder->json( 200, BlankFixture::answer() )->json( 409, array( 'error' => 'blank_importing' ) );
+		$this->recorder->json( 404, array( 'error' => 'not_found' ) );
+
+		$this->check()->run();
+
+		$text = (string) ( $this->notices->all()[ LinkCheck::NOTICE ]['message'] ?? '' );
+		$this->assertStringContainsString( 'could not be asked about 1 blank,', $text );
+		$this->assertStringContainsString( 'Mug</a>: the blank ' . self::GONE_BLANK, $text );
+	}
+
+	public function test_a_shop_with_more_blanks_than_a_job_reads_is_reported_once_all_are_read(): void {
+		foreach ( array( $this->tee, $this->red, $this->hoodie, $this->mug ) as $product ) {
+			$product->delete( true );
+		}
+		$side = new Side( 'front', 'Front', DesignFixture::PLACEMENT_ID, null, DesignFixture::TEMPLATE_BASE_ID, DesignFixture::LIVE_VERSION, null, 'Mini tee' );
+		for ( $blank = 0; $blank <= LinkCheck::BLANKS_PER_JOB; $blank++ ) {
+			( new ProductConfig( personalise: true, blank_id: 'blank_' . $blank, sides: array( $side ) ) )->save_to( $this->simple( 'Gone ' . $blank ) );
+			$this->recorder->json( 404, array( 'error' => 'not_found' ) );
+		}
+		LinkCheck::ask();
+
+		$this->check()->run();
+
+		$this->assertIsArray( get_option( LinkCheck::OPTION ), 'A second job reads the last blank.' );
+		$this->assertArrayNotHasKey( LinkCheck::NOTICE, $this->notices->all() );
+
+		$this->check()->run();
+
+		$this->assertFalse( get_option( LinkCheck::OPTION ) );
+		$this->assertCount( LinkCheck::BLANKS_PER_JOB + 1, $this->recorder->requests );
+		$this->assertStringContainsString( 'And 1 more', (string) ( $this->notices->all()[ LinkCheck::NOTICE ]['message'] ?? '' ) );
 	}
 
 	private function check(): LinkCheck {

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T01:34:26+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pixonaut-for-woocommerce\n"
@@ -4765,7 +4765,7 @@ msgstr ""
 msgid "These products name something of their blank that Pixonaut no longer has. Open each and choose again:"
 msgstr ""
 
-#. translators: %d: how many more products the notice does not name.
+#. translators: %d: how many more products, each with what it names, the notice does not name.
 #: src/Catalogue/LinkCheckReport.php:54
 #, php-format
 msgid "And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
@@ -4782,31 +4782,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: the product's name, 2: the variation's number.
-#: src/Catalogue/LinkCheckReport.php:84
+#: src/Catalogue/LinkCheckReport.php:104
 #, php-format
 msgid "%1$s, variation #%2$d"
 msgstr ""
 
 #. translators: %s: the id of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:102
+#: src/Catalogue/LinkCheckReport.php:122
 #, php-format
 msgid "the blank %s"
 msgstr ""
 
 #. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
-#: src/Catalogue/LinkCheckReport.php:104
+#: src/Catalogue/LinkCheckReport.php:124
 #, php-format
 msgid "the blank variant %s"
 msgstr ""
 
 #. translators: %s: the id of a view of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:106
+#: src/Catalogue/LinkCheckReport.php:126
 #, php-format
 msgid "the view %s"
 msgstr ""
 
 #. translators: %s: the id of a photo of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:108
+#: src/Catalogue/LinkCheckReport.php:128
 #, php-format
 msgid "the photo %s"
 msgstr ""

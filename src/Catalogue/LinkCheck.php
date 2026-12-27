@@ -33,7 +33,7 @@ use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
  * setting or order is changed, and no picture is drawn.
  *
  * @phpstan-type Finding array{product: int, variation: int|null, where: string, missing: string, id: string, blank: string}
- * @phpstan-type Progress array{done: list<string>, tries: int, findings: list<Finding>, unchecked: array<string, string>}
+ * @phpstan-type Progress array{done: list<string>, tries: array<string, int>, findings: list<Finding>, unchecked: array<string, string>}
  */
 final class LinkCheck {
 
@@ -60,9 +60,17 @@ final class LinkCheck {
 	public const RETRY_SECONDS = 600;
 
 	/**
-	 * Reads of one blank before it is reported as not checked.
+	 * Reads of one blank before it is reported as not checked. When the
+	 * failure is not about the blank (Pixonaut unreachable, the store
+	 * refused, a server error), every blank not yet read is reported with
+	 * it, so an outage costs one blank's tries, not every blank's.
 	 */
 	public const MAX_TRIES = 6;
+
+	/**
+	 * The code a failure that is not Pixonaut's answer is reported with.
+	 */
+	public const FAILED = 'failed';
 
 	/**
 	 * Places the notice names one by one; the log names them all.
@@ -81,6 +89,16 @@ final class LinkCheck {
 	public const MISSING_VIEW = 'view';
 
 	public const MISSING_PHOTO = 'photo';
+
+	private const FIRST_CLIENT_ERROR = 400;
+
+	private const FIRST_SERVER_ERROR = 500;
+
+	/**
+	 * Refusals of the store itself, not of one blank: unauthorised,
+	 * forbidden, too many requests.
+	 */
+	private const ACCESS_STATUSES = array( 401, 403, 429 );
 
 	/**
 	 * @param Closure         $catalogue `fn(): Catalogue`, made once a job needs it.
@@ -119,7 +137,7 @@ final class LinkCheck {
 		if ( ! is_array( get_option( self::OPTION ) ) || ! function_exists( 'as_enqueue_async_action' ) || as_has_scheduled_action( self::HOOK ) ) {
 			return;
 		}
-		as_enqueue_async_action( self::HOOK, array(), Schema::ACTION_GROUP );
+		as_enqueue_async_action( self::HOOK, array(), Schema::ACTION_GROUP, true );
 	}
 
 	/**
@@ -132,32 +150,62 @@ final class LinkCheck {
 		if ( null === $progress ) {
 			return;
 		}
-		$stored  = null === $this->stored ? StoredIds::read() : ( $this->stored )();
-		$blanks  = self::blanks( $stored );
+		$stored = null === $this->stored ? StoredIds::read() : ( $this->stored )();
+		$blanks = self::blanks( $stored );
+		if ( array() === $blanks ) {
+			// No product is linked to a blank, as on a fresh install: nothing to report.
+			delete_option( self::OPTION );
+			$this->logger->info( 'After the update, no product is linked to a blank, so none was checked.' );
+			return;
+		}
 		$pending = array_values( array_diff( array_keys( $blanks ), $progress['done'] ) );
 		foreach ( array_slice( $pending, 0, self::BLANKS_PER_JOB ) as $blank ) {
+			if ( in_array( $blank, $progress['done'], true ) ) {
+				continue;
+			}
 			try {
 				$found = $this->check( $blank, $blanks[ $blank ] );
-			} catch ( ApiException $error ) {
-				if ( ++$progress['tries'] < self::MAX_TRIES ) {
+			} catch ( \Throwable $error ) {
+				$code  = $error instanceof ApiException ? $error->errorCode : self::FAILED;
+				$tries = ( $progress['tries'][ $blank ] ?? 0 ) + 1;
+				if ( $tries < self::MAX_TRIES ) {
+					$progress['tries'][ $blank ] = $tries;
 					update_option( self::OPTION, $progress, false );
-					as_schedule_single_action( time() + self::RETRY_SECONDS, self::HOOK, array(), Schema::ACTION_GROUP );
+					as_schedule_single_action( time() + self::RETRY_SECONDS, self::HOOK, array(), Schema::ACTION_GROUP, true );
 					return;
 				}
-				$progress['unchecked'][ $blank ] = $error->errorCode;
-				$found                           = array();
+				foreach ( self::about_the_blank( $error ) ? array( $blank ) : array_diff( $pending, $progress['done'] ) as $unread ) {
+					$progress['unchecked'][ $unread ] = $code;
+					$progress['done'][]               = $unread;
+				}
+				unset( $progress['tries'][ $blank ] );
+				update_option( self::OPTION, $progress, false );
+				continue;
 			}
 			$progress['findings'] = array_merge( $progress['findings'], $found );
 			$progress['done'][]   = $blank;
-			$progress['tries']    = 0;
+			unset( $progress['tries'][ $blank ] );
 			update_option( self::OPTION, $progress, false );
 		}
-		if ( count( $pending ) > self::BLANKS_PER_JOB ) {
-			as_enqueue_async_action( self::HOOK, array(), Schema::ACTION_GROUP );
+		if ( array() !== array_diff( array_keys( $blanks ), $progress['done'] ) ) {
+			as_enqueue_async_action( self::HOOK, array(), Schema::ACTION_GROUP, true );
 			return;
 		}
 		delete_option( self::OPTION );
 		$this->report( $progress, $stored );
+	}
+
+	/**
+	 * Whether a failure to read a blank is about that blank alone: an answer
+	 * refusing it, other than for the store's access, its pace or a server
+	 * error. Otherwise no other blank would be read either.
+	 *
+	 * @param \Throwable $error The failure.
+	 */
+	private static function about_the_blank( \Throwable $error ): bool {
+		return $error instanceof ApiException
+			&& $error->status >= self::FIRST_CLIENT_ERROR && $error->status < self::FIRST_SERVER_ERROR
+			&& ! in_array( $error->status, self::ACCESS_STATUSES, true );
 	}
 
 	/**
@@ -172,18 +220,24 @@ final class LinkCheck {
 		$catalogue = ( $this->catalogue )();
 		assert( $catalogue instanceof Catalogue );
 		try {
-			$catalogue->blank( $blank );
-			$views    = self::views( $catalogue->mockups( $blank ) );
-			$variants = array_column( $catalogue->variants( $blank ), 'ref' );
+			$deleted  = ProductLinker::is_deleted( $catalogue->blank( $blank ) );
+			$mockups  = $deleted ? null : $catalogue->mockups_with_views( $blank );
+			$variants = $deleted ? array() : $catalogue->variants( $blank );
 		} catch ( ApiException $error ) {
 			if ( 'not_found' !== $error->errorCode ) {
 				throw $error;
 			}
+			$deleted = true;
+		}
+		if ( $deleted || null === $mockups ) {
+			// A deleted blank answers with `deleted` set; no product can be sold on it.
 			return array_map(
 				static fn ( int $post ): array => self::finding( $post, self::WHERE_BLANK, self::MISSING_BLANK, $blank, $blank ),
 				$linked['posts']
 			);
 		}
+		$views = self::views( array_merge( $mockups['placements'], array( array( 'views' => $mockups['views'] ) ) ) );
+		$shown = array_flip( array_filter( array_column( $variants, 'ref' ), 'is_string' ) );
 		$found = array();
 		foreach ( $linked['entries'] as $entry ) {
 			$post  = (int) ( $entry['variationId'] ?? $entry['productId'] );
@@ -191,9 +245,10 @@ final class LinkCheck {
 			$ref   = $entry['variantRef'];
 			$view  = $entry['viewId'];
 			$photo = $entry['photoId'];
-			if ( Place::VARIANT === $where && is_string( $ref ) && ! in_array( $ref, $variants, true ) ) {
+			if ( Place::VARIANT === $where && is_string( $ref ) && ! isset( $shown[ $ref ] ) ) {
 				$found[] = self::finding( $post, $where, self::MISSING_VARIANT, $ref, $blank );
 			} elseif ( is_string( $view ) && ProductConfig::DESIGN_VIEW !== $view && ! isset( $views[ $view ] ) ) {
+				// Not checked against the views the variant has a photo in: a variant without one is shown on the view's main photo (`standIn`).
 				$found[] = self::finding( $post, $where, self::MISSING_VIEW, $view, $blank );
 			} elseif ( is_string( $view ) && is_string( $photo ) && isset( $views[ $view ] ) && ! in_array( $photo, $views[ $view ], true ) ) {
 				$found[] = self::finding( $post, $where, self::MISSING_PHOTO, $photo, $blank );
@@ -203,10 +258,9 @@ final class LinkCheck {
 	}
 
 	/**
-	 * The ids of the blank's photos, by its views' ids: those of each
-	 * placement, and those that show several placements on one photo.
+	 * The ids of the blank's photos, by its views' ids.
 	 *
-	 * @param list<array<string, mixed>> $placements A mockups answer's `placements`.
+	 * @param list<array<string, mixed>> $placements A mockups answer's `placements`, and its `views` that show several placements as one more.
 	 * @return array<string, list<string>>
 	 */
 	private static function views( array $placements ): array {
@@ -235,18 +289,36 @@ final class LinkCheck {
 	private static function blanks( StoredIds $stored ): array {
 		$blanks = array();
 		foreach ( array_keys( $stored->posts() ) as $post ) {
-			$blank = $stored->blank_of( $post );
+			$blank = self::sold( $stored, $post ) ? $stored->blank_of( $post ) : null;
 			if ( null !== $blank ) {
 				$blanks[ $blank ]['posts'][]   = $post;
 				$blanks[ $blank ]['entries'] ??= array();
 			}
 		}
 		foreach ( ShopIdList::of( $stored, '', '' )['entries'] as $entry ) {
-			$blanks[ $entry['blankId'] ]['entries'][] = $entry;
-			$blanks[ $entry['blankId'] ]['posts']   ??= array();
+			if ( self::sold( $stored, (int) ( $entry['variationId'] ?? $entry['productId'] ) ) ) {
+				$blanks[ $entry['blankId'] ]['entries'][] = $entry;
+				$blanks[ $entry['blankId'] ]['posts']   ??= array();
+			}
 		}
 		ksort( $blanks );
-		return $blanks;
+		// A blank id of digits alone became an integer key.
+		return array_combine( array_map( 'strval', array_keys( $blanks ) ), $blanks );
+	}
+
+	/**
+	 * Whether a product or variation is one the shop can sell: not in the
+	 * trash, and a variation of a product that is still there.
+	 *
+	 * @param StoredIds $stored The shop's rows.
+	 * @param int       $post   The post.
+	 */
+	private static function sold( StoredIds $stored, int $post ): bool {
+		$row = $stored->post( $post );
+		if ( null === $row || 'trash' === get_post_status( $post ) ) {
+			return false;
+		}
+		return StoredIds::VARIATION_TYPE !== $row['type'] || ( StoredIds::PRODUCT_TYPE === $row['parent_type'] && 'trash' !== get_post_status( $row['parent'] ) );
 	}
 
 	/**
@@ -260,7 +332,7 @@ final class LinkCheck {
 		$products = array();
 		foreach ( array_keys( $stored->posts() ) as $post ) {
 			$row = $stored->post( $post );
-			if ( null !== $row && null !== $stored->blank_of( $post ) ) {
+			if ( null !== $row && self::sold( $stored, $post ) && null !== $stored->blank_of( $post ) ) {
 				$products[ StoredIds::VARIATION_TYPE === $row['type'] ? $row['parent'] : $post ] = true;
 			}
 		}
@@ -307,7 +379,11 @@ final class LinkCheck {
 		if ( ! is_array( $progress ) ) {
 			return null;
 		}
-		return array_merge( self::fresh(), array_intersect_key( $progress, self::fresh() ) );
+		$progress = array_merge( self::fresh(), array_intersect_key( $progress, self::fresh() ) );
+		if ( ! is_array( $progress['tries'] ) ) {
+			$progress['tries'] = array();
+		}
+		return $progress;
 	}
 
 	/**
@@ -316,7 +392,7 @@ final class LinkCheck {
 	private static function fresh(): array {
 		return array(
 			'done'      => array(),
-			'tries'     => 0,
+			'tries'     => array(),
 			'findings'  => array(),
 			'unchecked' => array(),
 		);

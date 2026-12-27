@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T01:34:26+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -7658,30 +7658,44 @@ msgid ""
 msgid_plural ""
 "After the update, Pixonaut checked the %d products linked to a blank and "
 "found their blanks, variants, views and photos. Nothing was changed."
-msgstr[0] "Nach dem Update hat Pixonaut das %d mit einem Rohling verknüpfte Produkt geprüft und seinen Rohling, seine Varianten, Ansichten und Fotos gefunden. Es wurde nichts geändert."
-msgstr[1] "Nach dem Update hat Pixonaut die %d mit einem Rohling verknüpften Produkte geprüft und ihre Rohlinge, Varianten, Ansichten und Fotos gefunden. Es wurde nichts geändert."
+msgstr[0] ""
+"Nach dem Update hat Pixonaut das %d mit einem Rohling verknüpfte Produkt "
+"geprüft und seinen Rohling, seine Varianten, Ansichten und Fotos gefunden. "
+"Es wurde nichts geändert."
+msgstr[1] ""
+"Nach dem Update hat Pixonaut die %d mit einem Rohling verknüpften Produkte "
+"geprüft und ihre Rohlinge, Varianten, Ansichten und Fotos gefunden. Es wurde "
+"nichts geändert."
 
 #: src/Catalogue/LinkCheckReport.php:41
 msgid ""
 "After the update, Pixonaut checked the products linked to a blank. Nothing "
 "was changed."
-msgstr "Nach dem Update hat Pixonaut die mit einem Rohling verknüpften Produkte geprüft. Es wurde nichts geändert."
+msgstr ""
+"Nach dem Update hat Pixonaut die mit einem Rohling verknüpften Produkte "
+"geprüft. Es wurde nichts geändert."
 
 #: src/Catalogue/LinkCheckReport.php:43
 msgid ""
 "These products name something of their blank that Pixonaut no longer has. "
 "Open each and choose again:"
-msgstr "Diese Produkte nennen etwas an ihrem Rohling, das Pixonaut nicht mehr hat. Öffne jedes und wähle neu:"
+msgstr ""
+"Diese Produkte nennen etwas an ihrem Rohling, das Pixonaut nicht mehr hat. "
+"Öffne jedes und wähle neu:"
 
-#. translators: %d: how many more products the notice does not name.
+#. translators: %d: how many more products, each with what it names, the notice does not name.
 #: src/Catalogue/LinkCheckReport.php:54
 #, php-format
 msgid ""
 "And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
 msgid_plural ""
 "And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
-msgstr[0] "Und %d weiteres, aufgeführt im Pixonaut-Protokoll unter WooCommerce > Status > Protokolle."
-msgstr[1] "Und %d weitere, aufgeführt im Pixonaut-Protokoll unter WooCommerce > Status > Protokolle."
+msgstr[0] ""
+"Und %d weiteres, aufgeführt im Pixonaut-Protokoll unter WooCommerce > Status "
+"> Protokolle."
+msgstr[1] ""
+"Und %d weitere, aufgeführt im Pixonaut-Protokoll unter WooCommerce > Status "
+"> Protokolle."
 
 #. translators: %d: how many blanks Pixonaut could not be asked about.
 #: src/Catalogue/LinkCheckReport.php:64
@@ -7692,35 +7706,41 @@ msgid ""
 msgid_plural ""
 "Pixonaut could not be asked about %d blanks, so their products were not "
 "checked. The Pixonaut log under WooCommerce > Status > Logs names them."
-msgstr[0] "Pixonaut konnte zu %d Rohling nicht befragt werden, daher wurden seine Produkte nicht geprüft. Das Pixonaut-Protokoll unter WooCommerce > Status > Protokolle nennt ihn."
-msgstr[1] "Pixonaut konnte zu %d Rohlingen nicht befragt werden, daher wurden ihre Produkte nicht geprüft. Das Pixonaut-Protokoll unter WooCommerce > Status > Protokolle nennt sie."
+msgstr[0] ""
+"Pixonaut konnte zu %d Rohling nicht befragt werden, daher wurden seine "
+"Produkte nicht geprüft. Das Pixonaut-Protokoll unter WooCommerce > Status > "
+"Protokolle nennt ihn."
+msgstr[1] ""
+"Pixonaut konnte zu %d Rohlingen nicht befragt werden, daher wurden ihre "
+"Produkte nicht geprüft. Das Pixonaut-Protokoll unter WooCommerce > Status > "
+"Protokolle nennt sie."
 
 #. translators: 1: the product's name, 2: the variation's number.
-#: src/Catalogue/LinkCheckReport.php:84
+#: src/Catalogue/LinkCheckReport.php:104
 #, php-format
 msgid "%1$s, variation #%2$d"
 msgstr "%1$s, Variante #%2$d"
 
 #. translators: %s: the id of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:102
+#: src/Catalogue/LinkCheckReport.php:122
 #, php-format
 msgid "the blank %s"
 msgstr "der Rohling %s"
 
 #. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
-#: src/Catalogue/LinkCheckReport.php:104
+#: src/Catalogue/LinkCheckReport.php:124
 #, php-format
 msgid "the blank variant %s"
 msgstr "die Rohling-Variante %s"
 
 #. translators: %s: the id of a view of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:106
+#: src/Catalogue/LinkCheckReport.php:126
 #, php-format
 msgid "the view %s"
 msgstr "die Ansicht %s"
 
 #. translators: %s: the id of a photo of a Pixonaut blank.
-#: src/Catalogue/LinkCheckReport.php:108
+#: src/Catalogue/LinkCheckReport.php:128
 #, php-format
 msgid "the photo %s"
 msgstr "das Foto %s"
