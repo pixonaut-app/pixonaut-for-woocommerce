@@ -236,6 +236,14 @@ final class CatalogueCache {
 	 * the old answers expire on their own.
 	 */
 	public function flush(): void {
+		self::flush_all();
+	}
+
+	/**
+	 * Drops every cached answer of every connection, as `flush()` does,
+	 * where no cache was made: in a migration.
+	 */
+	public static function flush_all(): void {
 		update_option( self::GENERATION_OPTION, self::generation() + 1, false );
 	}
 

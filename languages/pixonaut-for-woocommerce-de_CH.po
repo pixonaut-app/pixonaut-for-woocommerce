@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T01:14:29+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:34:26+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -7658,6 +7658,82 @@ msgstr ""
 "geantwortet. Aktualisieren Sie Pixonaut for WooCommerce oder wenden Sie sich "
 "mit diesem Code an Pixonaut."
 
+#. translators: %d: how many products are linked to a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:32
+#, php-format
+msgid ""
+"After the update, Pixonaut checked the %d product linked to a blank and "
+"found its blank, variants, views and photos. Nothing was changed."
+msgid_plural ""
+"After the update, Pixonaut checked the %d products linked to a blank and "
+"found their blanks, variants, views and photos. Nothing was changed."
+msgstr[0] "Nach dem Update hat Pixonaut das %d mit einem Rohling verknüpfte Produkt geprüft und seinen Rohling, seine Varianten, Ansichten und Fotos gefunden. Es wurde nichts geändert."
+msgstr[1] "Nach dem Update hat Pixonaut die %d mit einem Rohling verknüpften Produkte geprüft und ihre Rohlinge, Varianten, Ansichten und Fotos gefunden. Es wurde nichts geändert."
+
+#: src/Catalogue/LinkCheckReport.php:41
+msgid ""
+"After the update, Pixonaut checked the products linked to a blank. Nothing "
+"was changed."
+msgstr "Nach dem Update hat Pixonaut die mit einem Rohling verknüpften Produkte geprüft. Es wurde nichts geändert."
+
+#: src/Catalogue/LinkCheckReport.php:43
+msgid ""
+"These products name something of their blank that Pixonaut no longer has. "
+"Open each and choose again:"
+msgstr "Diese Produkte nennen etwas an ihrem Rohling, das Pixonaut nicht mehr hat. Öffnen Sie jedes und wählen Sie neu:"
+
+#. translators: %d: how many more products the notice does not name.
+#: src/Catalogue/LinkCheckReport.php:54
+#, php-format
+msgid ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgid_plural ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgstr[0] "Und %d weiteres, aufgeführt im Pixonaut-Protokoll unter WooCommerce > Status > Protokolle."
+msgstr[1] "Und %d weitere, aufgeführt im Pixonaut-Protokoll unter WooCommerce > Status > Protokolle."
+
+#. translators: %d: how many blanks Pixonaut could not be asked about.
+#: src/Catalogue/LinkCheckReport.php:64
+#, php-format
+msgid ""
+"Pixonaut could not be asked about %d blank, so its products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names it."
+msgid_plural ""
+"Pixonaut could not be asked about %d blanks, so their products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names them."
+msgstr[0] "Pixonaut konnte zu %d Rohling nicht befragt werden, daher wurden seine Produkte nicht geprüft. Das Pixonaut-Protokoll unter WooCommerce > Status > Protokolle nennt ihn."
+msgstr[1] "Pixonaut konnte zu %d Rohlingen nicht befragt werden, daher wurden ihre Produkte nicht geprüft. Das Pixonaut-Protokoll unter WooCommerce > Status > Protokolle nennt sie."
+
+#. translators: 1: the product's name, 2: the variation's number.
+#: src/Catalogue/LinkCheckReport.php:84
+#, php-format
+msgid "%1$s, variation #%2$d"
+msgstr "%1$s, Variante #%2$d"
+
+#. translators: %s: the id of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:102
+#, php-format
+msgid "the blank %s"
+msgstr "der Rohling %s"
+
+#. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
+#: src/Catalogue/LinkCheckReport.php:104
+#, php-format
+msgid "the blank variant %s"
+msgstr "die Rohling-Variante %s"
+
+#. translators: %s: the id of a view of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:106
+#, php-format
+msgid "the view %s"
+msgstr "die Ansicht %s"
+
+#. translators: %s: the id of a photo of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:108
+#, php-format
+msgid "the photo %s"
+msgstr "das Foto %s"
+
 #. translators: %l: the sizes, e.g. "XL and 3XL". Beside a template in the template search of the admin product page: the template cannot be printed at these sizes of the blank.
 #: src/Catalogue/MisfitSizes.php:88
 msgid "Cannot print at %l"
@@ -7845,7 +7921,9 @@ msgid ""
 "sells. Give the area that size on the blank in the Pixonaut studio, then "
 "update the product."
 msgstr ""
-"Ein Druckbereich des Rohlings hat in Pixonaut keine Grösse für die Grösse, in der das Produkt verkauft wird. Geben Sie dem Bereich diese Grösse am Rohling im Pixonaut-Studio und aktualisieren Sie dann das Produkt."
+"Ein Druckbereich des Rohlings hat in Pixonaut keine Grösse für die Grösse, "
+"in der das Produkt verkauft wird. Geben Sie dem Bereich diese Grösse am "
+"Rohling im Pixonaut-Studio und aktualisieren Sie dann das Produkt."
 
 #: src/Catalogue/PixonautRefusal.php:188
 msgid ""
@@ -11484,7 +11562,9 @@ msgid ""
 "a print area of its blank has no size in Pixonaut for one of the sizes it "
 "sells. Give the area that size on the blank in the Pixonaut studio."
 msgstr ""
-"ein Druckbereich des Rohlings hat in Pixonaut keine Grösse für eine der Grössen, in denen das Produkt verkauft wird. Geben Sie dem Bereich diese Grösse am Rohling im Pixonaut-Studio."
+"ein Druckbereich des Rohlings hat in Pixonaut keine Grösse für eine der "
+"Grössen, in denen das Produkt verkauft wird. Geben Sie dem Bereich diese "
+"Grösse am Rohling im Pixonaut-Studio."
 
 #. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
 #: src/Storefront/KeptDesignerLinks.php:782
@@ -11492,7 +11572,8 @@ msgid ""
 "its blank is not ready to sell in Pixonaut. Finish setting it up in the "
 "Pixonaut studio."
 msgstr ""
-"der Rohling ist in Pixonaut noch nicht verkaufsbereit. Richten Sie ihn im Pixonaut-Studio fertig ein."
+"der Rohling ist in Pixonaut noch nicht verkaufsbereit. Richten Sie ihn im "
+"Pixonaut-Studio fertig ein."
 
 #. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
 #: src/Storefront/KeptDesignerLinks.php:784
