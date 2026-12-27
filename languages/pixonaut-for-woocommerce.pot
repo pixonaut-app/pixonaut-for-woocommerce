@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T01:14:29+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pixonaut-for-woocommerce\n"
@@ -4747,6 +4747,68 @@ msgstr ""
 #: src/Catalogue/InvalidReason.php:509
 #, php-format
 msgid "Pixonaut cannot print this configuration, and answered “%s”. Update Pixonaut for WooCommerce, or contact Pixonaut with this code."
+msgstr ""
+
+#. translators: %d: how many products are linked to a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:32
+#, php-format
+msgid "After the update, Pixonaut checked the %d product linked to a blank and found its blank, variants, views and photos. Nothing was changed."
+msgid_plural "After the update, Pixonaut checked the %d products linked to a blank and found their blanks, variants, views and photos. Nothing was changed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Catalogue/LinkCheckReport.php:41
+msgid "After the update, Pixonaut checked the products linked to a blank. Nothing was changed."
+msgstr ""
+
+#: src/Catalogue/LinkCheckReport.php:43
+msgid "These products name something of their blank that Pixonaut no longer has. Open each and choose again:"
+msgstr ""
+
+#. translators: %d: how many more products, each with what it names, the notice does not name.
+#: src/Catalogue/LinkCheckReport.php:54
+#, php-format
+msgid "And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgid_plural "And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: how many blanks Pixonaut could not be asked about.
+#: src/Catalogue/LinkCheckReport.php:64
+#, php-format
+msgid "Pixonaut could not be asked about %d blank, so its products were not checked. The Pixonaut log under WooCommerce > Status > Logs names it."
+msgid_plural "Pixonaut could not be asked about %d blanks, so their products were not checked. The Pixonaut log under WooCommerce > Status > Logs names them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: the product's name, 2: the variation's number.
+#: src/Catalogue/LinkCheckReport.php:104
+#, php-format
+msgid "%1$s, variation #%2$d"
+msgstr ""
+
+#. translators: %s: the id of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:122
+#, php-format
+msgid "the blank %s"
+msgstr ""
+
+#. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
+#: src/Catalogue/LinkCheckReport.php:124
+#, php-format
+msgid "the blank variant %s"
+msgstr ""
+
+#. translators: %s: the id of a view of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:126
+#, php-format
+msgid "the view %s"
+msgstr ""
+
+#. translators: %s: the id of a photo of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:128
+#, php-format
+msgid "the photo %s"
 msgstr ""
 
 #. translators: %l: the sizes, e.g. "XL and 3XL". Beside a template in the template search of the admin product page: the template cannot be printed at these sizes of the blank.

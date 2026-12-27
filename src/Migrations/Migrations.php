@@ -40,6 +40,7 @@ final class Migrations {
 			new RecheckSlowedProducts(),
 			new MoveCatalogueJobsBack(),
 			new RecheckUnfinishedChecks(),
+			new CheckLinkedProducts(),
 		);
 	}
 }

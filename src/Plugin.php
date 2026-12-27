@@ -157,6 +157,7 @@ use Pixonaut\WooCommerce\Catalogue\NotLiveProducts;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\Purchasability;
 use Pixonaut\WooCommerce\Catalogue\SmallerPictures;
+use Pixonaut\WooCommerce\Catalogue\LinkCheck;
 use Pixonaut\WooCommerce\Catalogue\UnfinishedPictures;
 use Pixonaut\WooCommerce\Catalogue\SplitCardImageCopies;
 use Pixonaut\WooCommerce\Catalogue\SplitCards;
@@ -582,6 +583,7 @@ final class Plugin {
 		SplitCards::register();
 		SmallerPictures::register();
 		UnfinishedPictures::register();
+		( new LinkCheck( fn (): Catalogue => $this->catalogue(), $this->notices(), new WcLogger() ) )->register();
 		FilterIndex::register();
 		AttributeOrderCache::register();
 		FilterDataRefresh::register();

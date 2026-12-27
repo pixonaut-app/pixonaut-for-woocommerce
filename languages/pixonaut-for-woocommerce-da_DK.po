@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T01:14:29+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: da_DK\n"
@@ -7424,6 +7424,100 @@ msgstr ""
 "Pixonaut kan ikke trykke denne opsætning og svarede »%s«. Opdatér Pixonaut "
 "for WooCommerce, eller kontakt Pixonaut, og oplys denne kode."
 
+#. translators: %d: how many products are linked to a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:32
+#, php-format
+msgid ""
+"After the update, Pixonaut checked the %d product linked to a blank and "
+"found its blank, variants, views and photos. Nothing was changed."
+msgid_plural ""
+"After the update, Pixonaut checked the %d products linked to a blank and "
+"found their blanks, variants, views and photos. Nothing was changed."
+msgstr[0] ""
+"Efter opdateringen kontrollerede Pixonaut den %d vare, der er knyttet til et "
+"basisprodukt, og fandt dens basisprodukt, varianter, visninger og fotos. "
+"Intet blev ændret."
+msgstr[1] ""
+"Efter opdateringen kontrollerede Pixonaut de %d varer, der er knyttet til et "
+"basisprodukt, og fandt deres basisprodukter, varianter, visninger og fotos. "
+"Intet blev ændret."
+
+#: src/Catalogue/LinkCheckReport.php:41
+msgid ""
+"After the update, Pixonaut checked the products linked to a blank. Nothing "
+"was changed."
+msgstr ""
+"Efter opdateringen kontrollerede Pixonaut de varer, der er knyttet til et "
+"basisprodukt. Intet blev ændret."
+
+#: src/Catalogue/LinkCheckReport.php:43
+msgid ""
+"These products name something of their blank that Pixonaut no longer has. "
+"Open each and choose again:"
+msgstr ""
+"Disse varer henviser til noget i deres basisprodukt, som Pixonaut ikke "
+"længere har. Åbn hver af dem, og vælg igen:"
+
+#. translators: %d: how many more products, each with what it names, the notice does not name.
+#: src/Catalogue/LinkCheckReport.php:54
+#, php-format
+msgid ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgid_plural ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgstr[0] ""
+"Og %d mere, angivet i Pixonaut-loggen under WooCommerce > Status > Logs."
+msgstr[1] ""
+"Og %d mere, angivet i Pixonaut-loggen under WooCommerce > Status > Logs."
+
+#. translators: %d: how many blanks Pixonaut could not be asked about.
+#: src/Catalogue/LinkCheckReport.php:64
+#, php-format
+msgid ""
+"Pixonaut could not be asked about %d blank, so its products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names it."
+msgid_plural ""
+"Pixonaut could not be asked about %d blanks, so their products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names them."
+msgstr[0] ""
+"Pixonaut kunne ikke spørges om %d basisprodukt, så dets varer blev ikke "
+"kontrolleret. Pixonaut-loggen under WooCommerce > Status > Logs angiver "
+"hvilket."
+msgstr[1] ""
+"Pixonaut kunne ikke spørges om %d basisprodukter, så deres varer blev ikke "
+"kontrolleret. Pixonaut-loggen under WooCommerce > Status > Logs angiver "
+"hvilke."
+
+#. translators: 1: the product's name, 2: the variation's number.
+#: src/Catalogue/LinkCheckReport.php:104
+#, php-format
+msgid "%1$s, variation #%2$d"
+msgstr "%1$s, varianten #%2$d"
+
+#. translators: %s: the id of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:122
+#, php-format
+msgid "the blank %s"
+msgstr "basisproduktet %s"
+
+#. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
+#: src/Catalogue/LinkCheckReport.php:124
+#, php-format
+msgid "the blank variant %s"
+msgstr "basisproduktvarianten %s"
+
+#. translators: %s: the id of a view of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:126
+#, php-format
+msgid "the view %s"
+msgstr "visningen %s"
+
+#. translators: %s: the id of a photo of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:128
+#, php-format
+msgid "the photo %s"
+msgstr "fotoet %s"
+
 #. translators: %l: the sizes, e.g. "XL and 3XL". Beside a template in the template search of the admin product page: the template cannot be printed at these sizes of the blank.
 #: src/Catalogue/MisfitSizes.php:88
 msgid "Cannot print at %l"
@@ -7604,7 +7698,9 @@ msgid ""
 "sells. Give the area that size on the blank in the Pixonaut studio, then "
 "update the product."
 msgstr ""
-"Et trykområde på basisproduktet har ingen størrelse i Pixonaut for den størrelse, varen sælges i. Giv området den størrelse på basisproduktet i Pixonaut-studiet, og opdatér derefter varen."
+"Et trykområde på basisproduktet har ingen størrelse i Pixonaut for den "
+"størrelse, varen sælges i. Giv området den størrelse på basisproduktet i "
+"Pixonaut-studiet, og opdatér derefter varen."
 
 #: src/Catalogue/PixonautRefusal.php:188
 msgid ""
@@ -11119,7 +11215,9 @@ msgid ""
 "a print area of its blank has no size in Pixonaut for one of the sizes it "
 "sells. Give the area that size on the blank in the Pixonaut studio."
 msgstr ""
-"et trykområde på dens basisprodukt har ingen størrelse i Pixonaut for en af de størrelser, den sælges i. Giv området den størrelse på basisproduktet i Pixonaut-studiet."
+"et trykområde på dens basisprodukt har ingen størrelse i Pixonaut for en af "
+"de størrelser, den sælges i. Giv området den størrelse på basisproduktet i "
+"Pixonaut-studiet."
 
 #. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
 #: src/Storefront/KeptDesignerLinks.php:782
@@ -11127,7 +11225,8 @@ msgid ""
 "its blank is not ready to sell in Pixonaut. Finish setting it up in the "
 "Pixonaut studio."
 msgstr ""
-"dens basisprodukt er ikke klar til salg i Pixonaut. Gør det færdigt i Pixonaut-studiet."
+"dens basisprodukt er ikke klar til salg i Pixonaut. Gør det færdigt i "
+"Pixonaut-studiet."
 
 #. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
 #: src/Storefront/KeptDesignerLinks.php:784

@@ -399,6 +399,25 @@ final class Catalogue {
 	}
 
 	/**
+	 * `GET /v1/blanks/{id}/mockups` whole: its `placements`, as `mockups()`
+	 * lists them, and its `views` that show several placements on one photo
+	 * (each with its `id` and `photos`), none when the answer lists none.
+	 *
+	 * @param string $blank_id The blank.
+	 *
+	 * @return array{placements: list<array<string, mixed>>, views: list<array<string, mixed>>}
+	 *
+	 * @throws ApiException When Pixonaut refused (`404` for an unknown blank), could not be reached, or answered without the list.
+	 */
+	public function mockups_with_views( string $blank_id ): array {
+		$answer = $this->read( 'blanks.mockups.list', array( 'id' => $blank_id ), array( self::LANGUAGE => null ) );
+		return array(
+			'placements' => self::rows( 'blanks.mockups.list', $answer, 'placements' ),
+			'views'      => is_array( $answer['views'] ?? null ) ? self::rows( 'blanks.mockups.list', $answer, 'views' ) : array(),
+		);
+	}
+
+	/**
 	 * `GET /v1/blanks/{id}/variants`: every variant of the blank, retired ones
 	 * included, each with its `ref`, its `options` (axis to label), `retired`
 	 * (null, or its `reason`) and the `views` it has a photo in.

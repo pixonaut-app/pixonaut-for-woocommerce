@@ -717,4 +717,11 @@ final class Schema {
 	 * the notice asking to connect the store.
 	 */
 	const CONNECT_NOTICE_DISMISSED_META = '_pixonaut_wc_connect_notice_dismissed';
+
+	/**
+	 * Option holding the check of every linked product an update asked
+	 * for: the blanks checked so far, what was not found, and, once done,
+	 * the report.
+	 */
+	const LINK_CHECK_OPTION = 'pixonaut_wc_link_check';
 }

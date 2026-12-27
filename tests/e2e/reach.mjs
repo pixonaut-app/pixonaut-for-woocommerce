@@ -107,6 +107,8 @@ export const NO_SPEC = [
 	'src/Catalogue/StoppedPictureJobs.php', // AS failure hooks; a job is never cut off in e2e
 	'src/Catalogue/SmallerPictures.php', // the upgrade's conversion of PNG pictures; new pictures go through SharedPictures
 	'src/Catalogue/UnfinishedPictures.php', // pictures a stopped job left; a job is never cut off in e2e
+	'src/Catalogue/LinkCheck.php', // the update's check of linked products; runs once, from a migration
+	'src/Catalogue/LinkCheckReport.php',
 	'src/Catalogue/SlowedCheck.php', // a check refused for too many requests; the fake never refuses one
 	'src/Catalogue/AttributeOrderCache.php', // WooCommerce's persistent product terms cache; e2e sites have no persistent object cache
 	'src/Updates/',

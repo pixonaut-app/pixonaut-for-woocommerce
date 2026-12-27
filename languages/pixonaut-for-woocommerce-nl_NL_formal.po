@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T01:14:29+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -7630,6 +7630,100 @@ msgstr ""
 "Pixonaut kan deze configuratie niet drukken en antwoordde ‘%s’. Werk "
 "Pixonaut for WooCommerce bij, of neem met deze code contact op met Pixonaut."
 
+#. translators: %d: how many products are linked to a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:32
+#, php-format
+msgid ""
+"After the update, Pixonaut checked the %d product linked to a blank and "
+"found its blank, variants, views and photos. Nothing was changed."
+msgid_plural ""
+"After the update, Pixonaut checked the %d products linked to a blank and "
+"found their blanks, variants, views and photos. Nothing was changed."
+msgstr[0] ""
+"Na de update heeft Pixonaut het %d product gecontroleerd dat aan een blanco "
+"product is gekoppeld, en het blanco product, de varianten, weergaven en "
+"foto's ervan gevonden. Er is niets gewijzigd."
+msgstr[1] ""
+"Na de update heeft Pixonaut de %d producten gecontroleerd die aan een blanco "
+"product zijn gekoppeld, en hun blanco producten, varianten, weergaven en "
+"foto's gevonden. Er is niets gewijzigd."
+
+#: src/Catalogue/LinkCheckReport.php:41
+msgid ""
+"After the update, Pixonaut checked the products linked to a blank. Nothing "
+"was changed."
+msgstr ""
+"Na de update heeft Pixonaut de producten gecontroleerd die aan een blanco "
+"product zijn gekoppeld. Er is niets gewijzigd."
+
+#: src/Catalogue/LinkCheckReport.php:43
+msgid ""
+"These products name something of their blank that Pixonaut no longer has. "
+"Open each and choose again:"
+msgstr ""
+"Deze producten noemen iets van hun blanco product dat Pixonaut niet meer "
+"heeft. Open elk product en kies opnieuw:"
+
+#. translators: %d: how many more products, each with what it names, the notice does not name.
+#: src/Catalogue/LinkCheckReport.php:54
+#, php-format
+msgid ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgid_plural ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgstr[0] ""
+"En nog %d, vermeld in het Pixonaut-log onder WooCommerce > Status > Logs."
+msgstr[1] ""
+"En nog %d, vermeld in het Pixonaut-log onder WooCommerce > Status > Logs."
+
+#. translators: %d: how many blanks Pixonaut could not be asked about.
+#: src/Catalogue/LinkCheckReport.php:64
+#, php-format
+msgid ""
+"Pixonaut could not be asked about %d blank, so its products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names it."
+msgid_plural ""
+"Pixonaut could not be asked about %d blanks, so their products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names them."
+msgstr[0] ""
+"Pixonaut kon niet worden bevraagd over %d blanco product, dus de producten "
+"ervan zijn niet gecontroleerd. Het Pixonaut-log onder WooCommerce > Status > "
+"Logs noemt het."
+msgstr[1] ""
+"Pixonaut kon niet worden bevraagd over %d blanco producten, dus hun "
+"producten zijn niet gecontroleerd. Het Pixonaut-log onder WooCommerce > "
+"Status > Logs noemt ze."
+
+#. translators: 1: the product's name, 2: the variation's number.
+#: src/Catalogue/LinkCheckReport.php:104
+#, php-format
+msgid "%1$s, variation #%2$d"
+msgstr "%1$s, variatie #%2$d"
+
+#. translators: %s: the id of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:122
+#, php-format
+msgid "the blank %s"
+msgstr "het blanco product %s"
+
+#. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
+#: src/Catalogue/LinkCheckReport.php:124
+#, php-format
+msgid "the blank variant %s"
+msgstr "de variant van het blanco product %s"
+
+#. translators: %s: the id of a view of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:126
+#, php-format
+msgid "the view %s"
+msgstr "de weergave %s"
+
+#. translators: %s: the id of a photo of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:128
+#, php-format
+msgid "the photo %s"
+msgstr "de foto %s"
+
 #. translators: %l: the sizes, e.g. "XL and 3XL". Beside a template in the template search of the admin product page: the template cannot be printed at these sizes of the blank.
 #: src/Catalogue/MisfitSizes.php:88
 msgid "Cannot print at %l"
@@ -7813,7 +7907,9 @@ msgid ""
 "sells. Give the area that size on the blank in the Pixonaut studio, then "
 "update the product."
 msgstr ""
-"Een drukgebied van het blanco product heeft in Pixonaut geen formaat voor de maat waarin het product wordt verkocht. Geef het gebied dat formaat bij het blanco product in de Pixonaut-studio en werk daarna het product bij."
+"Een drukgebied van het blanco product heeft in Pixonaut geen formaat voor de "
+"maat waarin het product wordt verkocht. Geef het gebied dat formaat bij het "
+"blanco product in de Pixonaut-studio en werk daarna het product bij."
 
 #: src/Catalogue/PixonautRefusal.php:188
 msgid ""
@@ -11418,7 +11514,9 @@ msgid ""
 "a print area of its blank has no size in Pixonaut for one of the sizes it "
 "sells. Give the area that size on the blank in the Pixonaut studio."
 msgstr ""
-"een drukgebied van het blanco product heeft in Pixonaut geen formaat voor een van de maten waarin het wordt verkocht. Geef het gebied dat formaat bij het blanco product in de Pixonaut-studio."
+"een drukgebied van het blanco product heeft in Pixonaut geen formaat voor "
+"een van de maten waarin het wordt verkocht. Geef het gebied dat formaat bij "
+"het blanco product in de Pixonaut-studio."
 
 #. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
 #: src/Storefront/KeptDesignerLinks.php:782
@@ -11426,7 +11524,8 @@ msgid ""
 "its blank is not ready to sell in Pixonaut. Finish setting it up in the "
 "Pixonaut studio."
 msgstr ""
-"het blanco product is in Pixonaut nog niet klaar voor verkoop. Rond de inrichting ervan af in de Pixonaut-studio."
+"het blanco product is in Pixonaut nog niet klaar voor verkoop. Rond de "
+"inrichting ervan af in de Pixonaut-studio."
 
 #. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
 #: src/Storefront/KeptDesignerLinks.php:784
