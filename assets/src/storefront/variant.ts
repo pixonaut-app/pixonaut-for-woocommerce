@@ -73,10 +73,13 @@ export async function showVariant(
 
 /**
  * The variant a designer mounted without an `initialVariant` starts on: the
- * first it offers with a photo.
+ * first it offers with a photo of its own, else the first, which a view
+ * shows on another's photo in its place (`standIn`): a product may sell
+ * only colours the blank has no photo of.
  */
 export function startingVariant(
 	designer: PixonautDesigner,
 ): string | undefined {
-	return designer.getVariants().find((variant) => variant.hasPhoto)?.ref;
+	const variants = designer.getVariants();
+	return (variants.find((variant) => variant.hasPhoto) ?? variants[0])?.ref;
 }

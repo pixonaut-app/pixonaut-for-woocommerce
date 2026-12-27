@@ -13,7 +13,7 @@ function designer(
 			views.map((viewId) => ({
 				viewId,
 				hasPhoto: viewId !== hidden && viewId !== standIn,
-				...(viewId === standIn ? { standIn: { photoOf: {} } } : {}),
+				...(viewId === standIn ? { standIn: { shows: {}, yours: {} } } : {}),
 			})),
 	} as unknown as Parameters<typeof shownViewOf>[0];
 }

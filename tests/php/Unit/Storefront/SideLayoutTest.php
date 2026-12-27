@@ -124,6 +124,37 @@ final class SideLayoutTest extends TestCase {
 		$this->assertSame( '--pixonaut-preview-ratio: 500 / 1000; --pixonaut-preview-aspect: 0.5', $layout->style() );
 	}
 
+	public function test_a_variant_without_a_photo_of_its_own_is_shown_on_the_views_stand_in(): void {
+		$reads = self::reads();
+		$view  = &$reads['blank']['mockups']['placements'][1]['views'][0];
+		array_pop( $view['photos'] );
+		$view['standIn'] = array(
+			'photoId'     => 'mockup_black-front',
+			'row'         => array( 'Color' => 'Black' ),
+			'variantRefs' => array( 'v_white' ),
+		);
+		unset( $view );
+
+		$layout = SideLayout::of( self::OPTIONS, $reads, 'v_white' );
+
+		$this->assertSame( array( 'view_front', 'view_close', 'design' ), array_column( $layout->views, 'id' ) );
+		$this->assertSame( 'https://example.test/black-front.png', $layout->views[0]['thumbnail'] );
+	}
+
+	public function test_views_of_one_label_shown_per_size_are_one_view(): void {
+		$reads = self::reads();
+		$wall  = static fn ( string $size ): array => array(
+			'id'          => 'view_wall_' . $size,
+			'label'       => 'Wall',
+			'variantRefs' => array( 'v_' . $size ),
+			'photos'      => array( self::photo( 'wall-' . $size, array(), 1000, 1000 ) ),
+		);
+		$reads['blank']['mockups']['placements'][1]['views'] = array( $wall( 's' ), $wall( 'l' ) );
+
+		$this->assertSame( array( 'view_wall_l', 'design' ), array_column( SideLayout::of( self::OPTIONS, $reads, 'v_l' )->views, 'id' ) );
+		$this->assertSame( array( 'view_wall_s', 'design' ), array_column( SideLayout::of( self::OPTIONS, $reads, null )->views, 'id' ) );
+	}
+
 	public function test_a_placement_without_a_photo_the_sdk_can_draw_has_no_strip(): void {
 		$reads = self::reads();
 		foreach ( $reads['blank']['mockups']['placements'][1]['views'] as $view => $row ) {

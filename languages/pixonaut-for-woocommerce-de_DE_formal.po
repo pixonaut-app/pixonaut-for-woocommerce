@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T00:20:33+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:14:29+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -7841,11 +7841,11 @@ msgstr ""
 
 #: src/Catalogue/PixonautRefusal.php:173
 msgid ""
-"A print area of the blank has no size for this variant’s size in Pixonaut. "
-"Give the area a size for it on the blank in the Pixonaut studio, then update "
-"the product."
+"A print area of the blank has no size in Pixonaut for the size the product "
+"sells. Give the area that size on the blank in the Pixonaut studio, then "
+"update the product."
 msgstr ""
-"Ein Druckbereich des Rohlings hat in Pixonaut keine Größe für die Größe dieser Rohling-Variante. Geben Sie dem Bereich am Rohling im Pixonaut-Studio eine Größe dafür und aktualisieren Sie dann das Produkt."
+"Ein Druckbereich des Rohlings hat in Pixonaut keine Größe für die Größe, in der das Produkt verkauft wird. Geben Sie dem Bereich diese Größe am Rohling im Pixonaut-Studio und aktualisieren Sie dann das Produkt."
 
 #: src/Catalogue/PixonautRefusal.php:188
 msgid ""
@@ -9075,21 +9075,26 @@ msgid ""
 "printshop needs it to make the item. Name the value on the blank in "
 "Pixonaut, then retry."
 msgstr ""
-"Ein Wert der Rohling-Variante der Position hat in Pixonaut keinen Namen, und die Druckerei braucht ihn, um die Position herzustellen. Benennen Sie den Wert am Rohling in Pixonaut und versuchen Sie es dann erneut."
+"Ein Wert der Rohling-Variante der Position hat in Pixonaut keinen Namen, und "
+"die Druckerei braucht ihn, um die Position herzustellen. Benennen Sie den "
+"Wert am Rohling in Pixonaut und versuchen Sie es dann erneut."
 
 #: src/Fulfilment/NeedsAttention.php:122
 msgid ""
 "The item's blank is not ready to sell in Pixonaut. Finish setting it up in "
 "Pixonaut, then retry."
 msgstr ""
-"Der Rohling der Position ist in Pixonaut noch nicht verkaufsbereit. Richten Sie ihn in Pixonaut fertig ein und versuchen Sie es dann erneut."
+"Der Rohling der Position ist in Pixonaut noch nicht verkaufsbereit. Richten "
+"Sie ihn in Pixonaut fertig ein und versuchen Sie es dann erneut."
 
 #: src/Fulfilment/NeedsAttention.php:123
 msgid ""
 "A print area of the item's blank has no size for the item's size in "
 "Pixonaut. Give the area a size for it on the blank in Pixonaut, then retry."
 msgstr ""
-"Ein Druckbereich des Rohlings der Position hat in Pixonaut keine Größe für die Größe der Position. Geben Sie dem Bereich am Rohling in Pixonaut eine Größe dafür und versuchen Sie es dann erneut."
+"Ein Druckbereich des Rohlings der Position hat in Pixonaut keine Größe für "
+"die Größe der Position. Geben Sie dem Bereich am Rohling in Pixonaut eine "
+"Größe dafür und versuchen Sie es dann erneut."
 
 #: src/Fulfilment/NeedsAttention.php:125
 msgid ""
@@ -11474,14 +11479,30 @@ msgstr ""
 "der Rohling hat eine Druckposition nicht mehr, auf die eine seiner Seiten "
 "druckt. Wählen Sie die Druckpositionen im Pixonaut-Tab des Produkts erneut."
 
-#. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
+#. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
 #: src/Storefront/KeptDesignerLinks.php:780
+msgid ""
+"a print area of its blank has no size in Pixonaut for one of the sizes it "
+"sells. Give the area that size on the blank in the Pixonaut studio."
+msgstr ""
+"ein Druckbereich des Rohlings hat in Pixonaut keine Größe für eine der Größen, in denen das Produkt verkauft wird. Geben Sie dem Bereich diese Größe am Rohling im Pixonaut-Studio."
+
+#. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
+#: src/Storefront/KeptDesignerLinks.php:782
+msgid ""
+"its blank is not ready to sell in Pixonaut. Finish setting it up in the "
+"Pixonaut studio."
+msgstr ""
+"der Rohling ist in Pixonaut noch nicht verkaufsbereit. Richten Sie ihn im Pixonaut-Studio fertig ein."
+
+#. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
+#: src/Storefront/KeptDesignerLinks.php:784
 #, php-format
 msgid "Pixonaut answered %s."
 msgstr "Pixonaut antwortete %s."
 
 #. translators: 1: the product's name, 2: why Pixonaut refused its link.
-#: src/Storefront/KeptDesignerLinks.php:784
+#: src/Storefront/KeptDesignerLinks.php:788
 #, php-format
 msgid "Customers cannot open the designer for %1$s: %2$s"
 msgstr "Kunden können den Designer für %1$s nicht öffnen: %2$s"

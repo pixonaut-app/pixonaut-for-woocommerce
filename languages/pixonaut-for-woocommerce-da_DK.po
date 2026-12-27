@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T00:20:33+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:14:29+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: da_DK\n"
@@ -7600,11 +7600,11 @@ msgstr ""
 
 #: src/Catalogue/PixonautRefusal.php:173
 msgid ""
-"A print area of the blank has no size for this variant’s size in Pixonaut. "
-"Give the area a size for it on the blank in the Pixonaut studio, then update "
-"the product."
+"A print area of the blank has no size in Pixonaut for the size the product "
+"sells. Give the area that size on the blank in the Pixonaut studio, then "
+"update the product."
 msgstr ""
-"Et trykområde på basisproduktet har ingen størrelse for denne basisproduktvariants størrelse i Pixonaut. Giv området en størrelse for den på basisproduktet i Pixonaut-studiet, og opdatér derefter varen."
+"Et trykområde på basisproduktet har ingen størrelse i Pixonaut for den størrelse, varen sælges i. Giv området den størrelse på basisproduktet i Pixonaut-studiet, og opdatér derefter varen."
 
 #: src/Catalogue/PixonautRefusal.php:188
 msgid ""
@@ -8807,21 +8807,26 @@ msgid ""
 "printshop needs it to make the item. Name the value on the blank in "
 "Pixonaut, then retry."
 msgstr ""
-"En værdi i varens basisproduktvariant har intet navn i Pixonaut, og trykkeriet skal bruge den for at fremstille varen. Navngiv værdien på basisproduktet i Pixonaut, og prøv derefter igen."
+"En værdi i varens basisproduktvariant har intet navn i Pixonaut, og "
+"trykkeriet skal bruge den for at fremstille varen. Navngiv værdien på "
+"basisproduktet i Pixonaut, og prøv derefter igen."
 
 #: src/Fulfilment/NeedsAttention.php:122
 msgid ""
 "The item's blank is not ready to sell in Pixonaut. Finish setting it up in "
 "Pixonaut, then retry."
 msgstr ""
-"Varens basisprodukt er ikke klar til salg i Pixonaut. Gør det færdigt i Pixonaut, og prøv derefter igen."
+"Varens basisprodukt er ikke klar til salg i Pixonaut. Gør det færdigt i "
+"Pixonaut, og prøv derefter igen."
 
 #: src/Fulfilment/NeedsAttention.php:123
 msgid ""
 "A print area of the item's blank has no size for the item's size in "
 "Pixonaut. Give the area a size for it on the blank in Pixonaut, then retry."
 msgstr ""
-"Et trykområde på varens basisprodukt har ingen størrelse for varens størrelse i Pixonaut. Giv området en størrelse for den på basisproduktet i Pixonaut, og prøv derefter igen."
+"Et trykområde på varens basisprodukt har ingen størrelse for varens "
+"størrelse i Pixonaut. Giv området en størrelse for den på basisproduktet i "
+"Pixonaut, og prøv derefter igen."
 
 #: src/Fulfilment/NeedsAttention.php:125
 msgid ""
@@ -11108,14 +11113,30 @@ msgstr ""
 "dens basisprodukt har ikke længere en placering, som en af dens sider "
 "trykkes på. Vælg placeringerne igen i dens Pixonaut-fane."
 
-#. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
+#. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
 #: src/Storefront/KeptDesignerLinks.php:780
+msgid ""
+"a print area of its blank has no size in Pixonaut for one of the sizes it "
+"sells. Give the area that size on the blank in the Pixonaut studio."
+msgstr ""
+"et trykområde på dens basisprodukt har ingen størrelse i Pixonaut for en af de størrelser, den sælges i. Giv området den størrelse på basisproduktet i Pixonaut-studiet."
+
+#. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
+#: src/Storefront/KeptDesignerLinks.php:782
+msgid ""
+"its blank is not ready to sell in Pixonaut. Finish setting it up in the "
+"Pixonaut studio."
+msgstr ""
+"dens basisprodukt er ikke klar til salg i Pixonaut. Gør det færdigt i Pixonaut-studiet."
+
+#. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
+#: src/Storefront/KeptDesignerLinks.php:784
 #, php-format
 msgid "Pixonaut answered %s."
 msgstr "Pixonaut svarede %s."
 
 #. translators: 1: the product's name, 2: why Pixonaut refused its link.
-#: src/Storefront/KeptDesignerLinks.php:784
+#: src/Storefront/KeptDesignerLinks.php:788
 #, php-format
 msgid "Customers cannot open the designer for %1$s: %2$s"
 msgstr "Kunderne kan ikke åbne designværktøjet for %1$s: %2$s"

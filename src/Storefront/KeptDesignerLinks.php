@@ -776,6 +776,10 @@ final class KeptDesignerLinks {
 			ErrorCode::PRINT_SIZE_ILLEGAL => __( 'one of the print sizes it offers does not fit its template or its position on the blank. Change the sizes in its Pixonaut tab.', 'pixonaut-for-woocommerce' ),
 			/* translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case. */
 			ErrorCode::UNKNOWN_PLACEMENT  => __( 'its blank no longer has a position one of its sides prints on. Pick the positions again in its Pixonaut tab.', 'pixonaut-for-woocommerce' ),
+			/* translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case. */
+			ErrorCode::PRINT_AREA_UNSIZED => __( 'a print area of its blank has no size in Pixonaut for one of the sizes it sells. Give the area that size on the blank in the Pixonaut studio.', 'pixonaut-for-woocommerce' ),
+			/* translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case. */
+			ErrorCode::BLANK_NOT_READY    => __( 'its blank is not ready to sell in Pixonaut. Finish setting it up in the Pixonaut studio.', 'pixonaut-for-woocommerce' ),
 			/* translators: %s: the error code Pixonaut answered, e.g. `invalid_input`. */
 			default                        => sprintf( __( 'Pixonaut answered %s.', 'pixonaut-for-woocommerce' ), $error->errorCode ),
 		};

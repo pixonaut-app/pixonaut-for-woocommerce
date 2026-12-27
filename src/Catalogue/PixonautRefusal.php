@@ -170,7 +170,7 @@ final class PixonautRefusal {
 			case self::VALUE_SET:
 				return __( 'Pixonaut does not hold the value set of the product’s own values for its template. Set the product’s values again, then update the product.', 'pixonaut-for-woocommerce' );
 			case self::AREA_SIZE:
-				return __( 'A print area of the blank has no size for this variant’s size in Pixonaut. Give the area a size for it on the blank in the Pixonaut studio, then update the product.', 'pixonaut-for-woocommerce' );
+				return __( 'A print area of the blank has no size in Pixonaut for the size the product sells. Give the area that size on the blank in the Pixonaut studio, then update the product.', 'pixonaut-for-woocommerce' );
 			default:
 				return null;
 		}
