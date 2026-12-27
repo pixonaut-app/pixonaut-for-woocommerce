@@ -516,8 +516,13 @@ export const listBlankMockups: Handler = (context) => {
 			}),
 		})),
 	}));
-	// No view of the fake's shows two placements on one photo.
-	return { status: 200, body: { placements, views: [] } };
+	// No view of the fake's shows two placements on one photo. The fake
+	// draws no lighting, so no blank of its is cloth or glazed, and it names
+	// no variant's garment colours.
+	return {
+		status: 200,
+		body: { cloth: false, glazed: false, garments: {}, placements, views: [] },
+	};
 };
 
 /** Whether `view` has a photo of the variant `ref`: a photo naming no

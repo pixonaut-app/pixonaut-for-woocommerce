@@ -56,11 +56,11 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 	private const PHOTO = 'mock-front';
 
 	/**
-	 * A scene photo added to the example's view, as Pixonaut lists a blank's scenes.
+	 * A second photo added to the example's view.
 	 */
-	private const SCENE_PHOTO = 'mock-front-scene';
+	private const SECOND_PHOTO = 'mock-front-second';
 
-	private const SCENE_URL = 'https://api.pixonaut.example/i/front-scene';
+	private const SECOND_URL = 'https://api.pixonaut.example/i/front-second';
 
 	private HttpRecorder $recorder;
 
@@ -93,8 +93,8 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 		$this->assertSame( 1, substr_count( $html, 'role="radiogroup"' ) );
 		$this->assertStringNotContainsString( 'pixonaut-picture-card__use', $html );
 		$this->assertMatchesRegularExpression( '#name="' . ShowcaseField::VIEW_FIELD . '" value="mockup"\s+checked#', $html );
-		$this->assertStringContainsString( 'value="' . esc_attr( self::value( self::SCENE_PHOTO ) ) . '"', $html );
-		$this->assertStringContainsString( 'src="' . self::SCENE_URL . '"', $html );
+		$this->assertStringContainsString( 'value="' . esc_attr( self::value( self::SECOND_PHOTO ) ) . '"', $html );
+		$this->assertStringContainsString( 'src="' . self::SECOND_URL . '"', $html );
 		$this->assertStringContainsString( 'Front, flat lay, photo 2', $html );
 		$this->assertStringContainsString( 'value="preview"', $html );
 		$this->assertStringContainsString( 'name="' . ShowcaseField::VIEW_LISTED_FIELD . '"', $html );
@@ -102,13 +102,13 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 
 	public function test_a_chosen_photo_is_checked_for_its_set(): void {
 		$product = $this->product();
-		ShowcaseImages::save( $product, array( self::set() + self::choice( self::SCENE_PHOTO ) ) );
+		ShowcaseImages::save( $product, array( self::set() + self::choice( self::SECOND_PHOTO ) ) );
 		$this->answer_sets( array( self::set() ) );
 		$this->answer_mockups();
 
 		$html = $this->field->html( $this->reload( $product ) );
 
-		$this->assertMatchesRegularExpression( '#name="pixonaut_showcase_images\[0\]\[kind\]" value="' . preg_quote( esc_attr( self::value( self::SCENE_PHOTO ) ), '#' ) . '"\s+checked#', $html );
+		$this->assertMatchesRegularExpression( '#name="pixonaut_showcase_images\[0\]\[kind\]" value="' . preg_quote( esc_attr( self::value( self::SECOND_PHOTO ) ), '#' ) . '"\s+checked#', $html );
 		$this->assertStringNotContainsString( 'pixonaut-picture-view__gone', $html );
 	}
 
@@ -127,13 +127,13 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 
 	public function test_photos_of_a_view_customers_are_not_shown_can_be_chosen(): void {
 		$product = $this->product( self::config()->with_views( array( 'view-back-flat' ) ) );
-		ShowcaseImages::save( $product, array( self::set() + self::choice( self::SCENE_PHOTO ) ) );
+		ShowcaseImages::save( $product, array( self::set() + self::choice( self::SECOND_PHOTO ) ) );
 		$this->answer_sets( array( self::set() ) );
 		$this->answer_mockups();
 
 		$html = $this->field->html( $this->reload( $product ) );
 
-		$this->assertMatchesRegularExpression( '#name="pixonaut_showcase_images\[0\]\[kind\]" value="' . preg_quote( esc_attr( self::value( self::SCENE_PHOTO ) ), '#' ) . '"\s+checked#', $html );
+		$this->assertMatchesRegularExpression( '#name="pixonaut_showcase_images\[0\]\[kind\]" value="' . preg_quote( esc_attr( self::value( self::SECOND_PHOTO ) ), '#' ) . '"\s+checked#', $html );
 		$this->assertStringContainsString( 'name="' . ShowcaseField::VIEW_FIELD . '"', $html );
 	}
 
@@ -210,7 +210,7 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 			$product,
 			array(
 				ShowcaseField::VIEW_LISTED_FIELD => '1',
-				ShowcaseField::VIEW_FIELD        => wp_slash( self::value( self::SCENE_PHOTO ) ),
+				ShowcaseField::VIEW_FIELD        => wp_slash( self::value( self::SECOND_PHOTO ) ),
 				ShowcaseField::LISTED_FIELD      => '1',
 				ShowcaseField::FIELD             => array(
 					array(
@@ -222,7 +222,7 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 		);
 
 		$product = $this->reload( $product );
-		$this->assertSame( self::choice( self::SCENE_PHOTO ), PictureView::on( $product ) );
+		$this->assertSame( self::choice( self::SECOND_PHOTO ), PictureView::on( $product ) );
 		$this->assertSame( array( self::set() + self::choice( self::PHOTO ) ), ShowcaseImages::on( $product ) );
 	}
 
@@ -252,7 +252,7 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 
 	public function test_a_variation_offers_its_products_choice_and_each_photo(): void {
 		$variation = $this->variation();
-		PictureView::save( $variation, self::choice( self::SCENE_PHOTO ) );
+		PictureView::save( $variation, self::choice( self::SECOND_PHOTO ) );
 		$this->answer_mockups();
 
 		$html = $this->field->variation_html( $this->reload( $variation ), PanelFields::variation( 3 ) );
@@ -260,7 +260,7 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 		$name = PanelFields::variation( 3 )->name( PanelFields::PICTURE_VIEW );
 		$this->assertStringContainsString( 'As the product image', $html );
 		$this->assertStringContainsString( 'name="' . $name . '" value="mockup"', $html );
-		$this->assertMatchesRegularExpression( '#name="' . preg_quote( $name, '#' ) . '" value="' . preg_quote( esc_attr( self::value( self::SCENE_PHOTO ) ), '#' ) . '"\s+checked#', $html );
+		$this->assertMatchesRegularExpression( '#name="' . preg_quote( $name, '#' ) . '" value="' . preg_quote( esc_attr( self::value( self::SECOND_PHOTO ) ), '#' ) . '"\s+checked#', $html );
 		$this->assertStringNotContainsString( 'value="preview"', $html );
 	}
 
@@ -297,15 +297,15 @@ final class PictureViewFieldTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Answers the blank's mockups read: the example, its front view holding a scene photo too.
+	 * Answers the blank's mockups read: the example, its front view holding a second photo.
 	 */
 	private function answer_mockups(): void {
 		$mockups = json_decode( OpenApiAssert::example( 'GET', '/v1/blanks/{id}/mockups', 200 ), true );
 		$this->assertIsArray( $mockups );
 		$photo = $mockups['placements'][0]['views'][0]['photos'][0];
 		$mockups['placements'][0]['views'][0]['photos'][] = array(
-			'id'           => self::SCENE_PHOTO,
-			'thumbnailUrl' => self::SCENE_URL,
+			'id'           => self::SECOND_PHOTO,
+			'thumbnailUrl' => self::SECOND_URL,
 			'variantRefs'  => array(),
 		) + $photo;
 		$this->recorder->raw( 200, (string) wp_json_encode( $mockups ), 'application/json' );

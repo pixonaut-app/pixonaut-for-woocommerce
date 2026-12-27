@@ -171,7 +171,5 @@
 		"PUT /v1/connect/store-access": "integrationKey",
 		"PUT /v1/designs/{id}/external-ref": "integrationKey"
 	},
-	"pending": [
-		{ "op": "POST /v1/blanks/from-catalogue", "requirement": "pixonaut-app/pixonaut#4956" }
-	]
+	"pending": []
 }

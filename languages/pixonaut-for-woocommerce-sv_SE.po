@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-26T00:40:13+00:00\n"
+"POT-Creation-Date: 2026-12-27T00:20:33+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: sv_SE\n"
@@ -908,20 +908,19 @@ msgid ""
 "on: the image drawn without a showcase set (a variation: its own choice), "
 "and each showcase set chosen, each on the photo the product page starts on, "
 "on a view and photo of the blank, or flat; the views of its side's placement "
-"with their photos, scenes included; and, of a product, the showcase sets its "
-"template offers, the ids `set-product-showcase` takes, and its sides, the "
-"keys `set-product-showcase` takes in `side_pictures`, with the ones its "
-"gallery shows. Set them with `set-product-picture-view`."
+"with their photos; and, of a product, the showcase sets its template offers, "
+"the ids `set-product-showcase` takes, and its sides, the keys `set-product-"
+"showcase` takes in `side_pictures`, with the ones its gallery shows. Set "
+"them with `set-product-picture-view`."
 msgstr ""
 "Läser vad Pixonaut-bilderna för en personaliserad produkt eller variant "
 "ritas på: bilden som ritas utan exempelset (för en variant: dess eget val) "
 "och varje valt exempelset, var och en på fotot som produktsidan visar först, "
 "på en vy och ett foto av grundprodukten, eller platt; vyerna för sidans "
-"placering med deras foton, scener inräknade; och, för en produkt, de "
-"exempelset som dess mall erbjuder, de id:n som `set-product-showcase` tar "
-"emot, och dess sidor, nycklarna som `set-product-showcase` tar emot i "
-"`side_pictures`, med de som dess galleri visar. Ange dem med `set-product-"
-"picture-view`."
+"placering med deras foton; och, för en produkt, de exempelset som dess mall "
+"erbjuder, de id:n som `set-product-showcase` tar emot, och dess sidor, "
+"nycklarna som `set-product-showcase` tar emot i `side_pictures`, med de som "
+"dess galleri visar. Ange dem med `set-product-picture-view`."
 
 #: src/Abilities/GetProductPictureViews.php:53
 #: src/Abilities/SetProductPictureView.php:47
@@ -3191,24 +3190,24 @@ msgstr "Ange vad en produktbild ritas på"
 #: src/Abilities/SetProductPictureView.php:41
 msgid ""
 "Sets what one Pixonaut image of a personalised product or variation is drawn "
-"on: a view of the blank and, of that view, a photo (a scene photo too), as "
-"`get-product-picture-views` lists them; neither for the photo the product "
-"page starts on; or `kind` `preview` for the flat design. On a product, "
-"`showcase` names one of the showcase sets chosen with `set-product-"
-"showcase`; without it, the image drawn while no set is chosen. On a "
-"variation, it sets the variation's own image, and neither view nor photo "
-"makes it follow its product again; a variation is not drawn flat. The "
-"pictures are drawn again. The answer is `get-product-picture-views`'."
+"on: a view of the blank and, of that view, a photo, as `get-product-picture-"
+"views` lists them; neither for the photo the product page starts on; or "
+"`kind` `preview` for the flat design. On a product, `showcase` names one of "
+"the showcase sets chosen with `set-product-showcase`; without it, the image "
+"drawn while no set is chosen. On a variation, it sets the variation's own "
+"image, and neither view nor photo makes it follow its product again; a "
+"variation is not drawn flat. The pictures are drawn again. The answer is "
+"`get-product-picture-views`'."
 msgstr ""
 "Anger vad en Pixonaut-bild för en personaliserad produkt eller variant ritas "
-"på: en vy av grundprodukten och, av den vyn, ett foto (även ett scenfoto), "
-"så som `get-product-picture-views` listar dem; ingetdera för fotot som "
-"produktsidan visar först; eller `kind` `preview` för den platta designen. "
-"För en produkt anger `showcase` ett av exempelseten som valts med `set-"
-"product-showcase`; utan det gäller valet bilden som ritas så länge inget set "
-"är valt. För en variant anger den variantens egen bild, och varken vy eller "
-"foto gör att den åter följer sin produkt; en variant ritas inte platt. "
-"Bilderna ritas om. Svaret är detsamma som från `get-product-picture-views`."
+"på: en vy av grundprodukten och, av den vyn, ett foto, så som `get-product-"
+"picture-views` listar dem; ingetdera för fotot som produktsidan visar först; "
+"eller `kind` `preview` för den platta designen. För en produkt anger "
+"`showcase` ett av exempelseten som valts med `set-product-showcase`; utan "
+"det gäller valet bilden som ritas så länge inget set är valt. För en variant "
+"anger den variantens egen bild, och varken vy eller foto gör att den åter "
+"följer sin produkt; en variant ritas inte platt. Bilderna ritas om. Svaret "
+"är detsamma som från `get-product-picture-views`."
 
 #: src/Abilities/SetProductPictureView.php:52
 msgid ""
@@ -3429,17 +3428,17 @@ msgstr ""
 "En variant följer sin produkt för option_groups och group_numbers: ange dem "
 "på produkten."
 
-#: src/Abilities/SetProductShowcase.php:51
+#: src/Abilities/SetProductShowcase.php:50
 msgid "The sets the product's template offers, by id and name."
 msgstr "Seten som produktens mall erbjuder, med id och namn."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/SetProductShowcase.php:55
+#: src/Abilities/SetProductShowcase.php:54
 msgid "Set a product's showcase pictures"
 msgstr "Välj en produkts exempelbilder"
 
 #. translators: 1: how many showcase pictures a product shows at most, e.g. 10; 2: how many pictures of its other sides, e.g. 9.
-#: src/Abilities/SetProductShowcase.php:58
+#: src/Abilities/SetProductShowcase.php:57
 #, php-format
 msgid ""
 "Sets which of its template's showcase sets a personalised simple or variable "
@@ -3447,38 +3446,38 @@ msgid ""
 "has, and an empty list removes them. Each is drawn on the blank's photo "
 "(`mockup`) or as the flat design (`preview`); a product without a blank has "
 "only the flat design. On the photo, `view` and `photo` name a view of the "
-"blank and one of its photos, a scene's too, as `get-product-picture-views` "
-"lists them; `view` null is the photo the product page starts on, and leaving "
-"both out keeps what the set was drawn on before. A set may be named more "
-"than once, on another view or photo each time, so a gallery can show the "
-"same set on several views. `side_pictures`, up to %2$d, names the product's "
-"other sides its gallery shows after them, such as a calendar's month page or "
-"a shirt's back, each drawn with its side's template and the values that side "
-"is sold with, from the sides `get-product-picture-views` lists; it replaces "
-"the ones it has, and left out keeps them. The pictures are drawn again. The "
-"answer lists the sets the template offers."
+"blank and one of its photos, as `get-product-picture-views` lists them; "
+"`view` null is the photo the product page starts on, and leaving both out "
+"keeps what the set was drawn on before. A set may be named more than once, "
+"on another view or photo each time, so a gallery can show the same set on "
+"several views. `side_pictures`, up to %2$d, names the product's other sides "
+"its gallery shows after them, such as a calendar's month page or a shirt's "
+"back, each drawn with its side's template and the values that side is sold "
+"with, from the sides `get-product-picture-views` lists; it replaces the ones "
+"it has, and left out keeps them. The pictures are drawn again. The answer "
+"lists the sets the template offers."
 msgstr ""
 "Anger vilka av mallens exempelset som bilderna för en personaliserad enkel "
 "eller variabel produkt ritas med, i ordning, upp till %1$d; ersätter de "
 "nuvarande, och en tom lista tar bort dem. Varje set ritas på grundproduktens "
 "foto (`mockup`) eller som platt design (`preview`); en produkt utan "
 "grundprodukt har bara den platta designen. På fotot anger `view` och `photo` "
-"en vy av grundprodukten och ett av dess foton, även en scens, så som `get-"
-"product-picture-views` listar dem; `view` null är fotot som produktsidan "
-"börjar på, och om båda utelämnas behålls det som setet ritades på tidigare. "
-"Ett set kan anges flera gånger, varje gång på en annan vy eller ett annat "
-"foto, så att ett galleri kan visa samma set på flera vyer. `side_pictures`, "
-"upp till %2$d, anger produktens övriga sidor som dess galleri visar efter "
-"dem, som en kalenders månadssida eller en tröjas baksida, var och en ritad "
-"med sidans mall och de värden som sidan säljs med, från sidorna som `get-"
-"product-picture-views` listar; den ersätter de nuvarande, och utelämnad "
-"behålls de. Bilderna ritas om. Svaret listar seten som mallen erbjuder."
+"en vy av grundprodukten och ett av dess foton, så som `get-product-picture-"
+"views` listar dem; `view` null är fotot som produktsidan börjar på, och om "
+"båda utelämnas behålls det som setet ritades på tidigare. Ett set kan anges "
+"flera gånger, varje gång på en annan vy eller ett annat foto, så att ett "
+"galleri kan visa samma set på flera vyer. `side_pictures`, upp till %2$d, "
+"anger produktens övriga sidor som dess galleri visar efter dem, som en "
+"kalenders månadssida eller en tröjas baksida, var och en ritad med sidans "
+"mall och de värden som sidan säljs med, från sidorna som `get-product-"
+"picture-views` listar; den ersätter de nuvarande, och utelämnad behålls de. "
+"Bilderna ritas om. Svaret listar seten som mallen erbjuder."
 
-#: src/Abilities/SetProductShowcase.php:77
+#: src/Abilities/SetProductShowcase.php:76
 msgid "One of the template's showcase sets, by id."
 msgstr "Ett av mallens exempelset, angivet med id."
 
-#: src/Abilities/SetProductShowcase.php:86
+#: src/Abilities/SetProductShowcase.php:85
 msgid ""
 "On the photo, one of the views `get-product-picture-views` lists; null for "
 "the one the product page starts on. Left out with `photo`, the set keeps "
@@ -3488,7 +3487,7 @@ msgstr ""
 "som produktsidan börjar på. Utelämnas den tillsammans med `photo` behåller "
 "setet det som det ritades på tidigare."
 
-#: src/Abilities/SetProductShowcase.php:90
+#: src/Abilities/SetProductShowcase.php:89
 msgid ""
 "On the photo, one of the photos `get-product-picture-views` lists; its view "
 "is found when `view` is left out. Without it, the view's photo of the "
@@ -3498,7 +3497,7 @@ msgstr ""
 "fram när `view` utelämnas. Utan foto används vyns foto av "
 "grundproduktvarianten som säljs."
 
-#: src/Abilities/SetProductShowcase.php:105
+#: src/Abilities/SetProductShowcase.php:104
 msgid ""
 "One of the product's sides, by key, as `get-product-picture-views` lists "
 "them in `sides`."
@@ -3506,7 +3505,7 @@ msgstr ""
 "En av produktens sidor, per nyckel, så som `get-product-picture-views` "
 "listar dem i `sides`."
 
-#: src/Abilities/SetProductShowcase.php:143
+#: src/Abilities/SetProductShowcase.php:142
 msgid ""
 "The product is not personalised with a template, so it has no showcase sets. "
 "Set it up first."
@@ -3514,7 +3513,7 @@ msgstr ""
 "Produkten är inte personaliserad med en mall, så den har inga exempelset. "
 "Ställ in den först."
 
-#: src/Abilities/SetProductShowcase.php:148
+#: src/Abilities/SetProductShowcase.php:147
 msgid ""
 "Pixonaut could not be asked for the template's showcase sets. Try again "
 "later."
@@ -3522,18 +3521,18 @@ msgstr ""
 "Det gick inte att hämta mallens exempelset från Pixonaut. Försök igen senare."
 
 #. translators: 1: a showcase set's id; 2: the ids the template offers, e.g. "graduate, wedding".
-#: src/Abilities/SetProductShowcase.php:163
+#: src/Abilities/SetProductShowcase.php:162
 #, php-format
 msgid "The template has no showcase set \"%1$s\". It has: %2$s."
 msgstr "Mallen har inget exempelset \"%1$s\". Den har: %2$s."
 
-#: src/Abilities/SetProductShowcase.php:165
+#: src/Abilities/SetProductShowcase.php:164
 msgctxt "showcase sets a template offers"
 msgid "none"
 msgstr "inga"
 
 #. translators: 1: how many pictures were asked for, e.g. 12; 2: how many a product shows at most, e.g. 10.
-#: src/Abilities/SetProductShowcase.php:199
+#: src/Abilities/SetProductShowcase.php:198
 #, php-format
 msgid ""
 "That is %1$d pictures, and a product shows at most %2$d: its showcase sets, "
@@ -3545,7 +3544,7 @@ msgstr ""
 "eller ta bort sidobilderna med `side_pictures`."
 
 #. translators: 1: a side's key; 2: the keys of the product's sides, e.g. "front, back".
-#: src/Abilities/SetProductShowcase.php:235
+#: src/Abilities/SetProductShowcase.php:234
 #, php-format
 msgid "The product has no side \"%1$s\". It has: %2$s."
 msgstr "Produkten har ingen sida \"%1$s\". Den har: %2$s."
@@ -7429,7 +7428,7 @@ msgstr ""
 "storlekarna. Välj en mall som passar alla storlekar, eller sluta sälja de "
 "storlekarna."
 
-#: src/Catalogue/PixonautRefusal.php:110
+#: src/Catalogue/PixonautRefusal.php:117
 msgid ""
 "The store is not connected to Pixonaut. Connect it on the Pixonaut settings "
 "page, then update the product."
@@ -7438,7 +7437,7 @@ msgstr ""
 "inställningarna och uppdatera sedan produkten."
 
 #
-#: src/Catalogue/PixonautRefusal.php:112
+#: src/Catalogue/PixonautRefusal.php:119
 msgid ""
 "Pixonaut could not be reached to check the configuration. It is checked "
 "again in a while; if this stays, check the connection on the Pixonaut "
@@ -7448,7 +7447,7 @@ msgstr ""
 "kontrolleras igen om en stund. Om det kvarstår, kontrollera anslutningen i "
 "Pixonaut-inställningarna och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:114
+#: src/Catalogue/PixonautRefusal.php:121
 msgid ""
 "Pixonaut answered in a way this version of Pixonaut for WooCommerce does not "
 "understand. Update the plugin, then update the product."
@@ -7456,7 +7455,7 @@ msgstr ""
 "Pixonaut svarade på ett sätt som den här versionen av Pixonaut for "
 "WooCommerce inte förstår. Uppdatera tillägget och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:116
+#: src/Catalogue/PixonautRefusal.php:123
 msgid ""
 "Pixonaut no longer accepts the store’s connection. Connect the store again "
 "on the Pixonaut settings page, then update the product."
@@ -7464,7 +7463,7 @@ msgstr ""
 "Pixonaut godtar inte längre butikens anslutning. Anslut butiken igen i "
 "Pixonaut-inställningarna och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:118
+#: src/Catalogue/PixonautRefusal.php:125
 msgid ""
 "The store’s connection may not do this in Pixonaut. Check the connection’s "
 "permissions in the Pixonaut studio, then update the product."
@@ -7472,7 +7471,7 @@ msgstr ""
 "Butikens anslutning får inte göra det här i Pixonaut. Kontrollera "
 "anslutningens behörigheter i Pixonaut-studion och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:120
+#: src/Catalogue/PixonautRefusal.php:127
 msgid ""
 "Pixonaut refused the store’s web address. If the store moved to another "
 "address, connect it again on the Pixonaut settings page, then update the "
@@ -7482,7 +7481,7 @@ msgstr ""
 "adress, anslut den igen i Pixonaut-inställningarna och uppdatera sedan "
 "produkten."
 
-#: src/Catalogue/PixonautRefusal.php:122
+#: src/Catalogue/PixonautRefusal.php:129
 msgid ""
 "The Pixonaut workspace does not include the API. Check its plan in the "
 "Pixonaut studio, then update the product."
@@ -7490,7 +7489,7 @@ msgstr ""
 "API:t ingår inte i Pixonaut-arbetsytan. Kontrollera arbetsytans plan i "
 "Pixonaut-studion och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:124
+#: src/Catalogue/PixonautRefusal.php:131
 msgid ""
 "The Pixonaut workspace is suspended. Contact Pixonaut to lift it, then "
 "update the product."
@@ -7498,13 +7497,13 @@ msgstr ""
 "Pixonaut-arbetsytan är avstängd. Kontakta Pixonaut för att häva "
 "avstängningen och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:128
+#: src/Catalogue/PixonautRefusal.php:135
 msgid "Pixonaut had a problem of its own. Update the product again in a while."
 msgstr ""
 "Pixonaut hade ett problem på sin sida. Uppdatera produkten igen om en stund."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:132
+#: src/Catalogue/PixonautRefusal.php:139
 #, php-format
 msgid ""
 "The template, blank or print position no longer exists in Pixonaut. Choose "
@@ -7513,7 +7512,7 @@ msgstr ""
 "Mallen, grundprodukten eller tryckpositionen finns inte längre i Pixonaut. "
 "Välj en annan %s."
 
-#: src/Catalogue/PixonautRefusal.php:136
+#: src/Catalogue/PixonautRefusal.php:143
 msgid ""
 "Pixonaut could not read what the store sent. Update Pixonaut for "
 "WooCommerce, then update the product."
@@ -7522,7 +7521,7 @@ msgstr ""
 "WooCommerce och uppdatera sedan produkten."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:140
+#: src/Catalogue/PixonautRefusal.php:147
 #, php-format
 msgid ""
 "The template’s own design breaks one of its rules at this print size. Fix "
@@ -7534,7 +7533,7 @@ msgstr ""
 "eller mall %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:146
+#: src/Catalogue/PixonautRefusal.php:153
 #, php-format
 msgid ""
 "The template cannot be made with the blank’s print technique, such as "
@@ -7543,7 +7542,7 @@ msgstr ""
 "Mallen kan inte framställas med grundproduktens tryckteknik, till exempel "
 "brodyr eller dekorfärger. Välj en mall som är gjord för den %s."
 
-#: src/Catalogue/PixonautRefusal.php:150
+#: src/Catalogue/PixonautRefusal.php:157
 msgid ""
 "Pixonaut could not read the template’s design. Publish the template again in "
 "the Pixonaut studio, then update the product."
@@ -7551,7 +7550,7 @@ msgstr ""
 "Pixonaut kunde inte läsa mallens design. Publicera mallen igen i Pixonaut-"
 "studion och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:152
+#: src/Catalogue/PixonautRefusal.php:159
 msgid ""
 "Pixonaut could not use an earlier proof of the design. Update the product "
 "again."
@@ -7559,7 +7558,7 @@ msgstr ""
 "Pixonaut kunde inte använda en tidigare korrektur av designen. Uppdatera "
 "produkten igen."
 
-#: src/Catalogue/PixonautRefusal.php:156
+#: src/Catalogue/PixonautRefusal.php:163
 msgid ""
 "The blank needs a variant for this print position, or the variant chosen is "
 "not one of the blank’s. Pick the variant in the variation’s Pixonaut fields."
@@ -7569,7 +7568,7 @@ msgstr ""
 "grundproduktvarianten i variantens Pixonaut-fält."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:160
+#: src/Catalogue/PixonautRefusal.php:167
 #, php-format
 msgid ""
 "The printshop is unknown, disconnected, unavailable, or not the one the "
@@ -7580,7 +7579,7 @@ msgstr ""
 "grundprodukten trycks hos. Välj ett annat tryckeri %s, eller anslut det igen "
 "i Pixonaut-studion."
 
-#: src/Catalogue/PixonautRefusal.php:164
+#: src/Catalogue/PixonautRefusal.php:171
 msgid ""
 "Pixonaut does not hold the value set of the product’s own values for its "
 "template. Set the product’s values again, then update the product."
@@ -7588,7 +7587,15 @@ msgstr ""
 "Pixonaut har inte kvar värdeuppsättningen för produktens egna värden för "
 "dess mall. Ange produktens värden igen och uppdatera sedan produkten."
 
-#: src/Catalogue/PixonautRefusal.php:179
+#: src/Catalogue/PixonautRefusal.php:173
+msgid ""
+"A print area of the blank has no size for this variant’s size in Pixonaut. "
+"Give the area a size for it on the blank in the Pixonaut studio, then update "
+"the product."
+msgstr ""
+"En tryckyta på grundprodukten saknar storlek för den här grundproduktvariantens storlek i Pixonaut. Ge ytan en storlek för den på grundprodukten i Pixonaut-studion och uppdatera sedan produkten."
+
+#: src/Catalogue/PixonautRefusal.php:188
 msgid ""
 "Pixonaut got more requests from the store than it takes at once. The "
 "configuration is checked again by itself in a moment; there is nothing to do."
@@ -7598,7 +7605,7 @@ msgstr ""
 "behöver inte göra något."
 
 #. translators: %s: a time of day in the site's time format, e.g. "14:05".
-#: src/Catalogue/PixonautRefusal.php:183
+#: src/Catalogue/PixonautRefusal.php:192
 #, php-format
 msgid ""
 "Pixonaut got more requests from the store than it takes at once. The "
@@ -8792,7 +8799,29 @@ msgstr ""
 "produkten säljer ingen variant av sin grundprodukt. Välj variant på "
 "produkten och återbetala eller avbryt sedan artikeln."
 
+#: src/Fulfilment/NeedsAttention.php:121
+msgid ""
+"A value of the item's blank variant has no name in Pixonaut, and the "
+"printshop needs it to make the item. Name the value on the blank in "
+"Pixonaut, then retry."
+msgstr ""
+"Ett värde i artikelns grundproduktvariant saknar namn i Pixonaut, och tryckeriet behöver det för att tillverka artikeln. Namnge värdet på grundprodukten i Pixonaut och försök sedan igen."
+
 #: src/Fulfilment/NeedsAttention.php:122
+msgid ""
+"The item's blank is not ready to sell in Pixonaut. Finish setting it up in "
+"Pixonaut, then retry."
+msgstr ""
+"Artikelns grundprodukt är inte redo att säljas i Pixonaut. Gör klart den i Pixonaut och försök sedan igen."
+
+#: src/Fulfilment/NeedsAttention.php:123
+msgid ""
+"A print area of the item's blank has no size for the item's size in "
+"Pixonaut. Give the area a size for it on the blank in Pixonaut, then retry."
+msgstr ""
+"En tryckyta på artikelns grundprodukt saknar storlek för artikelns storlek i Pixonaut. Ge ytan en storlek för den på grundprodukten i Pixonaut och försök sedan igen."
+
+#: src/Fulfilment/NeedsAttention.php:125
 msgid ""
 "The item's print is at a size its position on the blank does not print, or "
 "larger than the printshop's machine takes. Check the blank's positions and "
@@ -8804,7 +8833,7 @@ msgstr ""
 "grundproduktens placeringar och tryckeriets maskin i Pixonaut och låt sedan "
 "kunden personalisera artikeln igen i en storlek som går att trycka."
 
-#: src/Fulfilment/NeedsAttention.php:123
+#: src/Fulfilment/NeedsAttention.php:126
 msgid ""
 "The printshop's embroidery machine cannot stitch the item's design as it is, "
 "for example a photo or a picture of too many colours. Check the design in "
@@ -8814,7 +8843,7 @@ msgstr ""
 "exempel ett foto eller en bild med för många färger. Kontrollera designen i "
 "Pixonaut och låt sedan kunden personalisera artikeln igen."
 
-#: src/Fulfilment/NeedsAttention.php:124
+#: src/Fulfilment/NeedsAttention.php:127
 msgid ""
 "The printshop's embroidery machine could not read the item's design. Check "
 "the design in Pixonaut, then retry."
@@ -8822,7 +8851,7 @@ msgstr ""
 "Tryckeriets broderimaskin kunde inte läsa artikelns design. Kontrollera "
 "designen i Pixonaut och försök sedan igen."
 
-#: src/Fulfilment/NeedsAttention.php:125
+#: src/Fulfilment/NeedsAttention.php:128
 msgid ""
 "The printshop charges a fee to set up the embroidery, and the fee has not "
 "been accepted in Pixonaut. Accept it for the printshop in Pixonaut, then "
@@ -8832,7 +8861,7 @@ msgstr ""
 "inte godtagits i Pixonaut. Godta den för tryckeriet i Pixonaut och försök "
 "sedan igen."
 
-#: src/Fulfilment/NeedsAttention.php:126
+#: src/Fulfilment/NeedsAttention.php:129
 msgid ""
 "The printshop needs a value the blank's variant or placement does not have. "
 "Fill it in for the blank in Pixonaut, then retry."
@@ -8840,7 +8869,7 @@ msgstr ""
 "Tryckeriet behöver ett värde som grundproduktens variant eller placering "
 "saknar. Fyll i det för grundprodukten i Pixonaut och försök sedan igen."
 
-#: src/Fulfilment/NeedsAttention.php:127
+#: src/Fulfilment/NeedsAttention.php:130
 msgid ""
 "The design already has a printshop order in Pixonaut that this item did not "
 "place, for example one placed in the studio. Check that order; if the item "
@@ -8850,7 +8879,7 @@ msgstr ""
 "inte lade, till exempel en som lades i studion. Kontrollera den "
 "beställningen; om artikeln också ska tillverkas, välj Beställ igen ändå."
 
-#: src/Fulfilment/NeedsAttention.php:128
+#: src/Fulfilment/NeedsAttention.php:131
 msgid ""
 "The design's personal data was erased in Pixonaut, so it can no longer be "
 "printed."
@@ -8858,11 +8887,11 @@ msgstr ""
 "Designens personuppgifter har raderats i Pixonaut, så den kan inte längre "
 "tryckas."
 
-#: src/Fulfilment/NeedsAttention.php:130
+#: src/Fulfilment/NeedsAttention.php:133
 msgid "The design changed in Pixonaut since the customer approved it."
 msgstr "Designen har ändrats i Pixonaut sedan kunden godkände den."
 
-#: src/Fulfilment/NeedsAttention.php:131
+#: src/Fulfilment/NeedsAttention.php:134
 msgid ""
 "The design was deleted in Pixonaut, so it can no longer be printed. Check "
 "the order with the customer."
@@ -8870,7 +8899,7 @@ msgstr ""
 "Designen raderades i Pixonaut, så den kan inte längre tryckas. Stäm av "
 "beställningen med kunden."
 
-#: src/Fulfilment/NeedsAttention.php:132
+#: src/Fulfilment/NeedsAttention.php:135
 msgid ""
 "The design was changed in Pixonaut after it was approved, so it was not sent "
 "to the printshop. Check the design before it is printed."
@@ -8878,11 +8907,11 @@ msgstr ""
 "Designen ändrades i Pixonaut efter att den hade godkänts, så den skickades "
 "inte till tryckeriet. Kontrollera designen innan den trycks."
 
-#: src/Fulfilment/NeedsAttention.php:133
+#: src/Fulfilment/NeedsAttention.php:136
 msgid "Pixonaut no longer accepts the store's key. Reconnect the store."
 msgstr "Pixonaut godtar inte längre butikens nyckel. Anslut butiken igen."
 
-#: src/Fulfilment/NeedsAttention.php:134
+#: src/Fulfilment/NeedsAttention.php:137
 msgid ""
 "The design was changed in Pixonaut after the customer bought it, so their "
 "proof no longer shows it. Check the design with the customer."
@@ -8890,7 +8919,7 @@ msgstr ""
 "Designen ändrades i Pixonaut efter att kunden köpte den, så kundens "
 "korrektur visar den inte längre. Stäm av designen med kunden."
 
-#: src/Fulfilment/NeedsAttention.php:135
+#: src/Fulfilment/NeedsAttention.php:138
 msgid ""
 "The design was no longer waiting for the customer's approval when the order "
 "was paid, for example because it was rejected in Pixonaut."
@@ -8898,7 +8927,7 @@ msgstr ""
 "Designen väntade inte längre på kundens godkännande när beställningen "
 "betalades, till exempel för att den hade avvisats i Pixonaut."
 
-#: src/Fulfilment/NeedsAttention.php:136
+#: src/Fulfilment/NeedsAttention.php:139
 msgid ""
 "The customer did not approve the design by the deadline, so it was rejected "
 "and will not be printed. Refund or cancel the item."
@@ -8906,7 +8935,7 @@ msgstr ""
 "Kunden godkände inte designen inom tidsfristen, så den avvisades och kommer "
 "inte att tryckas. Återbetala eller avbryt artikeln."
 
-#: src/Fulfilment/NeedsAttention.php:137
+#: src/Fulfilment/NeedsAttention.php:140
 msgid ""
 "The customer rejected the proof of the design, so it will not be printed. "
 "Refund or cancel the item."
@@ -8914,17 +8943,17 @@ msgstr ""
 "Kunden avvisade korrekturet av designen, så den kommer inte att tryckas. "
 "Återbetala eller avbryt artikeln."
 
-#: src/Fulfilment/NeedsAttention.php:139
+#: src/Fulfilment/NeedsAttention.php:142
 msgid "Pixonaut could not be reached, or kept failing. Retry the item."
 msgstr ""
 "Pixonaut gick inte att nå eller misslyckades upprepade gånger. Försök igen "
 "med artikeln."
 
-#: src/Fulfilment/NeedsAttention.php:140
+#: src/Fulfilment/NeedsAttention.php:143
 msgid "The printshop order failed. Retry it, or cancel the item."
 msgstr "Tryckeribeställningen misslyckades. Försök igen eller avbryt artikeln."
 
-#: src/Fulfilment/NeedsAttention.php:141
+#: src/Fulfilment/NeedsAttention.php:144
 msgid ""
 "Pixonaut cannot tell whether the printshop received the order. Check with "
 "the printshop, then tell Pixonaut whether it has the order."
@@ -8932,12 +8961,12 @@ msgstr ""
 "Pixonaut kan inte avgöra om tryckeriet tog emot beställningen. Kontrollera "
 "med tryckeriet och meddela sedan Pixonaut om det har beställningen."
 
-#: src/Fulfilment/NeedsAttention.php:142
+#: src/Fulfilment/NeedsAttention.php:145
 msgid "Check the order in Pixonaut."
 msgstr "Kontrollera beställningen i Pixonaut."
 
 #. translators: %s: product name of the order line.
-#: src/Fulfilment/NeedsAttention.php:154
+#: src/Fulfilment/NeedsAttention.php:157
 #, php-format
 msgid ""
 "Pixonaut: the printshop order for \"%s\" was sent, but its answer was lost, "

@@ -13,14 +13,13 @@ use Pixonaut\WooCommerce\Tests\Unit\TestCase;
 
 final class BlankPhotoTest extends TestCase {
 
-	public function test_a_photo_is_drawn_on_through_its_mount_or_its_scene(): void {
+	public function test_a_photo_is_drawn_on_through_its_mount(): void {
 		$this->assertTrue( BlankPhoto::drawable( array( 'mount' => array( 'url' => 'https://example.test/a.png' ) ) ) );
-		$this->assertTrue( BlankPhoto::drawable( array( 'mount' => null ) + self::scene() ) );
 		$this->assertFalse( BlankPhoto::drawable( array( 'mount' => null ) ) );
 		$this->assertFalse( BlankPhoto::drawable( array() ) );
 	}
 
-	public function test_the_views_a_store_manager_picks_from_list_photos_of_a_setting(): void {
+	public function test_the_views_a_store_manager_picks_from_leave_out_a_photo_without_a_mount(): void {
 		$placements = array(
 			array(
 				'id'    => 'default',
@@ -33,8 +32,8 @@ final class BlankPhotoTest extends TestCase {
 								'id'           => 'sp_wall',
 								'thumbnailUrl' => 'https://example.test/wall.png',
 								'variantRefs'  => array( 'v_a' ),
-								'mount'        => null,
-							) + self::scene(),
+								'mount'        => array( 'url' => 'https://example.test/wall-mount.png' ),
+							),
 							array(
 								'id'           => 'sp_uploading',
 								'thumbnailUrl' => 'https://example.test/uploading.png',
@@ -51,22 +50,5 @@ final class BlankPhotoTest extends TestCase {
 
 		$this->assertSame( array( 'view_wall' ), array_column( $views, 'id' ) );
 		$this->assertSame( array( 'sp_wall' ), array_column( $views[0]['photos'], 'id' ) );
-	}
-
-	/**
-	 * @return array{photoScene: array<string, mixed>}
-	 */
-	private static function scene(): array {
-		return array(
-			'photoScene' => array(
-				'bakeKey'     => 'bake',
-				'exact'       => true,
-				'maskUrl'     => 'https://example.test/mask.png',
-				'photoSizePx' => array(
-					'w' => 825,
-					'h' => 1024,
-				),
-			),
-		);
 	}
 }

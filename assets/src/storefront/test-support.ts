@@ -66,7 +66,9 @@ export type FakeDesigner = {
 	getVariants: Mock<() => Array<{ ref: string; hasPhoto: boolean }>>;
 	setVariant: ReturnType<typeof vi.fn>;
 	getView: Mock<() => string | undefined>;
-	getViews: Mock<() => Array<{ viewId: string; hasPhoto: boolean }>>;
+	getViews: Mock<
+		() => Array<{ viewId: string; hasPhoto: boolean; standIn?: object }>
+	>;
 	setView: ReturnType<typeof vi.fn>;
 	getPages: Mock<() => FakePages | null>;
 	setPage: Mock<(page: number) => Promise<void>>;

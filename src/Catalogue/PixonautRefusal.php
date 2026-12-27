@@ -63,6 +63,12 @@ final class PixonautRefusal {
 	private const VALUE_SET = 'value_set';
 
 	/**
+	 * A print area with no size at the variant's row: each size of a blank
+	 * has a sheet of its own.
+	 */
+	private const AREA_SIZE = 'area_size';
+
+	/**
 	 * The codes by the message they share.
 	 */
 	private const GROUPS = array(
@@ -86,6 +92,7 @@ final class PixonautRefusal {
 		self::VARIANT        => array( 'variant_not_of_blank', 'variant_row_invalid', 'variant_required' ),
 		self::PRINTSHOP      => array( 'printshop_differs_from_blank', 'printshop_disconnected', 'printshop_unavailable', 'unknown_printshop' ),
 		self::VALUE_SET      => array( 'value_set_not_found' ),
+		self::AREA_SIZE      => array( 'print_area_unsized' ),
 	);
 
 	/**
@@ -162,6 +169,8 @@ final class PixonautRefusal {
 				);
 			case self::VALUE_SET:
 				return __( 'Pixonaut does not hold the value set of the product’s own values for its template. Set the product’s values again, then update the product.', 'pixonaut-for-woocommerce' );
+			case self::AREA_SIZE:
+				return __( 'A print area of the blank has no size for this variant’s size in Pixonaut. Give the area a size for it on the blank in the Pixonaut studio, then update the product.', 'pixonaut-for-woocommerce' );
 			default:
 				return null;
 		}

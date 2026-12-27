@@ -2,21 +2,32 @@ import type { PixonautDesigner } from '../types/sdk';
 
 /** The view a designer showed, to show again in the one mounted after it. */
 export type KeptView = {
-	/** Its id. A scene's view has the same id on every blank that shows the
-	 *  scene, and a stored view's is its own key. */
+	/** Its id, the stored view's own key. */
 	viewId: string;
-	/** Its place among the views the designer listed with a photo; -1 when
-	 *  it is not one of them, as the artwork alone is not. */
+	/** Its place among the views the designer listed showing a photo; -1
+	 *  when it is not one of them, as the artwork alone is not. */
 	index: number;
 };
 
 type Views = Pick<PixonautDesigner, 'getView' | 'getViews'>;
 
-/** The ids of the views `designer` lists with a photo, in its order. */
+/**
+ * Whether `view` shows a photo: its own, or another's in its place, as a
+ * colour with no photo of its own is shown on the view's main photo
+ * (`standIn`). The SDK counts views this way (`showsPhoto`) for
+ * `initialViewIndex`, so the place kept here is the place it opens on.
+ */
+export function showsPhoto(
+	view: Pick<ReturnType<Views['getViews']>[number], 'hasPhoto' | 'standIn'>,
+): boolean {
+	return view.hasPhoto || view.standIn !== undefined;
+}
+
+/** The ids of the views `designer` lists showing a photo, in its order. */
 function listed(designer: Views): string[] {
 	return designer
 		.getViews()
-		.filter((view) => view.hasPhoto)
+		.filter(showsPhoto)
 		.map((view) => view.viewId);
 }
 
@@ -29,7 +40,7 @@ export function shownViewOf(designer: Views): KeptView | undefined {
 	return { viewId, index: listed(designer).indexOf(viewId) };
 }
 
-/** Whether `designer` lists the very view `kept` names, with a photo. */
+/** Whether `designer` lists the very view `kept` names, showing a photo. */
 export function listsView(designer: Views, kept: KeptView): boolean {
 	return listed(designer).includes(kept.viewId);
 }
