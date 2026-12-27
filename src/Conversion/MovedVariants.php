@@ -30,16 +30,20 @@ final class MovedVariants {
 	 * @phpstan-param list<Finding> $findings
 	 */
 	public static function record( array $findings, bool $back ): void {
-		$moved = self::all();
+		$moves = array();
 		foreach ( $findings as $finding ) {
-			if ( Place::VARIANT_REF !== $finding['field'] || null === $finding['to'] || $finding['to'] === $finding['from'] ) {
-				continue;
+			if ( Place::VARIANT_REF === $finding['field'] && null !== $finding['to'] && $finding['to'] !== $finding['from'] ) {
+				$moves[ $finding['from'] ][ $finding['to'] ] = true;
 			}
+		}
+		$moved = self::all();
+		foreach ( $moves as $from => $to ) {
 			if ( $back ) {
-				unset( $moved[ $finding['from'] ] );
-			} else {
-				$moved[ $finding['from'] ] = $finding['to'];
+				unset( $moved[ (string) $from ] );
+			} elseif ( 1 === count( $to ) ) {
+				$moved[ (string) $from ] = (string) array_key_first( $to );
 			}
+			// A ref moved to two new ids is left alone: a line sold as it cannot say which it is.
 		}
 		if ( array() === $moved ) {
 			delete_option( Schema::MOVED_VARIANTS_OPTION );
@@ -58,7 +62,14 @@ final class MovedVariants {
 		if ( null === $ref ) {
 			return null;
 		}
-		return self::all()[ $ref ] ?? $ref;
+		$moved = self::all();
+		// A variant moved again by a later conversion is followed to its last id; each ref is passed once, so a loop ends.
+		$seen = array();
+		while ( isset( $moved[ $ref ] ) && ! isset( $seen[ $ref ] ) ) {
+			$seen[ $ref ] = true;
+			$ref          = $moved[ $ref ];
+		}
+		return $ref;
 	}
 
 	/**
