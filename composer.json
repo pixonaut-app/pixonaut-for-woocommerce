@@ -3,10 +3,18 @@
 	"description": "Connects a WooCommerce store to Pixonaut: personalised products, proofs and printshop orders.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
+	"repositories": [
+		{
+			"type": "vcs",
+			"url": "https://github.com/pixonaut-app/pixonaut-php.git",
+			"no-api": true,
+			"only": ["pixonaut/pixonaut-php"]
+		}
+	],
 	"require": {
 		"php": ">=8.1",
 		"nyholm/psr7": "^1.8",
-		"pixonaut/pixonaut-php": "^42.0",
+		"pixonaut/pixonaut-php": "dev-blanks-next as 43.0.0-rc",
 		"yahnis-elsts/plugin-update-checker": "^5.7"
 	},
 	"require-dev": {

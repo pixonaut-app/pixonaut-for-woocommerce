@@ -389,7 +389,7 @@ for (const viewport of VIEWPORTS) {
 					frames.filter((frame) => frame.blocked),
 					'the form is never blocked',
 				).toEqual([]);
-				// Both blanks show the same scenes: the strip keeps its views,
+				// Both blanks show the same views: the strip keeps its views,
 				// each drawn, through the switch.
 				expect(
 					frames.filter(

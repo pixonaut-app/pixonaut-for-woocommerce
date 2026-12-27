@@ -173,49 +173,9 @@ export interface paths {
         };
         /**
          * Fetch a file of a scene
-         * @description A layer of a scene in the library by its content's hash, through the links `GET /v1/blanks/{id}/mockups` answers for a view showing a scene. No key is needed, and any cache may keep it for good, since the bytes at a hash never change. A retired scene's files still open: a product showing it still draws it. The photo presets' sheets and thumbnails (`GET /v1/photo-presets`) open here too.
+         * @description A layer of a scene in the library by its content's hash, through links earlier answers gave for a view showing a scene, which stay valid. No key is needed, and any cache may keep it for good, since the bytes at a hash never change. A retired scene's files still open: a product showing it still draws it.
          */
         get: operations["scenes.layers.get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/s/{sha256}/thumbnail": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Fetch a small picture of a scene
-         * @description A scene's photo small, through the link `GET /v1/scenes` answers as a scene's `thumbnailUrl`: at most 256 pixels on its longer side, a JPEG, or a PNG where the photo has transparency. For a list or a picker, which shows a scene far smaller than its `pictureUrl`. No key is needed, and any cache may keep it for good: a link names one picture.
-         */
-        get: operations["scenes.thumbnail.get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/s/{sha256}/thumbnail/{bakeKey}/{dye}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Fetch a small picture of a product in a setting
-         * @description A small picture of a product drawn into a setting, through the link `GET /v1/blanks/{id}/mockups` answers as a setting's photo's `thumbnailUrl`: at most 256 pixels on its longer side, with the product's frame painted in its own material and colour where it has one. The link's last part is the revision the frame is painted at; a link is used as it was answered, and one of another revision is not found. No key is needed, and any cache may keep it for good: a link names one picture.
-         */
-        get: operations["scenes.bakes.thumbnail.get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1108,11 +1068,31 @@ export interface paths {
         };
         /**
          * List the tenant's blanks
-         * @description A page of the tenant's blanks by name. `q` keeps the blanks whose name holds it, case aside; `hasPlacements=true` keeps the ready ones with a placement to print on, leaving out one still importing; `printshop` keeps the ones that printshop connection makes; `category` the ones in that blank category. Each row carries its placements and views, its options and variant count, `optionsConfirmedAt`, its photo coverage and a `thumbnailUrl` of its first photo on the source it shows. A deleted blank is left out; `deleted=only` lists the deleted ones instead, newest first, each with when and by whom it was deleted.
+         * @description A page of the tenant's blanks by name. `q` keeps the blanks whose name holds it, case aside; `hasPlacements=true` keeps the ready ones with a placement to print on, leaving out one still importing; `printshop` keeps the ones that printshop connection makes; `category` the ones in that blank category. Each row carries its placements with a size and their views, its options and variant count, `optionsConfirmedAt`, its photo coverage and a `thumbnailUrl` of its first photo. A deleted blank is left out; `deleted=only` lists the deleted ones instead, newest first, each with when and by whom it was deleted. A secret or integration key reads each blank's `itemDescription` too.
          */
         get: operations["blanks.list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/blanks/from-catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import a printshop's products as blanks
+         * @description Imports each product named as a blank of the workspace, in the background: options and values, the variants the printshop sells of the values kept (each option named keeps only the values given), print areas per size, the printshop's photos with their print areas, and the measures it states. The item description is left empty; the printshop's own words about the product are kept as a fact from the catalogue. Each product is answered on its own, in order: `started` with its blank, `already_here` with the blank already imported from it through the connection, `name_taken`, or `refused` with the reason. A product already imported is answered so without the printshop being asked. A started blank is `importing` until its job ends; `GET /v1/blanks/{id}/import` says how it stands. A connection whose token cannot be used, or a sandbox's, is refused whole with 409: reconnect it.
+         */
+        post: operations["blanks.fromCatalogue"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1128,9 +1108,29 @@ export interface paths {
         };
         /**
          * Read a blank
-         * @description One blank with its placements and variants, its chosen scenes, and its views and scenes as one ordered list (`order`), each with its source, where its pictures stand in each setting it is bound to (`settingBakes`) and whether a job is drawing them (`bakesJob`), and which of its rows each held scene it shows does not show (`heldScenes`). A deleted blank is read too, with when and by whom it was deleted, so an order placed on it can show it.
+         * @description One blank with its placements with a size and their views, its variants, and its views in its order (`order`), each with its source. A secret or integration key reads its `itemDescription` too. A deleted blank is read too, with when and by whom it was deleted, so an order placed on it can show it.
          */
         get: operations["blanks.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/blanks/{id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read how a blank's import stands
+         * @description Whether a blank imported from a printshop's catalogue is still `importing`, `ready`, or `failed` (with `failure` saying why), and the colours the printshop gives no colour code for. A member starts a failed import again with `POST /v1/blanks/{id}/import/retry`; a store's key imports the product again with `POST /v1/blanks/from-catalogue` under another name, as a failed blank is no longer the product's but keeps its name. A store's key reads no deleted blank's import.
+         */
+        get: operations["blanks.import.get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1148,7 +1148,7 @@ export interface paths {
         };
         /**
          * List a blank's placements, views and mockups
-         * @description The placement and mockup ids a mockup render names, each placement's views with their labels, photo sizes and print rects, and each view's photos (the mockups) with the variants each shows, in stored order. The order is not an identifier: it changes when the blank is reordered in the studio, so persist the ids. A placement whose stored sizes are unusable is left out. Each placement carries the largest and default print box, whether a print covers its whole area, the bleed and safe area it prints with (its own, else the tenant's default) and its print method. Each mockup carries a `thumbnailUrl`, a link to its photo that opens with no key for an hour or two, and a `mount`: what a storefront passes to the designer as one of `mockups`, with a photo link that stays valid for at least 30 days. With `lang`, each view's label is the blank's for it in that language, else its own.
+         * @description The placement and mockup ids a mockup render names, each placement's views with their labels, photo sizes and print rects, and each view's photos (the mockups) with the variants each shows, in stored order. The order is not an identifier: it changes when the blank is reordered in the studio, so persist the ids. A placement without a size is left out. Each placement carries the largest and default print box, whether a print covers its whole area, the bleed and safe area it prints with (its own, else the tenant's default), its print method, and its print area per size, with the sheet a size is folded from where it has one. A view whose variants are not all photographed names the photo it shows them on instead (`standIn`). Each mockup carries a `thumbnailUrl`, a link to its photo that opens with no key for an hour or two, and a `mount`: what a storefront passes to the designer as one of `mockups`, with a photo link that stays valid for at least 30 days. With `lang`, each placement's name and each view's label is the blank's for it in that language, else its own. A deleted blank is not found. A blank made before its page, and not moved to it yet, is refused `blank_not_converted`.
          */
         get: operations["blanks.mockups.list"];
         put?: never;
@@ -1248,7 +1248,7 @@ export interface paths {
         };
         /**
          * Render a view of a blank with its prints
-         * @description The view's photo with a published template drawn in each of its regions, as a PNG a storefront shows: a sweater's front and both sleeves on one photo, a roll's window of its print. A region with no template shows its placement's fill colour, or the photo alone. An unknown blank, view or template, and a photo that is gone, are 404.
+         * @description The view's photo with a published template drawn in each of its regions, as a PNG a storefront shows: a sweater's front and both sleeves on one photo, a roll's window of its print. A region with no template shows its placement's fill colour, or the photo alone. A variant's colour with no photo of its own on the view is drawn on the view's main photo, and the answer says which colour it shows (`x-pixonaut-shown-colour`, with `x-pixonaut-photo-stand-in: 1`). An unknown blank, view or template, and a photo that is gone, are 404.
          */
         get: operations["blanks.views.mockup.get"];
         put?: never;
@@ -1657,7 +1657,7 @@ export interface paths {
         };
         /**
          * Render a design on a product photo
-         * @description The design drawn into the print area of its blank's photo and blended with its shading, exactly as `GET /t/{id}/mockup.png` draws a template: what a store shows in its cart, order pages and emails once the customer has committed. The artwork is the design's newest revision with a proof, as the customer was shown it; a design with no proof is drawn from its current revision. Left out, `placementId` is the design's own placement, `viewId` the view its proof was previewed in, else the placement's first view, and `variant` the variant its proof was previewed on, else the one it was made for, else the view's default photo, or a photo of the row of options it was sized at where the default shows another; `mockupId` names a photo instead. `size` caps the long edge in pixels. `v`, the design's `proofId`, names the picture in the URL, so the answer is cached `immutable`; a `v` naming any other proof, or given for a design with no proof, is refused `proof_changed`. An unknown design, placement, view, photo or variant, and a photo that is gone, are all `not_found`; with no photo or view named, a placement none of whose views holds a photo, such as a sleeve no scene of its blank shows, is 422 `no_photos`, as there is nothing to draw it on. A scene that takes no dye shows only the variants of its colour. With `viewId` left out, a variant the proof's scene cannot show is drawn on the placement's first view that can; a scene named by `viewId`, or a variant no view shows, refuses it, named or the proof's, with `variant_has_no_photo`. A design whose personal data was erased is `proof_not_found`, as its proof is. A design whose document the current model cannot read is refused `design_doc_unreadable`. A studio member reads it with their session, in the workspace the `x-tenant-id` header names.
+         * @description The design drawn into the print area of its blank's photo and blended with its shading, exactly as `GET /t/{id}/mockup.png` draws a template: what a store shows in its cart, order pages and emails once the customer has committed. The artwork is the design's newest revision with a proof, as the customer was shown it; a design with no proof is drawn from its current revision. Left out, `placementId` is the design's own placement, `viewId` the view its proof was previewed in, else the placement's first view, and `variant` the variant its proof was previewed on, else the one it was made for, else the view's default photo, or a photo of the row of options it was sized at where the default shows another; `mockupId` names a photo instead. `size` caps the long edge in pixels. `v`, the design's `proofId`, names the picture in the URL, so the answer is cached `immutable`; a `v` naming any other proof, or given for a design with no proof, is refused `proof_changed`. A colour with no photo of its own on the view is drawn on the view's main photo, and the answer says which colour it shows (`x-pixonaut-shown-colour`, with `x-pixonaut-photo-stand-in: 1`). An unknown design, placement, view, photo or variant, and a photo that is gone, are all `not_found`; with no photo or view named, a placement no view of its blank holds a photo of is 422 `no_photos`, as there is nothing to draw it on. With `viewId` left out, a variant the proof's view does not show the placement on is drawn on the placement's first view that does. A variant the request names that the view does not show is refused `variant_has_no_photo`; the proof's own variant gives way to the view's main photo, said as a stand-in (`x-pixonaut-photo-stand-in: 1`). A design whose personal data was erased is `proof_not_found`, as its proof is. A design whose document the current model cannot read is refused `design_doc_unreadable`. A studio member reads it with their session, in the workspace the `x-tenant-id` header names.
          */
         get: operations["designs.mockup.get"];
         put?: never;
@@ -2504,26 +2504,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/printshop-catalogue-products/{productId}/blank": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Import a catalogue product as a blank
-         * @description Writes the blank at once, `importing`, and answers with it and the job that fills in its variants and photos in the background, 202. The blank becomes `ready` when the job ends, or `failed` with `importFailure` saying why. An integration key is answered the blank already imported from the product through the connection, 200, when there is one that has not failed; the body may be empty. A failed import's blank keeps its name until a member removes it, so importing the product again under that name is refused `409 duplicate_name`.
-         */
-        post: operations["printshopCatalogueProducts.importBlank"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/printshop-connections": {
         parameters: {
             query?: never;
@@ -2618,26 +2598,6 @@ export interface paths {
          * @description Validates a customer's payload on a blank's panel layout, renders the proof image they approve, and answers with a signed link to it. The template is resolved once on the layout's canvas at the size the request names (`variant` or `variantRow`, as on `POST /v1/proofs`), and the image is that canvas. Its token commits one design per placement the layout has a window for, at `POST /v1/designs/layout`; a proof answered at the blank's reference row, naming no size, is refused `variant_required` there on a blank whose print areas change with its size. A layout the blank does not have is refused `unknown_layout`; one whose windows no longer fit the blank's print areas at that size, `layout_out_of_date`.
          */
         post: operations["proofs.createThroughLayout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/scenes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the library's scenes
-         * @description The scenes a blank may show, Pixonaut's and the workspace's own, by stock item, then by setting, person and pose (the selects a stock photo is chosen by), each with a link to its picture and to the passes it is drawn through, all needing no key, and the stock items a blank may choose: each with a scene in the library. The list is narrowed by kind, setting, person, pose, stock item and how a product may sit; `facets` answers the settings, people and poses left to choose, each counted over the scenes the rest of the query keeps. When a query naming a setting or a person matches no scene, `canMake` says what composing one would cost. A scene of kind `setting` is a photo with no product in it: it has no stock item and no passes, is listed after the scenes that have one, and a blank shows it at one of its anchors. A scene of kind `studio-style` has no photo at all, so no picture: its `geometry.studio` holds its backdrop, light and cameras, and a blank is bound to it from one of those cameras. A scene whose `cutOut` is true is a garment alone, shown only laid over a studio style. A scene that was measured holds its `geometry`. A retired scene is not listed.
-         */
-        get: operations["scenes.list"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2865,7 +2825,7 @@ export interface paths {
         };
         /**
          * Read what a template's print size is judged by
-         * @description The template's declared aspect ratio and the tolerance around it, so a consumer can check a size itself before asking `POST /v1/templates/{id}/print-size`. `fit` says how the artwork sits inside a legal box. Naming a `blankId` and `placementId` (both or neither) adds that placement's bounds: its largest and default print box, the box a proof or design naming it and no size prints at (`printWidthMm` × `printHeightMm`, the template's ratio fitted into the default box), and the bleed and safe area it prints with. A client draws its live preview against that box and those margins so it frames the design as the proof does. A named placement that does not resolve, or whose stored sizes are unusable, is refused with `unknown_placement`.
+         * @description The template's declared aspect ratio and the tolerance around it, so a consumer can check a size itself before asking `POST /v1/templates/{id}/print-size`. `fit` says how the artwork sits inside a legal box. Naming a `blankId` and `placementId` (both or neither) adds that placement's bounds: its largest and default print box, the box a proof or design naming it and no size prints at (`printWidthMm` × `printHeightMm`, the template's ratio fitted into the default box), and the bleed and safe area it prints with. A client draws its live preview against that box and those margins so it frames the design as the proof does. A named placement that does not resolve, or whose stored sizes are unusable, is refused with `unknown_placement`; one whose print area has no size yet, with `print_area_unsized`.
          */
         get: operations["templates.constraints.get"];
         put?: never;
@@ -2887,7 +2847,7 @@ export interface paths {
         put?: never;
         /**
          * Hand out a hosted designer for a template
-         * @description A designer share link for the template's live version that mounts the designer with what the store sells it on: the blank and placement every proof is fitted to, the store's size menu and its colourway photos, and which size and photo start selected, exactly as the SDK takes them on a store's own page. A front and a back are one link with `sides`: one hosted page with a step per side, each side its own menus and, when it names one, its own template. A link holds two to 25 sides; one with more than 4 is made, and answered with a `sides_over_recommended` warning, since each side is one more step on the page and one more designer in the shopper's browser. The sides of a garment each name a placement on its blank; the sides of an item with no blank, such as a sign or a coaster, name neither `blankId` nor `placementId`, and each is proofed on its template alone. Every side names a blank and its placement or neither, and either every side is on a blank or none is. With a `returnUrl`, approving makes a proof and sends the shopper back to `returnUrl?state=…&proofToken=…` (with `sides`, `returnUrl?state=…&proofToken[front]=…&proofToken[back]=…`; with more than 10 sides, or a side printed as pages, `returnUrl?state=…&proofSet=…`, whose proofs `GET /v1/proof-sets/{proofSet}` reads), cancelling to `returnUrl?state=…`. `locale` shows the page and the designer in one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`, and the returned `url` then carries `?lang=<locale>`; absent, they are shown in the workspace's default language. `layout` fixes how every side's form lays out its steps, `page` or `steps`; absent, each side's form follows its template's own `form.layout`, and is a page when the template names none. A link carrying `state`, which names one shopper's visit, works for 24 hours; one without it works for the `expiresInDays` it names, or until withdrawn. Every size a side offers is judged as the shopper's approval would judge it, against the side's template and placement, and one it would refuse is refused `print_size_illegal`, naming the side, the size's place in the menu and why. On a blank, the link holds a side for every placement its blank says an order must print: one leaving such a placement out could never be ordered, and is refused `422 placement_unfilled`, naming it. A side's `valueSet` opens the hosted designer on a store product's values, and its proofs and designs record it; one the side's template holds no set by is refused `422 value_set_not_found`. A link through a blank's panel layout is refused `unknown_layout` when the blank has no layout of that name, `layout_out_of_date` when the layout no longer fits the blank at the size the link sells, and `layout_wrong_ratio` when the template's shape is not the layout's canvas, which the template is drawn on. `name` names the link for the workspace, and `designLimit` limits the designs its page makes. The link's address is kept, and the share-link list answers it again as `url`. A member needs what handing out a designer needs; a connected store's integration key, `templates:read` and `designs:update`.
+         * @description A designer share link for the template's live version that mounts the designer with what the store sells it on: the blank and placement every proof is fitted to, the store's size menu and its colourway photos, and which size and photo start selected, exactly as the SDK takes them on a store's own page. A front and a back are one link with `sides`: one hosted page with a step per side, each side its own menus and, when it names one, its own template. A link holds two to 25 sides; one with more than 4 is made, and answered with a `sides_over_recommended` warning, since each side is one more step on the page and one more designer in the shopper's browser. The sides of a garment each name a placement on its blank; the sides of an item with no blank, such as a sign or a coaster, name neither `blankId` nor `placementId`, and each is proofed on its template alone. Every side names a blank and its placement or neither, and either every side is on a blank or none is. With a `returnUrl`, approving makes a proof and sends the shopper back to `returnUrl?state=…&proofToken=…` (with `sides`, `returnUrl?state=…&proofToken[front]=…&proofToken[back]=…`; with more than 10 sides, or a side printed as pages, `returnUrl?state=…&proofSet=…`, whose proofs `GET /v1/proof-sets/{proofSet}` reads), cancelling to `returnUrl?state=…`. `locale` shows the page and the designer in one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`, and the returned `url` then carries `?lang=<locale>`; absent, they are shown in the workspace's default language. `layout` fixes how every side's form lays out its steps, `page` or `steps`; absent, each side's form follows its template's own `form.layout`, and is a page when the template names none. A link carrying `state`, which names one shopper's visit, works for 24 hours; one without it works for the `expiresInDays` it names, or until withdrawn. Every size a side offers is judged as the shopper's approval would judge it, against the side's template and placement, and one it would refuse is refused `print_size_illegal`, naming the side, the size's place in the menu and why. A link on a blank not ready to sell is refused `422 blank_not_ready`, naming each reason by code, print area and size; a link carrying `state`, one shopper's visit to a store product, is not, and a link handed out before is never cut off. On a blank, the link holds a side for every placement its blank says an order must print: one leaving such a placement out could never be ordered, and is refused `422 placement_unfilled`, naming it. A side's `valueSet` opens the hosted designer on a store product's values, and its proofs and designs record it; one the side's template holds no set by is refused `422 value_set_not_found`. A link through a blank's panel layout is refused `unknown_layout` when the blank has no layout of that name, `layout_out_of_date` when the layout no longer fits the blank at the size the link sells, and `layout_wrong_ratio` when the template's shape is not the layout's canvas, which the template is drawn on. `name` names the link for the workspace, and `designLimit` limits the designs its page makes. The link's address is kept, and the share-link list answers it again as `url`. A member needs what handing out a designer needs; a connected store's integration key, `templates:read` and `designs:update`.
          */
         post: operations["templates.designerLinks.create"];
         delete?: never;
@@ -2927,7 +2887,7 @@ export interface paths {
         put?: never;
         /**
          * Check a print size against a template
-         * @description Judges `widthMm` × `heightMm` against the template's declared ratio and, when the body names a `blankId` and `placementId` (both or neither), against that placement's print area. On a blank whose print areas change with an option, `variant` or `variantRow` names the size the print is for, and each size is judged against that row's area; naming neither, a size on a placement printed across its whole area is legal when it is the area of a size the blank sells, and on any other placement it is judged against the blank's reference size, else the largest. A row the placement has no area for, and such a placement on a blank that sells none of its sizes, is refused with `unknown_placement`. An illegal size is still a 200: the verdict says which check it failed. Every verdict carries `lowResolution`, the images the workspace put in the template that print below their recommended resolution at the size; show it to the merchant, and to the shopper where the size is theirs to choose. When the workspace refuses such sizes, a size with any is illegal with `low_resolution`. A body with `sizes` (up to 50) in place of one size judges each against the same placement, answering `verdicts` in the order asked. A named placement that does not resolve is refused with `unknown_placement` rather than judged without its bounds.
+         * @description Judges `widthMm` × `heightMm` against the template's declared ratio and, when the body names a `blankId` and `placementId` (both or neither), against that placement's print area. On a blank whose print areas change with an option, `variant` or `variantRow` names the size the print is for, and each size is judged against that row's area; naming neither, a size on a placement printed across its whole area is legal when it is the area of a size the blank sells, and on any other placement it is judged against the blank's reference size, else the largest. On a blank with a placement printed as pages, `?pageCount=` names the item's count, and a print area that changes with it, such as a photo book's cover, is judged at the band holding it, else at its widest band. A row the placement has no area for, and such a placement on a blank that sells none of its sizes, is refused with `unknown_placement`. An illegal size is still a 200: the verdict says which check it failed. Every verdict carries `lowResolution`, the images the workspace put in the template that print below their recommended resolution at the size; show it to the merchant, and to the shopper where the size is theirs to choose. When the workspace refuses such sizes, a size with any is illegal with `low_resolution`. A body with `sizes` (up to 50) in place of one size judges each against the same placement, answering `verdicts` in the order asked. A named placement that does not resolve is refused with `unknown_placement` rather than judged without its bounds, and one whose print area has no size yet with `print_area_unsized`.
          */
         post: operations["templates.printSize.validate"];
         delete?: never;
@@ -3553,6 +3513,49 @@ export interface webhooks {
             requestBody?: {
                 content: {
                     "application/json": components["schemas"]["BlankVariantCostChangedEvent"];
+                };
+            };
+            responses: {
+                /** @description Any 2xx acknowledges the delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "blank_photo_firsts.ended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** blank_photo_firsts.ended */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description When this attempt was sent, in Unix seconds. */
+                    "x-pixonaut-timestamp": string;
+                    /** @description `v1=` followed by the hex HMAC-SHA256, keyed with the endpoint's signing secret, of the `x-pixonaut-timestamp` value, a `.`, and the raw request body. */
+                    "x-pixonaut-signature": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BlankPhotoFirstsEndedEvent"];
                 };
             };
             responses: {
@@ -6473,6 +6476,29 @@ export interface components {
              * @enum {string}
              */
             via?: "automation";
+        };
+        BlankPhotoFirstsEndedEvent: {
+            /** @description The automation that caused the event, beside `via`. */
+            automation?: {
+                /** @description The automation's id. */
+                id: string;
+                /** @description What the automation was called when it acted. */
+                name: string;
+            };
+            /** @description When the event happened, in milliseconds since the Unix epoch. */
+            createdAt: number;
+            /** @description The event's id. A retry or a redelivery carries the same id, so a receiver can drop one it has already handled. */
+            id: string;
+            payload: {
+                blankIds: string[];
+                firstsId: string;
+                notGenerated: number;
+                toApprove: number;
+            };
+            /** @enum {string} */
+            type: "blank_photo_firsts.ended";
+            /** @description `automation` when one of your automations caused the event; absent otherwise. */
+            via?: string;
         };
         BlankRestoredEvent: {
             /** @description The automation that caused the event, beside `via`. */
@@ -26179,131 +26205,6 @@ export interface operations {
             };
         };
     };
-    "scenes.thumbnail.get": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sha256: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The picture */
-            200: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "image/jpeg": string;
-                    "image/png": string;
-                };
-            };
-            /** @description Not modified: the `If-None-Match` etag still holds */
-            304: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No scene's photo has this hash (plain text) */
-            404: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Refused: rate_limited */
-            429: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description The request failed unexpectedly. */
-            500: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": "Internal Server Error";
-                };
-            };
-        };
-    };
-    "scenes.bakes.thumbnail.get": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sha256: string;
-                bakeKey: string;
-                dye: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The picture */
-            200: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "image/png": string;
-                };
-            };
-            /** @description Not modified: the `If-None-Match` etag still holds */
-            304: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No stored picture has this photo, or the link is of another revision (plain text) */
-            404: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Refused: rate_limited */
-            429: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description The request failed unexpectedly. */
-            500: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": "Internal Server Error";
-                };
-            };
-        };
-    };
     "templates.mockup.get": {
         parameters: {
             query: {
@@ -26339,6 +26240,10 @@ export interface operations {
             200: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
+                    /** @description Present when the variant asked has no photo of its own on the view: its main photo was drawn in its place. */
+                    "x-pixonaut-photo-stand-in"?: string;
+                    /** @description The id of the colour value the photo drawn on shows; absent where it shows no colour in particular. */
+                    "x-pixonaut-shown-colour"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -30663,13 +30568,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Every blank mockup photo the asset is. */
+                        /** @description Every blank that holds the asset: once per photo of it the asset is, else once. */
                         blanks: {
                             blankId: string;
+                            /** @description The blank's photo the asset is, or null for another of its pictures: a mask, a light, a map, a value's picture, a reference or a photo still being generated. */
                             mockupId: string | null;
                             name: string;
-                            /** @description The mockup photo's label, such as the colour it shows. */
+                            /** @description The label of the view the photo is on, such as Front. */
                             photo: string | null;
+                            /** @description Always null: a blank has no placements. Kept for readers that name it. */
                             placementId: string | null;
                         }[];
                         /** @description Every committed design that names the asset and has no order yet: it keeps the picture as an order does. */
@@ -35093,8 +35000,6 @@ export interface operations {
                             areasVaryBy: string[];
                             /** @description The blank's option axes, such as Color and Size, in the order the shopper sees them. Empty for a blank with one variant. */
                             axes: string[];
-                            /** @description Where the job that draws the blank's `queued` and `failed` pictures (`settingBakes`) stands: `queued` is waiting its turn or its next try, `running` is drawing now, `failed` gave up after its last try and starts again at the next write of the blank. Null when no job is drawing: the blank is bound to no setting, or its job ended. Answered for one blank, never in a list. */
-                            bakesJob?: string | null;
                             /** @description The partner's product a bound blank (`partnerLocked`) is bound to, or null for a blank bound to none. Answered for one blank, never in a list. */
                             boundProduct?: {
                                 /** @description How the product reaches its buyer, as the printshop's data says: `assembled`, put together and ready to use (a framed poster already in its frame, ready to hang), or `unassembled`, its parts packed separately for the buyer to put together (the poster and the frame arrive apart, and the buyer puts the poster in the frame). Null where the printshop does not say. */
@@ -35125,49 +35030,11 @@ export interface operations {
                                     userId: string;
                                 } | null;
                             } | null;
-                            /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
-                            heldScenes?: {
-                                /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
-                                held: {
-                                    kind: string;
-                                    /** @description The largest product the grip holds. */
-                                    maxMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The smallest product the grip holds. */
-                                    minMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The parts the product in the photo has beside its body. Stated, the scene shows no product with a part its photo lacks. */
-                                    parts?: string[];
-                                };
-                                /** @description The scene's label. */
-                                label: string;
-                                /** @description The rows the scene does not show, in the variants' order: their variants have no photo on it. */
-                                refused: {
-                                    /** @description The part a `part_colour_not_shown` row is refused by, such as `inside` or `handle`. */
-                                    part?: string;
-                                    /** @description The rule that refuses it: `part_colour_not_shown` for a product with a part of a colour of its own, such as a black inside, which the scene's photo, dyed whole, cannot show. */
-                                    refusal: string;
-                                    /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description The refs of the variants with the row's values, of those the scene is of: the ones with no photo on it. */
-                                    variantRefs: string[];
-                                }[];
-                                /** @description The held scene's id. */
-                                sceneId: string;
-                                /** @description How many of the blank's rows the scene shows. */
-                                shown: number;
-                                /** @description The refs of the variants the scene is of, shown or refused: every variant of the blank, a retired one too, or those with the option values the scene is limited to. Empty for a blank with no variants. */
-                                variantRefs: string[];
-                            }[];
                             id: string;
                             /** @description The code a failed import failed with, such as `partner_failed` or `storage_quota_exceeded`; null unless `status` is `failed`. */
                             importFailure: string | null;
+                            /** @description The merchant's words on what the blank's physical item is, sent with every photo generated of it; empty until written. Never a store product's description, which shoppers read. Answered only to a secret or integration key. */
+                            itemDescription?: string;
                             machineProfileId: string | null;
                             /** @description The options the blank's product changes with, such as Size; empty for one product for every variant. */
                             modelVariesBy: string[];
@@ -35221,7 +35088,7 @@ export interface operations {
                                 name: string;
                                 /** @description The values the printshop newly offered at a re-sync of the blank, which arrived off sale: marked new until the blank's options are next saved. Absent when there is none. */
                                 newValues?: string[];
-                                /** @description The texture a stock photo's dye paints each value in, in place of its colour, by value: only the values that have one, such as a wooden frame's oak. Absent when none has one. */
+                                /** @description The texture of each value's finish, by value: only the values that have one, such as a wooden frame's oak. Absent when none has one. */
                                 textures?: {
                                     [key: string]: string;
                                 };
@@ -35233,48 +35100,16 @@ export interface operations {
                             }[];
                             /** @description When the blank's options were confirmed: the merchant said it has one version, or added its first option. Null until then. A blank imported from a printshop's catalogue arrives confirmed. */
                             optionsConfirmedAt: number | null;
-                            /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
-                            order?: ({
+                            /** @description The blank's views in its order, each saying its source: `catalogue` (the printshop's photos), `own` (the merchant's) or `generated`. The first with a photo is the blank's picture. Answered for one blank, never in a list. */
+                            order?: {
                                 /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
                                 source: string;
                                 /** @description The stored view's id. */
                                 viewId: string;
-                            } | {
-                                /** @description For a setting, a scene with no product in it: the key of its anchor the product is placed at. Required for one, and left out for any other scene. */
-                                anchor?: string;
-                                /** @description For a studio style, a scene with no photo: the key of its camera the product is seen from, as the scene's `geometry.studio.cameras` lists them. Required for one, and left out for any other scene. A style is listed once for each camera it is shown from. */
-                                camera?: string;
-                                /** @description For a studio style showing a garment: the id of the garment's cut-out, a scene whose `cutOut` is true, laid over the style's backdrop with a shadow. Left out for a product the style draws from its measures, and for any other scene. */
-                                cutOut?: string;
-                                /** @description What the scene is called as a view of this blank in each customer-facing language, by code: only the languages it has a name in. A shopper whose designer is shown in a language left out reads the scene's own label. A studio style has names for each camera it is shown from. */
-                                localizedLabels?: {
-                                    da?: string;
-                                    de?: string;
-                                    en?: string;
-                                    es?: string;
-                                    fi?: string;
-                                    fr?: string;
-                                    nb?: string;
-                                    nl?: string;
-                                    sv?: string;
-                                };
-                                /** @description The option values the stock photo shows, by option name, of the options the blank's photos change with (`photosVaryBy`): shoppers see it only for the variants with these values. Absent or empty: every variant. */
-                                row?: {
-                                    [key: string]: string;
-                                };
-                                /** @description The scene's id. */
-                                sceneId: string;
-                                /** @description A scene from the library. */
-                                source: string;
-                                /**
-                                 * @description For a setting, true where the product is shown turned half round on its axis: a mug with its handle on the right and the other half of its wrap to the camera. Left out, it faces the way it always does, a mug's handle on the left. A setting is listed once each way round; a studio style turns its product by its cameras instead.
-                                 * @enum {boolean}
-                                 */
-                                turned?: true;
-                            })[];
+                            }[];
                             /** @description How many orders name the blank, past ones included. Answered in a list, never for one blank, and only to a caller with `orders:read`. */
                             orderCount?: number;
-                            /** @description The option dyed photos are painted in, such as Colour: a dyeable stock photo or 3D-rendered view shows each variant in its value's colour. null: own photos as photographed; a dyeable stock photo takes the first option with colours. */
+                            /** @description The option a variant's colour is read from, such as Colour: a design is previewed on its value's colour. null: the first option with colours. */
                             paintBy: string | null;
                             partnerLocked: boolean;
                             /** @description How much of the blank is photographed. Answered in a list. */
@@ -35337,41 +35172,8 @@ export interface operations {
                                 dpi?: number;
                                 /** @description The `#rrggbb` colour an optional placement left undesigned is printed or delivered as. Null or omitted for none. */
                                 fillColour?: string | null;
-                                /** @description A product printed flat on one sheet and folded, such as a folding box: its print area is the sheet, `coverage` `full`, one size. Null or omitted: printed as it lies. */
-                                flatLayout?: {
-                                    /** @description The sheet's parts, each a rectangle in mm from the sheet's top-left. The sheet is their span; a fold is where two parts share an edge, and the cut line is every other edge. */
-                                    parts: {
-                                        /** @description The part's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The part's name: `Lid`, `Front`, `Glue tab`. */
-                                        name: string;
-                                        /** @description True for a panel, named for the face of the folded product it becomes; false for a glue tab, hidden once folded. The print covers glue tabs too. */
-                                        printed: boolean;
-                                        /** @description Which way is up on the part once folded, in quarter turns clockwise from the sheet's up: 2 for a flap that lies upside down on the sheet. */
-                                        up: 0 | 1 | 2 | 3;
-                                        /** @description The part's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The part's left edge, in mm from the sheet's left. */
-                                        xMm: number;
-                                        /** @description The part's top edge, in mm from the sheet's top. */
-                                        yMm: number;
-                                    }[];
-                                } | null;
                                 /** @description How far in from the trim the product folds on every side, in millimetres, such as a canvas's wrap round its frame; the designer draws fold lines there. Omitted, no fold. */
                                 foldMm?: number;
-                                /** @description Where the placement sits on each stock item the blank's scenes show: per item, a garment area of it and the print's top left and width on it in mm. Refused `placement_garment_area_unknown` (unknown item or area), `placement_garment_outside_area` (past the area). */
-                                garments?: {
-                                    /** @description The key of a garment area of the record's stock item. */
-                                    area: string;
-                                    /** @description The stock item the record is on, by its key. */
-                                    stockItem: string;
-                                    /** @description The print's width on the product, in mm. Its height follows from the placement's print area ratio. */
-                                    widthMm: number;
-                                    /** @description The print's left edge, in mm from the area's left. */
-                                    xMm: number;
-                                    /** @description The print's top edge, in mm from the area's top. */
-                                    yMm: number;
-                                }[];
                                 /** @description Unique within the blank; a short stable one such as `front`, which a template refers to it by. */
                                 id: string;
                                 /** @description The placement linked by default, such as a right sleeve with the left: one design drives both unless a link, mount or design says otherwise. Null or omitted: none. */
@@ -35419,80 +35221,6 @@ export interface operations {
                                     id: string;
                                     /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
                                     label: string;
-                                    /** @description On a generated view, the layers drawn over its plate. Read only. */
-                                    readonly layers?: {
-                                        /** @description The layer's image, full photo size; absent until drawn. */
-                                        assetId?: string;
-                                        /** @description The box the layer's pixels lie in; absent until drawn. */
-                                        boxPx?: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description The layer's id. */
-                                        id: string;
-                                        /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
-                                        kind: string;
-                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                        needsLook?: {
-                                            /** @description The check that asked for a look, such as `drift`. */
-                                            check: string;
-                                            /** @description The part of the photo to look at. */
-                                            cropPx: {
-                                                /** @description The box's height, in pixels. */
-                                                h: number;
-                                                /** @description The box's width, in pixels. */
-                                                w: number;
-                                                /** @description The box's left edge, in the photo's pixels. */
-                                                x: number;
-                                                /** @description The box's top edge, in the photo's pixels. */
-                                                y: number;
-                                            };
-                                            /** @description What the check measured. */
-                                            measured: number;
-                                            /** @description What it allows: past it, a person looks. */
-                                            threshold: number;
-                                        };
-                                        /** @description On a sheet, the placement whose print it shows. */
-                                        placementId?: string;
-                                        /** @description On a sheet, where the print lands on the photo at the layer's size. */
-                                        printQuadPx?: number[][];
-                                        /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
-                                        printWindowMm?: {
-                                            /** @description The window's height, in mm. */
-                                            heightMm: number;
-                                            /** @description The window's width, in mm. */
-                                            widthMm: number;
-                                            /** @description The window's left edge, in mm from the print's left. */
-                                            xMm: number;
-                                            /** @description The window's top edge, in mm from the print's top. */
-                                            yMm: number;
-                                        };
-                                        /** @description Where it came from: its base, prompts and model. */
-                                        provenance?: {
-                                            /** @description The approved base it was edited from; absent on a base. */
-                                            baseAssetId?: string;
-                                            /** @description The model that made it. */
-                                            model: string;
-                                            /** @description The model's version, when the provider gives one. */
-                                            modelVersion?: string;
-                                            /** @description The prompts it was made with, in order. */
-                                            prompts: string[];
-                                        };
-                                        /** @description Where the layer stands. */
-                                        state: string;
-                                        /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
-                                        tags: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
-                                        z: number;
-                                    }[];
                                     /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
                                     localizedLabels?: {
                                         da?: string;
@@ -35505,8 +35233,6 @@ export interface operations {
                                         nl?: string;
                                         sv?: string;
                                     };
-                                    /** @description On a scene's view, whether its picture marks a frame round the print, which a variant's frame paints. A view that marks none is painted in the variant's colour, whatever frame it has. Absent, a variant's frame is painted as it always was. */
-                                    marksFrame?: boolean;
                                     /** @description A library asset of the view's photo size: where it is light the print shows, where it is dark the print is hidden, as behind a sleeve or a fold. Absent hides nothing. */
                                     maskAssetId?: string;
                                     /** @description Control points the print is laid through or, marked cut, cut to: rows from its top edge, points from its left, as [x, y] in the photo's original pixels; 2 to 33 along each side. Absent, the print is laid in the rect. */
@@ -35528,48 +35254,6 @@ export interface operations {
                                         /** @description The photo's width, in pixels. */
                                         widthPx: number;
                                     } | null;
-                                    /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
-                                    readonly photoStates?: {
-                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                        needsLook?: {
-                                            /** @description The check that asked for a look, such as `drift`. */
-                                            check: string;
-                                            /** @description The part of the photo to look at. */
-                                            cropPx: {
-                                                /** @description The box's height, in pixels. */
-                                                h: number;
-                                                /** @description The box's width, in pixels. */
-                                                w: number;
-                                                /** @description The box's left edge, in the photo's pixels. */
-                                                x: number;
-                                                /** @description The box's top edge, in the photo's pixels. */
-                                                y: number;
-                                            };
-                                            /** @description What the check measured. */
-                                            measured: number;
-                                            /** @description What it allows: past it, a person looks. */
-                                            threshold: number;
-                                        };
-                                        /** @description The view's photo of this row, once one is drawn. */
-                                        photoId?: string;
-                                        /** @description Where it came from: its base, prompts and model. */
-                                        provenance?: {
-                                            /** @description The approved base it was edited from; absent on a base. */
-                                            baseAssetId?: string;
-                                            /** @description The model that made it. */
-                                            model: string;
-                                            /** @description The model's version, when the provider gives one. */
-                                            modelVersion?: string;
-                                            /** @description The prompts it was made with, in order. */
-                                            prompts: string[];
-                                        };
-                                        /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
-                                        row: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description Where the photo stands. */
-                                        state: string;
-                                    }[];
                                     /** @description The view's product photos. */
                                     photos: {
                                         /** @description The photo's asset id, as the assets feature returns it after an upload. */
@@ -35622,7 +35306,7 @@ export interface operations {
                                     }[];
                                     /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
                                     piece?: number;
-                                    /** @description Where the print area sits on its photos, unless one has its own, in the original photo's pixels; null until marked. */
+                                    /** @description Where the print area sits on its photos, unless one has its own, in the original photo's pixels; null until marked, and in a list of blanks for a print placed by a map's piece. */
                                     placementRectPx: {
                                         /** @description The print area's height, in pixels. */
                                         h: number;
@@ -35633,30 +35317,8 @@ export interface operations {
                                         /** @description The print area's top edge, in pixels from the photo's top. */
                                         y: number;
                                     } | null;
-                                    /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
+                                    /** @description The view's place in the blank's one list of views, from 0. The first with a photo is the blank's picture. Read only. */
                                     position?: number;
-                                    /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
-                                    readonly printAreaLook?: {
-                                        /** @description The check that asked for a look, such as `drift`. */
-                                        check: string;
-                                        /** @description The part of the photo to look at. */
-                                        cropPx: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description What the check measured. */
-                                        measured: number;
-                                        /** @description What it allows: past it, a person looks. */
-                                        threshold: number;
-                                    };
-                                    /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
-                                    readonly printAreaTriesLeft?: number;
                                     /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
                                     printWindowMm?: {
                                         /** @description The window's height, in mm. */
@@ -35668,11 +35330,7 @@ export interface operations {
                                         /** @description The window's top edge, in mm from the piece's top. */
                                         yMm: number;
                                     };
-                                    /** @description The scene this view shows. A scene's view is built from the blank's chosen scenes and is read only. */
-                                    sceneId?: string;
-                                    /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
-                                    scenePosition?: number;
-                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
+                                    /** @description Where the view's photos come from: `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                     source?: string;
                                     /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                     sourceWindowMm?: {
@@ -35685,61 +35343,8 @@ export interface operations {
                                         /** @description The window's top edge, in mm from the print's top. */
                                         yMm: number;
                                     };
-                                    /** @description On a scene's view, whether a variant's colour recolours it. One that takes none shows only the variants of its colour. */
-                                    takesDye?: boolean;
-                                    /** @description The maps the view was rendered with from a 3D model of the product, each the view's photo size; a region naming a piece is drawn through them. Absent, regions are laid in their rect or mesh. */
-                                    uvPasses?: {
-                                        /** @description Rendered from the flat layout. */
-                                        fromFlatLayout?: {
-                                            /** @description Camera position. */
-                                            angle: string;
-                                            /** @description Hash of the parts. */
-                                            layoutKey: string;
-                                        };
-                                        /** @description The multiply pass: the garment's shadows and folds. */
-                                        multiplyAssetId: string;
-                                        /** @description What lies in front of the print, drawn over it: hands, cords and hair. A scene's alone, and read only. */
-                                        occluderAssetId?: string;
-                                        /** @description Each piece's print size on the model, as its `view.json` gives it: what a region's print window is placed on. Absent, no region of the view may name a print window. */
-                                        pieceSizesMm?: {
-                                            /** @description The piece's print height on the model, in mm. */
-                                            heightMm: number;
-                                            /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                            piece: number;
-                                            /** @description The piece's print width on the model, in mm. */
-                                            widthMm: number;
-                                        }[];
-                                        /** @description The pieces the UV pass marks, as its `view.json` lists them. */
-                                        pieces: number[];
-                                        /** @description The screen pass: the garment's highlights. */
-                                        screenAssetId: string;
-                                        /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
-                                        uvAssetId: string;
-                                    };
-                                    /** @description On a scene's view, the photo a browser shows: the lighter file of the same picture. */
-                                    webPhotoAssetId?: string;
-                                    /** @description On a scene's view read at its preview tier, its files at the zoom tier. */
-                                    zoomTier?: {
-                                        /** @description The file saying where on the picture a print may show. */
-                                        maskAssetId: string;
-                                        /** @description The shading laid over the print, darkening it. */
-                                        multiplyAssetId: string;
-                                        /** @description What lies in front of the print, on a scene that has it. */
-                                        occluderAssetId?: string;
-                                        /** @description The scene's picture at this tier. */
-                                        photoAssetId: string;
-                                        /** @description How many pixels the scene's picture holds at this tier. */
-                                        photoSizePx: {
-                                            /** @description The picture's height at this tier, in pixels. */
-                                            heightPx: number;
-                                            /** @description The picture's width at this tier, in pixels. */
-                                            widthPx: number;
-                                        };
-                                        /** @description The highlights laid over the print, lightening it. */
-                                        screenAssetId: string;
-                                        /** @description The file saying where each pixel lands on the print. */
-                                        uvAssetId: string;
-                                    };
+                                    /** @description The variants the view is shown on, where it is shown on only some of them, such as a photo taken per size: a variant it does not list has no picture of the view, neither its own photo nor another's in its place. Views of one label and placement whose variantRefs share none are one view, one photo per size say: count them once. Absent on a view shown on every variant. Read only. */
+                                    readonly variantRefs?: string[];
                                 }[];
                             }[];
                             /** @description The placements printed as a position that prints one size only at the blank's printshop whose default print size is another size: flagged, never refused, since an order of the position's size is still taken. Answered for one blank, never in a list. */
@@ -35751,6 +35356,28 @@ export interface operations {
                                 sizeMm: {
                                     heightMm: number;
                                     widthMm: number;
+                                };
+                            }[];
+                            /** @description The rows of the blank's product that lack a measure or field their kind needs, each with what it holds and what it lacks; [] when none does. Ask the merchant for every missing path before generating photos of the blank, never guess one. Then send update_blank's productModels: every entry of productModels unchanged, and for each row here `{ row, model: held with each answer set at its path, fromPrintshop }`. A row left out of productModels is removed. Answered by the read of one blank. */
+                            productMeasuresMissing?: {
+                                /** @description The paths of held its printshop's data gave, as productModels[].fromPrintshop names them. Omitted, none. */
+                                fromPrintshop?: string[];
+                                /** @description The row's product model as far as it holds one: a partial product model, shaped as productModels[].model is, less each path in missing and niceToKnow. Absent for a product of no kind. */
+                                held?: {
+                                    /** @description The row's kind. */
+                                    kind: string;
+                                } & {
+                                    [key: string]: unknown;
+                                };
+                                /** @description The kind of product the row is a model of; null when nothing says what the product is: ask the merchant what it is. */
+                                kind: string | null;
+                                /** @description Each measure or field the row's kind cannot be drawn without and has no value for, holding the row back, by its path in the product model: `heightMm`, `parts.hanger.lipMm`, `profile.neckHeightMm`; `kind` for a product of no kind. Empty when the row lacks only what is good to know. */
+                                missing: string[];
+                                /** @description What is good to know and holds nothing back, by path: a field the row is drawn without (a garment's `cut`, `printBand.topMm`, `parts.frame.lipMm`), or a measure the other sizes hold. Omitted, none. */
+                                niceToKnow?: string[];
+                                /** @description The values the row is for, by option name; {} when the measures change with none. */
+                                row: {
+                                    [key: string]: string;
                                 };
                             }[];
                             /** @description What the product is, per row of the blank's `modelVariesBy` options, such as a poster's sheet per size. A row left out has no model. */
@@ -36056,33 +35683,6 @@ export interface operations {
                                     };
                                 }[];
                             };
-                            /** @description Where the blank's pictures stand in each setting it is bound to, in the blank's order: how many of its rows are drawn there, and which are not and why. Empty for a blank bound to no setting, or deleted. Answered for one blank, never in a list. */
-                            settingBakes?: {
-                                /** @description The anchor of the setting the blank's product sits at. */
-                                anchorKey: string;
-                                /** @description The setting's label. */
-                                label: string;
-                                /** @description How many of the blank's rows are drawn in the setting. */
-                                ready: number;
-                                /** @description The setting's id. */
-                                sceneId: string;
-                                /**
-                                 * @description Set where the setting shows the product turned half round, a mug's other side: a setting bound both ways round is listed once each way.
-                                 * @enum {boolean}
-                                 */
-                                turned?: true;
-                                /** @description The rows not drawn in the setting, in the variants' order: their variants do not show it. */
-                                waiting: {
-                                    /** @description The rule that refused it, such as `footprint_exceeds_anchor` for a product larger than the room the setting has; null unless `state` is `refused`. */
-                                    refusal: string | null;
-                                    /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description Where its drawing stands: `queued` is not drawn yet, `failed` is drawn again at the next run, `refused` is never drawn as the blank and the setting are. */
-                                    state: string;
-                                }[];
-                            }[];
                             /** @description The first photo of the blank's first view of several placements that has one, in their order: the view, the photo (a mockup), its asset and the view's photo size. A blank whose views of one placement have no photo is pictured by it. Null for a blank with no such photo. Answered in a list. */
                             sharedViewPhoto?: {
                                 assetId: string;
@@ -36097,12 +35697,12 @@ export interface operations {
                             } | null;
                             /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
                             status: string;
-                            /** @description The stock item the blank's scenes photograph; null for none. */
+                            /** @description The stock item the blank is made as, whose garment areas its placements sit on; null for none. */
                             stockItemKey: string | null;
                             /** @description A link to the blank's picture, opening with no key for an hour or two, so a list shows a picture of each blank: its first photo of a view of one placement, else `sharedViewPhoto`. Null for a blank with no photo. Answered in a list. */
                             thumbnailUrl?: string | null;
                             updatedAt: number;
-                            /** @description How many variants the blank has, deleted ones included. Answered in a list. */
+                            /** @description How many variants the blank has, retired ones included. Answered in a list. */
                             variantCount?: number;
                             /** @description The blank's variants, retired ones included, with their printshop fields. Answered for one blank, never in a list. */
                             variants?: {
@@ -36180,6 +35780,183 @@ export interface operations {
             };
         };
     };
+    "blanks.fromCatalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The printshop connection the products are listed through. */
+                    connectionId: string;
+                    /** @description The products, each imported as a blank of its own. */
+                    products: {
+                        /** @description The blank's name. Omitted, the printshop's product name. */
+                        name?: string;
+                        /** @description The values kept of each option named; an option not named keeps every value. */
+                        options?: {
+                            /** @description The option, by the printshop's name of it. */
+                            name: string;
+                            /** @description The values kept, by the printshop's names of them. */
+                            values: string[];
+                        }[];
+                        /** @description The catalogue product's id, as the catalogue lists it. */
+                        productId: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Each product's answer */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description One per product, in order. */
+                        results: ({
+                            /** @description The blank it is imported as. */
+                            blankId: string;
+                            /** @description The product's id, as the request named it. */
+                            productId: string;
+                            /**
+                             * @description Its import was started.
+                             * @enum {string}
+                             */
+                            state: "started";
+                        } | {
+                            /** @description The blank already imported from it. */
+                            blankId: string;
+                            /** @description The product's id, as the request named it. */
+                            productId: string;
+                            /**
+                             * @description The product is already a present blank of the workspace, imported through the connection and not failed; no blank is written.
+                             * @enum {string}
+                             */
+                            state: "already_here";
+                        } | {
+                            /** @description The product's id, as the request named it. */
+                            productId: string;
+                            /**
+                             * @description Another present blank of the workspace holds the name.
+                             * @enum {string}
+                             */
+                            state: "name_taken";
+                        } | {
+                            /** @description Why, as a code. */
+                            code: string;
+                            /** @description The product's id, as the request named it. */
+                            productId: string;
+                            /** @description Why, for a person: it may be the printshop's own words. */
+                            reason: string;
+                            /**
+                             * @description It was not imported.
+                             * @enum {string}
+                             */
+                            state: "refused";
+                        })[];
+                    };
+                };
+            };
+            /** @description Refused: invalid_body */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description Always sent with `invalid_body`. */
+                        fields?: string[];
+                    };
+                };
+            };
+            /** @description Refused: unauthorized */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: origin_forbidden, feature_disabled, forbidden, workspace_suspended */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description The feature the tenant does not have. Always sent with `feature_disabled`. */
+                        feature?: string;
+                    };
+                };
+            };
+            /** @description Refused: connection_not_found */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: no_credentials, sandbox_tenant */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: payload_too_large */
+            422: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        bytes?: number;
+                        error: string;
+                        /** @description Always sent with `payload_too_large`. */
+                        maxBytes?: number;
+                    };
+                };
+            };
+            /** @description Refused: db_error. A request that failed unexpectedly answers as text instead. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "text/plain": "Internal Server Error";
+                };
+            };
+        };
+    };
     "blanks.get": {
         parameters: {
             query?: never;
@@ -36203,8 +35980,6 @@ export interface operations {
                         areasVaryBy: string[];
                         /** @description The blank's option axes, such as Color and Size, in the order the shopper sees them. Empty for a blank with one variant. */
                         axes: string[];
-                        /** @description Where the job that draws the blank's `queued` and `failed` pictures (`settingBakes`) stands: `queued` is waiting its turn or its next try, `running` is drawing now, `failed` gave up after its last try and starts again at the next write of the blank. Null when no job is drawing: the blank is bound to no setting, or its job ended. Answered for one blank, never in a list. */
-                        bakesJob?: string | null;
                         /** @description The partner's product a bound blank (`partnerLocked`) is bound to, or null for a blank bound to none. Answered for one blank, never in a list. */
                         boundProduct?: {
                             /** @description How the product reaches its buyer, as the printshop's data says: `assembled`, put together and ready to use (a framed poster already in its frame, ready to hang), or `unassembled`, its parts packed separately for the buyer to put together (the poster and the frame arrive apart, and the buyer puts the poster in the frame). Null where the printshop does not say. */
@@ -36235,49 +36010,11 @@ export interface operations {
                                 userId: string;
                             } | null;
                         } | null;
-                        /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
-                        heldScenes?: {
-                            /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
-                            held: {
-                                kind: string;
-                                /** @description The largest product the grip holds. */
-                                maxMm: {
-                                    diameter: number;
-                                    height: number;
-                                };
-                                /** @description The smallest product the grip holds. */
-                                minMm: {
-                                    diameter: number;
-                                    height: number;
-                                };
-                                /** @description The parts the product in the photo has beside its body. Stated, the scene shows no product with a part its photo lacks. */
-                                parts?: string[];
-                            };
-                            /** @description The scene's label. */
-                            label: string;
-                            /** @description The rows the scene does not show, in the variants' order: their variants have no photo on it. */
-                            refused: {
-                                /** @description The part a `part_colour_not_shown` row is refused by, such as `inside` or `handle`. */
-                                part?: string;
-                                /** @description The rule that refuses it: `part_colour_not_shown` for a product with a part of a colour of its own, such as a black inside, which the scene's photo, dyed whole, cannot show. */
-                                refusal: string;
-                                /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                row: {
-                                    [key: string]: string;
-                                };
-                                /** @description The refs of the variants with the row's values, of those the scene is of: the ones with no photo on it. */
-                                variantRefs: string[];
-                            }[];
-                            /** @description The held scene's id. */
-                            sceneId: string;
-                            /** @description How many of the blank's rows the scene shows. */
-                            shown: number;
-                            /** @description The refs of the variants the scene is of, shown or refused: every variant of the blank, a retired one too, or those with the option values the scene is limited to. Empty for a blank with no variants. */
-                            variantRefs: string[];
-                        }[];
                         id: string;
                         /** @description The code a failed import failed with, such as `partner_failed` or `storage_quota_exceeded`; null unless `status` is `failed`. */
                         importFailure: string | null;
+                        /** @description The merchant's words on what the blank's physical item is, sent with every photo generated of it; empty until written. Never a store product's description, which shoppers read. Answered only to a secret or integration key. */
+                        itemDescription?: string;
                         machineProfileId: string | null;
                         /** @description The options the blank's product changes with, such as Size; empty for one product for every variant. */
                         modelVariesBy: string[];
@@ -36331,7 +36068,7 @@ export interface operations {
                             name: string;
                             /** @description The values the printshop newly offered at a re-sync of the blank, which arrived off sale: marked new until the blank's options are next saved. Absent when there is none. */
                             newValues?: string[];
-                            /** @description The texture a stock photo's dye paints each value in, in place of its colour, by value: only the values that have one, such as a wooden frame's oak. Absent when none has one. */
+                            /** @description The texture of each value's finish, by value: only the values that have one, such as a wooden frame's oak. Absent when none has one. */
                             textures?: {
                                 [key: string]: string;
                             };
@@ -36343,48 +36080,16 @@ export interface operations {
                         }[];
                         /** @description When the blank's options were confirmed: the merchant said it has one version, or added its first option. Null until then. A blank imported from a printshop's catalogue arrives confirmed. */
                         optionsConfirmedAt: number | null;
-                        /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
-                        order?: ({
+                        /** @description The blank's views in its order, each saying its source: `catalogue` (the printshop's photos), `own` (the merchant's) or `generated`. The first with a photo is the blank's picture. Answered for one blank, never in a list. */
+                        order?: {
                             /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
                             source: string;
                             /** @description The stored view's id. */
                             viewId: string;
-                        } | {
-                            /** @description For a setting, a scene with no product in it: the key of its anchor the product is placed at. Required for one, and left out for any other scene. */
-                            anchor?: string;
-                            /** @description For a studio style, a scene with no photo: the key of its camera the product is seen from, as the scene's `geometry.studio.cameras` lists them. Required for one, and left out for any other scene. A style is listed once for each camera it is shown from. */
-                            camera?: string;
-                            /** @description For a studio style showing a garment: the id of the garment's cut-out, a scene whose `cutOut` is true, laid over the style's backdrop with a shadow. Left out for a product the style draws from its measures, and for any other scene. */
-                            cutOut?: string;
-                            /** @description What the scene is called as a view of this blank in each customer-facing language, by code: only the languages it has a name in. A shopper whose designer is shown in a language left out reads the scene's own label. A studio style has names for each camera it is shown from. */
-                            localizedLabels?: {
-                                da?: string;
-                                de?: string;
-                                en?: string;
-                                es?: string;
-                                fi?: string;
-                                fr?: string;
-                                nb?: string;
-                                nl?: string;
-                                sv?: string;
-                            };
-                            /** @description The option values the stock photo shows, by option name, of the options the blank's photos change with (`photosVaryBy`): shoppers see it only for the variants with these values. Absent or empty: every variant. */
-                            row?: {
-                                [key: string]: string;
-                            };
-                            /** @description The scene's id. */
-                            sceneId: string;
-                            /** @description A scene from the library. */
-                            source: string;
-                            /**
-                             * @description For a setting, true where the product is shown turned half round on its axis: a mug with its handle on the right and the other half of its wrap to the camera. Left out, it faces the way it always does, a mug's handle on the left. A setting is listed once each way round; a studio style turns its product by its cameras instead.
-                             * @enum {boolean}
-                             */
-                            turned?: true;
-                        })[];
+                        }[];
                         /** @description How many orders name the blank, past ones included. Answered in a list, never for one blank, and only to a caller with `orders:read`. */
                         orderCount?: number;
-                        /** @description The option dyed photos are painted in, such as Colour: a dyeable stock photo or 3D-rendered view shows each variant in its value's colour. null: own photos as photographed; a dyeable stock photo takes the first option with colours. */
+                        /** @description The option a variant's colour is read from, such as Colour: a design is previewed on its value's colour. null: the first option with colours. */
                         paintBy: string | null;
                         partnerLocked: boolean;
                         /** @description How much of the blank is photographed. Answered in a list. */
@@ -36447,41 +36152,8 @@ export interface operations {
                             dpi?: number;
                             /** @description The `#rrggbb` colour an optional placement left undesigned is printed or delivered as. Null or omitted for none. */
                             fillColour?: string | null;
-                            /** @description A product printed flat on one sheet and folded, such as a folding box: its print area is the sheet, `coverage` `full`, one size. Null or omitted: printed as it lies. */
-                            flatLayout?: {
-                                /** @description The sheet's parts, each a rectangle in mm from the sheet's top-left. The sheet is their span; a fold is where two parts share an edge, and the cut line is every other edge. */
-                                parts: {
-                                    /** @description The part's height, in mm. */
-                                    heightMm: number;
-                                    /** @description The part's name: `Lid`, `Front`, `Glue tab`. */
-                                    name: string;
-                                    /** @description True for a panel, named for the face of the folded product it becomes; false for a glue tab, hidden once folded. The print covers glue tabs too. */
-                                    printed: boolean;
-                                    /** @description Which way is up on the part once folded, in quarter turns clockwise from the sheet's up: 2 for a flap that lies upside down on the sheet. */
-                                    up: 0 | 1 | 2 | 3;
-                                    /** @description The part's width, in mm. */
-                                    widthMm: number;
-                                    /** @description The part's left edge, in mm from the sheet's left. */
-                                    xMm: number;
-                                    /** @description The part's top edge, in mm from the sheet's top. */
-                                    yMm: number;
-                                }[];
-                            } | null;
                             /** @description How far in from the trim the product folds on every side, in millimetres, such as a canvas's wrap round its frame; the designer draws fold lines there. Omitted, no fold. */
                             foldMm?: number;
-                            /** @description Where the placement sits on each stock item the blank's scenes show: per item, a garment area of it and the print's top left and width on it in mm. Refused `placement_garment_area_unknown` (unknown item or area), `placement_garment_outside_area` (past the area). */
-                            garments?: {
-                                /** @description The key of a garment area of the record's stock item. */
-                                area: string;
-                                /** @description The stock item the record is on, by its key. */
-                                stockItem: string;
-                                /** @description The print's width on the product, in mm. Its height follows from the placement's print area ratio. */
-                                widthMm: number;
-                                /** @description The print's left edge, in mm from the area's left. */
-                                xMm: number;
-                                /** @description The print's top edge, in mm from the area's top. */
-                                yMm: number;
-                            }[];
                             /** @description Unique within the blank; a short stable one such as `front`, which a template refers to it by. */
                             id: string;
                             /** @description The placement linked by default, such as a right sleeve with the left: one design drives both unless a link, mount or design says otherwise. Null or omitted: none. */
@@ -36529,80 +36201,6 @@ export interface operations {
                                 id: string;
                                 /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
                                 label: string;
-                                /** @description On a generated view, the layers drawn over its plate. Read only. */
-                                readonly layers?: {
-                                    /** @description The layer's image, full photo size; absent until drawn. */
-                                    assetId?: string;
-                                    /** @description The box the layer's pixels lie in; absent until drawn. */
-                                    boxPx?: {
-                                        /** @description The box's height, in pixels. */
-                                        h: number;
-                                        /** @description The box's width, in pixels. */
-                                        w: number;
-                                        /** @description The box's left edge, in the photo's pixels. */
-                                        x: number;
-                                        /** @description The box's top edge, in the photo's pixels. */
-                                        y: number;
-                                    };
-                                    /** @description The layer's id. */
-                                    id: string;
-                                    /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
-                                    kind: string;
-                                    /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                    needsLook?: {
-                                        /** @description The check that asked for a look, such as `drift`. */
-                                        check: string;
-                                        /** @description The part of the photo to look at. */
-                                        cropPx: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description What the check measured. */
-                                        measured: number;
-                                        /** @description What it allows: past it, a person looks. */
-                                        threshold: number;
-                                    };
-                                    /** @description On a sheet, the placement whose print it shows. */
-                                    placementId?: string;
-                                    /** @description On a sheet, where the print lands on the photo at the layer's size. */
-                                    printQuadPx?: number[][];
-                                    /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
-                                    printWindowMm?: {
-                                        /** @description The window's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The window's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The window's left edge, in mm from the print's left. */
-                                        xMm: number;
-                                        /** @description The window's top edge, in mm from the print's top. */
-                                        yMm: number;
-                                    };
-                                    /** @description Where it came from: its base, prompts and model. */
-                                    provenance?: {
-                                        /** @description The approved base it was edited from; absent on a base. */
-                                        baseAssetId?: string;
-                                        /** @description The model that made it. */
-                                        model: string;
-                                        /** @description The model's version, when the provider gives one. */
-                                        modelVersion?: string;
-                                        /** @description The prompts it was made with, in order. */
-                                        prompts: string[];
-                                    };
-                                    /** @description Where the layer stands. */
-                                    state: string;
-                                    /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
-                                    tags: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
-                                    z: number;
-                                }[];
                                 /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
                                 localizedLabels?: {
                                     da?: string;
@@ -36615,8 +36213,6 @@ export interface operations {
                                     nl?: string;
                                     sv?: string;
                                 };
-                                /** @description On a scene's view, whether its picture marks a frame round the print, which a variant's frame paints. A view that marks none is painted in the variant's colour, whatever frame it has. Absent, a variant's frame is painted as it always was. */
-                                marksFrame?: boolean;
                                 /** @description A library asset of the view's photo size: where it is light the print shows, where it is dark the print is hidden, as behind a sleeve or a fold. Absent hides nothing. */
                                 maskAssetId?: string;
                                 /** @description Control points the print is laid through or, marked cut, cut to: rows from its top edge, points from its left, as [x, y] in the photo's original pixels; 2 to 33 along each side. Absent, the print is laid in the rect. */
@@ -36638,48 +36234,6 @@ export interface operations {
                                     /** @description The photo's width, in pixels. */
                                     widthPx: number;
                                 } | null;
-                                /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
-                                readonly photoStates?: {
-                                    /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                    needsLook?: {
-                                        /** @description The check that asked for a look, such as `drift`. */
-                                        check: string;
-                                        /** @description The part of the photo to look at. */
-                                        cropPx: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description What the check measured. */
-                                        measured: number;
-                                        /** @description What it allows: past it, a person looks. */
-                                        threshold: number;
-                                    };
-                                    /** @description The view's photo of this row, once one is drawn. */
-                                    photoId?: string;
-                                    /** @description Where it came from: its base, prompts and model. */
-                                    provenance?: {
-                                        /** @description The approved base it was edited from; absent on a base. */
-                                        baseAssetId?: string;
-                                        /** @description The model that made it. */
-                                        model: string;
-                                        /** @description The model's version, when the provider gives one. */
-                                        modelVersion?: string;
-                                        /** @description The prompts it was made with, in order. */
-                                        prompts: string[];
-                                    };
-                                    /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description Where the photo stands. */
-                                    state: string;
-                                }[];
                                 /** @description The view's product photos. */
                                 photos: {
                                     /** @description The photo's asset id, as the assets feature returns it after an upload. */
@@ -36732,7 +36286,7 @@ export interface operations {
                                 }[];
                                 /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
                                 piece?: number;
-                                /** @description Where the print area sits on its photos, unless one has its own, in the original photo's pixels; null until marked. */
+                                /** @description Where the print area sits on its photos, unless one has its own, in the original photo's pixels; null until marked, and in a list of blanks for a print placed by a map's piece. */
                                 placementRectPx: {
                                     /** @description The print area's height, in pixels. */
                                     h: number;
@@ -36743,30 +36297,8 @@ export interface operations {
                                     /** @description The print area's top edge, in pixels from the photo's top. */
                                     y: number;
                                 } | null;
-                                /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
+                                /** @description The view's place in the blank's one list of views, from 0. The first with a photo is the blank's picture. Read only. */
                                 position?: number;
-                                /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
-                                readonly printAreaLook?: {
-                                    /** @description The check that asked for a look, such as `drift`. */
-                                    check: string;
-                                    /** @description The part of the photo to look at. */
-                                    cropPx: {
-                                        /** @description The box's height, in pixels. */
-                                        h: number;
-                                        /** @description The box's width, in pixels. */
-                                        w: number;
-                                        /** @description The box's left edge, in the photo's pixels. */
-                                        x: number;
-                                        /** @description The box's top edge, in the photo's pixels. */
-                                        y: number;
-                                    };
-                                    /** @description What the check measured. */
-                                    measured: number;
-                                    /** @description What it allows: past it, a person looks. */
-                                    threshold: number;
-                                };
-                                /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
-                                readonly printAreaTriesLeft?: number;
                                 /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
                                 printWindowMm?: {
                                     /** @description The window's height, in mm. */
@@ -36778,11 +36310,7 @@ export interface operations {
                                     /** @description The window's top edge, in mm from the piece's top. */
                                     yMm: number;
                                 };
-                                /** @description The scene this view shows. A scene's view is built from the blank's chosen scenes and is read only. */
-                                sceneId?: string;
-                                /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
-                                scenePosition?: number;
-                                /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
+                                /** @description Where the view's photos come from: `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                 source?: string;
                                 /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                 sourceWindowMm?: {
@@ -36795,61 +36323,8 @@ export interface operations {
                                     /** @description The window's top edge, in mm from the print's top. */
                                     yMm: number;
                                 };
-                                /** @description On a scene's view, whether a variant's colour recolours it. One that takes none shows only the variants of its colour. */
-                                takesDye?: boolean;
-                                /** @description The maps the view was rendered with from a 3D model of the product, each the view's photo size; a region naming a piece is drawn through them. Absent, regions are laid in their rect or mesh. */
-                                uvPasses?: {
-                                    /** @description Rendered from the flat layout. */
-                                    fromFlatLayout?: {
-                                        /** @description Camera position. */
-                                        angle: string;
-                                        /** @description Hash of the parts. */
-                                        layoutKey: string;
-                                    };
-                                    /** @description The multiply pass: the garment's shadows and folds. */
-                                    multiplyAssetId: string;
-                                    /** @description What lies in front of the print, drawn over it: hands, cords and hair. A scene's alone, and read only. */
-                                    occluderAssetId?: string;
-                                    /** @description Each piece's print size on the model, as its `view.json` gives it: what a region's print window is placed on. Absent, no region of the view may name a print window. */
-                                    pieceSizesMm?: {
-                                        /** @description The piece's print height on the model, in mm. */
-                                        heightMm: number;
-                                        /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                        piece: number;
-                                        /** @description The piece's print width on the model, in mm. */
-                                        widthMm: number;
-                                    }[];
-                                    /** @description The pieces the UV pass marks, as its `view.json` lists them. */
-                                    pieces: number[];
-                                    /** @description The screen pass: the garment's highlights. */
-                                    screenAssetId: string;
-                                    /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
-                                    uvAssetId: string;
-                                };
-                                /** @description On a scene's view, the photo a browser shows: the lighter file of the same picture. */
-                                webPhotoAssetId?: string;
-                                /** @description On a scene's view read at its preview tier, its files at the zoom tier. */
-                                zoomTier?: {
-                                    /** @description The file saying where on the picture a print may show. */
-                                    maskAssetId: string;
-                                    /** @description The shading laid over the print, darkening it. */
-                                    multiplyAssetId: string;
-                                    /** @description What lies in front of the print, on a scene that has it. */
-                                    occluderAssetId?: string;
-                                    /** @description The scene's picture at this tier. */
-                                    photoAssetId: string;
-                                    /** @description How many pixels the scene's picture holds at this tier. */
-                                    photoSizePx: {
-                                        /** @description The picture's height at this tier, in pixels. */
-                                        heightPx: number;
-                                        /** @description The picture's width at this tier, in pixels. */
-                                        widthPx: number;
-                                    };
-                                    /** @description The highlights laid over the print, lightening it. */
-                                    screenAssetId: string;
-                                    /** @description The file saying where each pixel lands on the print. */
-                                    uvAssetId: string;
-                                };
+                                /** @description The variants the view is shown on, where it is shown on only some of them, such as a photo taken per size: a variant it does not list has no picture of the view, neither its own photo nor another's in its place. Views of one label and placement whose variantRefs share none are one view, one photo per size say: count them once. Absent on a view shown on every variant. Read only. */
+                                readonly variantRefs?: string[];
                             }[];
                         }[];
                         /** @description The placements printed as a position that prints one size only at the blank's printshop whose default print size is another size: flagged, never refused, since an order of the position's size is still taken. Answered for one blank, never in a list. */
@@ -36861,6 +36336,28 @@ export interface operations {
                             sizeMm: {
                                 heightMm: number;
                                 widthMm: number;
+                            };
+                        }[];
+                        /** @description The rows of the blank's product that lack a measure or field their kind needs, each with what it holds and what it lacks; [] when none does. Ask the merchant for every missing path before generating photos of the blank, never guess one. Then send update_blank's productModels: every entry of productModels unchanged, and for each row here `{ row, model: held with each answer set at its path, fromPrintshop }`. A row left out of productModels is removed. Answered by the read of one blank. */
+                        productMeasuresMissing?: {
+                            /** @description The paths of held its printshop's data gave, as productModels[].fromPrintshop names them. Omitted, none. */
+                            fromPrintshop?: string[];
+                            /** @description The row's product model as far as it holds one: a partial product model, shaped as productModels[].model is, less each path in missing and niceToKnow. Absent for a product of no kind. */
+                            held?: {
+                                /** @description The row's kind. */
+                                kind: string;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                            /** @description The kind of product the row is a model of; null when nothing says what the product is: ask the merchant what it is. */
+                            kind: string | null;
+                            /** @description Each measure or field the row's kind cannot be drawn without and has no value for, holding the row back, by its path in the product model: `heightMm`, `parts.hanger.lipMm`, `profile.neckHeightMm`; `kind` for a product of no kind. Empty when the row lacks only what is good to know. */
+                            missing: string[];
+                            /** @description What is good to know and holds nothing back, by path: a field the row is drawn without (a garment's `cut`, `printBand.topMm`, `parts.frame.lipMm`), or a measure the other sizes hold. Omitted, none. */
+                            niceToKnow?: string[];
+                            /** @description The values the row is for, by option name; {} when the measures change with none. */
+                            row: {
+                                [key: string]: string;
                             };
                         }[];
                         /** @description What the product is, per row of the blank's `modelVariesBy` options, such as a poster's sheet per size. A row left out has no model. */
@@ -37166,33 +36663,6 @@ export interface operations {
                                 };
                             }[];
                         };
-                        /** @description Where the blank's pictures stand in each setting it is bound to, in the blank's order: how many of its rows are drawn there, and which are not and why. Empty for a blank bound to no setting, or deleted. Answered for one blank, never in a list. */
-                        settingBakes?: {
-                            /** @description The anchor of the setting the blank's product sits at. */
-                            anchorKey: string;
-                            /** @description The setting's label. */
-                            label: string;
-                            /** @description How many of the blank's rows are drawn in the setting. */
-                            ready: number;
-                            /** @description The setting's id. */
-                            sceneId: string;
-                            /**
-                             * @description Set where the setting shows the product turned half round, a mug's other side: a setting bound both ways round is listed once each way.
-                             * @enum {boolean}
-                             */
-                            turned?: true;
-                            /** @description The rows not drawn in the setting, in the variants' order: their variants do not show it. */
-                            waiting: {
-                                /** @description The rule that refused it, such as `footprint_exceeds_anchor` for a product larger than the room the setting has; null unless `state` is `refused`. */
-                                refusal: string | null;
-                                /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                row: {
-                                    [key: string]: string;
-                                };
-                                /** @description Where its drawing stands: `queued` is not drawn yet, `failed` is drawn again at the next run, `refused` is never drawn as the blank and the setting are. */
-                                state: string;
-                            }[];
-                        }[];
                         /** @description The first photo of the blank's first view of several placements that has one, in their order: the view, the photo (a mockup), its asset and the view's photo size. A blank whose views of one placement have no photo is pictured by it. Null for a blank with no such photo. Answered in a list. */
                         sharedViewPhoto?: {
                             assetId: string;
@@ -37207,12 +36677,12 @@ export interface operations {
                         } | null;
                         /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
                         status: string;
-                        /** @description The stock item the blank's scenes photograph; null for none. */
+                        /** @description The stock item the blank is made as, whose garment areas its placements sit on; null for none. */
                         stockItemKey: string | null;
                         /** @description A link to the blank's picture, opening with no key for an hour or two, so a list shows a picture of each blank: its first photo of a view of one placement, else `sharedViewPhoto`. Null for a blank with no photo. Answered in a list. */
                         thumbnailUrl?: string | null;
                         updatedAt: number;
-                        /** @description How many variants the blank has, deleted ones included. Answered in a list. */
+                        /** @description How many variants the blank has, retired ones included. Answered in a list. */
                         variantCount?: number;
                         /** @description The blank's variants, retired ones included, with their printshop fields. Answered for one blank, never in a list. */
                         variants?: {
@@ -37285,6 +36755,87 @@ export interface operations {
             };
         };
     };
+    "blanks.import.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description How the import stands */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Colours the printshop gives no colour code for, by name: each shows by its name until the merchant gives it one. */
+                        coloursWithoutHex: string[];
+                        /** @description Why it failed, for a failed import; null otherwise. */
+                        failure: string | null;
+                        /** @description How the import stands. */
+                        status: string;
+                    };
+                };
+            };
+            /** @description Refused: unauthorized */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: origin_forbidden, feature_disabled, forbidden, workspace_suspended */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description The feature the tenant does not have. Always sent with `feature_disabled`. */
+                        feature?: string;
+                    };
+                };
+            };
+            /** @description Refused: not_found */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: db_error. A request that failed unexpectedly answers as text instead. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "text/plain": "Internal Server Error";
+                };
+            };
+        };
+    };
     "blanks.mockups.list": {
         parameters: {
             query?: {
@@ -37307,10 +36858,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Whether the item is cloth, such as a t-shirt or a bag: a print on it is lit as cloth, its folds and weave apart from the photo's broad light, as Pixonaut's own pictures light it. */
+                        cloth: boolean;
+                        /** @description The colours (`#rrggbb`, two for a heather) of each variant's colour, by variant ref, as its swatch draws them: a photo that shows no colour in particular (`garment` absent) shows these for the variant drawn on it. White is laid under a print's ink for a print method that lays white (DTG, screen), on any garment but a white one. A variant whose colour has no swatch is left out, and its photo read for the garment instead. */
+                        garments: {
+                            [key: string]: string[];
+                        };
+                        /** @description Whether the item is glazed, such as a mug or a bottle: a print on it keeps its own colours whatever the print method, as Pixonaut's own pictures draw it. An item whose blank names no kind yet is drawn the same, its print readable rather than soaked into a dark item; one of a kind of cloth or paper is not glazed. */
+                        glazed: boolean;
                         placements: {
-                            /** @description The placement's print area per row of the options the blank's print areas change with (`areasVaryBy` on the variants read): a design on a variant is printed at the area of that variant's row, at its usual size when none is chosen, and cut to the row's shape. Empty when the area is the same at every size. */
+                            /** @description The placement's print area per row of the options the blank's print areas change with (`areasVaryBy` on the variants read): a design on a variant is printed at the area of that variant's row, at its usual size when none is chosen, and cut to the row's shape. Empty when the area is the same at every size and printed as it lies. */
                             areas: {
-                                /** @description How far in from the print's edge the product folds on the row, where that is the row's own, as a canvas on a thicker frame folds further in; 0 for a row that does not fold on a placement that does. Absent, the placement's. */
+                                /** @description The sheet the row is printed on and folded into shape from, such as a folding box at this size: its panels and glue tabs, each where it lies on the sheet, whether it is printed, and the quarter turns clockwise it reads upright at once folded. Each size has a sheet of its own. Absent on a row printed as it lies. */
+                                flatLayout?: {
+                                    parts: {
+                                        heightMm: number;
+                                        name: string;
+                                        printed: boolean;
+                                        up: number;
+                                        widthMm: number;
+                                        xMm: number;
+                                        yMm: number;
+                                    }[];
+                                };
+                                /** @description How far in from the print's edge the product folds on the row, where that is the row's own, as a canvas on a thicker frame folds further in. Absent, the placement's. */
                                 foldMm?: number;
                                 heightMm: number;
                                 /** @description The item page counts this area holds at, such as a photo book's cover from 28 to 58 pages, whose spine grows with its pages. Absent, every count. */
@@ -37323,7 +36894,7 @@ export interface operations {
                                 row: {
                                     [key: string]: string;
                                 };
-                                /** @description Where on the product a print may go on the row, such as one phone model's camera opening, as the placement's `shape` is. A preview of a variant at this row clips the print to it and draws it as a guide. Absent, the placement's. */
+                                /** @description Where on the product a print may go on the row, such as one phone model's camera opening, or the cut line of the row's own sheet. A preview of a variant at this row clips the print to it and draws it as a guide. Absent, the placement's. */
                                 shape?: {
                                     /** @description True when the print shop cuts the product to this shape: outline and cut-outs go into the print file as its cut line. Omitted, the product already has the shape. */
                                     cutByPrintShop?: boolean;
@@ -37353,6 +36924,7 @@ export interface operations {
                             };
                             maxHeightMm: number;
                             maxWidthMm: number;
+                            /** @description The placement's name: in `lang` where it has one, else its own. */
                             name: string;
                             /** @description The page counts it is printed at, each page this placement's print area, such as a notebook's inner pages: a designer designs each page. Absent on a placement of one page. */
                             pages?: {
@@ -37363,7 +36935,7 @@ export interface operations {
                                 /** @description Pages added at a time, from `min`. */
                                 step: number;
                             };
-                            /** @description How the placement is printed: its own, else its blank category's. Absent when neither names one. */
+                            /** @description How the placement's print is drawn on its photos: its own method, else the one it inherits (its blank category's or its printshop's), else the one its item's material is usually printed by (`dtg` on cloth, `sublimation` on a hard item, `digital` on paper). Absent when none of them says. */
                             printMethod?: string;
                             safeAreaMm: number;
                             /** @description Where on the product a print may go: the outline, then each cut-out, in fractions of the print area, filled even-odd. A preview clips the print to it and draws it as a guide. Absent when the whole rectangle is printed. */
@@ -37374,31 +36946,8 @@ export interface operations {
                                 dFrac: string;
                             };
                             views: {
-                                /** @description On a studio style's view, the camera of the style it is seen from: a blank shows one style once for each camera, and this says which this view is. */
-                                camera?: string;
-                                /** @description On a scene's view, the setting, person and pose its scene is chosen by, which a reader groups a product's views with. */
-                                facets?: {
-                                    /** @description Who is in the scene; null for a scene nobody is in. */
-                                    person: {
-                                        /** @description The value, the same on every scene that names it. */
-                                        key: string;
-                                        /** @description Its words, for a heading or a caption. */
-                                        label: string;
-                                    } | null;
-                                    /** @description How the product is shown, as the scene names it. */
-                                    pose: string;
-                                    /** @description Where the scene is photographed. Views of one setting share its `key`. */
-                                    setting: {
-                                        /** @description The value, the same on every scene that names it. */
-                                        key: string;
-                                        /** @description Its words, for a heading or a caption. */
-                                        label: string;
-                                    };
-                                };
                                 id: string;
                                 label: string;
-                                /** @description On a scene's view, whether its picture marks a frame round the print, which a variant's frame paints. A view that marks none is painted in the variant's colour, whatever frame it has. Absent, a variant's frame is painted as it always was. */
-                                marksFrame?: boolean;
                                 /** @description The region's mask, the view's photo size, opened with no key: where it is light the print shows, where it is dark the print is hidden. Absent hides nothing. Valid as long as a photo's `url`. */
                                 maskUrl?: string;
                                 /** @description Control points the print is laid through or, marked cut, cut to: rows from its top edge, points from its left, as [x, y] in the photo's original pixels; 2 to 33 along each side. Absent, the print is laid in the rect. */
@@ -37411,6 +36960,17 @@ export interface operations {
                                     /** @description The rows of control points, from the print's top edge. */
                                     points: number[][][];
                                 };
+                                /** @description On a book lying open at a spread, the window of the spread's odd page, on the same piece: `printWindowMm` is then the even page's. A spread shows an even page and the odd page after it, so the first printed on both sides is pages 2 and 3. A reader that knows none of it draws the print in `printWindowMm` alone. */
+                                oddPageWindowMm?: {
+                                    /** @description The window's height, in mm. */
+                                    heightMm: number;
+                                    /** @description The window's width, in mm. */
+                                    widthMm: number;
+                                    /** @description The window's left edge, in mm from the piece's left. */
+                                    xMm: number;
+                                    /** @description The window's top edge, in mm from the piece's top. */
+                                    yMm: number;
+                                };
                                 /** @description The pixel size every photo of the view has; null while it has none. */
                                 photoSizePx: {
                                     /** @description The photo's height, in pixels. */
@@ -37419,17 +36979,14 @@ export interface operations {
                                     widthPx: number;
                                 } | null;
                                 photos: {
-                                    /** @description On a photo of a generated view, how a design is drawn on it: the renderer's job and its pictures. A designer that draws it draws what the store's picture of the same variant shows. Absent on any other view, and while the view has no print area for the placement. */
-                                    generatedDraw?: {
-                                        /** @description Links to the pictures the job names, in its order: the photo or a framed row's layers, its masks, normals and light. */
-                                        imageUrls: string[];
-                                        /** @description The renderer's job for the photo, as JSON: which surface the print is laid on and which of `imageUrls` is which. */
-                                        job: string;
-                                    };
+                                    /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
+                                    garment?: string[] | null;
                                     /** @description The photo's height in pixels; null when `width` is. */
                                     height: number | null;
                                     /** @description The photo's id: the `mockupId` a render names. */
                                     id: string;
+                                    /** @description The photo's own mask of the placement, its size, opened with no key: drawn through in place of the view's `maskUrl` on this photo. Absent, the view's. */
+                                    maskUrl?: string;
                                     /** @description What the designer mounts this mockup with, as one of `mockups` with its view's `label`. Null when the photo has not finished uploading, its size is not known, or its view has no print area marked. */
                                     mount: {
                                         /** @description How far the photo's folds move the design, more than 0 and at most 1. null moves nothing. Omitted, its category's, else nothing. */
@@ -37466,110 +37023,46 @@ export interface operations {
                                             kind: string;
                                         } | null;
                                     } | null;
-                                    /** @description On a view showing a setting, this photo's own picture and files: the product of the variants it names, drawn into the setting, with the print window of their own print area. A photo carrying it has no `mount`: it is drawn through these alone. Absent on every other photo. */
-                                    photoScene?: {
-                                        /** @description What the picture was drawn from: two photos with one key are one picture. */
-                                        bakeKey: string;
-                                        /** @description Whether the product is drawn from its own measures, at true size. False for an estimate. */
-                                        exact: boolean;
-                                        /** @description The photo's mask, opened with no key. */
-                                        maskUrl: string;
-                                        /** @description On a book lying open at a spread, the window of the spread's odd page, on the same piece: `printWindowMm` is then the even page's. A spread shows an even page and the odd page after it, so the first printed on both sides is pages 2 and 3. A reader that knows none of it draws the print in `printWindowMm` alone. */
-                                        oddPageWindowMm?: {
-                                            /** @description The window's height, in mm. */
-                                            heightMm: number;
-                                            /** @description The window's width, in mm. */
-                                            widthMm: number;
-                                            /** @description The window's left edge, in mm from the piece's left. */
-                                            xMm: number;
-                                            /** @description The window's top edge, in mm from the piece's top. */
-                                            yMm: number;
-                                        };
-                                        photoSizePx: {
-                                            h: number;
-                                            w: number;
-                                        };
-                                        /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                        piece?: number;
-                                        /** @description The print size on the model of the piece the region's `printWindowMm` lies on, in mm. Present with a print window only. */
-                                        pieceSizeMm?: {
-                                            heightMm: number;
-                                            widthMm: number;
-                                        };
-                                        /** @description Where the print is read on the photo: the whole of it, through the photo's own `uvPassUrls` and `maskUrl`. */
-                                        placementRectPx: {
-                                            /** @description The print area's height, in pixels. */
-                                            h: number;
-                                            /** @description The print area's width, in pixels. */
-                                            w: number;
-                                            /** @description The print area's left edge, in pixels from the photo's left. */
-                                            x: number;
-                                            /** @description The print area's top edge, in pixels from the photo's top. */
-                                            y: number;
-                                        };
-                                        /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
-                                        printWindowMm?: {
-                                            /** @description The window's height, in mm. */
-                                            heightMm: number;
-                                            /** @description The window's width, in mm. */
-                                            widthMm: number;
-                                            /** @description The window's left edge, in mm from the piece's left. */
-                                            xMm: number;
-                                            /** @description The window's top edge, in mm from the piece's top. */
-                                            yMm: number;
-                                        };
-                                        /** @description The setting the product is in. */
-                                        sceneId: string;
-                                        /** @description A small picture of the photo, opened with no key: the product in the setting, its frame painted in its own material where it has one. For a list or a picker; a print is drawn through the photo and its passes. */
-                                        thumbnailUrl: string;
-                                        /** @description The photo, opened with no key. */
-                                        url: string;
-                                        uvPassUrls: {
-                                            /** @description The multiply pass: the product's shadows and folds. */
-                                            multiply: string;
-                                            /** @description What lies in front of the print, drawn over it: hands, cords and hair. Absent when nothing does. */
-                                            occluder?: string;
-                                            /** @description The screen pass: the product's highlights. */
-                                            screen: string;
-                                            /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
-                                            uv: string;
-                                        };
-                                        /** @description On a scene's view, its files at the zoom tier: the same view with more pixels, for a preview zoomed past this one's. Each is as large as `photoSizePx`, and a region covers the whole of it. */
-                                        zoomTier?: {
-                                            /** @description The mask at this tier, opened with no key. */
-                                            maskUrl: string;
-                                            photoSizePx: {
-                                                heightPx: number;
-                                                widthPx: number;
-                                            };
-                                            /** @description The photo at this tier, opened with no key. */
-                                            url: string;
-                                            uvPassUrls: {
-                                                multiply: string;
-                                                occluder?: string;
-                                                screen: string;
-                                                uv: string;
-                                            };
-                                        };
-                                    };
-                                    /** @description The option values a scene's photo is limited to, by option name: it shows only the variants in `variantRefs`, and no other variant has a photo on this view. Absent on a photo limited to none. */
+                                    /** @description Where the print lies on this photo, placed by a `piece` of the photo's own surface map (`uvPassUrls`): the box the piece spans on it, null where it marks none. Absent, `mount.placementRectPx`, the view's. */
+                                    rectPx?: {
+                                        /** @description The print area's height, in pixels. */
+                                        h: number;
+                                        /** @description The print area's width, in pixels. */
+                                        w: number;
+                                        /** @description The print area's left edge, in pixels from the photo's left. */
+                                        x: number;
+                                        /** @description The print area's top edge, in pixels from the photo's top. */
+                                        y: number;
+                                    } | null;
+                                    /** @description The option values a photo is limited to, by option name: it shows only the variants in `variantRefs`, and no other variant has a photo on this view. Absent on a photo limited to none. */
                                     row?: {
                                         [key: string]: string;
                                     };
                                     thumbnailUrl: string;
-                                    /** @description The refs of the blank's variants the photo shows, so a designer picks a view's photo of the variant chosen. Empty when it names none: on a blank with no Color axis a photo shows every variant. */
+                                    /** @description The passes of the photo's own surface map, where it holds one that is not the view's (a colour's photo generated or replaced on its own): a print placed by a `piece` is read through these on this photo, in the box its piece spans on this map (the photo's `rectPx` on a view of one placement, its `regions[].rectPx` on a view of several). Absent, the view's `uvPassUrls`. A photo whose own map has a pass with no bytes is left out. */
+                                    uvPassUrls?: {
+                                        /** @description The multiply pass: the product's shadows and folds. */
+                                        multiply: string;
+                                        /** @description What lies in front of the print, drawn over it: hands, cords and hair. Absent when nothing does. */
+                                        occluder?: string;
+                                        /** @description The screen pass: the product's highlights. */
+                                        screen: string;
+                                        /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
+                                        uv: string;
+                                    };
+                                    /** @description The refs of the blank's variants the photo shows, so a designer picks a view's photo of the variant chosen, retired variants among them. A photo that shows no value in particular shows every variant no other photo of the view shows, of those the view is shown on (`variantRefs`). */
                                     variantRefs: string[];
                                     /** @description The photo's width in pixels, so a host reserves the preview's shape before it loads; null while the photo has not finished uploading or its size is not known. */
                                     width: number | null;
                                 }[];
                                 /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
                                 piece?: number;
-                                /** @description The print size on the model of the piece the region's `printWindowMm` lies on, in mm. Present with a print window only. */
+                                /** @description The print size on the product of the piece the region's `printWindowMm` lies on, in mm: the window is placed on it. Present with a print window only. */
                                 pieceSizeMm?: {
                                     heightMm: number;
                                     widthMm: number;
                                 };
-                                /** @description Where the print sits on every photo of the view, in the photo's pixels; null while it is not marked. */
+                                /** @description Where the print sits on every photo of the view, in the photo's pixels: on a view printed through a `piece` of its surface map, the box the piece spans on the map. Null while it is not marked, or its piece is not on the map or the map cannot be read. */
                                 placementRectPx: {
                                     /** @description The print area's height, in pixels. */
                                     h: number;
@@ -37580,7 +37073,7 @@ export interface operations {
                                     /** @description The print area's top edge, in pixels from the photo's top. */
                                     y: number;
                                 } | null;
-                                /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
+                                /** @description The view's place in the blank's one list of views, from 0. The first with a photo is the blank's picture. Read only. */
                                 position?: number;
                                 /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
                                 printWindowMm?: {
@@ -37593,11 +37086,7 @@ export interface operations {
                                     /** @description The window's top edge, in mm from the piece's top. */
                                     yMm: number;
                                 };
-                                /** @description The scene this view shows. A scene's view is built from the blank's chosen scenes and is read only. */
-                                sceneId?: string;
-                                /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
-                                scenePosition?: number;
-                                /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
+                                /** @description Where the view's photos come from: `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                                 source?: string;
                                 /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
                                 sourceWindowMm?: {
@@ -37610,13 +37099,40 @@ export interface operations {
                                     /** @description The window's top edge, in mm from the print's top. */
                                     yMm: number;
                                 };
-                                /** @description On a scene's view, whether a variant's colour recolours it. One that takes none shows only the variants of its colour. */
-                                takesDye?: boolean;
-                                /**
-                                 * @description On a setting's view, true where it shows the product turned half round on its axis: a mug with its handle on the right and the other half of its wrap to the camera. A blank shows a setting once each way round.
-                                 * @enum {boolean}
-                                 */
-                                turned?: true;
+                                /** @description On a book lying open at a spread, where each of its two pages lies in the region's print, as shares of its width and height: the even page, then the odd page after it. Answered where the pages have no window of their own on a piece (`printWindowMm` and `oddPageWindowMm`): a region laid in a box or a mesh, or on a piece of no known size, and never with `oddPageWindowMm`. A reader that knows none of it draws one print across both pages. */
+                                spread?: {
+                                    even: {
+                                        /** @description Its height, as a share of the print's. */
+                                        h: number;
+                                        /** @description Its width, as a share of the print's. */
+                                        w: number;
+                                        /** @description Its left edge, as a share of the print's width. */
+                                        x: number;
+                                        /** @description Its top edge, as a share of the print's height. */
+                                        y: number;
+                                    };
+                                    odd: {
+                                        /** @description Its height, as a share of the print's. */
+                                        h: number;
+                                        /** @description Its width, as a share of the print's. */
+                                        w: number;
+                                        /** @description Its left edge, as a share of the print's width. */
+                                        x: number;
+                                        /** @description Its top edge, as a share of the print's height. */
+                                        y: number;
+                                    };
+                                };
+                                /** @description The photo the view shows for the variants it is shown on and has no photo of their own for, and which values that photo really shows, so a designer can say the colour on screen is another's. These variants are in no photo's `variantRefs`. Absent when every variant has its own photo on the view. */
+                                standIn?: {
+                                    /** @description The photo shown in their place: the view's main photo. */
+                                    photoId: string;
+                                    /** @description The values that photo really shows, by option and value name, such as the colour it was taken in. Empty when it shows none in particular. */
+                                    row: {
+                                        [key: string]: string;
+                                    };
+                                    /** @description The refs of the variants the blank sells, of those the view is shown on (`variantRefs`), that the view has no photo of their own for, which it shows on this photo. A retired variant is never among them. */
+                                    variantRefs: string[];
+                                };
                                 /** @description The maps the view was rendered with from a 3D model of the product, each the view's photo size, opened with no key: a region naming a `piece` is read through them. Absent on a view of photos. Valid as long as a photo's `url`. */
                                 uvPassUrls?: {
                                     /** @description The multiply pass: the product's shadows and folds. */
@@ -37628,53 +37144,15 @@ export interface operations {
                                     /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
                                     uv: string;
                                 };
-                                /** @description On a scene's view, its files at the zoom tier: the same view with more pixels, for a preview zoomed past this one's. Each is as large as `photoSizePx`, and a region covers the whole of it. */
-                                zoomTier?: {
-                                    /** @description The mask at this tier, opened with no key. */
-                                    maskUrl: string;
-                                    photoSizePx: {
-                                        heightPx: number;
-                                        widthPx: number;
-                                    };
-                                    /** @description The photo at this tier, opened with no key. */
-                                    url: string;
-                                    uvPassUrls: {
-                                        multiply: string;
-                                        occluder?: string;
-                                        screen: string;
-                                        uv: string;
-                                    };
-                                };
+                                /** @description The variants the view is shown on, where it is shown on only some of them, such as a photo taken per size: a variant it does not list has no picture of the view, neither its own photo nor another's in its place. Views of one label and placement whose variantRefs share none are one view, one photo per size say: count them once. Absent on a view shown on every variant. Read only. */
+                                readonly variantRefs?: string[];
                             }[];
                         }[];
-                        /** @description The blank's views of several placements, in order: each region with its placement, rect, mesh, window and mask, and each photo with its variants and its looks per region. */
+                        /** @description The blank's views of several placements, in order: each region with its placement, rect, mesh, window and mask, and each photo with its variants. */
                         views: {
-                            /** @description On a studio style's view, the camera of the style it is seen from: a blank shows one style once for each camera, and this says which this view is. */
-                            camera?: string;
-                            /** @description On a scene's view, the setting, person and pose its scene is chosen by, which a reader groups a product's views with. */
-                            facets?: {
-                                /** @description Who is in the scene; null for a scene nobody is in. */
-                                person: {
-                                    /** @description The value, the same on every scene that names it. */
-                                    key: string;
-                                    /** @description Its words, for a heading or a caption. */
-                                    label: string;
-                                } | null;
-                                /** @description How the product is shown, as the scene names it. */
-                                pose: string;
-                                /** @description Where the scene is photographed. Views of one setting share its `key`. */
-                                setting: {
-                                    /** @description The value, the same on every scene that names it. */
-                                    key: string;
-                                    /** @description Its words, for a heading or a caption. */
-                                    label: string;
-                                };
-                            };
                             /** @description The view's id, unique within the blank. */
                             id: string;
                             label: string;
-                            /** @description On a scene's view, whether its picture marks a frame round the print, which a variant's frame paints. A view that marks none is painted in the variant's colour, whatever frame it has. Absent, a variant's frame is painted as it always was. */
-                            marksFrame?: boolean;
                             /** @description The pixel size every photo of the view has; null while it has none. */
                             photoSizePx: {
                                 /** @description The photo's height, in pixels. */
@@ -37684,104 +37162,30 @@ export interface operations {
                             } | null;
                             /** @description The view's photos whose upload has finished, in stored order. */
                             photos: {
+                                /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
+                                garment?: string[] | null;
                                 height: number;
                                 /** @description The photo's id, unique within the blank. */
                                 id: string;
-                                /** @description On a view showing a setting, this photo's own picture and files: the product of the variants it names, drawn into the setting, with a print window per placement. The view's own `regions` then mark no rect, and each is drawn through these alone. Absent on every other photo. */
-                                photoScene?: {
-                                    /** @description What the picture was drawn from: two photos with one key are one picture. */
-                                    bakeKey: string;
-                                    /** @description Whether the product is drawn from its own measures, at true size. False for an estimate. */
-                                    exact: boolean;
-                                    /** @description The photo's mask, opened with no key. */
-                                    maskUrl: string;
-                                    photoSizePx: {
-                                        h: number;
-                                        w: number;
-                                    };
-                                    /** @description The placements this photo carries a print of, in the order they are drawn, each with the window of its own print area. */
-                                    regions: {
-                                        /** @description On a book lying open at a spread, the window of the spread's odd page, on the same piece: `printWindowMm` is then the even page's. A spread shows an even page and the odd page after it, so the first printed on both sides is pages 2 and 3. A reader that knows none of it draws the print in `printWindowMm` alone. */
-                                        oddPageWindowMm?: {
-                                            /** @description The window's height, in mm. */
-                                            heightMm: number;
-                                            /** @description The window's width, in mm. */
-                                            widthMm: number;
-                                            /** @description The window's left edge, in mm from the piece's left. */
-                                            xMm: number;
-                                            /** @description The window's top edge, in mm from the piece's top. */
-                                            yMm: number;
-                                        };
-                                        /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                        piece?: number;
-                                        /** @description The print size on the model of the piece the region's `printWindowMm` lies on, in mm. Present with a print window only. */
-                                        pieceSizeMm?: {
-                                            heightMm: number;
-                                            widthMm: number;
-                                        };
-                                        /** @description The placement whose print the region shows. */
-                                        placementId: string;
-                                        /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
-                                        printWindowMm?: {
-                                            /** @description The window's height, in mm. */
-                                            heightMm: number;
-                                            /** @description The window's width, in mm. */
-                                            widthMm: number;
-                                            /** @description The window's left edge, in mm from the piece's left. */
-                                            xMm: number;
-                                            /** @description The window's top edge, in mm from the piece's top. */
-                                            yMm: number;
-                                        };
-                                        /** @description Where the print is read on the photo: the whole of it, through the photo's own `uvPassUrls` and `maskUrl`. */
-                                        rectPx: {
-                                            /** @description The print area's height, in pixels. */
-                                            h: number;
-                                            /** @description The print area's width, in pixels. */
-                                            w: number;
-                                            /** @description The print area's left edge, in pixels from the photo's left. */
-                                            x: number;
-                                            /** @description The print area's top edge, in pixels from the photo's top. */
-                                            y: number;
-                                        };
-                                    }[];
-                                    /** @description The setting the product is in. */
-                                    sceneId: string;
-                                    /** @description A small picture of the photo, opened with no key: the product in the setting, its frame painted in its own material where it has one. For a list or a picker; a print is drawn through the photo and its passes. */
-                                    thumbnailUrl: string;
-                                    uvPassUrls: {
-                                        /** @description The multiply pass: the product's shadows and folds. */
-                                        multiply: string;
-                                        /** @description What lies in front of the print, drawn over it: hands, cords and hair. Absent when nothing does. */
-                                        occluder?: string;
-                                        /** @description The screen pass: the product's highlights. */
-                                        screen: string;
-                                        /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
-                                        uv: string;
-                                    };
-                                    /** @description On a scene's view, its files at the zoom tier: the same view with more pixels, for a preview zoomed past this one's. Each is as large as `photoSizePx`, and a region covers the whole of it. */
-                                    zoomTier?: {
-                                        /** @description The mask at this tier, opened with no key. */
-                                        maskUrl: string;
-                                        photoSizePx: {
-                                            heightPx: number;
-                                            widthPx: number;
-                                        };
-                                        /** @description The photo at this tier, opened with no key. */
-                                        url: string;
-                                        uvPassUrls: {
-                                            multiply: string;
-                                            occluder?: string;
-                                            screen: string;
-                                            uv: string;
-                                        };
-                                    };
-                                };
-                                /** @description The photo's looks in each region it sets any for; a region left out takes the defaults. */
+                                /** @description The photo's looks, own mask and own place in each region it has any for; a region left out takes the defaults, the region's mask and its rect. */
                                 regions: {
                                     /** @description How far the photo's folds move the design, more than 0 and at most 1. null moves nothing. Omitted, its category's, else nothing. */
                                     displacementStrength?: number | null;
+                                    /** @description The photo's own mask of the region's placement, its size, opened with no key: drawn through in place of the region's `maskUrl` on this photo. Absent, the region's. */
+                                    maskUrl?: string;
                                     /** @description The region, by its placement. */
                                     placementId: string;
+                                    /** @description Where the region's print lies on this photo, placed by a `piece` of the photo's own surface map (`uvPassUrls`): the box the piece spans on it, null where it marks none. Absent, the region's `rectPx`. */
+                                    rectPx?: {
+                                        /** @description The print area's height, in pixels. */
+                                        h: number;
+                                        /** @description The print area's width, in pixels. */
+                                        w: number;
+                                        /** @description The print area's left edge, in pixels from the photo's left. */
+                                        x: number;
+                                        /** @description The print area's top edge, in pixels from the photo's top. */
+                                        y: number;
+                                    } | null;
                                     /** @description How strongly the photo's light and shade carry onto the design, 0 (none) to 1 (all). Omitted, its category's, else the default strength. */
                                     shadingStrength?: number;
                                     /** @description How strongly the photo's fine detail, such as a weave or a grain, shows through the print, 0 (none) to 1 (all). Omitted, its category's, else, as for null, the default strength. */
@@ -37796,19 +37200,30 @@ export interface operations {
                                         kind: string;
                                     } | null;
                                 }[];
-                                /** @description The option values a scene's photo is limited to, by option name: it shows only the variants in `variantRefs`, and no other variant has a photo on this view. Absent on a photo limited to none. */
+                                /** @description The option values a photo is limited to, by option name: it shows only the variants in `variantRefs`, and no other variant has a photo on this view. Absent on a photo limited to none. */
                                 row?: {
                                     [key: string]: string;
                                 };
                                 /** @description The photo, opened with no key. It stays valid for at least 30 days and at most 60, and any cache may keep it that long; it stops opening once the view no longer shows that photo. */
                                 url: string;
-                                /** @description The refs of the blank's variants the photo shows. Empty when it names none: on a blank with no Color axis a photo shows every variant. */
+                                /** @description The passes of the photo's own surface map, where it holds one that is not the view's (a colour's photo generated or replaced on its own): a print placed by a `piece` is read through these on this photo, in the box its piece spans on this map (the photo's `rectPx` on a view of one placement, its `regions[].rectPx` on a view of several). Absent, the view's `uvPassUrls`. A photo whose own map has a pass with no bytes is left out. */
+                                uvPassUrls?: {
+                                    /** @description The multiply pass: the product's shadows and folds. */
+                                    multiply: string;
+                                    /** @description What lies in front of the print, drawn over it: hands, cords and hair. Absent when nothing does. */
+                                    occluder?: string;
+                                    /** @description The screen pass: the product's highlights. */
+                                    screen: string;
+                                    /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
+                                    uv: string;
+                                };
+                                /** @description The refs of the blank's variants the photo shows, retired variants among them. A photo that shows no value in particular shows every variant no other photo of the view shows, of those the view is shown on (`variantRefs`). */
                                 variantRefs: string[];
                                 width: number;
                             }[];
-                            /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
+                            /** @description The view's place in the blank's one list of views, from 0. The first with a photo is the blank's picture. Read only. */
                             position?: number;
-                            /** @description The view's print regions, in the order they are drawn. */
+                            /** @description The view's print regions, in the order they are drawn. A placement left out of `placements` is left out here too. */
                             regions: {
                                 /** @description The region's mask, the view's photo size, opened with no key: where it is light the print shows, where it is dark the print is hidden. Absent hides nothing. Valid as long as a photo's `url`. */
                                 maskUrl?: string;
@@ -37822,9 +37237,20 @@ export interface operations {
                                     /** @description The rows of control points, from the print's top edge. */
                                     points: number[][][];
                                 };
+                                /** @description On a book lying open at a spread, the window of the spread's odd page, on the same piece: `printWindowMm` is then the even page's. A spread shows an even page and the odd page after it, so the first printed on both sides is pages 2 and 3. A reader that knows none of it draws the print in `printWindowMm` alone. */
+                                oddPageWindowMm?: {
+                                    /** @description The window's height, in mm. */
+                                    heightMm: number;
+                                    /** @description The window's width, in mm. */
+                                    widthMm: number;
+                                    /** @description The window's left edge, in mm from the piece's left. */
+                                    xMm: number;
+                                    /** @description The window's top edge, in mm from the piece's top. */
+                                    yMm: number;
+                                };
                                 /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
                                 piece?: number;
-                                /** @description The print size on the model of the piece the region's `printWindowMm` lies on, in mm. Present with a print window only. */
+                                /** @description The print size on the product of the piece the region's `printWindowMm` lies on, in mm: the window is placed on it. Present with a print window only. */
                                 pieceSizeMm?: {
                                     heightMm: number;
                                     widthMm: number;
@@ -37842,7 +37268,7 @@ export interface operations {
                                     /** @description The window's top edge, in mm from the piece's top. */
                                     yMm: number;
                                 };
-                                /** @description Where the region's print sits on every photo, in the photo's original pixels; null while it is not marked, and on a view showing a setting, whose photos each say where under `photoScene`. */
+                                /** @description Where the region's print sits on every photo, in the photo's original pixels: for a region printed through a `piece` of the surface map, the box the piece spans on the map. Null while it is not marked, or its piece is not on the map or the map cannot be read. */
                                 rectPx: {
                                     /** @description The print area's height, in pixels. */
                                     h: number;
@@ -37864,20 +37290,43 @@ export interface operations {
                                     /** @description The window's top edge, in mm from the print's top. */
                                     yMm: number;
                                 };
+                                /** @description On a book lying open at a spread, where each of its two pages lies in the region's print, as shares of its width and height: the even page, then the odd page after it. Answered where the pages have no window of their own on a piece (`printWindowMm` and `oddPageWindowMm`): a region laid in a box or a mesh, or on a piece of no known size, and never with `oddPageWindowMm`. A reader that knows none of it draws one print across both pages. */
+                                spread?: {
+                                    even: {
+                                        /** @description Its height, as a share of the print's. */
+                                        h: number;
+                                        /** @description Its width, as a share of the print's. */
+                                        w: number;
+                                        /** @description Its left edge, as a share of the print's width. */
+                                        x: number;
+                                        /** @description Its top edge, as a share of the print's height. */
+                                        y: number;
+                                    };
+                                    odd: {
+                                        /** @description Its height, as a share of the print's. */
+                                        h: number;
+                                        /** @description Its width, as a share of the print's. */
+                                        w: number;
+                                        /** @description Its left edge, as a share of the print's width. */
+                                        x: number;
+                                        /** @description Its top edge, as a share of the print's height. */
+                                        y: number;
+                                    };
+                                };
                             }[];
-                            /** @description The scene this view shows. A scene's view is built from the blank's chosen scenes and is read only. */
-                            sceneId?: string;
-                            /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
-                            scenePosition?: number;
-                            /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
+                            /** @description Where the view's photos come from: `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
                             source?: string;
-                            /** @description On a scene's view, whether a variant's colour recolours it. One that takes none shows only the variants of its colour. */
-                            takesDye?: boolean;
-                            /**
-                             * @description On a setting's view, true where it shows the product turned half round on its axis: a mug with its handle on the right and the other half of its wrap to the camera. A blank shows a setting once each way round.
-                             * @enum {boolean}
-                             */
-                            turned?: true;
+                            /** @description The photo the view shows for the variants it is shown on and has no photo of their own for, and which values that photo really shows, so a designer can say the colour on screen is another's. These variants are in no photo's `variantRefs`. Absent when every variant has its own photo on the view. */
+                            standIn?: {
+                                /** @description The photo shown in their place: the view's main photo. */
+                                photoId: string;
+                                /** @description The values that photo really shows, by option and value name, such as the colour it was taken in. Empty when it shows none in particular. */
+                                row: {
+                                    [key: string]: string;
+                                };
+                                /** @description The refs of the variants the blank sells, of those the view is shown on (`variantRefs`), that the view has no photo of their own for, which it shows on this photo. A retired variant is never among them. */
+                                variantRefs: string[];
+                            };
                             /** @description The maps the view was rendered with from a 3D model of the product, each the view's photo size, opened with no key: a region naming a `piece` is read through them. Absent on a view of photos. Valid as long as a photo's `url`. */
                             uvPassUrls?: {
                                 /** @description The multiply pass: the product's shadows and folds. */
@@ -37889,23 +37338,8 @@ export interface operations {
                                 /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
                                 uv: string;
                             };
-                            /** @description On a scene's view, its files at the zoom tier: the same view with more pixels, for a preview zoomed past this one's. Each is as large as `photoSizePx`, and a region covers the whole of it. */
-                            zoomTier?: {
-                                /** @description The mask at this tier, opened with no key. */
-                                maskUrl: string;
-                                photoSizePx: {
-                                    heightPx: number;
-                                    widthPx: number;
-                                };
-                                /** @description The photo at this tier, opened with no key. */
-                                url: string;
-                                uvPassUrls: {
-                                    multiply: string;
-                                    occluder?: string;
-                                    screen: string;
-                                    uv: string;
-                                };
-                            };
+                            /** @description The variants the view is shown on, where it is shown on only some of them, such as a photo taken per size: a variant it does not list has no picture of the view, neither its own photo nor another's in its place. Views of one label and placement whose variantRefs share none are one view, one photo per size say: count them once. Absent on a view shown on every variant. Read only. */
+                            readonly variantRefs?: string[];
                         }[];
                     };
                 };
@@ -37959,6 +37393,20 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    };
+                };
+            };
+            /** @description Refused: blank_not_converted */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description Always sent with `blank_not_converted`. */
+                        message?: string;
                     };
                 };
             };
@@ -38303,7 +37751,7 @@ export interface operations {
                                 } | null;
                             };
                             name: string;
-                            /** @description The texture a stock photo's dye paints each value in, in place of its colour, by value: only the values that have one. Absent when none has one. */
+                            /** @description The texture of each value's finish, by value: only the values that have one. Absent when none has one. */
                             textures?: {
                                 [key: string]: string;
                             };
@@ -38313,18 +37761,9 @@ export interface operations {
                             };
                             values: string[];
                         }[];
-                        /** @description The option dyed photos are painted in, such as Colour: a dyeable stock photo or 3D-rendered view shows each variant in its value's colour. null: own photos as photographed; a dyeable stock photo takes the first option with colours. */
+                        /** @description The option a variant's colour is read from, such as Colour: a design is previewed on its value's colour. null: the first option with colours. */
                         paintBy: string | null;
                         variants: {
-                            /** @description How the frame of its product looks, from the frame part of its row's product model. Absent on a product with no frame part. */
-                            frame?: {
-                                /** @description Its colour, `#rrggbb`. */
-                                hex: string;
-                                /** @description True for a wood stained `hex`: its grain is drawn in that colour. Absent, a wood is drawn in its own. */
-                                stained?: boolean;
-                                /** @description The texture it is painted in; absent, its flat colour. */
-                                texture?: string;
-                            };
                             options: {
                                 [key: string]: string;
                             };
@@ -38332,7 +37771,7 @@ export interface operations {
                             retired: {
                                 reason: string;
                             } | null;
-                            /** @description The views it has a photo in, in the blank's order: each view whose photo of its row shows it, a scene or a setting the blank is shown in included. */
+                            /** @description The views of one placement it has a photo in, in the blank's order: each view one of whose photos shows its values. */
                             views: {
                                 label: string;
                                 placementId: string;
@@ -38642,6 +38081,10 @@ export interface operations {
             200: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
+                    /** @description Present when the variant asked has no photo of its own on the view: its main photo was drawn in its place. */
+                    "x-pixonaut-photo-stand-in"?: string;
+                    /** @description The id of the colour value the photo drawn on shows; absent where it shows no colour in particular. */
+                    "x-pixonaut-shown-colour"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -38689,6 +38132,20 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Refused: blank_not_converted */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description Always sent with `blank_not_converted`. */
+                        message?: string;
+                    };
+                };
             };
             /** @description Refused: mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, unknown_variant, variant_retired, variant_has_no_photo, prints_invalid, mockup_mask_unreadable, mockup_uv_unreadable, invalid_query */
             422: {
@@ -40187,7 +39644,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: idempotency_key_reused, invalid_idempotency_key, invalid_doc, invalid_fulfilment_payload, payload_too_large, missing_fulfilment_keys, spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, value_set_not_found, variant_not_of_blank, variant_row_invalid, variant_required, page_on_unpaged_placement, page_required, page_count_out_of_range, asset_map_too_large */
+            /** @description Refused: idempotency_key_reused, invalid_idempotency_key, invalid_doc, invalid_fulfilment_payload, payload_too_large, missing_fulfilment_keys, spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, value_set_not_found, variant_not_of_blank, variant_row_invalid, variant_required, page_on_unpaged_placement, page_required, page_count_out_of_range, asset_map_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -40195,6 +39652,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Always sent with `variant_required`. */
                         areasVaryBy?: string[];
                         /** @description Always sent with `asset_map_too_large`, and may be sent with `payload_too_large`. */
@@ -40580,7 +40039,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, variant_not_of_blank, variant_row_invalid, variant_required, spot_plate_required, design_not_stitchable, design_unreadable, asset_map_too_large, unknown_layout, empty_layout, invalid_doc, payload_too_large */
+            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, variant_required, spot_plate_required, design_not_stitchable, design_unreadable, asset_map_too_large, unknown_layout, empty_layout, invalid_doc, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -40588,6 +40047,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Always sent with `variant_required`. */
                         areasVaryBy?: string[];
                         /** @description Always sent with `asset_map_too_large`, and may be sent with `payload_too_large`. */
@@ -40822,7 +40283,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, variant_not_of_blank, variant_row_invalid, variant_required, not_a_layout_proof, layout_proof_mismatch, invalid_doc, payload_too_large */
+            /** @description Refused: spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, variant_required, not_a_layout_proof, layout_proof_mismatch, invalid_doc, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -40830,6 +40291,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Always sent with `variant_required`. */
                         areasVaryBy?: string[];
                         /** @description Sent with `payload_too_large`. */
@@ -43131,6 +42594,10 @@ export interface operations {
             200: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
+                    /** @description Present when the variant asked has no photo of its own on the view: its main photo was drawn in its place. */
+                    "x-pixonaut-photo-stand-in"?: string;
+                    /** @description The id of the colour value the photo drawn on shows; absent where it shows no colour in particular. */
+                    "x-pixonaut-shown-colour"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -43183,7 +42650,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, design_doc_unreadable, asset_map_too_large, variant_has_no_photo, no_photos, invalid_query */
+            /** @description Refused: mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, design_doc_unreadable, mockup_mask_unreadable, mockup_uv_unreadable, asset_map_too_large, variant_has_no_photo, no_photos, invalid_query */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -45322,7 +44789,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, idempotency_key_reused, invalid_idempotency_key, payload_too_large */
+            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, print_area_unsized, blank_not_ready, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, variant_value_unnamed, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, idempotency_key_reused, invalid_idempotency_key, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -45330,6 +44797,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
+                        /** @description The blank that is not ready to sell. Always sent with `blank_not_ready`. */
+                        blankId?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         /** @description Always sent with `spot_plate_required`. */
@@ -45365,7 +44836,7 @@ export interface operations {
                                 name: string;
                             };
                         }[];
-                        /** @description The refused item's place in `items`, the first 0. Sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `missing_fulfilment_keys`, `postal_code_required`, `saved_address_not_found`, `spot_plate_required`, `print_profile_unavailable`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `print_without_placement`, `mixed_blanks`, `duplicate_placement`, `print_committed_elsewhere`, `printshop_cannot_combine`, `prints_disagree`, `duplicate_page`, `page_missing`, `page_count_out_of_range`, `page_on_unpaged_placement`, `page_not_as_proofed`, `page_ordered_alone`, `cover_not_at_page_count`, `printshop_takes_no_pages`. */
+                        /** @description The refused item's place in `items`, the first 0. Sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `missing_fulfilment_keys`, `postal_code_required`, `saved_address_not_found`, `spot_plate_required`, `print_profile_unavailable`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `print_area_unsized`, `blank_not_ready`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `variant_value_unnamed`, `print_without_placement`, `mixed_blanks`, `duplicate_placement`, `print_committed_elsewhere`, `printshop_cannot_combine`, `prints_disagree`, `duplicate_page`, `page_missing`, `page_count_out_of_range`, `page_on_unpaged_placement`, `page_not_as_proofed`, `page_ordered_alone`, `cover_not_at_page_count`, `printshop_takes_no_pages`. */
                         itemIndex?: number;
                         /** @description Always sent with `cover_not_at_page_count`. */
                         itemPageCount?: number | null;
@@ -45393,6 +44864,8 @@ export interface operations {
                         min?: number;
                         /** @description Always sent with `missing_fulfilment_keys`. */
                         missing?: string[];
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        option?: string;
                         /** @description Always sent with `print_profile_unavailable`. */
                         outputProfile?: string;
                         /** @description Always sent with `duplicate_page`, `page_missing`, `page_not_as_proofed`. */
@@ -45418,8 +44891,21 @@ export interface operations {
                         proofedCount?: number;
                         /** @description Always sent with `page_not_as_proofed`, `page_ordered_alone`. */
                         proofedPage?: number;
-                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`. */
+                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `blank_not_ready`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `variant_value_unnamed`. */
                         reason?: string;
+                        /** @description Always sent with `blank_not_ready`. */
+                        reasons?: {
+                            /** @description The print area's name; null for a panel layout. */
+                            area: string | null;
+                            /** @description The check the sheet fails; null for another reason. */
+                            check: string | null;
+                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                            code: string;
+                            /** @description The panel layout's name; null for a print area. */
+                            layout: string | null;
+                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                            size: string | null;
+                        }[];
                         /** @description Always sent with `spot_plate_required`. */
                         references?: string[];
                         /** @description Always sent with `variant_not_of_design_row`. */
@@ -45438,7 +44924,9 @@ export interface operations {
                         };
                         /** @description Always sent with `page_count_out_of_range`. */
                         step?: number;
-                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`. */
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        value?: string;
+                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`, `variant_value_unnamed`. */
                         variant?: string;
                         /** @description Always sent with `variant_required`. */
                         variants?: number;
@@ -48355,7 +47843,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, reroute_blank_not_found, reroute_same_blank, print_not_of_order, print_not_mapped, print_mapped_twice, placement_not_of_blank, placement_taken, placement_name_differs, print_exceeds_placement, print_short_of_area, technique_differs, technique_unknown, payload_too_large */
+            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, print_area_unsized, blank_not_ready, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, variant_value_unnamed, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, reroute_blank_not_found, reroute_same_blank, print_not_of_order, print_not_mapped, print_mapped_twice, placement_not_of_blank, placement_taken, placement_name_differs, print_exceeds_placement, print_short_of_area, technique_differs, technique_unknown, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -48363,11 +47851,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Always sent with `print_short_of_area`. */
                         areaMm?: {
                             heightMm: number;
                             widthMm: number;
                         };
+                        /** @description The blank that is not ready to sell. Always sent with `blank_not_ready`. */
+                        blankId?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         /** @description Always sent with `spot_plate_required`. */
@@ -48431,6 +47923,8 @@ export interface operations {
                         missing?: string[];
                         /** @description Always sent with `placement_name_differs`. */
                         named?: string;
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        option?: string;
                         /** @description Always sent with `print_profile_unavailable`. */
                         outputProfile?: string;
                         /** @description Always sent with `duplicate_page`, `page_missing`, `page_not_as_proofed`. */
@@ -48462,8 +47956,21 @@ export interface operations {
                         proofedCount?: number;
                         /** @description Always sent with `page_not_as_proofed`, `page_ordered_alone`. */
                         proofedPage?: number;
-                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `reroute_blank_not_found`, `reroute_same_blank`, `print_not_of_order`, `print_not_mapped`, `print_mapped_twice`, `placement_not_of_blank`, `placement_taken`, `placement_name_differs`, `print_exceeds_placement`, `print_short_of_area`, `technique_differs`, `technique_unknown`. */
+                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `blank_not_ready`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `variant_value_unnamed`, `reroute_blank_not_found`, `reroute_same_blank`, `print_not_of_order`, `print_not_mapped`, `print_mapped_twice`, `placement_not_of_blank`, `placement_taken`, `placement_name_differs`, `print_exceeds_placement`, `print_short_of_area`, `technique_differs`, `technique_unknown`. */
                         reason?: string;
+                        /** @description Always sent with `blank_not_ready`. */
+                        reasons?: {
+                            /** @description The print area's name; null for a panel layout. */
+                            area: string | null;
+                            /** @description The check the sheet fails; null for another reason. */
+                            check: string | null;
+                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                            code: string;
+                            /** @description The panel layout's name; null for a print area. */
+                            layout: string | null;
+                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                            size: string | null;
+                        }[];
                         /** @description Always sent with `spot_plate_required`. */
                         references?: string[];
                         /** @description Always sent with `variant_not_of_design_row`. */
@@ -48482,7 +47989,9 @@ export interface operations {
                         };
                         /** @description Always sent with `page_count_out_of_range`. */
                         step?: number;
-                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`. */
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        value?: string;
+                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`, `variant_value_unnamed`. */
                         variant?: string;
                         /** @description Always sent with `variant_required`. */
                         variants?: number;
@@ -49161,7 +48670,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, reroute_blank_not_found, reroute_same_blank, print_not_of_order, print_not_mapped, print_mapped_twice, placement_not_of_blank, placement_taken, placement_name_differs, print_exceeds_placement, print_short_of_area, technique_differs, technique_unknown, payload_too_large */
+            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, print_area_unsized, blank_not_ready, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, variant_value_unnamed, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, reroute_blank_not_found, reroute_same_blank, print_not_of_order, print_not_mapped, print_mapped_twice, placement_not_of_blank, placement_taken, placement_name_differs, print_exceeds_placement, print_short_of_area, technique_differs, technique_unknown, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -49169,11 +48678,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Always sent with `print_short_of_area`. */
                         areaMm?: {
                             heightMm: number;
                             widthMm: number;
                         };
+                        /** @description The blank that is not ready to sell. Always sent with `blank_not_ready`. */
+                        blankId?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         /** @description Always sent with `spot_plate_required`. */
@@ -49237,6 +48750,8 @@ export interface operations {
                         missing?: string[];
                         /** @description Always sent with `placement_name_differs`. */
                         named?: string;
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        option?: string;
                         /** @description Always sent with `print_profile_unavailable`. */
                         outputProfile?: string;
                         /** @description Always sent with `duplicate_page`, `page_missing`, `page_not_as_proofed`. */
@@ -49268,8 +48783,21 @@ export interface operations {
                         proofedCount?: number;
                         /** @description Always sent with `page_not_as_proofed`, `page_ordered_alone`. */
                         proofedPage?: number;
-                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `reroute_blank_not_found`, `reroute_same_blank`, `print_not_of_order`, `print_not_mapped`, `print_mapped_twice`, `placement_not_of_blank`, `placement_taken`, `placement_name_differs`, `print_exceeds_placement`, `print_short_of_area`, `technique_differs`, `technique_unknown`. */
+                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `blank_not_ready`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `variant_value_unnamed`, `reroute_blank_not_found`, `reroute_same_blank`, `print_not_of_order`, `print_not_mapped`, `print_mapped_twice`, `placement_not_of_blank`, `placement_taken`, `placement_name_differs`, `print_exceeds_placement`, `print_short_of_area`, `technique_differs`, `technique_unknown`. */
                         reason?: string;
+                        /** @description Always sent with `blank_not_ready`. */
+                        reasons?: {
+                            /** @description The print area's name; null for a panel layout. */
+                            area: string | null;
+                            /** @description The check the sheet fails; null for another reason. */
+                            check: string | null;
+                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                            code: string;
+                            /** @description The panel layout's name; null for a print area. */
+                            layout: string | null;
+                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                            size: string | null;
+                        }[];
                         /** @description Always sent with `spot_plate_required`. */
                         references?: string[];
                         /** @description Always sent with `variant_not_of_design_row`. */
@@ -49288,7 +48816,9 @@ export interface operations {
                         };
                         /** @description Always sent with `page_count_out_of_range`. */
                         step?: number;
-                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`. */
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        value?: string;
+                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`, `variant_value_unnamed`. */
                         variant?: string;
                         /** @description Always sent with `variant_required`. */
                         variants?: number;
@@ -52818,16 +52348,36 @@ export interface operations {
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        photoKinds?: {
+                                            colourPhotos: number;
+                                            firstPhotos: number;
+                                        };
+                                        photos?: string[];
                                         templates?: string[];
                                     };
                                     estimate?: {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
-                                        /** @enum {boolean} */
-                                        unrefunded?: true;
                                     };
                                     input?: unknown;
+                                    notReady?: {
+                                        /** @description The blank that is not ready to sell. */
+                                        blankId: string;
+                                        reasons: {
+                                            /** @description The print area's name; null for a panel layout. */
+                                            area: string | null;
+                                            /** @description The check the sheet fails; null for another reason. */
+                                            check: string | null;
+                                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                                            code: string;
+                                            /** @description The panel layout's name; null for a print area. */
+                                            layout: string | null;
+                                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                                            size: string | null;
+                                        }[];
+                                    };
+                                    photoRequestId?: string;
                                     pictures?: {
                                         assetId: string;
                                         heightPx: number;
@@ -53095,16 +52645,36 @@ export interface operations {
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        photoKinds?: {
+                                            colourPhotos: number;
+                                            firstPhotos: number;
+                                        };
+                                        photos?: string[];
                                         templates?: string[];
                                     };
                                     estimate?: {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
-                                        /** @enum {boolean} */
-                                        unrefunded?: true;
                                     };
                                     input?: unknown;
+                                    notReady?: {
+                                        /** @description The blank that is not ready to sell. */
+                                        blankId: string;
+                                        reasons: {
+                                            /** @description The print area's name; null for a panel layout. */
+                                            area: string | null;
+                                            /** @description The check the sheet fails; null for another reason. */
+                                            check: string | null;
+                                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                                            code: string;
+                                            /** @description The panel layout's name; null for a print area. */
+                                            layout: string | null;
+                                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                                            size: string | null;
+                                        }[];
+                                    };
+                                    photoRequestId?: string;
                                     pictures?: {
                                         assetId: string;
                                         heightPx: number;
@@ -53336,16 +52906,36 @@ export interface operations {
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        photoKinds?: {
+                                            colourPhotos: number;
+                                            firstPhotos: number;
+                                        };
+                                        photos?: string[];
                                         templates?: string[];
                                     };
                                     estimate?: {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
-                                        /** @enum {boolean} */
-                                        unrefunded?: true;
                                     };
                                     input?: unknown;
+                                    notReady?: {
+                                        /** @description The blank that is not ready to sell. */
+                                        blankId: string;
+                                        reasons: {
+                                            /** @description The print area's name; null for a panel layout. */
+                                            area: string | null;
+                                            /** @description The check the sheet fails; null for another reason. */
+                                            check: string | null;
+                                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                                            code: string;
+                                            /** @description The panel layout's name; null for a print area. */
+                                            layout: string | null;
+                                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                                            size: string | null;
+                                        }[];
+                                    };
+                                    photoRequestId?: string;
                                     pictures?: {
                                         assetId: string;
                                         heightPx: number;
@@ -53636,16 +53226,36 @@ export interface operations {
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        photoKinds?: {
+                                            colourPhotos: number;
+                                            firstPhotos: number;
+                                        };
+                                        photos?: string[];
                                         templates?: string[];
                                     };
                                     estimate?: {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
-                                        /** @enum {boolean} */
-                                        unrefunded?: true;
                                     };
                                     input?: unknown;
+                                    notReady?: {
+                                        /** @description The blank that is not ready to sell. */
+                                        blankId: string;
+                                        reasons: {
+                                            /** @description The print area's name; null for a panel layout. */
+                                            area: string | null;
+                                            /** @description The check the sheet fails; null for another reason. */
+                                            check: string | null;
+                                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                                            code: string;
+                                            /** @description The panel layout's name; null for a print area. */
+                                            layout: string | null;
+                                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                                            size: string | null;
+                                        }[];
+                                    };
+                                    photoRequestId?: string;
                                     pictures?: {
                                         assetId: string;
                                         heightPx: number;
@@ -54104,16 +53714,36 @@ export interface operations {
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        photoKinds?: {
+                                            colourPhotos: number;
+                                            firstPhotos: number;
+                                        };
+                                        photos?: string[];
                                         templates?: string[];
                                     };
                                     estimate?: {
                                         availableCredits: number;
                                         buys?: string;
                                         credits: number;
-                                        /** @enum {boolean} */
-                                        unrefunded?: true;
                                     };
                                     input?: unknown;
+                                    notReady?: {
+                                        /** @description The blank that is not ready to sell. */
+                                        blankId: string;
+                                        reasons: {
+                                            /** @description The print area's name; null for a panel layout. */
+                                            area: string | null;
+                                            /** @description The check the sheet fails; null for another reason. */
+                                            check: string | null;
+                                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                                            code: string;
+                                            /** @description The panel layout's name; null for a print area. */
+                                            layout: string | null;
+                                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                                            size: string | null;
+                                        }[];
+                                    };
+                                    photoRequestId?: string;
                                     pictures?: {
                                         assetId: string;
                                         heightPx: number;
@@ -56346,7 +55976,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, idempotency_key_reused, invalid_idempotency_key, payload_too_large */
+            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, missing_fulfilment_keys, postal_code_required, saved_address_not_found, spot_plate_required, print_profile_unavailable, print_exceeds_position, print_not_position_size, print_exceeds_machine, design_not_stitchable, design_unreadable, embroidery_fee_unacknowledged, print_raster_too_large, technique_not_offered, placement_unfilled, print_area_unsized, blank_not_ready, variant_not_of_blank, variant_retired, variant_required, field_value_missing, variant_not_of_design_row, variant_value_unnamed, print_without_placement, mixed_blanks, duplicate_placement, print_committed_elsewhere, printshop_cannot_combine, prints_disagree, duplicate_page, page_missing, page_count_out_of_range, page_on_unpaged_placement, page_not_as_proofed, page_ordered_alone, cover_not_at_page_count, printshop_takes_no_pages, idempotency_key_reused, invalid_idempotency_key, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -56354,6 +55984,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
+                        /** @description The blank that is not ready to sell. Always sent with `blank_not_ready`. */
+                        blankId?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         /** @description Always sent with `spot_plate_required`. */
@@ -56415,6 +56049,8 @@ export interface operations {
                         min?: number;
                         /** @description Always sent with `missing_fulfilment_keys`. */
                         missing?: string[];
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        option?: string;
                         /** @description Always sent with `print_profile_unavailable`. */
                         outputProfile?: string;
                         /** @description Always sent with `duplicate_page`, `page_missing`, `page_not_as_proofed`. */
@@ -56440,8 +56076,21 @@ export interface operations {
                         proofedCount?: number;
                         /** @description Always sent with `page_not_as_proofed`, `page_ordered_alone`. */
                         proofedPage?: number;
-                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`. */
+                        /** @description Always sent with `unknown_printshop`, `printshop_disconnected`, `printshop_unavailable`, `printshop_differs_from_blank`, `print_exceeds_position`, `print_not_position_size`, `print_exceeds_machine`, `design_not_stitchable`, `design_unreadable`, `embroidery_fee_unacknowledged`, `print_raster_too_large`, `technique_not_offered`, `placement_unfilled`, `blank_not_ready`, `variant_not_of_blank`, `variant_retired`, `variant_required`, `field_value_missing`, `variant_not_of_design_row`, `variant_value_unnamed`. */
                         reason?: string;
+                        /** @description Always sent with `blank_not_ready`. */
+                        reasons?: {
+                            /** @description The print area's name; null for a panel layout. */
+                            area: string | null;
+                            /** @description The check the sheet fails; null for another reason. */
+                            check: string | null;
+                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                            code: string;
+                            /** @description The panel layout's name; null for a print area. */
+                            layout: string | null;
+                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                            size: string | null;
+                        }[];
                         /** @description Always sent with `spot_plate_required`. */
                         references?: string[];
                         /** @description Always sent with `variant_not_of_design_row`. */
@@ -56460,7 +56109,9 @@ export interface operations {
                         };
                         /** @description Always sent with `page_count_out_of_range`. */
                         step?: number;
-                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`. */
+                        /** @description Always sent with `variant_value_unnamed`. */
+                        value?: string;
+                        /** @description Always sent with `variant_not_of_blank`, `variant_retired`, `variant_not_of_design_row`, `variant_value_unnamed`. */
                         variant?: string;
                         /** @description Always sent with `variant_required`. */
                         variants?: number;
@@ -56664,2315 +56315,6 @@ export interface operations {
                     "application/json": {
                         error: string;
                         /** @description Always sent with `catalogue_loading`, `catalogue_unavailable`. */
-                        reason?: string;
-                    };
-                };
-            };
-        };
-    };
-    "printshopCatalogueProducts.importBlank": {
-        parameters: {
-            query: {
-                connectionId: string;
-            };
-            header?: never;
-            path: {
-                productId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** @description The colours to fetch photos of, by name as the options read answers them; absent for every colour. A colour named here that the product does not have is ignored. */
-                    colours?: string[];
-                    /**
-                     * @description Which garment the product is, as the merchant says: ask, never read it from the product's name. With it the blank's product model is a garment of that cut, and with no scenes named it starts on a studio picture, that cut's front cut-out over a studio style. Unread where the printshop's data says what the product is.
-                     * @enum {string}
-                     */
-                    garmentCut?: "tee" | "hoodie" | "pullover-hoodie" | "sweatshirt";
-                    /** @description As the library shows it. Omitted, the printshop's product name. */
-                    name?: string;
-                    /** @description Whether the printshop's photos are fetched as the blank's catalogue photos. True is refused where the printshop has no photo with a print area. Omitted, they are fetched if it has any. */
-                    printshopPhotos?: boolean;
-                    /** @description Stock photos, the scenes in the order they show, first in the blank's order and before the printshop's photos. They may photograph several stock items, each scene its own; two of one stock item, setting, person and pose are refused `scene_view_repeated`, unless each is held in a hand. On each of them, each placement with a role that item has a place for takes its default record; one with none shows on none of its scenes. */
-                    sceneIds?: string[];
-                    /** @description The library's pictures of the blank in order, after `sceneIds`, each a scene from list_scenes: a setting, such as a wall for a poster, at one of its anchors (left out where it has one), or a studio style from one of its cameras, both with the blank's own product drawn in at true size from its product model, or a stock photo by its id alone. A size no setting was checked with shows on none. Two of one setting, person and pose are each limited with `row` to a colour the other does not show. Omitted, the blank takes the library's own for what its printshop's data says the product is: first a studio picture, the library's base studio style from its front, which is the blank's picture (a mug with a handle: from its side, straight on, then its front and back, the handle on each side); then `sceneIds`; then a sheet on every wall and a cylinder on every table. [] for none of them. */
-                    scenes?: {
-                        /** @description For a setting: the key of its anchor the product is placed at. Left out, a setting with one anchor is bound there. */
-                        anchor?: string;
-                        /**
-                         * @description For a studio style, a scene with no photo: the key of its camera the product is seen from, as the scene's `geometry.studio.cameras` lists them. Required for one, and left out for any other scene. A style is listed once for each camera it is shown from.
-                         * @enum {string}
-                         */
-                        camera?: "front" | "back" | "side" | "from-above";
-                        /** @description For a studio style showing a garment: the id of the garment's cut-out, a scene whose `cutOut` is true, laid over the style's backdrop with a shadow. Left out for a product the style draws from its measures, and for any other scene. */
-                        cutOut?: string;
-                        /** @description The option values the stock photo shows, by option name, of the options the blank's photos change with (`photosVaryBy`): shoppers see it only for the variants with these values. Absent or empty: every variant. */
-                        row?: {
-                            [key: string]: string;
-                        };
-                        /** @description A scene's id, as list_scenes returns it. */
-                        sceneId: string;
-                    }[];
-                    /** @description The views to fetch photos for, by the key the options read answers; absent for every view. */
-                    views?: string[];
-                } | null;
-            };
-        };
-        responses: {
-            /** @description The blank already imported from the product, to an integration key */
-            200: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        blank: {
-                            /** @description The options the blank's print areas change with, such as Size, in option order; empty for one print area per placement. Each placement's `areas` names a row of these. */
-                            areasVaryBy: string[];
-                            /** @description The blank's option axes, such as Color and Size, in the order the shopper sees them. Empty for a blank with one variant. */
-                            axes: string[];
-                            /** @description Where the job that draws the blank's `queued` and `failed` pictures (`settingBakes`) stands: `queued` is waiting its turn or its next try, `running` is drawing now, `failed` gave up after its last try and starts again at the next write of the blank. Null when no job is drawing: the blank is bound to no setting, or its job ended. Answered for one blank, never in a list. */
-                            bakesJob?: string | null;
-                            /** @description The partner's product a bound blank (`partnerLocked`) is bound to, or null for a blank bound to none. Answered for one blank, never in a list. */
-                            boundProduct?: {
-                                /** @description How the product reaches its buyer, as the printshop's data says: `assembled`, put together and ready to use (a framed poster already in its frame, ready to hang), or `unassembled`, its parts packed separately for the buyer to put together (the poster and the frame arrive apart, and the buyer puts the poster in the frame). Null where the printshop does not say. */
-                                assembly: string | null;
-                                /** @description The partner's own id of the product. */
-                                id: string;
-                                /** @description The product's name as the printshop last reported it: at import, then at each check for printshop changes. Null when the record of the import is gone. */
-                                name: string | null;
-                            } | null;
-                            categoryId: string | null;
-                            /** @description The blank this one was copied to its printshop from, or null. */
-                            copiedFrom: {
-                                /** @description The source blank's id, which may since have been deleted. */
-                                blankId: string;
-                                /** @description The source blank's name when it was copied. */
-                                name: string;
-                            } | null;
-                            createdAt: number;
-                            defaultPrintshopId: string;
-                            /** @description When and by whom the blank was deleted, or null for a blank that is not. A deleted blank is read-only: restore it to change it. */
-                            deleted: {
-                                /** @description When the blank was deleted, epoch ms. */
-                                at: number;
-                                /** @description The member who deleted it; null when a key did. */
-                                by: {
-                                    /** @description The member's name as it is now; null once unknown. */
-                                    name: string | null;
-                                    userId: string;
-                                } | null;
-                            } | null;
-                            /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
-                            heldScenes?: {
-                                /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
-                                held: {
-                                    kind: string;
-                                    /** @description The largest product the grip holds. */
-                                    maxMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The smallest product the grip holds. */
-                                    minMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The parts the product in the photo has beside its body. Stated, the scene shows no product with a part its photo lacks. */
-                                    parts?: string[];
-                                };
-                                /** @description The scene's label. */
-                                label: string;
-                                /** @description The rows the scene does not show, in the variants' order: their variants have no photo on it. */
-                                refused: {
-                                    /** @description The part a `part_colour_not_shown` row is refused by, such as `inside` or `handle`. */
-                                    part?: string;
-                                    /** @description The rule that refuses it: `part_colour_not_shown` for a product with a part of a colour of its own, such as a black inside, which the scene's photo, dyed whole, cannot show. */
-                                    refusal: string;
-                                    /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description The refs of the variants with the row's values, of those the scene is of: the ones with no photo on it. */
-                                    variantRefs: string[];
-                                }[];
-                                /** @description The held scene's id. */
-                                sceneId: string;
-                                /** @description How many of the blank's rows the scene shows. */
-                                shown: number;
-                                /** @description The refs of the variants the scene is of, shown or refused: every variant of the blank, a retired one too, or those with the option values the scene is limited to. Empty for a blank with no variants. */
-                                variantRefs: string[];
-                            }[];
-                            id: string;
-                            /** @description The code a failed import failed with, such as `partner_failed` or `storage_quota_exceeded`; null unless `status` is `failed`. */
-                            importFailure: string | null;
-                            machineProfileId: string | null;
-                            /** @description The options the blank's product changes with, such as Size; empty for one product for every variant. */
-                            modelVariesBy: string[];
-                            name: string;
-                            /** @description The blank's options with their values, in the order the shopper sees them, a value no variant uses yet included. `axes` is their names. */
-                            options: {
-                                /** @description How each value looks to a shopper, by value: a colour fill, an image, or null for none. Every value of `values` is named. */
-                                appearances: {
-                                    [key: string]: {
-                                        /** @description One `#rrggbb` colour, or two for a heather or two-tone, drawn half and half. */
-                                        colours: string[];
-                                        /** @enum {string} */
-                                        kind: "fill";
-                                        /** @description Whether a product in this value is light or dark, set by you. Absent, a colour fill's first colour decides (darker than mid grey is dark) and any other value is light. A template layer's on-dark value is used on a dark one. */
-                                        tone?: string;
-                                    } | {
-                                        /** @description An image in the workspace's asset library. */
-                                        assetId: string;
-                                        /** @enum {string} */
-                                        kind: "image";
-                                        /** @description Whether a product in this value is light or dark, set by you. Absent, a colour fill's first colour decides (darker than mid grey is dark) and any other value is light. A template layer's on-dark value is used on a dark one. */
-                                        tone?: string;
-                                    } | null;
-                                };
-                                /** @description The option's name per customer-facing language, by code: only the languages it has one in. A language left out reads `name`. */
-                                localizedNames?: {
-                                    da?: string;
-                                    de?: string;
-                                    en?: string;
-                                    es?: string;
-                                    fi?: string;
-                                    fr?: string;
-                                    nb?: string;
-                                    nl?: string;
-                                    sv?: string;
-                                };
-                                /** @description Each value's name per customer-facing language, by value: only the values that have one. A language left out reads the value itself. */
-                                localizedValues?: {
-                                    [key: string]: {
-                                        da?: string;
-                                        de?: string;
-                                        en?: string;
-                                        es?: string;
-                                        fi?: string;
-                                        fr?: string;
-                                        nb?: string;
-                                        nl?: string;
-                                        sv?: string;
-                                    };
-                                };
-                                name: string;
-                                /** @description The values the printshop newly offered at a re-sync of the blank, which arrived off sale: marked new until the blank's options are next saved. Absent when there is none. */
-                                newValues?: string[];
-                                /** @description The texture a stock photo's dye paints each value in, in place of its colour, by value: only the values that have one, such as a wooden frame's oak. Absent when none has one. */
-                                textures?: {
-                                    [key: string]: string;
-                                };
-                                /** @description Whether a product in each value is light or dark, by value: the tone set on its appearance, else its colour fill's, else light. Every value of `values` is named. On a variant of a dark value a template's on-dark values are used. */
-                                tones: {
-                                    [key: string]: string;
-                                };
-                                values: string[];
-                            }[];
-                            /** @description When the blank's options were confirmed: the merchant said it has one version, or added its first option. Null until then. A blank imported from a printshop's catalogue arrives confirmed. */
-                            optionsConfirmedAt: number | null;
-                            /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
-                            order?: ({
-                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
-                                source: string;
-                                /** @description The stored view's id. */
-                                viewId: string;
-                            } | {
-                                /** @description For a setting, a scene with no product in it: the key of its anchor the product is placed at. Required for one, and left out for any other scene. */
-                                anchor?: string;
-                                /** @description For a studio style, a scene with no photo: the key of its camera the product is seen from, as the scene's `geometry.studio.cameras` lists them. Required for one, and left out for any other scene. A style is listed once for each camera it is shown from. */
-                                camera?: string;
-                                /** @description For a studio style showing a garment: the id of the garment's cut-out, a scene whose `cutOut` is true, laid over the style's backdrop with a shadow. Left out for a product the style draws from its measures, and for any other scene. */
-                                cutOut?: string;
-                                /** @description What the scene is called as a view of this blank in each customer-facing language, by code: only the languages it has a name in. A shopper whose designer is shown in a language left out reads the scene's own label. A studio style has names for each camera it is shown from. */
-                                localizedLabels?: {
-                                    da?: string;
-                                    de?: string;
-                                    en?: string;
-                                    es?: string;
-                                    fi?: string;
-                                    fr?: string;
-                                    nb?: string;
-                                    nl?: string;
-                                    sv?: string;
-                                };
-                                /** @description The option values the stock photo shows, by option name, of the options the blank's photos change with (`photosVaryBy`): shoppers see it only for the variants with these values. Absent or empty: every variant. */
-                                row?: {
-                                    [key: string]: string;
-                                };
-                                /** @description The scene's id. */
-                                sceneId: string;
-                                /** @description A scene from the library. */
-                                source: string;
-                                /**
-                                 * @description For a setting, true where the product is shown turned half round on its axis: a mug with its handle on the right and the other half of its wrap to the camera. Left out, it faces the way it always does, a mug's handle on the left. A setting is listed once each way round; a studio style turns its product by its cameras instead.
-                                 * @enum {boolean}
-                                 */
-                                turned?: true;
-                            })[];
-                            /** @description How many orders name the blank, past ones included. Answered in a list, never for one blank, and only to a caller with `orders:read`. */
-                            orderCount?: number;
-                            /** @description The option dyed photos are painted in, such as Colour: a dyeable stock photo or 3D-rendered view shows each variant in its value's colour. null: own photos as photographed; a dyeable stock photo takes the first option with colours. */
-                            paintBy: string | null;
-                            partnerLocked: boolean;
-                            /** @description How much of the blank is photographed. Answered in a list. */
-                            photoCoverage?: {
-                                /** @description The blank's rows (each combination of the values of the options its photos change with; one for All) times its views. */
-                                cells: number;
-                                /** @description The cells with a photo, of their own row or a covering one. */
-                                filled: number;
-                            };
-                            /** @description The options the blank's photos change with, in option order: each photo belongs to one row, its values of these, and shows every variant with them. Empty is All: one photo per view shows every variant. */
-                            photosVaryBy: string[];
-                            /** @description The blank's placements: the areas a design is printed into. An update replaces the whole list. */
-                            placements: {
-                                /** @description The placement's print area per row of the blank's `areasVaryBy` options, such as one per size; omitted or empty, one print area, its own. maxWidthMm and maxHeightMm are then the widest and tallest row. */
-                                areas?: {
-                                    /** @description Bleed past the trim on the row, in millimetres, 0 to 50. Omitted, the placement's. */
-                                    bleedMm?: number;
-                                    /** @description Print resolution on the row in dots per inch. Omitted, the placement's. */
-                                    dpi?: number;
-                                    /** @description How far in from the trim the product folds on the row, in millimetres. Omitted, the placement's. */
-                                    foldMm?: number;
-                                    /** @description The tallest print the row takes, in millimetres. */
-                                    heightMm: number;
-                                    /** @description Item page counts it holds at (a book's cover); omitted, all. */
-                                    pages?: {
-                                        /** @description Most pages. */
-                                        max: number;
-                                        /** @description Fewest pages. */
-                                        min: number;
-                                    };
-                                    /** @description The row: a value for each `areasVaryBy` option, by option name. One area per row per placement. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description Safe area inside the trim on the row, in millimetres, 0 to 50. Omitted, the placement's. */
-                                    safeAreaMm?: number;
-                                    /** @description Where on the product a print may go on the row, such as one phone model's camera opening: as the placement's `shape`, in fractions of the row's print area. Omitted, the placement's. */
-                                    shape?: {
-                                        /** @description True when the print shop cuts the product to this shape: outline and cut-outs go into the print file as its cut line. Omitted, the product already has the shape. */
-                                        cutByPrintShop?: boolean;
-                                        /** @description The shape as SVG path data in fractions of the print area, 0 to 1 across and down (curves, no arcs): its first subpath the outline, every further one a cut-out, filled even-odd, each subpath closed. */
-                                        dFrac: string;
-                                    };
-                                    /** @description The height a print gets on the row when none is chosen, in millimetres, at most heightMm. */
-                                    usualHeightMm: number;
-                                    /** @description The width a print gets on the row when none is chosen, in millimetres, at most widthMm. */
-                                    usualWidthMm: number;
-                                    /** @description The widest print the row takes, in millimetres. */
-                                    widthMm: number;
-                                }[];
-                                /** @description Bleed past the trim on each side, in millimetres, 0 to 50. Omitted, its category's, else the workspace's. */
-                                bleedMm?: number;
-                                /** @description `within` (omitted): a print of any size up to the maximum, placed inside it; `full`: the whole area, such as an all-over panel, a smaller print refused `print_size_not_area`. */
-                                coverage?: string;
-                                /** @description The height a print gets when none is chosen, in millimetres, at most maxHeightMm. */
-                                defaultHeightMm: number;
-                                /** @description The width a print gets when none is chosen, in millimetres, at most maxWidthMm. */
-                                defaultWidthMm: number;
-                                /** @description Print resolution in dots per inch. Omitted, its category's, else 300. */
-                                dpi?: number;
-                                /** @description The `#rrggbb` colour an optional placement left undesigned is printed or delivered as. Null or omitted for none. */
-                                fillColour?: string | null;
-                                /** @description A product printed flat on one sheet and folded, such as a folding box: its print area is the sheet, `coverage` `full`, one size. Null or omitted: printed as it lies. */
-                                flatLayout?: {
-                                    /** @description The sheet's parts, each a rectangle in mm from the sheet's top-left. The sheet is their span; a fold is where two parts share an edge, and the cut line is every other edge. */
-                                    parts: {
-                                        /** @description The part's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The part's name: `Lid`, `Front`, `Glue tab`. */
-                                        name: string;
-                                        /** @description True for a panel, named for the face of the folded product it becomes; false for a glue tab, hidden once folded. The print covers glue tabs too. */
-                                        printed: boolean;
-                                        /** @description Which way is up on the part once folded, in quarter turns clockwise from the sheet's up: 2 for a flap that lies upside down on the sheet. */
-                                        up: 0 | 1 | 2 | 3;
-                                        /** @description The part's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The part's left edge, in mm from the sheet's left. */
-                                        xMm: number;
-                                        /** @description The part's top edge, in mm from the sheet's top. */
-                                        yMm: number;
-                                    }[];
-                                } | null;
-                                /** @description How far in from the trim the product folds on every side, in millimetres, such as a canvas's wrap round its frame; the designer draws fold lines there. Omitted, no fold. */
-                                foldMm?: number;
-                                /** @description Where the placement sits on each stock item the blank's scenes show: per item, a garment area of it and the print's top left and width on it in mm. Refused `placement_garment_area_unknown` (unknown item or area), `placement_garment_outside_area` (past the area). */
-                                garments?: {
-                                    /** @description The key of a garment area of the record's stock item. */
-                                    area: string;
-                                    /** @description The stock item the record is on, by its key. */
-                                    stockItem: string;
-                                    /** @description The print's width on the product, in mm. Its height follows from the placement's print area ratio. */
-                                    widthMm: number;
-                                    /** @description The print's left edge, in mm from the area's left. */
-                                    xMm: number;
-                                    /** @description The print's top edge, in mm from the area's top. */
-                                    yMm: number;
-                                }[];
-                                /** @description Unique within the blank; a short stable one such as `front`, which a template refers to it by. */
-                                id: string;
-                                /** @description The placement linked by default, such as a right sleeve with the left: one design drives both unless a link, mount or design says otherwise. Null or omitted: none. */
-                                linkWith?: {
-                                    /** @description Whether this placement's print is mirrored left to right when the two are linked. */
-                                    mirror: boolean;
-                                    /** @description The id of the blank's other placement it is linked with by default. */
-                                    placementId: string;
-                                } | null;
-                                /** @description The tallest print the placement takes, in millimetres. */
-                                maxHeightMm: number;
-                                /** @description The widest print the placement takes, in millimetres. */
-                                maxWidthMm: number;
-                                /** @description What it is called, such as Front or Back. */
-                                name: string;
-                                /** @description Printed as many pages, each this print area (a notebook's inner pages); an order holds one print a page. One a blank at most. Omitted: one page. */
-                                pages?: {
-                                    /** @description Most pages. */
-                                    max: number;
-                                    /** @description Fewest pages. */
-                                    min: number;
-                                    /** @description Pages added at a time, from `min`. */
-                                    step: number;
-                                } | null;
-                                /** @description How this placement is printed, such as dtg or screen. Omitted, its category's. */
-                                printMethod?: string;
-                                /** @description Whether an order on the blank must print it, refused `placement_unfilled` without. Omitted: false; a printshop-bound blank takes it from the printshop. */
-                                required?: boolean;
-                                /** @description Safe area inside the trim on each side, in millimetres, 0 to 50. Omitted, its category's, else the workspace's. */
-                                safeAreaMm?: number;
-                                /** @description Where on the product a print may go when that is not the whole rectangle: nothing is printed outside the outline or in a cut-out. Null or omitted, the whole rectangle. */
-                                shape?: {
-                                    /** @description True when the print shop cuts the product to this shape: outline and cut-outs go into the print file as its cut line. Omitted, the product already has the shape. */
-                                    cutByPrintShop?: boolean;
-                                    /** @description The shape as SVG path data in fractions of the print area, 0 to 1 across and down (curves, no arcs): its first subpath the outline, every further one a cut-out, filled even-odd, each subpath closed. */
-                                    dFrac: string;
-                                } | null;
-                                /** @description Printed as: the name the blank's printshop knows the placement by, on orders and job sheets. Null or omitted prints the placement's name. */
-                                shopName?: string | null;
-                                /** @description The ways the placement is photographed, such as Flat or On model. Every photo of one view shares its pixel size and its print area. */
-                                views: {
-                                    /** @description True on a view a printshop-bound blank took from its printshop: its photo size and print area are the printshop's, not changed by hand. Absent on the workspace's own; sending it is ignored. */
-                                    fromPrintshop?: boolean;
-                                    /** @description Unique within the blank. */
-                                    id: string;
-                                    /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
-                                    label: string;
-                                    /** @description On a generated view, the layers drawn over its plate. Read only. */
-                                    readonly layers?: {
-                                        /** @description The layer's image, full photo size; absent until drawn. */
-                                        assetId?: string;
-                                        /** @description The box the layer's pixels lie in; absent until drawn. */
-                                        boxPx?: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description The layer's id. */
-                                        id: string;
-                                        /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
-                                        kind: string;
-                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                        needsLook?: {
-                                            /** @description The check that asked for a look, such as `drift`. */
-                                            check: string;
-                                            /** @description The part of the photo to look at. */
-                                            cropPx: {
-                                                /** @description The box's height, in pixels. */
-                                                h: number;
-                                                /** @description The box's width, in pixels. */
-                                                w: number;
-                                                /** @description The box's left edge, in the photo's pixels. */
-                                                x: number;
-                                                /** @description The box's top edge, in the photo's pixels. */
-                                                y: number;
-                                            };
-                                            /** @description What the check measured. */
-                                            measured: number;
-                                            /** @description What it allows: past it, a person looks. */
-                                            threshold: number;
-                                        };
-                                        /** @description On a sheet, the placement whose print it shows. */
-                                        placementId?: string;
-                                        /** @description On a sheet, where the print lands on the photo at the layer's size. */
-                                        printQuadPx?: number[][];
-                                        /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
-                                        printWindowMm?: {
-                                            /** @description The window's height, in mm. */
-                                            heightMm: number;
-                                            /** @description The window's width, in mm. */
-                                            widthMm: number;
-                                            /** @description The window's left edge, in mm from the print's left. */
-                                            xMm: number;
-                                            /** @description The window's top edge, in mm from the print's top. */
-                                            yMm: number;
-                                        };
-                                        /** @description Where it came from: its base, prompts and model. */
-                                        provenance?: {
-                                            /** @description The approved base it was edited from; absent on a base. */
-                                            baseAssetId?: string;
-                                            /** @description The model that made it. */
-                                            model: string;
-                                            /** @description The model's version, when the provider gives one. */
-                                            modelVersion?: string;
-                                            /** @description The prompts it was made with, in order. */
-                                            prompts: string[];
-                                        };
-                                        /** @description Where the layer stands. */
-                                        state: string;
-                                        /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
-                                        tags: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
-                                        z: number;
-                                    }[];
-                                    /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
-                                    localizedLabels?: {
-                                        da?: string;
-                                        de?: string;
-                                        en?: string;
-                                        es?: string;
-                                        fi?: string;
-                                        fr?: string;
-                                        nb?: string;
-                                        nl?: string;
-                                        sv?: string;
-                                    };
-                                    /** @description On a scene's view, whether its picture marks a frame round the print, which a variant's frame paints. A view that marks none is painted in the variant's colour, whatever frame it has. Absent, a variant's frame is painted as it always was. */
-                                    marksFrame?: boolean;
-                                    /** @description A library asset of the view's photo size: where it is light the print shows, where it is dark the print is hidden, as behind a sleeve or a fold. Absent hides nothing. */
-                                    maskAssetId?: string;
-                                    /** @description Control points the print is laid through or, marked cut, cut to: rows from its top edge, points from its left, as [x, y] in the photo's original pixels; 2 to 33 along each side. Absent, the print is laid in the rect. */
-                                    mesh?: {
-                                        /**
-                                         * @description The points draw a shape the print is cut to, not a mesh it bends through: the print is laid flat over the box the points span, filling it at its own proportions, and cut away outside the outer points' shape. Absent, it is warped through the mesh.
-                                         * @enum {boolean}
-                                         */
-                                        cut?: true;
-                                        /** @description The rows of control points, from the print's top edge. */
-                                        points: number[][][];
-                                    };
-                                    /** @description The printshop's own key for the view's photo style, such as a model or lifestyle style; absent on a view made by hand or imported with the product. */
-                                    partnerStyleKey?: string;
-                                    /** @description Its photos' pixel size, unless one has its own; null with no photo. */
-                                    photoSizePx: {
-                                        /** @description The photo's height, in pixels. */
-                                        heightPx: number;
-                                        /** @description The photo's width, in pixels. */
-                                        widthPx: number;
-                                    } | null;
-                                    /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
-                                    readonly photoStates?: {
-                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                        needsLook?: {
-                                            /** @description The check that asked for a look, such as `drift`. */
-                                            check: string;
-                                            /** @description The part of the photo to look at. */
-                                            cropPx: {
-                                                /** @description The box's height, in pixels. */
-                                                h: number;
-                                                /** @description The box's width, in pixels. */
-                                                w: number;
-                                                /** @description The box's left edge, in the photo's pixels. */
-                                                x: number;
-                                                /** @description The box's top edge, in the photo's pixels. */
-                                                y: number;
-                                            };
-                                            /** @description What the check measured. */
-                                            measured: number;
-                                            /** @description What it allows: past it, a person looks. */
-                                            threshold: number;
-                                        };
-                                        /** @description The view's photo of this row, once one is drawn. */
-                                        photoId?: string;
-                                        /** @description Where it came from: its base, prompts and model. */
-                                        provenance?: {
-                                            /** @description The approved base it was edited from; absent on a base. */
-                                            baseAssetId?: string;
-                                            /** @description The model that made it. */
-                                            model: string;
-                                            /** @description The model's version, when the provider gives one. */
-                                            modelVersion?: string;
-                                            /** @description The prompts it was made with, in order. */
-                                            prompts: string[];
-                                        };
-                                        /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
-                                        row: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description Where the photo stands. */
-                                        state: string;
-                                    }[];
-                                    /** @description The view's product photos. */
-                                    photos: {
-                                        /** @description The photo's asset id, as the assets feature returns it after an upload. */
-                                        assetId: string;
-                                        /** @description How far the photo's folds move the design, more than 0 and at most 1. null moves nothing. Omitted, its category's, else nothing. */
-                                        displacementStrength?: number | null;
-                                        /** @description The photo's id, unique within the blank: the `mockupId` a render and a mockup link name. */
-                                        id: string;
-                                        /** @description On a generated view, this photo's own mask, of its size: where it is light the print shows. A colour photo's silhouette edge differs from the base's by a few pixels. Absent, the view's. Read only. */
-                                        readonly maskAssetId?: string;
-                                        /** @description On a generated view, this photo's own multiply pass: the light laid over the print. Absent, none of its own. Read only. */
-                                        readonly multiplyAssetId?: string;
-                                        /** @description Own pixel size; absent, the view's. */
-                                        photoSizePx?: {
-                                            /** @description The photo's height, in pixels. */
-                                            heightPx: number;
-                                            /** @description The photo's width, in pixels. */
-                                            widthPx: number;
-                                        };
-                                        /** @description Own print rect; absent, the view's. */
-                                        placementRectPx?: {
-                                            /** @description The print area's height, in pixels. */
-                                            h: number;
-                                            /** @description The print area's width, in pixels. */
-                                            w: number;
-                                            /** @description The print area's left edge, in pixels from the photo's left. */
-                                            x: number;
-                                            /** @description The print area's top edge, in pixels from the photo's top. */
-                                            y: number;
-                                        };
-                                        /** @description The photo's value of each `photosVaryBy` option; empty when there are none. One photo per row per view. */
-                                        row?: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description How strongly the photo's light and shade carry onto the design, 0 (none) to 1 (all). Omitted, its category's, else the default strength. */
-                                        shadingStrength?: number;
-                                        /** @description How strongly the photo's fine detail, such as a weave or a grain, shows through the print, 0 (none) to 1 (all). Omitted, its category's, else, as for null, the default strength. */
-                                        textureStrength?: number | null;
-                                        /** @description The variants the photo shows, from its `row`. A write may name the row by these instead. */
-                                        variantRefs?: string[];
-                                        /** @description How the design wraps round the product. null lies it flat. Omitted, its category's, else flat. */
-                                        warp?: {
-                                            /** @description How far round the product the design wraps, more than 0 and at most 1. Flat is a null warp, not 0. */
-                                            curvature: number;
-                                            /** @description How much the design darkens toward the product's sides, 0 (none) to 1 (black at the edge). Omitted, none. */
-                                            edgeFalloff?: number;
-                                            /** @description The kind of wrap; `cylinder` is the only one. */
-                                            kind: string;
-                                        } | null;
-                                    }[];
-                                    /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                    piece?: number;
-                                    /** @description Where the print area sits on its photos, unless one has its own, in the original photo's pixels; null until marked. */
-                                    placementRectPx: {
-                                        /** @description The print area's height, in pixels. */
-                                        h: number;
-                                        /** @description The print area's width, in pixels. */
-                                        w: number;
-                                        /** @description The print area's left edge, in pixels from the photo's left. */
-                                        x: number;
-                                        /** @description The print area's top edge, in pixels from the photo's top. */
-                                        y: number;
-                                    } | null;
-                                    /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
-                                    position?: number;
-                                    /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
-                                    readonly printAreaLook?: {
-                                        /** @description The check that asked for a look, such as `drift`. */
-                                        check: string;
-                                        /** @description The part of the photo to look at. */
-                                        cropPx: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description What the check measured. */
-                                        measured: number;
-                                        /** @description What it allows: past it, a person looks. */
-                                        threshold: number;
-                                    };
-                                    /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
-                                    readonly printAreaTriesLeft?: number;
-                                    /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
-                                    printWindowMm?: {
-                                        /** @description The window's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The window's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The window's left edge, in mm from the piece's left. */
-                                        xMm: number;
-                                        /** @description The window's top edge, in mm from the piece's top. */
-                                        yMm: number;
-                                    };
-                                    /** @description The scene this view shows. A scene's view is built from the blank's chosen scenes and is read only. */
-                                    sceneId?: string;
-                                    /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
-                                    scenePosition?: number;
-                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
-                                    source?: string;
-                                    /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
-                                    sourceWindowMm?: {
-                                        /** @description The window's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The window's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The window's left edge, in mm from the print's left. */
-                                        xMm: number;
-                                        /** @description The window's top edge, in mm from the print's top. */
-                                        yMm: number;
-                                    };
-                                    /** @description On a scene's view, whether a variant's colour recolours it. One that takes none shows only the variants of its colour. */
-                                    takesDye?: boolean;
-                                    /** @description The maps the view was rendered with from a 3D model of the product, each the view's photo size; a region naming a piece is drawn through them. Absent, regions are laid in their rect or mesh. */
-                                    uvPasses?: {
-                                        /** @description Rendered from the flat layout. */
-                                        fromFlatLayout?: {
-                                            /** @description Camera position. */
-                                            angle: string;
-                                            /** @description Hash of the parts. */
-                                            layoutKey: string;
-                                        };
-                                        /** @description The multiply pass: the garment's shadows and folds. */
-                                        multiplyAssetId: string;
-                                        /** @description What lies in front of the print, drawn over it: hands, cords and hair. A scene's alone, and read only. */
-                                        occluderAssetId?: string;
-                                        /** @description Each piece's print size on the model, as its `view.json` gives it: what a region's print window is placed on. Absent, no region of the view may name a print window. */
-                                        pieceSizesMm?: {
-                                            /** @description The piece's print height on the model, in mm. */
-                                            heightMm: number;
-                                            /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                            piece: number;
-                                            /** @description The piece's print width on the model, in mm. */
-                                            widthMm: number;
-                                        }[];
-                                        /** @description The pieces the UV pass marks, as its `view.json` lists them. */
-                                        pieces: number[];
-                                        /** @description The screen pass: the garment's highlights. */
-                                        screenAssetId: string;
-                                        /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
-                                        uvAssetId: string;
-                                    };
-                                    /** @description On a scene's view, the photo a browser shows: the lighter file of the same picture. */
-                                    webPhotoAssetId?: string;
-                                    /** @description On a scene's view read at its preview tier, its files at the zoom tier. */
-                                    zoomTier?: {
-                                        /** @description The file saying where on the picture a print may show. */
-                                        maskAssetId: string;
-                                        /** @description The shading laid over the print, darkening it. */
-                                        multiplyAssetId: string;
-                                        /** @description What lies in front of the print, on a scene that has it. */
-                                        occluderAssetId?: string;
-                                        /** @description The scene's picture at this tier. */
-                                        photoAssetId: string;
-                                        /** @description How many pixels the scene's picture holds at this tier. */
-                                        photoSizePx: {
-                                            /** @description The picture's height at this tier, in pixels. */
-                                            heightPx: number;
-                                            /** @description The picture's width at this tier, in pixels. */
-                                            widthPx: number;
-                                        };
-                                        /** @description The highlights laid over the print, lightening it. */
-                                        screenAssetId: string;
-                                        /** @description The file saying where each pixel lands on the print. */
-                                        uvAssetId: string;
-                                    };
-                                }[];
-                            }[];
-                            /** @description The placements printed as a position that prints one size only at the blank's printshop whose default print size is another size: flagged, never refused, since an order of the position's size is still taken. Answered for one blank, never in a list. */
-                            placementsAtOtherSize?: {
-                                placementId: string;
-                                /** @description The printshop's position the placement is printed as. */
-                                position: string;
-                                /** @description The one size that position prints, in mm. */
-                                sizeMm: {
-                                    heightMm: number;
-                                    widthMm: number;
-                                };
-                            }[];
-                            /** @description What the product is, per row of the blank's `modelVariesBy` options, such as a poster's sheet per size. A row left out has no model. */
-                            productModels: {
-                                /** @description The model's fields its printshop's data gave, each named as a measure names it (`depthMm`, `parts.frame.depthMm`). Omitted, none. */
-                                fromPrintshop?: string[];
-                                /** @description What the product is, by kind. */
-                                model: {
-                                    /** @description The sheet's height, in millimetres. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A flat sheet, such as a poster.
-                                     * @enum {string}
-                                     */
-                                    kind: "flat-sheet";
-                                    /** @description Its hanger, when it hangs from one. Omitted, none. */
-                                    parts?: {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description The cord's rise above the top rail, in millimetres; 0, none. */
-                                        cordRiseMm: number;
-                                        /** @description How far a rail stands off the wall, in millimetres. */
-                                        depthMm: number;
-                                        /** @description How far a rail covers the sheet's edge, in millimetres. */
-                                        lipMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /** @description A rail's height, in millimetres. */
-                                        railHeightMm: number;
-                                        /** @description A rail's length, in millimetres. */
-                                        railLengthMm: number;
-                                        /** @description A sheet's hanger: a rail top and bottom, and a cord. */
-                                        role: string;
-                                    }[];
-                                    /** @description The sheet's width, in millimetres. */
-                                    widthMm: number;
-                                } | {
-                                    /** @description The sheet's height, in millimetres. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A sheet in a frame, such as a framed poster.
-                                     * @enum {string}
-                                     */
-                                    kind: "framed-sheet";
-                                    /**
-                                     * @description Its frame, and its mat and glass when it has them.
-                                     * @default []
-                                     */
-                                    parts: ({
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description How far it stands off the wall, in millimetres. */
-                                        depthMm: number;
-                                        /** @description How far it covers the sheet's edge, in millimetres. */
-                                        lipMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /** @description Its face's width, from outer to inner edge, in millimetres. */
-                                        profileWidthMm: number;
-                                        /**
-                                         * @description The frame round a sheet.
-                                         * @enum {string}
-                                         */
-                                        role: "frame";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description The mat between frame and print.
-                                         * @enum {string}
-                                         */
-                                        role: "mat";
-                                        /** @description How far it reaches in from the frame on each side, in millimetres. */
-                                        widthMm: number;
-                                    } | {
-                                        /**
-                                         * @description The glass over a framed sheet.
-                                         * @enum {string}
-                                         */
-                                        role: "glass";
-                                    })[];
-                                    /** @description The sheet's width, in millimetres. */
-                                    widthMm: number;
-                                } | {
-                                    /** @description How far its face stands off the wall, mm. */
-                                    depthMm: number;
-                                    /** @description What its sides show: the print, the face mirrored, a colour. */
-                                    edge: string;
-                                    /** @description Its sides' colour, #rrggbb; only for `colour`. */
-                                    edgeColour?: string;
-                                    /** @description Its face's height, mm. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A canvas: a print stretched round a frame.
-                                     * @enum {string}
-                                     */
-                                    kind: "canvas";
-                                    /** @description Its face's width, mm. */
-                                    widthMm: number;
-                                    /** @description How far its print reaches past the face, each side, mm. */
-                                    wrapMm: number;
-                                } | {
-                                    /** @description Its diameter at the base, in millimetres. */
-                                    baseDiameterMm: number;
-                                    /** @description Its height, in millimetres. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A cylinder, straight or tapered, such as a mug.
-                                     * @enum {string}
-                                     */
-                                    kind: "cylinder";
-                                    /**
-                                     * @description Its handle, lid, straw, finish and inside, each when it has one. Omitted, none.
-                                     * @default []
-                                     */
-                                    parts: ({
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description Its height, in millimetres. */
-                                        heightMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's handle.
-                                         * @enum {string}
-                                         */
-                                        role: "handle";
-                                        /** @description Its thickness, in millimetres. */
-                                        thicknessMm: number;
-                                        /** @description How far it stands out, in millimetres. */
-                                        widthMm: number;
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description Its height above the rim, in millimetres. */
-                                        heightMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's lid.
-                                         * @enum {string}
-                                         */
-                                        role: "lid";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description Its diameter, in millimetres. */
-                                        diameterMm: number;
-                                        /** @description Its length, in millimetres. */
-                                        lengthMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's straw.
-                                         * @enum {string}
-                                         */
-                                        role: "straw";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description What a cylinder's body is made of.
-                                         * @enum {string}
-                                         */
-                                        role: "finish";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's inside, where it is not its body's colour: a white mug's black inside.
-                                         * @enum {string}
-                                         */
-                                        role: "inside";
-                                    })[];
-                                    /** @description The band round its side that takes the print. */
-                                    printBand: {
-                                        /** @description The band's height, in millimetres. */
-                                        heightMm: number;
-                                        /** @description From the top down to the band, in millimetres. */
-                                        topMm: number;
-                                    };
-                                    /** @description A bottle's shoulder and neck, within its height. Omitted, none. */
-                                    profile?: {
-                                        /** @description Its neck's diameter, in millimetres. */
-                                        neckDiameterMm: number;
-                                        /** @description Its neck's height, up to its top, in millimetres. */
-                                        neckHeightMm: number;
-                                        /** @description Its shoulder's height, from its straight side up to its neck, in millimetres. */
-                                        shoulderHeightMm: number;
-                                    };
-                                    /** @description Its diameter at the top of its straight side, in millimetres. */
-                                    topDiameterMm: number;
-                                } | {
-                                    /** @description Which garment it is cut as. */
-                                    cut: string;
-                                    /**
-                                     * @description A garment.
-                                     * @enum {string}
-                                     */
-                                    kind: "garment-cut";
-                                } | {
-                                    /** @description How far its boards pass its pages, mm. */
-                                    boardOverhangMm: number;
-                                    /** @description The edge it is bound on. */
-                                    boundOn: string;
-                                    /** @description Its cover's wrap round the boards, mm. */
-                                    foldMm: number;
-                                    /** @description Its pages' height, mm. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A hard-cover book.
-                                     * @enum {string}
-                                     */
-                                    kind: "book";
-                                    /** @description Its spine at its fewest pages, mm. */
-                                    spineMm: number;
-                                    /** @description Its pages' width, mm. */
-                                    widthMm: number;
-                                };
-                                /** @description A value for each `modelVariesBy` option, by option name; {} for none. */
-                                row: {
-                                    [key: string]: string;
-                                };
-                            }[];
-                            /** @description The row a design naming none is made at, such as {"Size": "M"}; null: each placement reads its own area. Required once areas change with an option on a blank with designs or designer links. */
-                            referenceRow: {
-                                [key: string]: string;
-                            } | null;
-                            /** @description Each inheritable field resolved, with where it comes from: the printshop and machine, and every placement's and photo's printing fields and preview looks, in the order of `placements`. */
-                            resolved: {
-                                defaultPrintshopId: {
-                                    /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                    source: string;
-                                    value: string | null;
-                                };
-                                machineProfileId: {
-                                    /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                    source: string;
-                                    value: string | null;
-                                };
-                                placements: {
-                                    bleedMm: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: number | null;
-                                    };
-                                    dpi: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: number | null;
-                                    };
-                                    id: string;
-                                    /** @description The placement's photos, every view's in view order. */
-                                    mockups: {
-                                        displacementStrength: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: number | null;
-                                        };
-                                        id: string;
-                                        shadingStrength: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: number | null;
-                                        };
-                                        textureStrength: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: number | null;
-                                        };
-                                        warp: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: {
-                                                /** @description How far round the product the design wraps, more than 0 and at most 1. Flat is a null warp, not 0. */
-                                                curvature: number;
-                                                /** @description How much the design darkens toward the product's sides, 0 (none) to 1 (black at the edge). Omitted, none. */
-                                                edgeFalloff?: number;
-                                                /** @description The kind of wrap; `cylinder` is the only one. */
-                                                kind: string;
-                                            } | null;
-                                        };
-                                    }[];
-                                    printMethod: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: string | null;
-                                    };
-                                    /** @description Printed as: the name the blank's printshop knows the placement by, on orders and job sheets. The placement's own shopName, else its name. */
-                                    printedAs: string;
-                                    /** @description Whether Printed as follows the placement's name: true while it has no shopName of its own. */
-                                    printedAsLinked: boolean;
-                                    safeAreaMm: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: number | null;
-                                    };
-                                }[];
-                            };
-                            /** @description Where the blank's pictures stand in each setting it is bound to, in the blank's order: how many of its rows are drawn there, and which are not and why. Empty for a blank bound to no setting, or deleted. Answered for one blank, never in a list. */
-                            settingBakes?: {
-                                /** @description The anchor of the setting the blank's product sits at. */
-                                anchorKey: string;
-                                /** @description The setting's label. */
-                                label: string;
-                                /** @description How many of the blank's rows are drawn in the setting. */
-                                ready: number;
-                                /** @description The setting's id. */
-                                sceneId: string;
-                                /**
-                                 * @description Set where the setting shows the product turned half round, a mug's other side: a setting bound both ways round is listed once each way.
-                                 * @enum {boolean}
-                                 */
-                                turned?: true;
-                                /** @description The rows not drawn in the setting, in the variants' order: their variants do not show it. */
-                                waiting: {
-                                    /** @description The rule that refused it, such as `footprint_exceeds_anchor` for a product larger than the room the setting has; null unless `state` is `refused`. */
-                                    refusal: string | null;
-                                    /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description Where its drawing stands: `queued` is not drawn yet, `failed` is drawn again at the next run, `refused` is never drawn as the blank and the setting are. */
-                                    state: string;
-                                }[];
-                            }[];
-                            /** @description The first photo of the blank's first view of several placements that has one, in their order: the view, the photo (a mockup), its asset and the view's photo size. A blank whose views of one placement have no photo is pictured by it. Null for a blank with no such photo. Answered in a list. */
-                            sharedViewPhoto?: {
-                                assetId: string;
-                                mockupId: string;
-                                photoSizePx: {
-                                    /** @description The photo's height, in pixels. */
-                                    heightPx: number;
-                                    /** @description The photo's width, in pixels. */
-                                    widthPx: number;
-                                } | null;
-                                viewId: string;
-                            } | null;
-                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
-                            status: string;
-                            /** @description The stock item the blank's scenes photograph; null for none. */
-                            stockItemKey: string | null;
-                            /** @description A link to the blank's picture, opening with no key for an hour or two, so a list shows a picture of each blank: its first photo of a view of one placement, else `sharedViewPhoto`. Null for a blank with no photo. Answered in a list. */
-                            thumbnailUrl?: string | null;
-                            updatedAt: number;
-                            /** @description How many variants the blank has, deleted ones included. Answered in a list. */
-                            variantCount?: number;
-                            /** @description The blank's variants, retired ones included, with their printshop fields. Answered for one blank, never in a list. */
-                            variants?: {
-                                attributes: {
-                                    [key: string]: string | number | boolean;
-                                };
-                                options: {
-                                    [key: string]: string;
-                                };
-                                partnerKey: string | null;
-                                ref: string;
-                                retired: {
-                                    reason: string;
-                                } | null;
-                                updatedAt: number;
-                            }[];
-                        };
-                        job: {
-                            /** @description How many times it was taken to run, the current or last run included; a wait gives its run back. For a schedule, the runs that failed since the last that succeeded. */
-                            attempts: number;
-                            createdAt: number;
-                            finishedAt: number | null;
-                            id: string;
-                            /** @description What the job does, such as `print.render`. */
-                            kind: string;
-                            /** @description What it last failed with, as a code. */
-                            lastError: string | null;
-                            lastRunAt: number | null;
-                            /** @description Why a queued job waits: `continue`, it has more to do; `rate_limited`, the partner it asks refused it over its limit. */
-                            parkReason: string | null;
-                            /** @description When a queued job runs next (epoch ms). */
-                            runAt: number | null;
-                            state: string;
-                            /** @description The id of what the job works on, such as the print it renders. */
-                            subjectId: string | null;
-                        } | null;
-                    };
-                };
-            };
-            /** @description The blank, importing, and the job filling it in */
-            202: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        blank: {
-                            /** @description The options the blank's print areas change with, such as Size, in option order; empty for one print area per placement. Each placement's `areas` names a row of these. */
-                            areasVaryBy: string[];
-                            /** @description The blank's option axes, such as Color and Size, in the order the shopper sees them. Empty for a blank with one variant. */
-                            axes: string[];
-                            /** @description Where the job that draws the blank's `queued` and `failed` pictures (`settingBakes`) stands: `queued` is waiting its turn or its next try, `running` is drawing now, `failed` gave up after its last try and starts again at the next write of the blank. Null when no job is drawing: the blank is bound to no setting, or its job ended. Answered for one blank, never in a list. */
-                            bakesJob?: string | null;
-                            /** @description The partner's product a bound blank (`partnerLocked`) is bound to, or null for a blank bound to none. Answered for one blank, never in a list. */
-                            boundProduct?: {
-                                /** @description How the product reaches its buyer, as the printshop's data says: `assembled`, put together and ready to use (a framed poster already in its frame, ready to hang), or `unassembled`, its parts packed separately for the buyer to put together (the poster and the frame arrive apart, and the buyer puts the poster in the frame). Null where the printshop does not say. */
-                                assembly: string | null;
-                                /** @description The partner's own id of the product. */
-                                id: string;
-                                /** @description The product's name as the printshop last reported it: at import, then at each check for printshop changes. Null when the record of the import is gone. */
-                                name: string | null;
-                            } | null;
-                            categoryId: string | null;
-                            /** @description The blank this one was copied to its printshop from, or null. */
-                            copiedFrom: {
-                                /** @description The source blank's id, which may since have been deleted. */
-                                blankId: string;
-                                /** @description The source blank's name when it was copied. */
-                                name: string;
-                            } | null;
-                            createdAt: number;
-                            defaultPrintshopId: string;
-                            /** @description When and by whom the blank was deleted, or null for a blank that is not. A deleted blank is read-only: restore it to change it. */
-                            deleted: {
-                                /** @description When the blank was deleted, epoch ms. */
-                                at: number;
-                                /** @description The member who deleted it; null when a key did. */
-                                by: {
-                                    /** @description The member's name as it is now; null once unknown. */
-                                    name: string | null;
-                                    userId: string;
-                                } | null;
-                            } | null;
-                            /** @description The blank's rows on each held scene it shows, a scene with its product in a hand, in the blank's order: how many rows the scene shows, and which it does not and why. A scene limited to some option values answers for the rows with those values alone. Empty for a blank that shows no held scene, or deleted. Answered for one blank, never in a list. */
-                            heldScenes?: {
-                                /** @description The shape class the hand in the scene's photo holds: one product kind between two diameters and heights, in millimetres. */
-                                held: {
-                                    kind: string;
-                                    /** @description The largest product the grip holds. */
-                                    maxMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The smallest product the grip holds. */
-                                    minMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The parts the product in the photo has beside its body. Stated, the scene shows no product with a part its photo lacks. */
-                                    parts?: string[];
-                                };
-                                /** @description The scene's label. */
-                                label: string;
-                                /** @description The rows the scene does not show, in the variants' order: their variants have no photo on it. */
-                                refused: {
-                                    /** @description The part a `part_colour_not_shown` row is refused by, such as `inside` or `handle`. */
-                                    part?: string;
-                                    /** @description The rule that refuses it: `part_colour_not_shown` for a product with a part of a colour of its own, such as a black inside, which the scene's photo, dyed whole, cannot show. */
-                                    refusal: string;
-                                    /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description The refs of the variants with the row's values, of those the scene is of: the ones with no photo on it. */
-                                    variantRefs: string[];
-                                }[];
-                                /** @description The held scene's id. */
-                                sceneId: string;
-                                /** @description How many of the blank's rows the scene shows. */
-                                shown: number;
-                                /** @description The refs of the variants the scene is of, shown or refused: every variant of the blank, a retired one too, or those with the option values the scene is limited to. Empty for a blank with no variants. */
-                                variantRefs: string[];
-                            }[];
-                            id: string;
-                            /** @description The code a failed import failed with, such as `partner_failed` or `storage_quota_exceeded`; null unless `status` is `failed`. */
-                            importFailure: string | null;
-                            machineProfileId: string | null;
-                            /** @description The options the blank's product changes with, such as Size; empty for one product for every variant. */
-                            modelVariesBy: string[];
-                            name: string;
-                            /** @description The blank's options with their values, in the order the shopper sees them, a value no variant uses yet included. `axes` is their names. */
-                            options: {
-                                /** @description How each value looks to a shopper, by value: a colour fill, an image, or null for none. Every value of `values` is named. */
-                                appearances: {
-                                    [key: string]: {
-                                        /** @description One `#rrggbb` colour, or two for a heather or two-tone, drawn half and half. */
-                                        colours: string[];
-                                        /** @enum {string} */
-                                        kind: "fill";
-                                        /** @description Whether a product in this value is light or dark, set by you. Absent, a colour fill's first colour decides (darker than mid grey is dark) and any other value is light. A template layer's on-dark value is used on a dark one. */
-                                        tone?: string;
-                                    } | {
-                                        /** @description An image in the workspace's asset library. */
-                                        assetId: string;
-                                        /** @enum {string} */
-                                        kind: "image";
-                                        /** @description Whether a product in this value is light or dark, set by you. Absent, a colour fill's first colour decides (darker than mid grey is dark) and any other value is light. A template layer's on-dark value is used on a dark one. */
-                                        tone?: string;
-                                    } | null;
-                                };
-                                /** @description The option's name per customer-facing language, by code: only the languages it has one in. A language left out reads `name`. */
-                                localizedNames?: {
-                                    da?: string;
-                                    de?: string;
-                                    en?: string;
-                                    es?: string;
-                                    fi?: string;
-                                    fr?: string;
-                                    nb?: string;
-                                    nl?: string;
-                                    sv?: string;
-                                };
-                                /** @description Each value's name per customer-facing language, by value: only the values that have one. A language left out reads the value itself. */
-                                localizedValues?: {
-                                    [key: string]: {
-                                        da?: string;
-                                        de?: string;
-                                        en?: string;
-                                        es?: string;
-                                        fi?: string;
-                                        fr?: string;
-                                        nb?: string;
-                                        nl?: string;
-                                        sv?: string;
-                                    };
-                                };
-                                name: string;
-                                /** @description The values the printshop newly offered at a re-sync of the blank, which arrived off sale: marked new until the blank's options are next saved. Absent when there is none. */
-                                newValues?: string[];
-                                /** @description The texture a stock photo's dye paints each value in, in place of its colour, by value: only the values that have one, such as a wooden frame's oak. Absent when none has one. */
-                                textures?: {
-                                    [key: string]: string;
-                                };
-                                /** @description Whether a product in each value is light or dark, by value: the tone set on its appearance, else its colour fill's, else light. Every value of `values` is named. On a variant of a dark value a template's on-dark values are used. */
-                                tones: {
-                                    [key: string]: string;
-                                };
-                                values: string[];
-                            }[];
-                            /** @description When the blank's options were confirmed: the merchant said it has one version, or added its first option. Null until then. A blank imported from a printshop's catalogue arrives confirmed. */
-                            optionsConfirmedAt: number | null;
-                            /** @description The blank's stored views and the scenes it shows as one ordered list, each saying its source: `stock` (a scene), `catalogue` (the printshop's photos) or `own` (the merchant's). The first with a photo is the blank's picture. Answered for one blank, never in a list. */
-                            order?: ({
-                                /** @description `catalogue` for the printshop's photos, `own` for the merchant's, `generated` for a generated view's. */
-                                source: string;
-                                /** @description The stored view's id. */
-                                viewId: string;
-                            } | {
-                                /** @description For a setting, a scene with no product in it: the key of its anchor the product is placed at. Required for one, and left out for any other scene. */
-                                anchor?: string;
-                                /** @description For a studio style, a scene with no photo: the key of its camera the product is seen from, as the scene's `geometry.studio.cameras` lists them. Required for one, and left out for any other scene. A style is listed once for each camera it is shown from. */
-                                camera?: string;
-                                /** @description For a studio style showing a garment: the id of the garment's cut-out, a scene whose `cutOut` is true, laid over the style's backdrop with a shadow. Left out for a product the style draws from its measures, and for any other scene. */
-                                cutOut?: string;
-                                /** @description What the scene is called as a view of this blank in each customer-facing language, by code: only the languages it has a name in. A shopper whose designer is shown in a language left out reads the scene's own label. A studio style has names for each camera it is shown from. */
-                                localizedLabels?: {
-                                    da?: string;
-                                    de?: string;
-                                    en?: string;
-                                    es?: string;
-                                    fi?: string;
-                                    fr?: string;
-                                    nb?: string;
-                                    nl?: string;
-                                    sv?: string;
-                                };
-                                /** @description The option values the stock photo shows, by option name, of the options the blank's photos change with (`photosVaryBy`): shoppers see it only for the variants with these values. Absent or empty: every variant. */
-                                row?: {
-                                    [key: string]: string;
-                                };
-                                /** @description The scene's id. */
-                                sceneId: string;
-                                /** @description A scene from the library. */
-                                source: string;
-                                /**
-                                 * @description For a setting, true where the product is shown turned half round on its axis: a mug with its handle on the right and the other half of its wrap to the camera. Left out, it faces the way it always does, a mug's handle on the left. A setting is listed once each way round; a studio style turns its product by its cameras instead.
-                                 * @enum {boolean}
-                                 */
-                                turned?: true;
-                            })[];
-                            /** @description How many orders name the blank, past ones included. Answered in a list, never for one blank, and only to a caller with `orders:read`. */
-                            orderCount?: number;
-                            /** @description The option dyed photos are painted in, such as Colour: a dyeable stock photo or 3D-rendered view shows each variant in its value's colour. null: own photos as photographed; a dyeable stock photo takes the first option with colours. */
-                            paintBy: string | null;
-                            partnerLocked: boolean;
-                            /** @description How much of the blank is photographed. Answered in a list. */
-                            photoCoverage?: {
-                                /** @description The blank's rows (each combination of the values of the options its photos change with; one for All) times its views. */
-                                cells: number;
-                                /** @description The cells with a photo, of their own row or a covering one. */
-                                filled: number;
-                            };
-                            /** @description The options the blank's photos change with, in option order: each photo belongs to one row, its values of these, and shows every variant with them. Empty is All: one photo per view shows every variant. */
-                            photosVaryBy: string[];
-                            /** @description The blank's placements: the areas a design is printed into. An update replaces the whole list. */
-                            placements: {
-                                /** @description The placement's print area per row of the blank's `areasVaryBy` options, such as one per size; omitted or empty, one print area, its own. maxWidthMm and maxHeightMm are then the widest and tallest row. */
-                                areas?: {
-                                    /** @description Bleed past the trim on the row, in millimetres, 0 to 50. Omitted, the placement's. */
-                                    bleedMm?: number;
-                                    /** @description Print resolution on the row in dots per inch. Omitted, the placement's. */
-                                    dpi?: number;
-                                    /** @description How far in from the trim the product folds on the row, in millimetres. Omitted, the placement's. */
-                                    foldMm?: number;
-                                    /** @description The tallest print the row takes, in millimetres. */
-                                    heightMm: number;
-                                    /** @description Item page counts it holds at (a book's cover); omitted, all. */
-                                    pages?: {
-                                        /** @description Most pages. */
-                                        max: number;
-                                        /** @description Fewest pages. */
-                                        min: number;
-                                    };
-                                    /** @description The row: a value for each `areasVaryBy` option, by option name. One area per row per placement. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description Safe area inside the trim on the row, in millimetres, 0 to 50. Omitted, the placement's. */
-                                    safeAreaMm?: number;
-                                    /** @description Where on the product a print may go on the row, such as one phone model's camera opening: as the placement's `shape`, in fractions of the row's print area. Omitted, the placement's. */
-                                    shape?: {
-                                        /** @description True when the print shop cuts the product to this shape: outline and cut-outs go into the print file as its cut line. Omitted, the product already has the shape. */
-                                        cutByPrintShop?: boolean;
-                                        /** @description The shape as SVG path data in fractions of the print area, 0 to 1 across and down (curves, no arcs): its first subpath the outline, every further one a cut-out, filled even-odd, each subpath closed. */
-                                        dFrac: string;
-                                    };
-                                    /** @description The height a print gets on the row when none is chosen, in millimetres, at most heightMm. */
-                                    usualHeightMm: number;
-                                    /** @description The width a print gets on the row when none is chosen, in millimetres, at most widthMm. */
-                                    usualWidthMm: number;
-                                    /** @description The widest print the row takes, in millimetres. */
-                                    widthMm: number;
-                                }[];
-                                /** @description Bleed past the trim on each side, in millimetres, 0 to 50. Omitted, its category's, else the workspace's. */
-                                bleedMm?: number;
-                                /** @description `within` (omitted): a print of any size up to the maximum, placed inside it; `full`: the whole area, such as an all-over panel, a smaller print refused `print_size_not_area`. */
-                                coverage?: string;
-                                /** @description The height a print gets when none is chosen, in millimetres, at most maxHeightMm. */
-                                defaultHeightMm: number;
-                                /** @description The width a print gets when none is chosen, in millimetres, at most maxWidthMm. */
-                                defaultWidthMm: number;
-                                /** @description Print resolution in dots per inch. Omitted, its category's, else 300. */
-                                dpi?: number;
-                                /** @description The `#rrggbb` colour an optional placement left undesigned is printed or delivered as. Null or omitted for none. */
-                                fillColour?: string | null;
-                                /** @description A product printed flat on one sheet and folded, such as a folding box: its print area is the sheet, `coverage` `full`, one size. Null or omitted: printed as it lies. */
-                                flatLayout?: {
-                                    /** @description The sheet's parts, each a rectangle in mm from the sheet's top-left. The sheet is their span; a fold is where two parts share an edge, and the cut line is every other edge. */
-                                    parts: {
-                                        /** @description The part's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The part's name: `Lid`, `Front`, `Glue tab`. */
-                                        name: string;
-                                        /** @description True for a panel, named for the face of the folded product it becomes; false for a glue tab, hidden once folded. The print covers glue tabs too. */
-                                        printed: boolean;
-                                        /** @description Which way is up on the part once folded, in quarter turns clockwise from the sheet's up: 2 for a flap that lies upside down on the sheet. */
-                                        up: 0 | 1 | 2 | 3;
-                                        /** @description The part's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The part's left edge, in mm from the sheet's left. */
-                                        xMm: number;
-                                        /** @description The part's top edge, in mm from the sheet's top. */
-                                        yMm: number;
-                                    }[];
-                                } | null;
-                                /** @description How far in from the trim the product folds on every side, in millimetres, such as a canvas's wrap round its frame; the designer draws fold lines there. Omitted, no fold. */
-                                foldMm?: number;
-                                /** @description Where the placement sits on each stock item the blank's scenes show: per item, a garment area of it and the print's top left and width on it in mm. Refused `placement_garment_area_unknown` (unknown item or area), `placement_garment_outside_area` (past the area). */
-                                garments?: {
-                                    /** @description The key of a garment area of the record's stock item. */
-                                    area: string;
-                                    /** @description The stock item the record is on, by its key. */
-                                    stockItem: string;
-                                    /** @description The print's width on the product, in mm. Its height follows from the placement's print area ratio. */
-                                    widthMm: number;
-                                    /** @description The print's left edge, in mm from the area's left. */
-                                    xMm: number;
-                                    /** @description The print's top edge, in mm from the area's top. */
-                                    yMm: number;
-                                }[];
-                                /** @description Unique within the blank; a short stable one such as `front`, which a template refers to it by. */
-                                id: string;
-                                /** @description The placement linked by default, such as a right sleeve with the left: one design drives both unless a link, mount or design says otherwise. Null or omitted: none. */
-                                linkWith?: {
-                                    /** @description Whether this placement's print is mirrored left to right when the two are linked. */
-                                    mirror: boolean;
-                                    /** @description The id of the blank's other placement it is linked with by default. */
-                                    placementId: string;
-                                } | null;
-                                /** @description The tallest print the placement takes, in millimetres. */
-                                maxHeightMm: number;
-                                /** @description The widest print the placement takes, in millimetres. */
-                                maxWidthMm: number;
-                                /** @description What it is called, such as Front or Back. */
-                                name: string;
-                                /** @description Printed as many pages, each this print area (a notebook's inner pages); an order holds one print a page. One a blank at most. Omitted: one page. */
-                                pages?: {
-                                    /** @description Most pages. */
-                                    max: number;
-                                    /** @description Fewest pages. */
-                                    min: number;
-                                    /** @description Pages added at a time, from `min`. */
-                                    step: number;
-                                } | null;
-                                /** @description How this placement is printed, such as dtg or screen. Omitted, its category's. */
-                                printMethod?: string;
-                                /** @description Whether an order on the blank must print it, refused `placement_unfilled` without. Omitted: false; a printshop-bound blank takes it from the printshop. */
-                                required?: boolean;
-                                /** @description Safe area inside the trim on each side, in millimetres, 0 to 50. Omitted, its category's, else the workspace's. */
-                                safeAreaMm?: number;
-                                /** @description Where on the product a print may go when that is not the whole rectangle: nothing is printed outside the outline or in a cut-out. Null or omitted, the whole rectangle. */
-                                shape?: {
-                                    /** @description True when the print shop cuts the product to this shape: outline and cut-outs go into the print file as its cut line. Omitted, the product already has the shape. */
-                                    cutByPrintShop?: boolean;
-                                    /** @description The shape as SVG path data in fractions of the print area, 0 to 1 across and down (curves, no arcs): its first subpath the outline, every further one a cut-out, filled even-odd, each subpath closed. */
-                                    dFrac: string;
-                                } | null;
-                                /** @description Printed as: the name the blank's printshop knows the placement by, on orders and job sheets. Null or omitted prints the placement's name. */
-                                shopName?: string | null;
-                                /** @description The ways the placement is photographed, such as Flat or On model. Every photo of one view shares its pixel size and its print area. */
-                                views: {
-                                    /** @description True on a view a printshop-bound blank took from its printshop: its photo size and print area are the printshop's, not changed by hand. Absent on the workspace's own; sending it is ignored. */
-                                    fromPrintshop?: boolean;
-                                    /** @description Unique within the blank. */
-                                    id: string;
-                                    /** @description What it is called, such as Flat or On model; unique among its placement's views of its kind, the printshop's or the merchant's, ignoring case. */
-                                    label: string;
-                                    /** @description On a generated view, the layers drawn over its plate. Read only. */
-                                    readonly layers?: {
-                                        /** @description The layer's image, full photo size; absent until drawn. */
-                                        assetId?: string;
-                                        /** @description The box the layer's pixels lie in; absent until drawn. */
-                                        boxPx?: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description The layer's id. */
-                                        id: string;
-                                        /** @description What the layer is: `plate`, `frame`, `sheet`, `glass`, `occluder` or `light`. */
-                                        kind: string;
-                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                        needsLook?: {
-                                            /** @description The check that asked for a look, such as `drift`. */
-                                            check: string;
-                                            /** @description The part of the photo to look at. */
-                                            cropPx: {
-                                                /** @description The box's height, in pixels. */
-                                                h: number;
-                                                /** @description The box's width, in pixels. */
-                                                w: number;
-                                                /** @description The box's left edge, in the photo's pixels. */
-                                                x: number;
-                                                /** @description The box's top edge, in the photo's pixels. */
-                                                y: number;
-                                            };
-                                            /** @description What the check measured. */
-                                            measured: number;
-                                            /** @description What it allows: past it, a person looks. */
-                                            threshold: number;
-                                        };
-                                        /** @description On a sheet, the placement whose print it shows. */
-                                        placementId?: string;
-                                        /** @description On a sheet, where the print lands on the photo at the layer's size. */
-                                        printQuadPx?: number[][];
-                                        /** @description On a sheet, the part of the placement's print it shows at the layer's size, in mm. */
-                                        printWindowMm?: {
-                                            /** @description The window's height, in mm. */
-                                            heightMm: number;
-                                            /** @description The window's width, in mm. */
-                                            widthMm: number;
-                                            /** @description The window's left edge, in mm from the print's left. */
-                                            xMm: number;
-                                            /** @description The window's top edge, in mm from the print's top. */
-                                            yMm: number;
-                                        };
-                                        /** @description Where it came from: its base, prompts and model. */
-                                        provenance?: {
-                                            /** @description The approved base it was edited from; absent on a base. */
-                                            baseAssetId?: string;
-                                            /** @description The model that made it. */
-                                            model: string;
-                                            /** @description The model's version, when the provider gives one. */
-                                            modelVersion?: string;
-                                            /** @description The prompts it was made with, in order. */
-                                            prompts: string[];
-                                        };
-                                        /** @description Where the layer stands. */
-                                        state: string;
-                                        /** @description The option values the layer shows, by option, such as {"Size": "50x70"}. A layer with none shows on every variant. */
-                                        tags: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description Its place in the stack, drawn from the lowest up. Glass and an occluder lie above the sheet they cover. */
-                                        z: number;
-                                    }[];
-                                    /** @description What it is called per customer-facing language, by code; a language left out reads `label`. No two views of its placement and kind read the same in one language, ignoring case. */
-                                    localizedLabels?: {
-                                        da?: string;
-                                        de?: string;
-                                        en?: string;
-                                        es?: string;
-                                        fi?: string;
-                                        fr?: string;
-                                        nb?: string;
-                                        nl?: string;
-                                        sv?: string;
-                                    };
-                                    /** @description On a scene's view, whether its picture marks a frame round the print, which a variant's frame paints. A view that marks none is painted in the variant's colour, whatever frame it has. Absent, a variant's frame is painted as it always was. */
-                                    marksFrame?: boolean;
-                                    /** @description A library asset of the view's photo size: where it is light the print shows, where it is dark the print is hidden, as behind a sleeve or a fold. Absent hides nothing. */
-                                    maskAssetId?: string;
-                                    /** @description Control points the print is laid through or, marked cut, cut to: rows from its top edge, points from its left, as [x, y] in the photo's original pixels; 2 to 33 along each side. Absent, the print is laid in the rect. */
-                                    mesh?: {
-                                        /**
-                                         * @description The points draw a shape the print is cut to, not a mesh it bends through: the print is laid flat over the box the points span, filling it at its own proportions, and cut away outside the outer points' shape. Absent, it is warped through the mesh.
-                                         * @enum {boolean}
-                                         */
-                                        cut?: true;
-                                        /** @description The rows of control points, from the print's top edge. */
-                                        points: number[][][];
-                                    };
-                                    /** @description The printshop's own key for the view's photo style, such as a model or lifestyle style; absent on a view made by hand or imported with the product. */
-                                    partnerStyleKey?: string;
-                                    /** @description Its photos' pixel size, unless one has its own; null with no photo. */
-                                    photoSizePx: {
-                                        /** @description The photo's height, in pixels. */
-                                        heightPx: number;
-                                        /** @description The photo's width, in pixels. */
-                                        widthPx: number;
-                                    } | null;
-                                    /** @description On a generated view, where each colour photo stands, one per colour row, a colour with no photo yet among them. Read only. */
-                                    readonly photoStates?: {
-                                        /** @description Why a person should look: the crop and the measure past its threshold. A look is no failure; the merchant keeps or redraws it. */
-                                        needsLook?: {
-                                            /** @description The check that asked for a look, such as `drift`. */
-                                            check: string;
-                                            /** @description The part of the photo to look at. */
-                                            cropPx: {
-                                                /** @description The box's height, in pixels. */
-                                                h: number;
-                                                /** @description The box's width, in pixels. */
-                                                w: number;
-                                                /** @description The box's left edge, in the photo's pixels. */
-                                                x: number;
-                                                /** @description The box's top edge, in the photo's pixels. */
-                                                y: number;
-                                            };
-                                            /** @description What the check measured. */
-                                            measured: number;
-                                            /** @description What it allows: past it, a person looks. */
-                                            threshold: number;
-                                        };
-                                        /** @description The view's photo of this row, once one is drawn. */
-                                        photoId?: string;
-                                        /** @description Where it came from: its base, prompts and model. */
-                                        provenance?: {
-                                            /** @description The approved base it was edited from; absent on a base. */
-                                            baseAssetId?: string;
-                                            /** @description The model that made it. */
-                                            model: string;
-                                            /** @description The model's version, when the provider gives one. */
-                                            modelVersion?: string;
-                                            /** @description The prompts it was made with, in order. */
-                                            prompts: string[];
-                                        };
-                                        /** @description The colour row it is a photo of: its value of each option the blank's photos change with. */
-                                        row: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description Where the photo stands. */
-                                        state: string;
-                                    }[];
-                                    /** @description The view's product photos. */
-                                    photos: {
-                                        /** @description The photo's asset id, as the assets feature returns it after an upload. */
-                                        assetId: string;
-                                        /** @description How far the photo's folds move the design, more than 0 and at most 1. null moves nothing. Omitted, its category's, else nothing. */
-                                        displacementStrength?: number | null;
-                                        /** @description The photo's id, unique within the blank: the `mockupId` a render and a mockup link name. */
-                                        id: string;
-                                        /** @description On a generated view, this photo's own mask, of its size: where it is light the print shows. A colour photo's silhouette edge differs from the base's by a few pixels. Absent, the view's. Read only. */
-                                        readonly maskAssetId?: string;
-                                        /** @description On a generated view, this photo's own multiply pass: the light laid over the print. Absent, none of its own. Read only. */
-                                        readonly multiplyAssetId?: string;
-                                        /** @description Own pixel size; absent, the view's. */
-                                        photoSizePx?: {
-                                            /** @description The photo's height, in pixels. */
-                                            heightPx: number;
-                                            /** @description The photo's width, in pixels. */
-                                            widthPx: number;
-                                        };
-                                        /** @description Own print rect; absent, the view's. */
-                                        placementRectPx?: {
-                                            /** @description The print area's height, in pixels. */
-                                            h: number;
-                                            /** @description The print area's width, in pixels. */
-                                            w: number;
-                                            /** @description The print area's left edge, in pixels from the photo's left. */
-                                            x: number;
-                                            /** @description The print area's top edge, in pixels from the photo's top. */
-                                            y: number;
-                                        };
-                                        /** @description The photo's value of each `photosVaryBy` option; empty when there are none. One photo per row per view. */
-                                        row?: {
-                                            [key: string]: string;
-                                        };
-                                        /** @description How strongly the photo's light and shade carry onto the design, 0 (none) to 1 (all). Omitted, its category's, else the default strength. */
-                                        shadingStrength?: number;
-                                        /** @description How strongly the photo's fine detail, such as a weave or a grain, shows through the print, 0 (none) to 1 (all). Omitted, its category's, else, as for null, the default strength. */
-                                        textureStrength?: number | null;
-                                        /** @description The variants the photo shows, from its `row`. A write may name the row by these instead. */
-                                        variantRefs?: string[];
-                                        /** @description How the design wraps round the product. null lies it flat. Omitted, its category's, else flat. */
-                                        warp?: {
-                                            /** @description How far round the product the design wraps, more than 0 and at most 1. Flat is a null warp, not 0. */
-                                            curvature: number;
-                                            /** @description How much the design darkens toward the product's sides, 0 (none) to 1 (black at the edge). Omitted, none. */
-                                            edgeFalloff?: number;
-                                            /** @description The kind of wrap; `cylinder` is the only one. */
-                                            kind: string;
-                                        } | null;
-                                    }[];
-                                    /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                    piece?: number;
-                                    /** @description Where the print area sits on its photos, unless one has its own, in the original photo's pixels; null until marked. */
-                                    placementRectPx: {
-                                        /** @description The print area's height, in pixels. */
-                                        h: number;
-                                        /** @description The print area's width, in pixels. */
-                                        w: number;
-                                        /** @description The print area's left edge, in pixels from the photo's left. */
-                                        x: number;
-                                        /** @description The print area's top edge, in pixels from the photo's top. */
-                                        y: number;
-                                    } | null;
-                                    /** @description The view's place in the blank's one list of views and scenes, from 0. The first with a photo is the blank's picture. Read only. */
-                                    position?: number;
-                                    /** @description Why the view's print area is held for a look: none could be found on its photo (`product-not-found`, `print-area-not-found`, `frame-parts-not-found`, `maps-not-made`), or one was placed that a person should check (`straight-wall`). A view with no area shows no design anywhere until the merchant draws it, fits it again or has it tried again. Read only. */
-                                    readonly printAreaLook?: {
-                                        /** @description The check that asked for a look, such as `drift`. */
-                                        check: string;
-                                        /** @description The part of the photo to look at. */
-                                        cropPx: {
-                                            /** @description The box's height, in pixels. */
-                                            h: number;
-                                            /** @description The box's width, in pixels. */
-                                            w: number;
-                                            /** @description The box's left edge, in the photo's pixels. */
-                                            x: number;
-                                            /** @description The box's top edge, in the photo's pixels. */
-                                            y: number;
-                                        };
-                                        /** @description What the check measured. */
-                                        measured: number;
-                                        /** @description What it allows: past it, a person looks. */
-                                        threshold: number;
-                                    };
-                                    /** @description On a generated view, how many more times its print area may be looked for again on this photo, free. A redraw refunded for finding no print area spends one of the same tries. Read only. */
-                                    readonly printAreaTriesLeft?: number;
-                                    /** @description The part of the region's piece its print covers, in millimetres on the piece's unwrapped surface from its top-left corner, such as a square on a cup's side: the print fills it at the window's size, the product plain outside it. It lies inside its piece, whose size the view must give. Absent, the whole piece. */
-                                    printWindowMm?: {
-                                        /** @description The window's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The window's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The window's left edge, in mm from the piece's left. */
-                                        xMm: number;
-                                        /** @description The window's top edge, in mm from the piece's top. */
-                                        yMm: number;
-                                    };
-                                    /** @description The scene this view shows. A scene's view is built from the blank's chosen scenes and is read only. */
-                                    sceneId?: string;
-                                    /** @description On a scene's view, its `position`, for a reader that orders scenes by it. */
-                                    scenePosition?: number;
-                                    /** @description Where the view's photos come from: `stock` (a scene from the library), `catalogue` (the printshop's), `own` (the merchant's) or `generated` (generated for the blank, with colour photos and layers). Read only. */
-                                    source?: string;
-                                    /** @description The piece of the placement's print the region shows, in millimetres from the print's top-left corner, such as a roll's window; clamped to the print when the print is smaller. Absent, the region shows the whole print at the size of the render's variant. */
-                                    sourceWindowMm?: {
-                                        /** @description The window's height, in mm. */
-                                        heightMm: number;
-                                        /** @description The window's width, in mm. */
-                                        widthMm: number;
-                                        /** @description The window's left edge, in mm from the print's left. */
-                                        xMm: number;
-                                        /** @description The window's top edge, in mm from the print's top. */
-                                        yMm: number;
-                                    };
-                                    /** @description On a scene's view, whether a variant's colour recolours it. One that takes none shows only the variants of its colour. */
-                                    takesDye?: boolean;
-                                    /** @description The maps the view was rendered with from a 3D model of the product, each the view's photo size; a region naming a piece is drawn through them. Absent, regions are laid in their rect or mesh. */
-                                    uvPasses?: {
-                                        /** @description Rendered from the flat layout. */
-                                        fromFlatLayout?: {
-                                            /** @description Camera position. */
-                                            angle: string;
-                                            /** @description Hash of the parts. */
-                                            layoutKey: string;
-                                        };
-                                        /** @description The multiply pass: the garment's shadows and folds. */
-                                        multiplyAssetId: string;
-                                        /** @description What lies in front of the print, drawn over it: hands, cords and hair. A scene's alone, and read only. */
-                                        occluderAssetId?: string;
-                                        /** @description Each piece's print size on the model, as its `view.json` gives it: what a region's print window is placed on. Absent, no region of the view may name a print window. */
-                                        pieceSizesMm?: {
-                                            /** @description The piece's print height on the model, in mm. */
-                                            heightMm: number;
-                                            /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                            piece: number;
-                                            /** @description The piece's print width on the model, in mm. */
-                                            widthMm: number;
-                                        }[];
-                                        /** @description The pieces the UV pass marks, as its `view.json` lists them. */
-                                        pieces: number[];
-                                        /** @description The screen pass: the garment's highlights. */
-                                        screenAssetId: string;
-                                        /** @description The 16-bit UV pass: for each pixel, its piece (blue) and where across (red) and down (green) that piece's print it reads. */
-                                        uvAssetId: string;
-                                    };
-                                    /** @description On a scene's view, the photo a browser shows: the lighter file of the same picture. */
-                                    webPhotoAssetId?: string;
-                                    /** @description On a scene's view read at its preview tier, its files at the zoom tier. */
-                                    zoomTier?: {
-                                        /** @description The file saying where on the picture a print may show. */
-                                        maskAssetId: string;
-                                        /** @description The shading laid over the print, darkening it. */
-                                        multiplyAssetId: string;
-                                        /** @description What lies in front of the print, on a scene that has it. */
-                                        occluderAssetId?: string;
-                                        /** @description The scene's picture at this tier. */
-                                        photoAssetId: string;
-                                        /** @description How many pixels the scene's picture holds at this tier. */
-                                        photoSizePx: {
-                                            /** @description The picture's height at this tier, in pixels. */
-                                            heightPx: number;
-                                            /** @description The picture's width at this tier, in pixels. */
-                                            widthPx: number;
-                                        };
-                                        /** @description The highlights laid over the print, lightening it. */
-                                        screenAssetId: string;
-                                        /** @description The file saying where each pixel lands on the print. */
-                                        uvAssetId: string;
-                                    };
-                                }[];
-                            }[];
-                            /** @description The placements printed as a position that prints one size only at the blank's printshop whose default print size is another size: flagged, never refused, since an order of the position's size is still taken. Answered for one blank, never in a list. */
-                            placementsAtOtherSize?: {
-                                placementId: string;
-                                /** @description The printshop's position the placement is printed as. */
-                                position: string;
-                                /** @description The one size that position prints, in mm. */
-                                sizeMm: {
-                                    heightMm: number;
-                                    widthMm: number;
-                                };
-                            }[];
-                            /** @description What the product is, per row of the blank's `modelVariesBy` options, such as a poster's sheet per size. A row left out has no model. */
-                            productModels: {
-                                /** @description The model's fields its printshop's data gave, each named as a measure names it (`depthMm`, `parts.frame.depthMm`). Omitted, none. */
-                                fromPrintshop?: string[];
-                                /** @description What the product is, by kind. */
-                                model: {
-                                    /** @description The sheet's height, in millimetres. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A flat sheet, such as a poster.
-                                     * @enum {string}
-                                     */
-                                    kind: "flat-sheet";
-                                    /** @description Its hanger, when it hangs from one. Omitted, none. */
-                                    parts?: {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description The cord's rise above the top rail, in millimetres; 0, none. */
-                                        cordRiseMm: number;
-                                        /** @description How far a rail stands off the wall, in millimetres. */
-                                        depthMm: number;
-                                        /** @description How far a rail covers the sheet's edge, in millimetres. */
-                                        lipMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /** @description A rail's height, in millimetres. */
-                                        railHeightMm: number;
-                                        /** @description A rail's length, in millimetres. */
-                                        railLengthMm: number;
-                                        /** @description A sheet's hanger: a rail top and bottom, and a cord. */
-                                        role: string;
-                                    }[];
-                                    /** @description The sheet's width, in millimetres. */
-                                    widthMm: number;
-                                } | {
-                                    /** @description The sheet's height, in millimetres. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A sheet in a frame, such as a framed poster.
-                                     * @enum {string}
-                                     */
-                                    kind: "framed-sheet";
-                                    /**
-                                     * @description Its frame, and its mat and glass when it has them.
-                                     * @default []
-                                     */
-                                    parts: ({
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description How far it stands off the wall, in millimetres. */
-                                        depthMm: number;
-                                        /** @description How far it covers the sheet's edge, in millimetres. */
-                                        lipMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /** @description Its face's width, from outer to inner edge, in millimetres. */
-                                        profileWidthMm: number;
-                                        /**
-                                         * @description The frame round a sheet.
-                                         * @enum {string}
-                                         */
-                                        role: "frame";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description The mat between frame and print.
-                                         * @enum {string}
-                                         */
-                                        role: "mat";
-                                        /** @description How far it reaches in from the frame on each side, in millimetres. */
-                                        widthMm: number;
-                                    } | {
-                                        /**
-                                         * @description The glass over a framed sheet.
-                                         * @enum {string}
-                                         */
-                                        role: "glass";
-                                    })[];
-                                    /** @description The sheet's width, in millimetres. */
-                                    widthMm: number;
-                                } | {
-                                    /** @description How far its face stands off the wall, mm. */
-                                    depthMm: number;
-                                    /** @description What its sides show: the print, the face mirrored, a colour. */
-                                    edge: string;
-                                    /** @description Its sides' colour, #rrggbb; only for `colour`. */
-                                    edgeColour?: string;
-                                    /** @description Its face's height, mm. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A canvas: a print stretched round a frame.
-                                     * @enum {string}
-                                     */
-                                    kind: "canvas";
-                                    /** @description Its face's width, mm. */
-                                    widthMm: number;
-                                    /** @description How far its print reaches past the face, each side, mm. */
-                                    wrapMm: number;
-                                } | {
-                                    /** @description Its diameter at the base, in millimetres. */
-                                    baseDiameterMm: number;
-                                    /** @description Its height, in millimetres. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A cylinder, straight or tapered, such as a mug.
-                                     * @enum {string}
-                                     */
-                                    kind: "cylinder";
-                                    /**
-                                     * @description Its handle, lid, straw, finish and inside, each when it has one. Omitted, none.
-                                     * @default []
-                                     */
-                                    parts: ({
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description Its height, in millimetres. */
-                                        heightMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's handle.
-                                         * @enum {string}
-                                         */
-                                        role: "handle";
-                                        /** @description Its thickness, in millimetres. */
-                                        thicknessMm: number;
-                                        /** @description How far it stands out, in millimetres. */
-                                        widthMm: number;
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description Its height above the rim, in millimetres. */
-                                        heightMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's lid.
-                                         * @enum {string}
-                                         */
-                                        role: "lid";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description Its diameter, in millimetres. */
-                                        diameterMm: number;
-                                        /** @description Its length, in millimetres. */
-                                        lengthMm: number;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's straw.
-                                         * @enum {string}
-                                         */
-                                        role: "straw";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description What a cylinder's body is made of.
-                                         * @enum {string}
-                                         */
-                                        role: "finish";
-                                    } | {
-                                        /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                        colour?: string;
-                                        /** @description What it is made of. */
-                                        material: string;
-                                        /**
-                                         * @description A cylinder's inside, where it is not its body's colour: a white mug's black inside.
-                                         * @enum {string}
-                                         */
-                                        role: "inside";
-                                    })[];
-                                    /** @description The band round its side that takes the print. */
-                                    printBand: {
-                                        /** @description The band's height, in millimetres. */
-                                        heightMm: number;
-                                        /** @description From the top down to the band, in millimetres. */
-                                        topMm: number;
-                                    };
-                                    /** @description A bottle's shoulder and neck, within its height. Omitted, none. */
-                                    profile?: {
-                                        /** @description Its neck's diameter, in millimetres. */
-                                        neckDiameterMm: number;
-                                        /** @description Its neck's height, up to its top, in millimetres. */
-                                        neckHeightMm: number;
-                                        /** @description Its shoulder's height, from its straight side up to its neck, in millimetres. */
-                                        shoulderHeightMm: number;
-                                    };
-                                    /** @description Its diameter at the top of its straight side, in millimetres. */
-                                    topDiameterMm: number;
-                                } | {
-                                    /** @description Which garment it is cut as. */
-                                    cut: string;
-                                    /**
-                                     * @description A garment.
-                                     * @enum {string}
-                                     */
-                                    kind: "garment-cut";
-                                } | {
-                                    /** @description How far its boards pass its pages, mm. */
-                                    boardOverhangMm: number;
-                                    /** @description The edge it is bound on. */
-                                    boundOn: string;
-                                    /** @description Its cover's wrap round the boards, mm. */
-                                    foldMm: number;
-                                    /** @description Its pages' height, mm. */
-                                    heightMm: number;
-                                    /**
-                                     * @description A hard-cover book.
-                                     * @enum {string}
-                                     */
-                                    kind: "book";
-                                    /** @description Its spine at its fewest pages, mm. */
-                                    spineMm: number;
-                                    /** @description Its pages' width, mm. */
-                                    widthMm: number;
-                                };
-                                /** @description A value for each `modelVariesBy` option, by option name; {} for none. */
-                                row: {
-                                    [key: string]: string;
-                                };
-                            }[];
-                            /** @description The row a design naming none is made at, such as {"Size": "M"}; null: each placement reads its own area. Required once areas change with an option on a blank with designs or designer links. */
-                            referenceRow: {
-                                [key: string]: string;
-                            } | null;
-                            /** @description Each inheritable field resolved, with where it comes from: the printshop and machine, and every placement's and photo's printing fields and preview looks, in the order of `placements`. */
-                            resolved: {
-                                defaultPrintshopId: {
-                                    /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                    source: string;
-                                    value: string | null;
-                                };
-                                machineProfileId: {
-                                    /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                    source: string;
-                                    value: string | null;
-                                };
-                                placements: {
-                                    bleedMm: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: number | null;
-                                    };
-                                    dpi: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: number | null;
-                                    };
-                                    id: string;
-                                    /** @description The placement's photos, every view's in view order. */
-                                    mockups: {
-                                        displacementStrength: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: number | null;
-                                        };
-                                        id: string;
-                                        shadingStrength: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: number | null;
-                                        };
-                                        textureStrength: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: number | null;
-                                        };
-                                        warp: {
-                                            /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                            source: string;
-                                            value: {
-                                                /** @description How far round the product the design wraps, more than 0 and at most 1. Flat is a null warp, not 0. */
-                                                curvature: number;
-                                                /** @description How much the design darkens toward the product's sides, 0 (none) to 1 (black at the edge). Omitted, none. */
-                                                edgeFalloff?: number;
-                                                /** @description The kind of wrap; `cylinder` is the only one. */
-                                                kind: string;
-                                            } | null;
-                                        };
-                                    }[];
-                                    printMethod: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: string | null;
-                                    };
-                                    /** @description Printed as: the name the blank's printshop knows the placement by, on orders and job sheets. The placement's own shopName, else its name. */
-                                    printedAs: string;
-                                    /** @description Whether Printed as follows the placement's name: true while it has no shopName of its own. */
-                                    printedAsLinked: boolean;
-                                    safeAreaMm: {
-                                        /** @description Where the value comes from: the field's own, its blank category's, the workspace's default, or none (nothing sets it, and the built-in default applies). */
-                                        source: string;
-                                        value: number | null;
-                                    };
-                                }[];
-                            };
-                            /** @description Where the blank's pictures stand in each setting it is bound to, in the blank's order: how many of its rows are drawn there, and which are not and why. Empty for a blank bound to no setting, or deleted. Answered for one blank, never in a list. */
-                            settingBakes?: {
-                                /** @description The anchor of the setting the blank's product sits at. */
-                                anchorKey: string;
-                                /** @description The setting's label. */
-                                label: string;
-                                /** @description How many of the blank's rows are drawn in the setting. */
-                                ready: number;
-                                /** @description The setting's id. */
-                                sceneId: string;
-                                /**
-                                 * @description Set where the setting shows the product turned half round, a mug's other side: a setting bound both ways round is listed once each way.
-                                 * @enum {boolean}
-                                 */
-                                turned?: true;
-                                /** @description The rows not drawn in the setting, in the variants' order: their variants do not show it. */
-                                waiting: {
-                                    /** @description The rule that refused it, such as `footprint_exceeds_anchor` for a product larger than the room the setting has; null unless `state` is `refused`. */
-                                    refusal: string | null;
-                                    /** @description The row: its values of the options the blank's product changes with (`modelVariesBy`). Empty for a blank with one product. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                    /** @description Where its drawing stands: `queued` is not drawn yet, `failed` is drawn again at the next run, `refused` is never drawn as the blank and the setting are. */
-                                    state: string;
-                                }[];
-                            }[];
-                            /** @description The first photo of the blank's first view of several placements that has one, in their order: the view, the photo (a mockup), its asset and the view's photo size. A blank whose views of one placement have no photo is pictured by it. Null for a blank with no such photo. Answered in a list. */
-                            sharedViewPhoto?: {
-                                assetId: string;
-                                mockupId: string;
-                                photoSizePx: {
-                                    /** @description The photo's height, in pixels. */
-                                    heightPx: number;
-                                    /** @description The photo's width, in pixels. */
-                                    widthPx: number;
-                                } | null;
-                                viewId: string;
-                            } | null;
-                            /** @description `importing` while the blank's import, from a printshop's catalogue or a CSV file, runs in the background: it has its name and nothing else yet. `failed` when an import failed for good (`importFailure` says why); remove it and import again. `ready` otherwise. */
-                            status: string;
-                            /** @description The stock item the blank's scenes photograph; null for none. */
-                            stockItemKey: string | null;
-                            /** @description A link to the blank's picture, opening with no key for an hour or two, so a list shows a picture of each blank: its first photo of a view of one placement, else `sharedViewPhoto`. Null for a blank with no photo. Answered in a list. */
-                            thumbnailUrl?: string | null;
-                            updatedAt: number;
-                            /** @description How many variants the blank has, deleted ones included. Answered in a list. */
-                            variantCount?: number;
-                            /** @description The blank's variants, retired ones included, with their printshop fields. Answered for one blank, never in a list. */
-                            variants?: {
-                                attributes: {
-                                    [key: string]: string | number | boolean;
-                                };
-                                options: {
-                                    [key: string]: string;
-                                };
-                                partnerKey: string | null;
-                                ref: string;
-                                retired: {
-                                    reason: string;
-                                } | null;
-                                updatedAt: number;
-                            }[];
-                        };
-                        job: {
-                            /** @description How many times it was taken to run, the current or last run included; a wait gives its run back. For a schedule, the runs that failed since the last that succeeded. */
-                            attempts: number;
-                            createdAt: number;
-                            finishedAt: number | null;
-                            id: string;
-                            /** @description What the job does, such as `print.render`. */
-                            kind: string;
-                            /** @description What it last failed with, as a code. */
-                            lastError: string | null;
-                            lastRunAt: number | null;
-                            /** @description Why a queued job waits: `continue`, it has more to do; `rate_limited`, the partner it asks refused it over its limit. */
-                            parkReason: string | null;
-                            /** @description When a queued job runs next (epoch ms). */
-                            runAt: number | null;
-                            state: string;
-                            /** @description The id of what the job works on, such as the print it renders. */
-                            subjectId: string | null;
-                        };
-                        /** @description The measures of the product the printshop's data does not give, each with the question to ask the merchant. While any is listed the blank is imported without product models, and its pictures in a setting need them: ask, and once it is `ready` send the answers to `POST /v1/blanks/{id}/product-model-proposal`, which reads what is missing again and answers the models to write with `PATCH /v1/blanks/{id}`. Empty when the import writes them, or the printshop's data names no kind of product a picture is drawn from. */
-                        productModelMissing: {
-                            /** @description The question that gets it. */
-                            ask: string;
-                            /** @description The product model's field, as a measure of a draft's product names it: `topDiameterMm`, `parts.frame.depthMm`. */
-                            field: string;
-                            /** @description The row it is missing on, by option name; {} for one. */
-                            row: {
-                                [key: string]: string;
-                            };
-                        }[];
-                    };
-                };
-            };
-            /** @description Refused: invalid_input */
-            400: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Refused: unauthorized */
-            401: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Refused: origin_forbidden, feature_disabled, forbidden, workspace_suspended */
-            403: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                        /** @description The feature the tenant does not have. Always sent with `feature_disabled`. */
-                        feature?: string;
-                    };
-                };
-            };
-            /** @description Refused: connection_not_found */
-            404: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Refused: no_credentials, sandbox_tenant, duplicate_name */
-            409: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Refused: no_printable_placement, no_printshop_photos, stock_item_not_found, scene_not_found, scene_retired, scene_row_invalid, scene_view_repeated, stock_item_covers_no_placement, payload_too_large */
-            422: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Sent with `payload_too_large`. */
-                        bytes?: number;
-                        error: string;
-                        /** @description Always sent with `payload_too_large`. */
-                        maxBytes?: number;
-                        /** @description Always sent with `stock_item_not_found`, `scene_not_found`, `scene_retired`, `scene_row_invalid`, `scene_view_repeated`, `stock_item_covers_no_placement`. */
-                        reason?: string;
-                    };
-                };
-            };
-            /** @description Refused: lookup_failed, db_error. A request that failed unexpectedly answers as text instead. */
-            500: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "text/plain": "Internal Server Error";
-                };
-            };
-            /** @description Refused: import_failed */
-            502: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                        /** @description Always sent with `import_failed`. */
-                        reason?: string;
-                    };
-                };
-            };
-            /** @description Refused: import_failed, lock_timeout */
-            503: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                        /** @description Always sent with `import_failed`. */
                         reason?: string;
                     };
                 };
@@ -59565,7 +56907,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: constraint_violation, unknown_placement, variant_not_of_blank, variant_row_invalid, asset_map_too_large, page_on_unpaged_placement, page_required, page_count_out_of_range, value_set_not_found, payload_too_large */
+            /** @description Refused: constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, asset_map_too_large, page_on_unpaged_placement, page_required, page_count_out_of_range, value_set_not_found, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -59573,6 +56915,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Always sent with `asset_map_too_large`, and may be sent with `payload_too_large`. */
                         bytes?: number;
                         /** @description Always sent with `page_count_out_of_range`. */
@@ -59816,7 +57160,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: empty_layout, constraint_violation, unknown_placement, variant_not_of_blank, variant_row_invalid, asset_map_too_large, unknown_layout, value_set_not_found, payload_too_large */
+            /** @description Refused: empty_layout, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, asset_map_too_large, unknown_layout, value_set_not_found, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -59824,6 +57168,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Always sent with `asset_map_too_large`, and may be sent with `payload_too_large`. */
                         bytes?: number;
                         error: string;
@@ -59898,585 +57244,6 @@ export interface operations {
                     "application/json": {
                         error: string;
                     };
-                };
-            };
-        };
-    };
-    "scenes.list": {
-        parameters: {
-            query?: {
-                /** @description Only this stock item's scenes, by its key: no setting, which shows none. */
-                stockItem?: string;
-                /** @description Only scenes of this kind. */
-                kind?: "product" | "setting" | "studio-style";
-                /** @description Only scenes of this setting, by its key as `facets` answers it. A value no scene has answers no scenes. */
-                setting?: string;
-                /** @description Only scenes of this person, by its key as `facets` answers it. A value no scene has answers no scenes. */
-                person?: string;
-                /** @description Only scenes of this pose, by its key as `facets` answers it. A value no scene has answers no scenes. */
-                pose?: string;
-                /** @description Only scenes with an anchor a product may sit at this way. */
-                accepts?: "hangs-on-wall" | "stands" | "lies-flat" | "held" | "worn";
-                /** @description A blank's id: each scene then says, in `offers`, which of that blank's rows it can show. It narrows nothing. */
-                forBlank?: string;
-                /** @description A product kind, for a product that is no blank yet or to list only what fits a blank's: only scenes that can show a product of this kind (a setting with an anchor it sits at, a studio style with a camera it is drawn from, a garment's cut-out and a scene photographing a stock item of the kind), each saying where in `offers`. Sizes are judged only with `forBlank`. */
-                forKind?: "flat-sheet" | "framed-sheet" | "canvas" | "cylinder" | "garment-cut" | "book";
-                /** @description With `forKind=garment-cut`, the garment's cut: only scenes and cut-outs of that garment. Left out, every garment's. */
-                forCut?: "tee" | "hoodie" | "pullover-hoodie" | "sweatshirt";
-                /** @description `picker`: the list as a picker reads it once, to narrow by product, setting, person and pose itself with no further request. It is lighter: no scene says its `geometry` or its `layerUrls` (both null) and no refused row its `reason`. `forKind` then narrows nothing: every scene is listed with every place it can show a product, each place saying in `fitsKind` whether a product of that kind fits there, and `makeCredits` says what composing a scene would cost. Left out, the whole list. */
-                view?: "picker";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The live scenes */
-            200: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Set when the query names a setting or a person and no scene matches: the scene asked for can be composed, at this price. Null otherwise. */
-                        canMake: {
-                            /** @description What composing the scene would cost. */
-                            credits: number;
-                        } | null;
-                        /** @description The settings, people and poses the list can be narrowed by, each with how many scenes have it: a facet's values are counted with every other part of the query applied, and its own left out. */
-                        facets: {
-                            people: {
-                                /** @description How many scenes have it. */
-                                count: number;
-                                /** @description The value, as a scene holds it. */
-                                key: string;
-                                /** @description Its words: the library's for a setting, person or pose it names, and the value itself for a workspace's own description. */
-                                label: string;
-                            }[];
-                            poses: {
-                                /** @description How many scenes have it. */
-                                count: number;
-                                /** @description The value, as a scene holds it. */
-                                key: string;
-                                /** @description Its words: the library's for a setting, person or pose it names, and the value itself for a workspace's own description. */
-                                label: string;
-                            }[];
-                            settings: {
-                                /** @description How many scenes have it. */
-                                count: number;
-                                /** @description The value, as a scene holds it. */
-                                key: string;
-                                /** @description Its words: the library's for a setting, person or pose it names, and the value itself for a workspace's own description. */
-                                label: string;
-                            }[];
-                        };
-                        /** @description With `view=picker`: what composing a scene the list does not hold would cost, which `canMake` says only for the query asked. */
-                        makeCredits?: number;
-                        scenes: {
-                            /** @description The keys of the garment areas the scene shows truthfully. */
-                            areas: string[];
-                            /** @description Whether this is a garment cut-out: a photo of the garment alone with nothing round it, which a blank shows only laid over a studio style, never as a scene of its own. */
-                            cutOut: boolean;
-                            /** @description What the scene's photo was measured to hold: its camera, and the anchors a product can be placed at, each a support plane with its scale, light and shadow. Every pixel number is at its `sizePx`. Null for a scene with none. */
-                            geometry: {
-                                anchors: {
-                                    accepts: string[];
-                                    /** @description How far above its room the plane goes on bare, in millimetres: what a product hangs from, a cord and its nail, may rise into it. Absent, no further. */
-                                    bareAboveMm?: number;
-                                    /** @description The most room a product has on the plane. */
-                                    footprintMm: {
-                                        height: number;
-                                        width: number;
-                                    };
-                                    key: string;
-                                    light: {
-                                        /** @description The ambient light's linear red, green and blue. */
-                                        ambient: number[];
-                                        azimuthDeg: number;
-                                        elevationDeg: number;
-                                        /** @description 0 for a hard point light, 1 for light from everywhere. */
-                                        softness: number;
-                                    };
-                                    /** @description Whether something of the photo lies in front of the anchor, held in the scene's occluder. */
-                                    occluded: boolean;
-                                    plane: {
-                                        /** @description The homography from millimetres on the plane to the photo's pixels, a 3 x 3 matrix row by row: `[x, y, w] = M · [mmX, mmY, 1]`, and the pixel is `(x / w, y / w)`. */
-                                        mmToPx: number[];
-                                        /** @description Where the plane's (0, 0) mm is in the photo. */
-                                        originPx: {
-                                            x: number;
-                                            y: number;
-                                        };
-                                        /** @description The photo's pixels to a millimetre on the plane, at `originPx`. */
-                                        pxPerMm: number;
-                                    };
-                                    reviewed: {
-                                        kind: string;
-                                        maxMm: {
-                                            height: number;
-                                            width: number;
-                                        };
-                                        minMm: {
-                                            height: number;
-                                            width: number;
-                                        };
-                                        /** @description The parts the product it passed with may have. */
-                                        parts: string[];
-                                    }[];
-                                    shadowCatcher: {
-                                        blurMm: number;
-                                        /** @description How much of the plane's light a full shadow takes. */
-                                        strength: number;
-                                    };
-                                }[];
-                                camera: {
-                                    focalPx: number;
-                                    principalPx: {
-                                        x: number;
-                                        y: number;
-                                    };
-                                    rollDeg: number;
-                                    tiltDeg: number;
-                                };
-                                /** @description The shape class a hand in the photo holds, on a scene with its product in the photo. */
-                                held?: {
-                                    kind: string;
-                                    /** @description The largest product the grip holds. */
-                                    maxMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The smallest product the grip holds. */
-                                    minMm: {
-                                        diameter: number;
-                                        height: number;
-                                    };
-                                    /** @description The parts the product in the photo has beside its body. Stated, the scene shows no product with a part its photo lacks. */
-                                    parts?: string[];
-                                };
-                                /** @description The size of the photo every pixel number here was measured on. */
-                                sizePx: {
-                                    height: number;
-                                    width: number;
-                                };
-                                /** @description For a studio style, which has no photo: the backdrop, light, shadow and named cameras its pictures are drawn from. */
-                                studio?: {
-                                    backdrop: {
-                                        /** @description The backdrop's colour where its wall is lit, as #rrggbb. */
-                                        colour: string;
-                                        /** @description The radius of the curve the floor turns up into the wall by, in mm; 0 for a floor that meets its wall in a corner. */
-                                        sweepMm: number;
-                                    };
-                                    cameras: {
-                                        /** @description How far round the product the camera stands, from its front towards its right: 0 its front, 90 its right side, 180 its back. */
-                                        azimuthDeg: number;
-                                        /** @description How far above level the camera stands, looking down at the product; below zero, under it and looking up. */
-                                        elevationDeg: number;
-                                        key: string;
-                                    }[];
-                                    /** @description The share of the picture a product is framed to fill: its bounding box is this share of the picture's width or of its height, whichever it reaches first. */
-                                    fill: number;
-                                    light: {
-                                        /** @description The ambient light's linear red, green and blue. */
-                                        ambient: number[];
-                                        azimuthDeg: number;
-                                        elevationDeg: number;
-                                        /** @description 0 for a hard point light, 1 for light from everywhere. */
-                                        softness: number;
-                                    };
-                                    shadow: {
-                                        blurMm: number;
-                                        /** @description How much of the plane's light a full shadow takes. */
-                                        strength: number;
-                                    };
-                                };
-                            } | null;
-                            /** @description Whether a person is in the scene. */
-                            hasPerson: boolean;
-                            id: string;
-                            /** @description What the scene is: `product`, a photo with a stock item in it; `setting`, a photo with no product and anchors to place one at; or `studio-style`, a studio look with no photo. */
-                            kind: string;
-                            label: string;
-                            /** @description The passes the preview picture is drawn through, each its size: where a garment area's print lands, and how a colour paints its grey base. Null when the scene has no preview passes. */
-                            layerUrls: {
-                                /** @description The cut-out of the product: white where it is. */
-                                mask: string;
-                                /** @description The multiply pass: the product's shadows and folds. */
-                                multiply: string;
-                                /** @description The screen pass: the product's highlights. */
-                                screen: string;
-                                /** @description The 16-bit UV pass: for each pixel, its garment area's piece (blue) and where across (red) and down (green) that piece it reads. */
-                                uv: string;
-                            } | null;
-                            /** @description With `forBlank`: which rows of that blank the scene can show, a setting an anchor at a time, a studio style a camera at a time, and a garment cut-out a studio style at a time. Empty for a scene no blank can show. With `forKind`: only the places a product of that kind can be shown at, and, with no `forBlank`, each with one row of no option values, shown. */
-                            offers?: {
-                                /** @description The anchor of a setting the rows are judged at; null for a scene with a product of its own. */
-                                anchor: string | null;
-                                /** @description For a studio style, the camera of it the rows are judged from: the blank is bound to the style from this camera. Null for any other scene. */
-                                camera: string | null;
-                                /** @description With `view=picker` and `forKind`: whether a product of that kind can be shown at this place. Absent otherwise. */
-                                fitsKind?: boolean;
-                                rows: {
-                                    /** @description The refusal as one plain sentence, to say as it is; null when the row is shown, and with `view=picker`, whose reader words the refusal itself. */
-                                    reason: string | null;
-                                    /** @description Why the scene does not show the row, or null when it does: `no_product_model`, the row says no product; `kind_not_accepted`, the scene takes no product of that kind; `footprint_exceeds_anchor`, the product is larger than the anchor's room; `size_outside_reviewed_range`, no product of that size was looked at there; `angle_unsupported`, the camera looks too far up or down; `no_drawer`, nothing draws the kind yet; `shape_outside_grip`, the scene's photo holds a product of another kind or size in a hand; `part_colour_not_shown`, the scene's photo, dyed whole, cannot show a part of a colour of its own. */
-                                    refusal: string | null;
-                                    /** @description A row of the blank's product: its values of the options its product changes with. Empty for a product that changes with none. */
-                                    row: {
-                                        [key: string]: string;
-                                    };
-                                }[];
-                                /** @description With `view=picker`, at a setting's anchor: the outline the product would have in the setting's photo, corner by corner, each a share of the photo's width and height from its top left. It is of the first row shown there; with no `forBlank`, whose product has no measures, it is the room the anchor has for a product. Absent where no row is shown, and for any other scene. */
-                                standIn?: {
-                                    /** @description Its share of the photo's width. */
-                                    x: number;
-                                    /** @description Its share of the photo's height. */
-                                    y: number;
-                                }[];
-                                /** @description For a garment cut-out, the studio style it is laid over: the blank is bound to that style from this camera, with this scene as its `cutOut`. Null for any other scene. */
-                                studio: {
-                                    /** @description The camera of the style the picture is bound from: the one the cut-out's pose names. */
-                                    camera: string;
-                                    /** @description The studio style's name. */
-                                    label: string;
-                                    /** @description The studio style's id. */
-                                    sceneId: string;
-                                } | null;
-                            }[];
-                            /** @description Who is in the scene, or `none`: one of the selects a stock item's scenes are chosen by. */
-                            person: string;
-                            /** @description Whether a composition from this scene may describe a new person: the scene's person can be replaced. Never a workspace's own scene. */
-                            personSwappable: boolean;
-                            /** @description The preview picture's size, which each of `layerUrls` shares; null when it has none. */
-                            pictureSizePx: {
-                                heightPx: number;
-                                widthPx: number;
-                            } | null;
-                            /** @description A link to the scene's picture, opening with no key. */
-                            pictureUrl: string | null;
-                            /** @description How the product is shown, such as `front` or `back`: one of the selects a stock item's scenes are chosen by. */
-                            pose: string;
-                            /** @description Where the scene is photographed, such as `studio` or `street`: one of the selects a stock item's scenes are chosen by. */
-                            setting: string;
-                            /** @description The stock item the scene shows. Null unless the scene is a `product`: no other kind has a product in it. */
-                            stockItem: string | null;
-                            /** @description Whether this is a studio scene: the product alone, on a plain ground. */
-                            studio: boolean;
-                            /** @description Whether a variant's colour paints the scene's grey base. One that does not shows a material that is the point, such as bare metal, on every variant as photographed. */
-                            takesDye: boolean;
-                            /** @description A link to the scene's picture small, for a list or a picker: at most 256 pixels on its longer side, opening with no key. Null when the scene has no picture. */
-                            thumbnailUrl: string | null;
-                            /** @description Whether the scene is this workspace's own, composed from a stock scene, rather than Pixonaut's. */
-                            workspace: boolean;
-                            /** @description For a scene the workspace made, its photo and mask at the zoom tier, each opening with no key: what an edited copy of the photo is made from, at the size `POST /v1/scenes/{id}/photo` takes. Left out for one of Pixonaut's scenes, and in a picker. */
-                            zoomUrls?: {
-                                heightPx: number;
-                                /** @description The cut-out of the product at that size: white where it is. */
-                                mask: string;
-                                /** @description The photo at its zoom tier. */
-                                photo: string;
-                                widthPx: number;
-                            };
-                        }[];
-                        stockItems: {
-                            areas: {
-                                heightMm: number;
-                                key: string;
-                                /** @description A pattern piece of the view's UV pass, 1 to 253: the region's print is read through the pixels the pass marks with it, in place of a mesh. */
-                                piece: number;
-                                widthMm: number;
-                            }[];
-                            family: string;
-                            key: string;
-                            /** @description What kind of product the stock item is. */
-                            kind?: string;
-                            /** @description The product a blank that says none of its own is taken to be, in millimetres. */
-                            model?: {
-                                /** @description The sheet's height, in millimetres. */
-                                heightMm: number;
-                                /**
-                                 * @description A flat sheet, such as a poster.
-                                 * @enum {string}
-                                 */
-                                kind: "flat-sheet";
-                                /** @description Its hanger, when it hangs from one. Omitted, none. */
-                                parts?: {
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description The cord's rise above the top rail, in millimetres; 0, none. */
-                                    cordRiseMm: number;
-                                    /** @description How far a rail stands off the wall, in millimetres. */
-                                    depthMm: number;
-                                    /** @description How far a rail covers the sheet's edge, in millimetres. */
-                                    lipMm: number;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /** @description A rail's height, in millimetres. */
-                                    railHeightMm: number;
-                                    /** @description A rail's length, in millimetres. */
-                                    railLengthMm: number;
-                                    /** @description A sheet's hanger: a rail top and bottom, and a cord. */
-                                    role: string;
-                                }[];
-                                /** @description The sheet's width, in millimetres. */
-                                widthMm: number;
-                            } | {
-                                /** @description The sheet's height, in millimetres. */
-                                heightMm: number;
-                                /**
-                                 * @description A sheet in a frame, such as a framed poster.
-                                 * @enum {string}
-                                 */
-                                kind: "framed-sheet";
-                                /**
-                                 * @description Its frame, and its mat and glass when it has them.
-                                 * @default []
-                                 */
-                                parts: ({
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description How far it stands off the wall, in millimetres. */
-                                    depthMm: number;
-                                    /** @description How far it covers the sheet's edge, in millimetres. */
-                                    lipMm: number;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /** @description Its face's width, from outer to inner edge, in millimetres. */
-                                    profileWidthMm: number;
-                                    /**
-                                     * @description The frame round a sheet.
-                                     * @enum {string}
-                                     */
-                                    role: "frame";
-                                } | {
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /**
-                                     * @description The mat between frame and print.
-                                     * @enum {string}
-                                     */
-                                    role: "mat";
-                                    /** @description How far it reaches in from the frame on each side, in millimetres. */
-                                    widthMm: number;
-                                } | {
-                                    /**
-                                     * @description The glass over a framed sheet.
-                                     * @enum {string}
-                                     */
-                                    role: "glass";
-                                })[];
-                                /** @description The sheet's width, in millimetres. */
-                                widthMm: number;
-                            } | {
-                                /** @description How far its face stands off the wall, mm. */
-                                depthMm: number;
-                                /** @description What its sides show: the print, the face mirrored, a colour. */
-                                edge: string;
-                                /** @description Its sides' colour, #rrggbb; only for `colour`. */
-                                edgeColour?: string;
-                                /** @description Its face's height, mm. */
-                                heightMm: number;
-                                /**
-                                 * @description A canvas: a print stretched round a frame.
-                                 * @enum {string}
-                                 */
-                                kind: "canvas";
-                                /** @description Its face's width, mm. */
-                                widthMm: number;
-                                /** @description How far its print reaches past the face, each side, mm. */
-                                wrapMm: number;
-                            } | {
-                                /** @description Its diameter at the base, in millimetres. */
-                                baseDiameterMm: number;
-                                /** @description Its height, in millimetres. */
-                                heightMm: number;
-                                /**
-                                 * @description A cylinder, straight or tapered, such as a mug.
-                                 * @enum {string}
-                                 */
-                                kind: "cylinder";
-                                /**
-                                 * @description Its handle, lid, straw, finish and inside, each when it has one. Omitted, none.
-                                 * @default []
-                                 */
-                                parts: ({
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description Its height, in millimetres. */
-                                    heightMm: number;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /**
-                                     * @description A cylinder's handle.
-                                     * @enum {string}
-                                     */
-                                    role: "handle";
-                                    /** @description Its thickness, in millimetres. */
-                                    thicknessMm: number;
-                                    /** @description How far it stands out, in millimetres. */
-                                    widthMm: number;
-                                } | {
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description Its height above the rim, in millimetres. */
-                                    heightMm: number;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /**
-                                     * @description A cylinder's lid.
-                                     * @enum {string}
-                                     */
-                                    role: "lid";
-                                } | {
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description Its diameter, in millimetres. */
-                                    diameterMm: number;
-                                    /** @description Its length, in millimetres. */
-                                    lengthMm: number;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /**
-                                     * @description A cylinder's straw.
-                                     * @enum {string}
-                                     */
-                                    role: "straw";
-                                } | {
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /**
-                                     * @description What a cylinder's body is made of.
-                                     * @enum {string}
-                                     */
-                                    role: "finish";
-                                } | {
-                                    /** @description Its colour, as #rrggbb; only for painted-wood, metal, plastic, glazed-ceramic. Omitted, the material's own. */
-                                    colour?: string;
-                                    /** @description What it is made of. */
-                                    material: string;
-                                    /**
-                                     * @description A cylinder's inside, where it is not its body's colour: a white mug's black inside.
-                                     * @enum {string}
-                                     */
-                                    role: "inside";
-                                })[];
-                                /** @description The band round its side that takes the print. */
-                                printBand: {
-                                    /** @description The band's height, in millimetres. */
-                                    heightMm: number;
-                                    /** @description From the top down to the band, in millimetres. */
-                                    topMm: number;
-                                };
-                                /** @description A bottle's shoulder and neck, within its height. Omitted, none. */
-                                profile?: {
-                                    /** @description Its neck's diameter, in millimetres. */
-                                    neckDiameterMm: number;
-                                    /** @description Its neck's height, up to its top, in millimetres. */
-                                    neckHeightMm: number;
-                                    /** @description Its shoulder's height, from its straight side up to its neck, in millimetres. */
-                                    shoulderHeightMm: number;
-                                };
-                                /** @description Its diameter at the top of its straight side, in millimetres. */
-                                topDiameterMm: number;
-                            } | {
-                                /** @description Which garment it is cut as. */
-                                cut: string;
-                                /**
-                                 * @description A garment.
-                                 * @enum {string}
-                                 */
-                                kind: "garment-cut";
-                            } | {
-                                /** @description How far its boards pass its pages, mm. */
-                                boardOverhangMm: number;
-                                /** @description The edge it is bound on. */
-                                boundOn: string;
-                                /** @description Its cover's wrap round the boards, mm. */
-                                foldMm: number;
-                                /** @description Its pages' height, mm. */
-                                heightMm: number;
-                                /**
-                                 * @description A hard-cover book.
-                                 * @enum {string}
-                                 */
-                                kind: "book";
-                                /** @description Its spine at its fewest pages, mm. */
-                                spineMm: number;
-                                /** @description Its pages' width, mm. */
-                                widthMm: number;
-                            };
-                            name: string;
-                        }[];
-                    };
-                };
-            };
-            /** @description Refused: unauthorized */
-            401: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Refused: origin_forbidden, forbidden, feature_disabled, workspace_suspended */
-            403: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                        /** @description The feature the tenant does not have. Always sent with `feature_disabled`. */
-                        feature?: string;
-                    };
-                };
-            };
-            /** @description Refused: not_found */
-            404: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Refused: invalid_query */
-            422: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                };
-            };
-            /** @description Refused: db_error. A request that failed unexpectedly answers as text instead. */
-            500: {
-                headers: {
-                    "X-Request-Id": components["headers"]["RequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    };
-                    "text/plain": "Internal Server Error";
                 };
             };
         };
@@ -61780,7 +58547,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: share_link_name_too_long, unknown_placement, print_size_illegal, link_pages_off_range, value_set_not_found, placement_unfilled, variant_row_invalid, unknown_layout, layout_wrong_ratio, linked_templates_differ, payload_too_large */
+            /** @description Refused: share_link_name_too_long, unknown_placement, print_area_unsized, blank_not_ready, print_size_illegal, link_pages_off_range, value_set_not_found, placement_unfilled, variant_row_invalid, unknown_layout, layout_wrong_ratio, linked_templates_differ, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -61788,6 +58555,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
+                        /** @description The blank that is not ready to sell. Always sent with `blank_not_ready`. */
+                        blankId?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         error: string;
@@ -61811,8 +58582,21 @@ export interface operations {
                         maxLength?: number;
                         /** @description Always sent with `placement_unfilled`. */
                         placement?: string;
-                        /** @description With `print_size_illegal`: `too_large`: larger than the placement takes. `print_size_not_area`: smaller than a placement printed across its whole area. `wrong_ratio`: further from the template's shape than its tolerance allows. `low_resolution`: an image the workspace put in the template prints below its recommended resolution at it, and the workspace refuses such sizes. Always sent with `print_size_illegal`, `link_pages_off_range`, `placement_unfilled`, `variant_row_invalid`, `layout_wrong_ratio`. With `print_size_illegal`: one of `too_large`, `print_size_not_area`, `wrong_ratio`, `low_resolution`. */
+                        /** @description With `print_size_illegal`: `too_large`: larger than the placement takes. `print_size_not_area`: smaller than a placement printed across its whole area. `wrong_ratio`: further from the template's shape than its tolerance allows. `low_resolution`: an image the workspace put in the template prints below its recommended resolution at it, and the workspace refuses such sizes. Always sent with `blank_not_ready`, `print_size_illegal`, `link_pages_off_range`, `placement_unfilled`, `variant_row_invalid`, `layout_wrong_ratio`. With `print_size_illegal`: one of `too_large`, `print_size_not_area`, `wrong_ratio`, `low_resolution`. */
                         reason?: string;
+                        /** @description Always sent with `blank_not_ready`. */
+                        reasons?: {
+                            /** @description The print area's name; null for a panel layout. */
+                            area: string | null;
+                            /** @description The check the sheet fails; null for another reason. */
+                            check: string | null;
+                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                            code: string;
+                            /** @description The panel layout's name; null for a print area. */
+                            layout: string | null;
+                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                            size: string | null;
+                        }[];
                         /** @description The side's key; null on a link with one side. Always sent with `print_size_illegal`. */
                         side?: string | null;
                     };
@@ -63240,7 +60024,7 @@ export interface operations {
             query?: {
                 blankId?: string;
                 placementId?: string;
-                /** @description The item's page count, on a blank with a placement printed as pages: a placement whose area changes with it, such as a photo book's cover, is answered at that count. */
+                /** @description The item's page count, on a blank with a placement printed as pages. A print area that changes with it, such as a photo book's cover, is read at the band holding it; one no band holds has no print area there, refused `unknown_placement`. Absent, such an area is read at its widest band. */
                 pageCount?: number;
             };
             header?: never;
@@ -63385,7 +60169,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: invalid_query, unknown_placement */
+            /** @description Refused: invalid_query, unknown_placement, print_area_unsized */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -63393,6 +60177,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         error: string;
                     };
                 };
@@ -63860,6 +60646,15 @@ export interface operations {
                         placementFrame: boolean;
                         /** @description Whether a designer link's page draws the print area's frame; false for every other link. */
                         printAreaFrame: boolean;
+                        /** @description Each size a side offers on a print area whose size changes with an option that some of the rows the blank sells do not take, with those rows. A shopper's print is judged at their own row, so the hosted page disables the size on them; a size no row takes is refused. A row with no print size yet takes none, so it is named with every size. Absent when every size fits every row. */
+                        rowMisfits?: {
+                            /** @description The size's place in the side's menu. */
+                            index: number;
+                            /** @description The rows the blank sells that do not take the size, by name, such as `S` or `S / Regular`: the hosted page disables the size on them. */
+                            rows: string[];
+                            /** @description The side's key; null on a link with one side. */
+                            side: string | null;
+                        }[];
                         /** @description The link's token. Shown in this response only. */
                         token: string;
                         /** @description The hosted designer the link opens, with `?lang=<locale>` when the link names a `locale`. A store sending every customer to one link adds `state=<value>` to it for each trip, 1 to 200 characters of `A–Z a–z 0–9 . _ ~ -`: the page returns that value as `state`, on approve and on cancel, in place of the link's own, and ignores one outside that form. */
@@ -63949,7 +60744,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: unknown_placement, print_size_illegal, link_pages_off_range, value_set_not_found, design_not_stitchable, design_unreadable, placement_unfilled, variant_row_invalid, unknown_layout, layout_wrong_ratio, linked_templates_differ, share_link_name_too_long, payload_too_large */
+            /** @description Refused: unknown_placement, print_area_unsized, blank_not_ready, print_size_illegal, link_pages_off_range, value_set_not_found, design_not_stitchable, design_unreadable, placement_unfilled, variant_row_invalid, unknown_layout, layout_wrong_ratio, linked_templates_differ, share_link_name_too_long, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -63957,6 +60752,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
+                        /** @description The blank that is not ready to sell. Always sent with `blank_not_ready`. */
+                        blankId?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         error: string;
@@ -64000,8 +60799,21 @@ export interface operations {
                         placement?: string;
                         /** @description The size's place in the side's menu; null where it offers none. Always sent with `design_not_stitchable`, `design_unreadable`. */
                         printSizeIndex?: number | null;
-                        /** @description With `print_size_illegal`: `too_large`: larger than the placement takes. `print_size_not_area`: smaller than a placement printed across its whole area. `wrong_ratio`: further from the template's shape than its tolerance allows. `low_resolution`: an image the workspace put in the template prints below its recommended resolution at it, and the workspace refuses such sizes. Always sent with `print_size_illegal`, `link_pages_off_range`, `design_not_stitchable`, `design_unreadable`, `placement_unfilled`, `variant_row_invalid`, `layout_wrong_ratio`. With `print_size_illegal`: one of `too_large`, `print_size_not_area`, `wrong_ratio`, `low_resolution`. */
+                        /** @description With `print_size_illegal`: `too_large`: larger than the placement takes. `print_size_not_area`: smaller than a placement printed across its whole area. `wrong_ratio`: further from the template's shape than its tolerance allows. `low_resolution`: an image the workspace put in the template prints below its recommended resolution at it, and the workspace refuses such sizes. Always sent with `blank_not_ready`, `print_size_illegal`, `link_pages_off_range`, `design_not_stitchable`, `design_unreadable`, `placement_unfilled`, `variant_row_invalid`, `layout_wrong_ratio`. With `print_size_illegal`: one of `too_large`, `print_size_not_area`, `wrong_ratio`, `low_resolution`. */
                         reason?: string;
+                        /** @description Always sent with `blank_not_ready`. */
+                        reasons?: {
+                            /** @description The print area's name; null for a panel layout. */
+                            area: string | null;
+                            /** @description The check the sheet fails; null for another reason. */
+                            check: string | null;
+                            /** @description Why, as the blank's `notReady` names it: one of its codes that stop a sale. */
+                            code: string;
+                            /** @description The panel layout's name; null for a print area. */
+                            layout: string | null;
+                            /** @description The values of the size, by name in the blank's option order, joined by commas; null where it is about every size. */
+                            size: string | null;
+                        }[];
                         /** @description With `print_size_illegal`: The side's key; null on a link with one side. With `design_not_stitchable`: The side, by key; null for a link of one. With `design_unreadable`: The side, by key; null for a link of one. Always sent with `print_size_illegal`, `design_not_stitchable`, `design_unreadable`. */
                         side?: string | null;
                     };
@@ -64188,7 +61000,10 @@ export interface operations {
     };
     "templates.printSize.validate": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The item's page count, on a blank with a placement printed as pages. A print area that changes with it, such as a photo book's cover, is read at the band holding it; one no band holds has no print area there, refused `unknown_placement`. Absent, such an area is read at its widest band. */
+                pageCount?: number;
+            };
             header?: never;
             path: {
                 /** @description A template id, `baseId@version`. */
@@ -64350,7 +61165,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: invalid_body, unknown_placement, variant_not_of_blank, variant_row_invalid, payload_too_large */
+            /** @description Refused: invalid_body, invalid_query, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -64358,6 +61173,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         error: string;
@@ -64977,7 +61794,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: constraint_violation, unknown_placement, variant_not_of_blank, variant_row_invalid, value_set_not_found, payload_too_large */
+            /** @description Refused: constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, value_set_not_found, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -64985,6 +61802,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The name of the print area that has no size at the row. Always sent with `print_area_unsized`. */
+                        area?: string;
                         /** @description Sent with `payload_too_large`. */
                         bytes?: number;
                         error: string;

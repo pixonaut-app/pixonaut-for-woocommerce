@@ -143,7 +143,10 @@ final class SideLayout {
 	 * The views the strip shows, in order: the placement's views the product
 	 * is shown in and has a photo the SDK can draw, then the Design view,
 	 * each with the photo the variant has in it (a photo naming no variant
-	 * shows every one).
+	 * shows every one), else the one it is shown on in its place
+	 * (`standIn`). A view shown on some variants only (its `variantRefs`) is
+	 * left out for any other; its siblings of one label, one per size, are
+	 * one view, so without a variant the first of them stands for all.
 	 *
 	 * @param array<string, mixed> $mockups   The blank's mockups answer.
 	 * @param string|null          $placement The side's placement; null shows the Design view alone.
@@ -153,20 +156,32 @@ final class SideLayout {
 	 * @return list<array{id: string, label: string, thumbnail: string, ratio: array{0: int|float, 1: int|float}|null}>
 	 */
 	private static function views( array $mockups, ?string $placement, array $shown, ?string $variant ): array {
-		$views = array();
+		$views    = array();
+		$siblings = array();
 		foreach ( is_array( $mockups['placements'] ?? null ) ? $mockups['placements'] : array() as $row ) {
 			if ( ! is_array( $row ) || ( $row['id'] ?? null ) !== $placement ) {
 				continue;
 			}
 			foreach ( is_array( $row['views'] ?? null ) ? $row['views'] : array() as $view ) {
-				$id    = is_array( $view ) && is_string( $view['id'] ?? null ) ? $view['id'] : null;
-				$photo = null === $id ? null : self::photo( is_array( $view['photos'] ?? null ) ? $view['photos'] : array(), $variant );
-				if ( null === $id || null === $photo || ( array() !== $shown && ! in_array( $id, $shown, true ) ) ) {
+				$id = is_array( $view ) && is_string( $view['id'] ?? null ) ? $view['id'] : null;
+				if ( null === $id || ( array() !== $shown && ! in_array( $id, $shown, true ) ) ) {
+					continue;
+				}
+				$label = is_string( $view['label'] ?? null ) ? $view['label'] : '';
+				if ( array_key_exists( 'variantRefs', $view ) ) {
+					$on = self::strings( $view['variantRefs'] );
+					if ( null !== $variant ? ! in_array( $variant, $on, true ) : isset( $siblings[ $label ] ) ) {
+						continue;
+					}
+					$siblings[ $label ] = true;
+				}
+				$photo = self::photo( is_array( $view['photos'] ?? null ) ? $view['photos'] : array(), $variant, is_array( $view['standIn'] ?? null ) ? $view['standIn'] : null );
+				if ( null === $photo ) {
 					continue;
 				}
 				$views[] = array(
 					'id'        => $id,
-					'label'     => is_string( $view['label'] ?? null ) ? $view['label'] : '',
+					'label'     => $label,
 					'thumbnail' => is_string( $photo['thumbnailUrl'] ?? null ) ? $photo['thumbnailUrl'] : '',
 					'ratio'     => self::ratio(
 						array(
@@ -194,15 +209,19 @@ final class SideLayout {
 
 	/**
 	 * The photo a view shows the variant in: its own, else the one naming
-	 * no variant. A photo the SDK cannot draw (`BlankPhoto::drawable()`)
+	 * no variant, else the one the view shows it on in its place
+	 * (`standIn`). A photo the SDK cannot draw (`BlankPhoto::drawable()`)
 	 * counts for none.
 	 *
-	 * @param array<mixed> $photos  The view's photos.
-	 * @param string|null  $variant The variant shown.
+	 * @param array<mixed>      $photos   The view's photos.
+	 * @param string|null       $variant  The variant shown.
+	 * @param array<mixed>|null $stand_in The view's `standIn`, if any.
 	 * @return array<string, mixed>|null
 	 */
-	private static function photo( array $photos, ?string $variant ): ?array {
-		$any = null;
+	private static function photo( array $photos, ?string $variant, ?array $stand_in = null ): ?array {
+		$any    = null;
+		$in_its = null;
+		$shown  = null !== $stand_in && null !== $variant && in_array( $variant, self::strings( $stand_in['variantRefs'] ?? array() ), true ) ? ( $stand_in['photoId'] ?? null ) : null;
 		foreach ( $photos as $photo ) {
 			if ( ! is_array( $photo ) || ! BlankPhoto::drawable( $photo ) ) {
 				continue;
@@ -214,8 +233,11 @@ final class SideLayout {
 			if ( array() === $refs || null === $variant ) {
 				$any ??= $photo;
 			}
+			if ( null !== $shown && ( $photo['id'] ?? null ) === $shown ) {
+				$in_its = $photo;
+			}
 		}
-		return $any;
+		return $any ?? $in_its;
 	}
 
 	/**

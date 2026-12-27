@@ -79,7 +79,7 @@ final class ProductPictures {
 	/**
 	 * How many times a drawing asks again for a picture Pixonaut did not
 	 * answer within the client's timeout: with the first ask, two minutes of
-	 * waiting for each picture. A cold mockup on a bound scene can take
+	 * waiting for each picture. A cold mockup can take
 	 * longer than one timeout, and Pixonaut draws one at a time, so the last
 	 * of a gallery asked for at once waits behind the others. Pixonaut
 	 * finishes and keeps a picture the store stopped waiting for, and an ask

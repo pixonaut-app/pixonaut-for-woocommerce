@@ -24,8 +24,7 @@ use WP_Http;
  * Sets the showcase sets a personalised product's images are drawn with,
  * as the product images field of its Pixonaut tab does: each one of its
  * template's sets, drawn on the blank's photo or as the flat design, and
- * on the photo on a view and photo of the blank it names, a scene's
- * included; one named without a view keeps the view and photo chosen for it
+ * on the photo on a view and photo of the blank it names; one named without a view keeps the view and photo chosen for it
  * before (`SetProductPictureView`). A set may be named more than once, each
  * time on another view or photo. With `side_pictures`, it also sets the
  * product's other sides its gallery shows after them (`SidePictures`); left
@@ -55,7 +54,7 @@ final class SetProductShowcase implements Ability {
 			'label'               => __( 'Set a product\'s showcase pictures', 'pixonaut-for-woocommerce' ),
 			'description'         => sprintf(
 				/* translators: 1: how many showcase pictures a product shows at most, e.g. 10; 2: how many pictures of its other sides, e.g. 9. */
-				__( 'Sets which of its template\'s showcase sets a personalised simple or variable product\'s images are drawn with, in order, up to %1$d; replaces the ones it has, and an empty list removes them. Each is drawn on the blank\'s photo (`mockup`) or as the flat design (`preview`); a product without a blank has only the flat design. On the photo, `view` and `photo` name a view of the blank and one of its photos, a scene\'s too, as `get-product-picture-views` lists them; `view` null is the photo the product page starts on, and leaving both out keeps what the set was drawn on before. A set may be named more than once, on another view or photo each time, so a gallery can show the same set on several views. `side_pictures`, up to %2$d, names the product\'s other sides its gallery shows after them, such as a calendar\'s month page or a shirt\'s back, each drawn with its side\'s template and the values that side is sold with, from the sides `get-product-picture-views` lists; it replaces the ones it has, and left out keeps them. The pictures are drawn again. The answer lists the sets the template offers.', 'pixonaut-for-woocommerce' ),
+				__( 'Sets which of its template\'s showcase sets a personalised simple or variable product\'s images are drawn with, in order, up to %1$d; replaces the ones it has, and an empty list removes them. Each is drawn on the blank\'s photo (`mockup`) or as the flat design (`preview`); a product without a blank has only the flat design. On the photo, `view` and `photo` name a view of the blank and one of its photos, as `get-product-picture-views` lists them; `view` null is the photo the product page starts on, and leaving both out keeps what the set was drawn on before. A set may be named more than once, on another view or photo each time, so a gallery can show the same set on several views. `side_pictures`, up to %2$d, names the product\'s other sides its gallery shows after them, such as a calendar\'s month page or a shirt\'s back, each drawn with its side\'s template and the values that side is sold with, from the sides `get-product-picture-views` lists; it replaces the ones it has, and left out keeps them. The pictures are drawn again. The answer lists the sets the template offers.', 'pixonaut-for-woocommerce' ),
 				ShowcaseImages::MAX_IMAGES,
 				SidePictures::MAX_PICTURES
 			),

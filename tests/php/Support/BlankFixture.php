@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Tests\Support;
 use Pixonaut\WooCommerce\Admin\LinkedBlank;
 use Pixonaut\WooCommerce\Api\Catalogue;
 use Pixonaut\WooCommerce\Catalogue\CatalogueCache;
+use stdClass;
 
 /**
  * `GET /v1/blanks/{id}` answers for `DesignFixture`'s blank.
@@ -176,7 +177,7 @@ final class BlankFixture {
 	/**
 	 * `$blank` with the fields the spec answers beside its views: each view
 	 * saying its own `source` and `position`, one blank's `order` listing its
-	 * stored views and scenes together, and placements that fold.
+	 * stored views, and placements that fold.
 	 *
 	 * @param array<string, mixed> $blank A `GET /v1/blanks/{id}` answer, or one blank of a list.
 	 * @param bool                 $one   Whether it answers for one blank, which alone carries `order`.
@@ -196,11 +197,6 @@ final class BlankFixture {
 			}
 		}
 		if ( $one ) {
-			// A scene the blank shows, after its stored views.
-			$order[]        = array(
-				'source'  => 'stock',
-				'sceneId' => 'scene_kitchen',
-			);
 			$blank['order'] = $order;
 		}
 		return $blank;
@@ -389,6 +385,10 @@ final class BlankFixture {
 			);
 		}
 		return array(
+			// Neither cloth nor glazed, and no variant's garment colours named.
+			'cloth'      => false,
+			'glazed'     => false,
+			'garments'   => new stdClass(),
 			'placements' => $rows,
 			'views'      => array(),
 		);
