@@ -912,13 +912,13 @@ final class Fulfiller {
 			}
 			$sides = array_merge( ...StandingSide::in_side_order( $by_side, $line->standing(), static fn ( string $design_id ): array => array( array( 'designId' => $design_id ) ) ) );
 		}
-		$variant   = $line->ref( LineState::REF_VARIANT );
+		$variant   = $line->variant();
 		$printshop = $line->ref( LineState::REF_PRINTSHOP );
 		return array(
 			'externalRef'                   => (string) $line->ref( LineState::REF_EXTERNAL_REF ),
 			$printed ? 'prints' : 'designs' => $sides,
 			'quantity'                      => max( 1, $line->item()->get_quantity() ),
-		) + ( is_string( $variant ) && '' !== $variant ? array( 'variant' => $variant ) : array() )
+		) + ( null !== $variant ? array( 'variant' => $variant ) : array() )
 			+ ( is_string( $printshop ) && '' !== $printshop ? array( 'printshopId' => $printshop ) : array() )
 			+ ( true === $line->ref( LineState::REF_REORDER ) && array() !== $line->sides() ? array( 'reorder' => true ) : array() );
 	}

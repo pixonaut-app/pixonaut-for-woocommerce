@@ -724,4 +724,11 @@ final class Schema {
 	 * the report.
 	 */
 	const LINK_CHECK_OPTION = 'pixonaut_wc_link_check';
+
+	/**
+	 * Option holding the blank variants the conversion gave new ids, old
+	 * ref to new, so lines carted or ordered before it are ordered and
+	 * pictured as the variant they were sold as.
+	 */
+	const MOVED_VARIANTS_OPTION = 'pixonaut_wc_moved_variants';
 }

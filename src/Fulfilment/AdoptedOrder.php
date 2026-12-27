@@ -114,11 +114,11 @@ final class AdoptedOrder {
 		}
 		sort( $wanted );
 		sort( $held );
-		$variant   = $line->ref( LineState::REF_VARIANT );
+		$variant   = $line->variant();
 		$printshop = $line->ref( LineState::REF_PRINTSHOP );
 		return $wanted === $held
 			&& max( 1, $line->item()->get_quantity() ) === $item->quantity
-			&& ( ! is_string( $variant ) || '' === $variant || $item->variant_ref === $variant )
+			&& ( null === $variant || $item->variant_ref === $variant )
 			&& ( ! is_string( $printshop ) || '' === $printshop || $item->printshop_connection_id === $printshop );
 	}
 

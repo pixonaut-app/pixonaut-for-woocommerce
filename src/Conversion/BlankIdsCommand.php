@@ -109,9 +109,11 @@ final class BlankIdsCommand {
 		$back  = self::flag( $assoc_args, 'back' );
 		$this->stopping(
 			function () use ( $args, $write, $back ): void {
-				$plan = $this->rewrite_of()->plan( $this->report( $args[0] ), $back );
+				$report = $this->report( $args[0] );
+				$plan   = $this->rewrite_of()->plan( $report, $back );
 				if ( $write ) {
 					IdRewrite::write( $plan );
+					MovedVariants::record( $report['shop'], $back );
 				}
 				$this->print( $plan->lines( $back, $write ), $write );
 				if ( $write && array() !== $plan->writes ) {
