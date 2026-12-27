@@ -11,6 +11,7 @@ namespace Pixonaut\WooCommerce\Cart;
 
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductVariant;
+use Pixonaut\WooCommerce\Conversion\MovedVariants;
 use Pixonaut\WooCommerce\Proofs\ProofPicture;
 use Pixonaut\WooCommerce\Settings\Settings;
 use WC_Product;
@@ -56,8 +57,8 @@ final class LinePicture {
 		if ( null === $config->blank_id || null === $placement ) {
 			return ProofPicture::flat();
 		}
-		$sold      = ProductVariant::sold_on( $product, $config );
-		$variant ??= $sold?->ref;
+		$sold    = ProductVariant::sold_on( $product, $config );
+		$variant = MovedVariants::now( $variant ) ?? $sold?->ref;
 		if ( PictureView::FIRST !== $this->settings->get( Settings::LINE_PICTURE_VIEW ) ) {
 			return ProofPicture::on_blank( null, $variant );
 		}

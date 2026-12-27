@@ -13,6 +13,7 @@ use Pixonaut\WooCommerce\Fulfilment\LineState;
 use Pixonaut\WooCommerce\Fulfilment\OrderAddress;
 use Pixonaut\WooCommerce\Fulfilment\RetryPolicy;
 use Pixonaut\WooCommerce\Refs;
+use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\FulfilmentAnswers;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Http\PreparedRequest;
@@ -20,6 +21,27 @@ use WC_Order;
 use WC_Order_Item_Product;
 
 final class FulfilmentTest extends FulfilmentTestCase {
+
+	public function test_a_line_sold_before_the_conversion_moved_its_variant_is_ordered_as_the_new_id(): void {
+		$line = $this->line();
+		$line->set_ref( LineState::REF_VARIANT, 'v_old' );
+		$line->save();
+		update_option( Schema::MOVED_VARIANTS_OPTION, array( 'v_old' => 'v_new' ), false );
+		$external_ref = 'wc:' . self::SITE . ':order:' . $this->order->get_id() . ':item:' . $this->item->get_id();
+		$this->recorder
+			->json( 200, FulfilmentAnswers::approved() )
+			->json( 200, FulfilmentAnswers::orders( array() ) )
+			->json( 200, FulfilmentAnswers::design_approved( self::DESIGN, self::REVISION ) )
+			->json( 201, FulfilmentAnswers::order( 'o_1', array( 'p_front' ), $external_ref ) );
+
+		do_action( 'woocommerce_payment_complete', $this->order->get_id() );
+		ActionSchedulerRunner::run_pending( FulfilmentJobs::ACTION );
+		delete_option( Schema::MOVED_VARIANTS_OPTION );
+
+		$placed = current( array_filter( $this->recorder->requests, fn ( array $request ): bool => 'POST' === $request['method'] && self::BASE_URL . '/v1/orders' === $request['url'] ) );
+		$this->assertIsArray( $placed );
+		$this->assertSame( 'v_new', json_decode( (string) $placed['body'], true )['items'][0]['variant'] ?? null );
+	}
 
 	public function test_a_duplicate_payment_hook_places_exactly_one_order(): void {
 		$external_ref = 'wc:' . self::SITE . ':order:' . $this->order->get_id() . ':item:' . $this->item->get_id();

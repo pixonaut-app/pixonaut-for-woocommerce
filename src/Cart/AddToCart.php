@@ -24,6 +24,7 @@ use Pixonaut\WooCommerce\Catalogue\Side;
 use Pixonaut\WooCommerce\Catalogue\SideValues;
 use Pixonaut\WooCommerce\Connection\Connection;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
+use Pixonaut\WooCommerce\Conversion\MovedVariants;
 use Pixonaut\WooCommerce\Labels;
 use Pixonaut\WooCommerce\Milliseconds;
 use Pixonaut\WooCommerce\Refs;
@@ -395,7 +396,8 @@ final class AddToCart {
 		// A side printed as pages holds a design per page.
 		$same_sides    = array_values( array_unique( array_map( static fn ( CommittedSide $side ): string => $side->key, $line->sides ) ) ) === array_map( static fn ( Side $side ): string => $side->key, $sides );
 		$same_standing = array_map( static fn ( StandingSide $side ): array => $side->to_array(), $line->standing ) === array_map( static fn ( StandingSide $side ): array => $side->to_array(), $standing );
-		if ( $line->variant !== $variant || $line->tenant_id !== $connection->tenant_id || ! $same_sides || ! $same_standing ) {
+		// A design kept from before the conversion gave its variant a new id is still the variant's.
+		if ( MovedVariants::now( $line->variant ) !== $variant || $line->tenant_id !== $connection->tenant_id || ! $same_sides || ! $same_standing ) {
 			$this->personalised?->forget( $key );
 			throw new AddRefused( Labels::DESIGN_OUTDATED );
 		}

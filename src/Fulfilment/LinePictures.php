@@ -218,12 +218,11 @@ final class LinePictures {
 			if ( ! is_string( $design_id ) || ! is_string( $proof_id ) || $line->is_side_erased( $side ) || ProofCache::is_erased( $design_id ) ) {
 				continue;
 			}
-			$variant = $line->ref( LineState::REF_VARIANT );
 			return array(
 				'side'      => $side,
 				'design_id' => $design_id,
 				'proof_id'  => $proof_id,
-				'variant'   => is_string( $variant ) && '' !== $variant ? $variant : null,
+				'variant'   => $line->variant(),
 			);
 		}
 		return null;
