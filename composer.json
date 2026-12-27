@@ -14,7 +14,7 @@
 	"require": {
 		"php": ">=8.1",
 		"nyholm/psr7": "^1.8",
-		"pixonaut/pixonaut-php": "dev-jonathanelmgren/blanks-next-spec as 43.0.0-rc",
+		"pixonaut/pixonaut-php": "dev-blanks-next as 43.0.0-rc",
 		"yahnis-elsts/plugin-update-checker": "^5.7"
 	},
 	"require-dev": {

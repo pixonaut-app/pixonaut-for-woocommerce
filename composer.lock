@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fe11ec839a90994b8ef0360be28c671c",
+    "content-hash": "abc33183c9ed7d172e316af51b50a7c2",
     "packages": [
         {
             "name": "nyholm/psr7",
@@ -86,16 +86,16 @@
         },
         {
             "name": "pixonaut/pixonaut-php",
-            "version": "dev-jonathanelmgren/blanks-next-spec",
+            "version": "dev-blanks-next",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pixonaut-app/pixonaut-php.git",
-                "reference": "28148405f0770a8d59451620055bf22a1d287d41"
+                "reference": "010e971637b9794fd629f4d72a0a9bd901d40539"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/28148405f0770a8d59451620055bf22a1d287d41",
-                "reference": "28148405f0770a8d59451620055bf22a1d287d41",
+                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/010e971637b9794fd629f4d72a0a9bd901d40539",
+                "reference": "010e971637b9794fd629f4d72a0a9bd901d40539",
                 "shasum": ""
             },
             "require": {
@@ -196,7 +196,7 @@
                 "issues": "https://github.com/pixonaut-app/pixonaut-php/issues",
                 "source": "https://github.com/pixonaut-app/pixonaut-php"
             },
-            "time": "2026-12-27T00:06:10+00:00"
+            "time": "2026-12-27T01:04:32+00:00"
         },
         {
             "name": "psr/http-client",
@@ -7944,7 +7944,7 @@
     "aliases": [
         {
             "package": "pixonaut/pixonaut-php",
-            "version": "dev-jonathanelmgren/blanks-next-spec",
+            "version": "dev-blanks-next",
             "alias": "43.0.0-rc",
             "alias_normalized": "43.0.0.0-RC"
         }
