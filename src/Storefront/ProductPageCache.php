@@ -26,8 +26,8 @@ use WP_Post;
  * kept here in a transient (the object cache, where the site has a
  * persistent one) and taken as the next request's.
  *
- * Each kept read is found under a key made of what it depends on besides
- * the product: the plugin's version, a generation, the product's version,
+ * Each kept read is found under a key made of the product's id and what
+ * it depends on besides: the plugin's version, a generation, the product's version,
  * the language, the currency, the signed-in shopper's roles, how prices
  * show taxes and, while the store charges taxes, the rates that apply at
  * the shopper's and the shop's location and the shopper's exemption, and
@@ -59,6 +59,12 @@ final class ProductPageCache {
 	 * day, in seconds. A change drops them sooner.
 	 */
 	private const LIFETIME = 86400;
+
+	/**
+	 * The layout of a kept read's key. A key made before the product's id
+	 * was in it could name another product's read; it is never taken.
+	 */
+	private const KEY_FORMAT = 'product-2';
 
 	/**
 	 * Start of the plugin's options whose writes are bookkeeping that no
@@ -241,9 +247,10 @@ final class ProductPageCache {
 		if ( $id <= 0 || ( is_multisite() && ms_is_switched() ) || ! self::keeps( $product ) ) {
 			return $build();
 		}
+		// The product's id is in the key: products first read in one request share a version, the request's start.
 		$version    = self::version( $id );
 		$generation = (string) get_option( Schema::PRODUCT_PAGE_GENERATION_OPTION, '' );
-		$key        = Schema::PRODUCT_PAGE_CACHE_PREFIX . md5( implode( "\n", array( $version, $generation, $what, $context, self::shared_context() ) ) );
+		$key        = Schema::PRODUCT_PAGE_CACHE_PREFIX . md5( implode( "\n", array( self::KEY_FORMAT, (string) $id, $version, $generation, $what, $context, self::shared_context() ) ) );
 		$kept       = get_transient( $key );
 		if ( is_array( $kept ) && array_key_exists( 'read', $kept ) ) {
 			/** @var T */
@@ -458,7 +465,9 @@ final class ProductPageCache {
 
 	/**
 	 * A product's version, the time it was last written; this request's
-	 * start when it has none kept.
+	 * start when it has none kept. Products first read in one request get
+	 * the same one: it tells a read made before a write from one made
+	 * after, and never which product a read is of.
 	 *
 	 * @param int $product_id A product.
 	 */
