@@ -90,12 +90,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/pixonaut-app/pixonaut-php.git",
-                "reference": "010e971637b9794fd629f4d72a0a9bd901d40539"
+                "reference": "289bfec8ea3c6b180e6a5af9c955ea3a41f19a06"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/010e971637b9794fd629f4d72a0a9bd901d40539",
-                "reference": "010e971637b9794fd629f4d72a0a9bd901d40539",
+                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/289bfec8ea3c6b180e6a5af9c955ea3a41f19a06",
+                "reference": "289bfec8ea3c6b180e6a5af9c955ea3a41f19a06",
                 "shasum": ""
             },
             "require": {
@@ -196,7 +196,7 @@
                 "issues": "https://github.com/pixonaut-app/pixonaut-php/issues",
                 "source": "https://github.com/pixonaut-app/pixonaut-php"
             },
-            "time": "2026-12-27T01:04:32+00:00"
+            "time": "2026-12-29T04:54:34+00:00"
         },
         {
             "name": "psr/http-client",
