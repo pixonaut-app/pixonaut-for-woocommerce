@@ -654,12 +654,40 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 			array(
 				'product_ids' => array( $this->product_id ),
 				'attempt'     => 1,
+				'priority'    => null,
+				'slowed'      => 1,
 			),
 			$retry->get_args()
 		);
 		$schedule = $retry->get_schedule();
 		$this->assertInstanceOf( \ActionScheduler_Abstract_Schedule::class, $schedule );
 		$this->assertGreaterThanOrEqual( $queued_at + self::RETRY_AFTER_SECONDS, $schedule->get_date()?->getTimestamp() );
+	}
+
+	public function test_a_refusal_for_too_many_requests_that_names_no_wait_is_tried_again_after_a_short_wait_that_grows(): void {
+		$this->live_list( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+		$this->recorder->json( 200, BlankFixture::answer() );
+		$this->recorder->json( self::TOO_MANY_REQUESTS, array( 'error' => 'rate_limited' ) );
+		$queued_at = time();
+		do_action( ProductRecheck::ACTION, array( $this->product_id ), 1 );
+		$first = array_key_first( $this->pending( ProductRecheck::ACTION, ProductRecheck::GROUP ) );
+		$this->assertNotNull( $first );
+		$first_wait = $this->due( \ActionScheduler::store()->fetch_action( (int) $first ) ) - $queued_at;
+
+		// The store's hold is over by its turn.
+		delete_option( CheckSlowdown::OPTION );
+		$this->live_list( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+		$this->recorder->json( 200, BlankFixture::answer() );
+		$this->recorder->json( self::TOO_MANY_REQUESTS, array( 'error' => 'rate_limited' ) );
+		$queued_at = time();
+		\ActionScheduler::runner()->process_action( (int) $first );
+		$second = array_key_first( $this->pending( ProductRecheck::ACTION, ProductRecheck::GROUP ) );
+		$this->assertNotNull( $second );
+		$second_wait = $this->due( \ActionScheduler::store()->fetch_action( (int) $second ) ) - $queued_at;
+
+		$this->assertGreaterThanOrEqual( ProductRecheck::SLOWED_FIRST_WAIT_SECONDS, $first_wait, 'never at once' );
+		$this->assertLessThan( ProductRecheck::RETRY_BASE_SECONDS, $first_wait, 'the first wait is short' );
+		$this->assertGreaterThanOrEqual( 2 * ProductRecheck::SLOWED_FIRST_WAIT_SECONDS, $second_wait, 'each refusal in a row waits longer' );
 	}
 
 	public function test_a_check_refused_for_too_many_requests_holds_every_check_until_the_wait_is_over(): void {
@@ -701,6 +729,8 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 			array(
 				'product_ids' => array( $this->product_id, $other ),
 				'attempt'     => 2,
+				'priority'    => null,
+				'slowed'      => 1,
 			),
 			array_values( $retries )[0]->get_args()
 		);
@@ -1199,6 +1229,17 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 	/**
 	 * Scripts Pixonaut refusing the next request because the store sent too many.
 	 */
+	/**
+	 * When a queued action is due, as Unix time.
+	 *
+	 * @param \ActionScheduler_Action $action A scheduled action.
+	 */
+	private function due( \ActionScheduler_Action $action ): int {
+		$schedule = $action->get_schedule();
+		$this->assertInstanceOf( \ActionScheduler_Abstract_Schedule::class, $schedule );
+		return (int) $schedule->get_date()?->getTimestamp();
+	}
+
 	private function slow_down(): void {
 		$this->recorder->json( self::TOO_MANY_REQUESTS, array( 'error' => 'rate_limited' ), array( 'Retry-After' => (string) self::RETRY_AFTER_SECONDS ) );
 	}

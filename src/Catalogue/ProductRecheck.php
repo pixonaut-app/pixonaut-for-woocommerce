@@ -165,6 +165,25 @@ final class ProductRecheck {
 	public const RETRY_BASE_SECONDS = 60;
 
 	/**
+	 * Wait after Pixonaut refused a re-check for too many requests without
+	 * naming one: short, as its request windows are a minute long and the
+	 * refusal may come late in one. It doubles with each refusal in a row.
+	 */
+	public const SLOWED_FIRST_WAIT_SECONDS = 10;
+
+	/**
+	 * The longest a refused re-check's wait grows to: one that keeps being
+	 * refused still asks every few minutes.
+	 */
+	public const SLOWED_LONGEST_WAIT_SECONDS = 300;
+
+	/**
+	 * Doublings past which the wait is at its longest anyway: bounds the
+	 * power, so a long run of refusals cannot overflow it.
+	 */
+	private const SLOWED_DOUBLINGS_MAX = 8;
+
+	/**
 	 * What re-checking a product came to: checked, and what changed stored.
 	 */
 	private const CHECKED = 'checked';
@@ -222,6 +241,14 @@ final class ProductRecheck {
 	private ?int $retry_after = null;
 
 	/**
+	 * How many times in a row Pixonaut refused the batch running for too
+	 * many requests before this run.
+	 *
+	 * @var int
+	 */
+	private int $slowed = 0;
+
+	/**
 	 * The priority the re-check running was queued at, when not
 	 * `PRIORITY`: a link's, which its retries keep so they do not fall
 	 * behind the bulk queue. Null for a bulk re-check.
@@ -245,7 +272,7 @@ final class ProductRecheck {
 	public function register(): void {
 		add_action( 'pixonaut_wc_events_baseline_set', array( $this, 'recheck_all' ), 10, 0 );
 		add_action( self::QUEUE_ACTION, array( $this, 'queue_page' ), 10, 3 );
-		add_action( self::ACTION, array( $this, 'recheck' ), 10, 3 );
+		add_action( self::ACTION, array( $this, 'recheck' ), 10, 4 );
 		add_action( 'action_scheduler_init', array( $this, 'queue_backfill' ) );
 	}
 
@@ -452,10 +479,13 @@ final class ProductRecheck {
 	 * @param array<int|string> $product_ids Products and variations.
 	 * @param int|string        $attempt     Which attempt this is, from 1.
 	 * @param int|string|null   $priority    The priority it was queued at when not `PRIORITY`, which its retries keep; null for a bulk re-check.
+	 * @param int|string        $slowed      How many times in a row Pixonaut refused it for too many requests; 0 for none.
 	 * @throws ApiException When Pixonaut could not list the live templates; the batch is tried again later.
 	 */
-	public function recheck( array $product_ids, int|string $attempt = 1, int|string|null $priority = null ): void {
+	public function recheck( array $product_ids, int|string $attempt = 1, int|string|null $priority = null, int|string $slowed = 0 ): void {
+		$this->slowed = max( 0, (int) $slowed );
 		$this->recheck_against( $product_ids, $attempt, $priority, null );
+		$this->slowed = 0;
 	}
 
 	/**
@@ -474,8 +504,8 @@ final class ProductRecheck {
 		// Started: a change from now on queues them again.
 		PendingRechecks::forget( $product_ids );
 		if ( null !== CheckSlowdown::until() ) {
-			// Pixonaut would refuse every check until then: their turn comes after it.
-			$this->later( $product_ids, $attempt, null );
+			// Pixonaut would refuse every check until then: their turn comes after it, refused no more often.
+			$this->queue_slowed( $product_ids, $attempt, CheckSlowdown::seconds_left(), $this->slowed );
 			return;
 		}
 		try {
@@ -850,22 +880,40 @@ final class ProductRecheck {
 				'retry_after' => $retry_after,
 			)
 		);
-		if ( ! $this->queue_batch( $product_ids, $attempt, self::slowed_delay( $retry_after ), $this->priority ) ) {
+		$this->queue_slowed( $product_ids, $attempt, self::slowed_delay( $retry_after, $this->slowed ), $this->slowed + 1 );
+	}
+
+	/**
+	 * Queues products held back for too many requests again, at the same
+	 * attempt, never to run at once.
+	 *
+	 * @param int[] $product_ids Products and variations not checked.
+	 * @param int   $attempt     The attempt they keep.
+	 * @param int   $delay       Seconds to wait.
+	 * @param int   $slowed      How many times in a row Pixonaut has refused them.
+	 * @phpstan-param list<int> $product_ids
+	 * @throws RuntimeException When they could not be queued: the job fails, so it is not taken as done.
+	 */
+	private function queue_slowed( array $product_ids, int $attempt, int $delay, int $slowed ): void {
+		if ( ! self::enqueue( $product_ids, $attempt, max( 1, $delay ), $this->logger, $this->priority, $slowed ) ) {
 			throw new RuntimeException( 'The re-check of products refused for too many requests could not be queued again.' );
 		}
 	}
 
 	/**
 	 * Seconds to wait before checking again after Pixonaut refused for too
-	 * many requests: the longer of the wait it named for the request and
-	 * the one every check holds for, else its window's length. Never 0,
-	 * which would run the check at once.
+	 * many requests: the longest of the wait it named for the request, the
+	 * one every check holds for, and a short wait that doubles with each
+	 * refusal in a row (`SLOWED_FIRST_WAIT_SECONDS`, at most
+	 * `SLOWED_LONGEST_WAIT_SECONDS`), which is the wait when it named none.
+	 * Never 0, which would run the check at once.
 	 *
 	 * @param int|null $retry_after Seconds Pixonaut asked to wait for the request, when it said.
+	 * @param int      $slowed      How many times in a row it refused before this one.
 	 */
-	private static function slowed_delay( ?int $retry_after ): int {
-		$delay = max( CheckSlowdown::seconds_left(), $retry_after ?? 0 );
-		return $delay > 0 ? $delay : self::RETRY_BASE_SECONDS;
+	private static function slowed_delay( ?int $retry_after, int $slowed = 0 ): int {
+		$growing = min( self::SLOWED_LONGEST_WAIT_SECONDS, self::SLOWED_FIRST_WAIT_SECONDS * 2 ** min( $slowed, self::SLOWED_DOUBLINGS_MAX ) );
+		return max( CheckSlowdown::seconds_left(), $retry_after ?? 0, $growing );
 	}
 
 	/**
@@ -888,10 +936,11 @@ final class ProductRecheck {
 	 * @param int             $delay       Seconds to wait; 0 to run as soon as possible.
 	 * @param LoggerInterface $logger      Logs a job that could not be queued.
 	 * @param int|null        $priority    Where the job stands in the queue, ahead of any waiting one that names the products; null queues only those not waiting already, at `PRIORITY`.
+	 * @param int             $slowed      How many times in a row Pixonaut refused them for too many requests; 0 for none.
 	 * @phpstan-param list<int> $product_ids
 	 * @return bool False when the job could not be queued.
 	 */
-	private static function enqueue( array $product_ids, int $attempt, int $delay, LoggerInterface $logger, ?int $priority = null ): bool {
+	private static function enqueue( array $product_ids, int $attempt, int $delay, LoggerInterface $logger, ?int $priority = null, int $slowed = 0 ): bool {
 		if ( null === $priority ) {
 			$product_ids = PendingRechecks::not_waiting( $product_ids );
 		}
@@ -900,10 +949,17 @@ final class ProductRecheck {
 		}
 		$priority ??= self::PRIORITY;
 
-		$args   = array(
+		$args = array(
 			'product_ids' => $product_ids,
 			'attempt'     => $attempt,
-		) + ( self::PRIORITY === $priority ? array() : array( 'priority' => $priority ) );
+		);
+		if ( self::PRIORITY !== $priority || $slowed > 0 ) {
+			// Passed in order: the refusals' count comes after the priority, null for a bulk re-check.
+			$args['priority'] = self::PRIORITY === $priority ? null : $priority;
+		}
+		if ( $slowed > 0 ) {
+			$args['slowed'] = $slowed;
+		}
 		$queued = 0 === $delay
 			? as_enqueue_async_action( self::ACTION, $args, self::GROUP, false, $priority )
 			: as_schedule_single_action( time() + $delay, self::ACTION, $args, self::GROUP, false, $priority );
