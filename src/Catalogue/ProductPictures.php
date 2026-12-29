@@ -261,6 +261,18 @@ final class ProductPictures {
 	}
 
 	/**
+	 * Whether no page shows the product: it, or a variation's product, is
+	 * in the trash or still a draft. Its pictures wait until it is shown.
+	 *
+	 * @param WC_Product $product A product or variation.
+	 */
+	public static function unshown( WC_Product $product ): bool {
+		$hidden = array( 'trash', 'draft' );
+		return in_array( get_post_status( $product->get_id() ), $hidden, true )
+			|| ( $product->get_parent_id() > 0 && in_array( get_post_status( $product->get_parent_id() ), $hidden, true ) );
+	}
+
+	/**
 	 * Draws the product's picture again when what it is drawn from changed,
 	 * makes it the product's image, and records it; puts back the image it
 	 * had once it is no longer personalised or the setting is off. When
@@ -272,6 +284,10 @@ final class ProductPictures {
 	public function refresh( mixed $product_id ): void {
 		$product = wc_get_product( (int) $product_id );
 		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+		if ( self::unshown( $product ) ) {
+			// Drawn once it is published or restored, which changes nothing it was drawn from before.
 			return;
 		}
 		$until = PictureSlowdown::until();

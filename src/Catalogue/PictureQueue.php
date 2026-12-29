@@ -576,6 +576,9 @@ final class PictureQueue {
 	 * @param WC_Product $product A product or variation.
 	 */
 	public function is_due( WC_Product $product ): bool {
+		if ( ProductPictures::unshown( $product ) ) {
+			return false;
+		}
 		$basis  = ProductPictures::basis( $product );
 		$stored = ProductPictures::stored( $product );
 		if ( ! ProductPictures::applies( $this->settings, $product ) || null === $basis ) {
