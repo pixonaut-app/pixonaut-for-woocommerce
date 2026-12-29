@@ -28,9 +28,11 @@ final class CheckSlowdown {
 	public const OPTION = Schema::CHECKS_SLOWED_UNTIL_OPTION;
 
 	/**
-	 * The wait when Pixonaut names none: its request windows are a minute long.
+	 * The wait when Pixonaut names none: short, as the refusal may come late
+	 * in its minute-long window. A re-check refused again waits longer
+	 * (`ProductRecheck::SLOWED_FIRST_WAIT_SECONDS`).
 	 */
-	public const BACKOFF_SECONDS = 60;
+	public const BACKOFF_SECONDS = 10;
 
 	/**
 	 * Pixonaut's status for a request refused for too many requests.
