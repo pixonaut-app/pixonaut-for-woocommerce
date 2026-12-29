@@ -232,13 +232,17 @@ final class ProductPictures {
 	/**
 	 * Draws again the pictures of the products using a blank, whose photos
 	 * or print areas can change under the same ids; the store's other
-	 * pictures stay.
+	 * pictures stay. A change made well before the blank's pictures were
+	 * last asked for again is drawn already (`BlankPictureGenerations::changed()`):
+	 * only a product not drawn since is drawn then.
 	 *
-	 * @param string $blank_id The blank.
+	 * @param string $blank_id   The blank.
+	 * @param int    $changed_at When Pixonaut changed it, in milliseconds since the Unix epoch.
 	 * @return bool False when the check of its products could not be queued.
 	 */
-	public static function redraw_blank( string $blank_id ): bool {
-		BlankPictureGenerations::move( $blank_id );
+	public static function redraw_blank( string $blank_id, int $changed_at ): bool {
+		BlankPictureGenerations::changed( $blank_id, $changed_at );
+		// Queued either way: a check the move asked for and could not queue is queued now.
 		return PictureQueue::queue_blank( $blank_id );
 	}
 

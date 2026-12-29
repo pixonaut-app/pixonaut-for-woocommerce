@@ -124,9 +124,9 @@ final class BlankIdsCommand {
 	}
 
 	/**
-	 * Draws again the pictures of the products holding the conversion's rewrites; with --back, those holding what they replaced.
+	 * Draws again the pictures of the products holding the conversion's rewrites, and of every product on the blanks the report names; with --back, those holding what they replaced.
 	 *
-	 * It moves each product's picture generation, which queues its drawing. Without --write it counts them, and writes nothing.
+	 * It moves each product's picture generation and each blank's picture number, which queue their drawing. The conversion's own blank.updated events, made before, then draw nothing again. Without --write it counts them, and writes nothing.
 	 *
 	 * ## OPTIONS
 	 *
@@ -148,9 +148,17 @@ final class BlankIdsCommand {
 		$back  = self::flag( $assoc_args, 'back' );
 		$this->stopping(
 			function () use ( $args, $write, $back ): void {
-				$plan  = $this->rewrite_of()->plan( $this->report( $args[0] ), $back );
-				$drawn = IdRewrite::redraw( $plan, $write );
-				$this->print( array( sprintf( '%s: products %d.', $write ? 'Pictures queued to be drawn again' : 'Pictures to draw again', $drawn ) ), $write );
+				$report = $this->report( $args[0] );
+				$plan   = $this->rewrite_of()->plan( $report, $back );
+				$drawn  = IdRewrite::redraw( $plan, $write );
+				$blanks = IdRewrite::redraw_blanks( $report, $write );
+				$this->print(
+					array(
+						sprintf( '%s: products %d.', $write ? 'Pictures queued to be drawn again' : 'Pictures to draw again', $drawn ),
+						sprintf( '%s: %d.', $write ? 'Blanks whose products are checked for pictures to draw again' : 'Blanks whose products to check for pictures to draw again', $blanks ),
+					),
+					$write
+				);
 			}
 		);
 	}

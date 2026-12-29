@@ -38,7 +38,11 @@ use WC_Product;
  * queues the next page after its own, and re-checked in batches, one Action
  * Scheduler job each. A product already waiting in a batch is left out of
  * the next one (`PendingRechecks`), so events arriving faster than the
- * re-checks run queue each product once. A product that cannot be re-checked because Pixonaut
+ * re-checks run queue each product once. An event's first page, and the
+ * batches its pages queue, wait `SETTLE_SECONDS` before they start: the
+ * events of one change, or of one pull, arrive close together, and each
+ * then finds the job of the one before still waiting rather than run, so a
+ * product they all name is re-checked once, against what is true by then. A product that cannot be re-checked because Pixonaut
  * did not answer keeps its configuration and is tried again later, up to
  * MAX_ATTEMPTS times in all; Pixonaut being away never makes a product
  * unsellable. One Pixonaut refused because the store sent too many requests
@@ -121,6 +125,12 @@ final class ProductRecheck {
 	 * Products one queueing job pages through.
 	 */
 	public const QUEUE_PAGE = 100;
+
+	/**
+	 * How long an event's re-checks wait before they start, so the events
+	 * arriving meanwhile join them (`queue_first()`, `queue_page()`).
+	 */
+	public const SETTLE_SECONDS = 60;
 
 	/**
 	 * Products one re-check job checks: each costs a blank read and a check
@@ -255,7 +265,7 @@ final class ProductRecheck {
 			as_unschedule_all_actions( self::ACTION );
 			as_unschedule_all_actions( self::QUEUE_ACTION );
 		}
-		if ( $this->queue_after( self::BACKFILL_UNFINISHED === $backfill ? self::BY_UNFINISHED : self::BY_ANY, '', 0 ) ) {
+		if ( $this->queue_after( self::BACKFILL_UNFINISHED === $backfill ? self::BY_UNFINISHED : self::BY_ANY, '', 0, 0 ) ) {
 			delete_option( self::BACKFILL_OPTION );
 		}
 	}
@@ -282,8 +292,8 @@ final class ProductRecheck {
 		$blank_id = Payload::string( $event, 'blankId' );
 		// A blank's photos and print areas can change under the same ids.
 		if ( null !== $blank_id && in_array( $event->type, array( self::BLANK_UPDATED, self::BLANK_RESTORED ), true ) ) {
-			if ( ! ProductPictures::redraw_blank( $blank_id ) ) {
-				// Handled again, the blank moves once more: its pictures are drawn again either way.
+			if ( ! ProductPictures::redraw_blank( $blank_id, $event->createdAt ) ) {
+				// Handled again: the products not drawn since its blank moved are queued then.
 				throw new RuntimeException( 'The redraw of the pictures on a blank could not be queued.' );
 			}
 		}
@@ -329,7 +339,7 @@ final class ProductRecheck {
 	 * @return bool False when it could not be queued.
 	 */
 	public function queue_recheck_all(): bool {
-		return $this->queue_after( self::BY_ANY, '', 0 );
+		return $this->queue_after( self::BY_ANY, '', 0, 0 );
 	}
 
 	/**
@@ -348,12 +358,14 @@ final class ProductRecheck {
 			self::BY_UNFINISHED => ProductIndex::awaiting_check( (int) $after, self::QUEUE_PAGE ),
 			default             => ProductIndex::configured( (int) $after, self::QUEUE_PAGE ),
 		};
+		// An event's products wait for the other events of the same change, which then find them waiting.
+		$settle = in_array( $by, array( self::BY_TEMPLATE, self::BY_BLANK ), true ) ? self::SETTLE_SECONDS : 0;
 		$queued = true;
 		foreach ( array_chunk( $ids, self::BATCH ) as $batch ) {
-			$queued = $this->queue_batch( $batch, 1, 0, null ) && $queued;
+			$queued = $this->queue_batch( $batch, 1, $settle, null ) && $queued;
 		}
 		if ( self::QUEUE_PAGE === count( $ids ) ) {
-			$queued = $this->queue_after( $by, $key, $ids[ self::QUEUE_PAGE - 1 ] ) && $queued;
+			$queued = $this->queue_after( $by, $key, $ids[ self::QUEUE_PAGE - 1 ], 0 ) && $queued;
 		}
 		if ( ! $queued ) {
 			throw new RuntimeException( 'The re-check of some products could not be queued.' );
@@ -820,14 +832,16 @@ final class ProductRecheck {
 	}
 
 	/**
-	 * Queues the queueing job for the first page of products.
+	 * Queues the queueing job for the first page of an event's products,
+	 * `SETTLE_SECONDS` on, unless one waits already: another event about
+	 * the same template or blank arriving meanwhile joins it.
 	 *
 	 * @param string $by  What the products use.
 	 * @param string $key Which template or blank.
 	 * @throws RuntimeException When the job could not be queued.
 	 */
 	private function queue_first( string $by, string $key ): void {
-		if ( ! $this->queue_after( $by, $key, 0 ) ) {
+		if ( ! $this->queue_after( $by, $key, 0, self::SETTLE_SECONDS ) ) {
 			throw new RuntimeException( 'The re-check of products could not be queued.' );
 		}
 	}
@@ -838,9 +852,10 @@ final class ProductRecheck {
 	 * @param string $by    What the products use.
 	 * @param string $key   Which template or blank.
 	 * @param int    $after The product id the page starts after.
+	 * @param int    $delay Seconds to wait; 0 to run as soon as possible.
 	 * @return bool False when the job could not be queued.
 	 */
-	private function queue_after( string $by, string $key, int $after ): bool {
+	private function queue_after( string $by, string $key, int $after, int $delay ): bool {
 		$args = array(
 			'by'    => $by,
 			'key'   => $key,
@@ -849,7 +864,10 @@ final class ProductRecheck {
 		if ( WaitingJob::exists( self::QUEUE_ACTION, $args, self::GROUP ) ) {
 			return true;
 		}
-		if ( 0 === as_enqueue_async_action( self::QUEUE_ACTION, $args, self::GROUP, false, self::PRIORITY ) ) {
+		$queued = 0 === $delay
+			? as_enqueue_async_action( self::QUEUE_ACTION, $args, self::GROUP, false, self::PRIORITY )
+			: as_schedule_single_action( time() + $delay, self::QUEUE_ACTION, $args, self::GROUP, false, self::PRIORITY );
+		if ( 0 === $queued ) {
 			$this->logger->error( 'The re-check of products could not be queued.', $args );
 			return false;
 		}

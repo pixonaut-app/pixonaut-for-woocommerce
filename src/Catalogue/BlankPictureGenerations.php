@@ -25,12 +25,56 @@ use WC_Product;
  * events about several blanks are handled by jobs running side by side,
  * and a move lost to another's write would leave that blank's pictures as
  * they were.
+ *
+ * A move also notes when it was made. A change Pixonaut made well before
+ * the blank's last move is drawn already, by the pictures that move asked
+ * for, so it moves nothing (`changed()`): a pull of many events after a
+ * conversion, or the conversion's own events after `wp pixonaut blank-ids
+ * redraw`, draws each picture once rather than once per event.
  */
 final class BlankPictureGenerations {
 
 	public const OPTION_PREFIX = Schema::BLANK_PICTURE_GENERATION_OPTION_PREFIX;
 
 	public const MOVED_OPTION = Schema::BLANK_PICTURE_GENERATIONS_MOVED_OPTION;
+
+	public const MS_PER_SECOND = 1000;
+
+	/**
+	 * How long before a blank's last move a change must have been made to
+	 * be drawn already: a picture drawn after the move may read the blank's
+	 * photos as kept for `CatalogueCache::TTL_SECONDS`, and the store's clock
+	 * and Pixonaut's may differ by up to `CLOCK_SKEW_SECONDS`.
+	 */
+	public const COVERED_SECONDS = CatalogueCache::TTL_SECONDS + self::CLOCK_SKEW_SECONDS;
+
+	/**
+	 * How far the store's clock and Pixonaut's are allowed to differ.
+	 */
+	private const CLOCK_SKEW_SECONDS = 60;
+
+	/**
+	 * What follows the number's option name in the option holding when it last moved.
+	 */
+	private const MOVED_AT_SUFFIX = '_at';
+
+	/**
+	 * Moves a blank's number for a change Pixonaut made, unless the blank
+	 * moved since: then the pictures that move asked for are drawn from the
+	 * blank as changed.
+	 *
+	 * @param string $blank_id   The blank.
+	 * @param int    $changed_at When Pixonaut changed it, in milliseconds since the Unix epoch.
+	 * @return bool Whether it moved.
+	 */
+	public static function changed( string $blank_id, int $changed_at ): bool {
+		$moved_at = self::moved_at( $blank_id );
+		if ( null !== $moved_at && intdiv( $changed_at, self::MS_PER_SECOND ) + self::COVERED_SECONDS < $moved_at ) {
+			return false;
+		}
+		self::move( $blank_id );
+		return true;
+	}
 
 	/**
 	 * Moves a blank's number.
@@ -40,6 +84,8 @@ final class BlankPictureGenerations {
 	public static function move( string $blank_id ): void {
 		global $wpdb;
 		$option = self::option( $blank_id );
+		// Noted before the number moves: a move between the two is then never taken as covering a change after it.
+		update_option( $option . self::MOVED_AT_SUFFIX, (string) time(), false );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one atomic increment; the option's cached copies are dropped below.
 		$wpdb->query(
 			$wpdb->prepare(
@@ -94,6 +140,20 @@ final class BlankPictureGenerations {
 		}
 		ksort( $numbers );
 		return $numbers;
+	}
+
+	/**
+	 * When the blank's number last moved, as Unix time; null when never
+	 * since the store noted it.
+	 *
+	 * @param string $blank_id The blank.
+	 */
+	private static function moved_at( string $blank_id ): ?int {
+		$option = self::option( $blank_id ) . self::MOVED_AT_SUFFIX;
+		// Another job may have moved it since this request read it.
+		wp_cache_delete( $option, 'options' );
+		$moved_at = get_option( $option );
+		return is_numeric( $moved_at ) ? (int) $moved_at : null;
 	}
 
 	/**

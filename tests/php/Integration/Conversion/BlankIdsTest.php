@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Tests\Integration\Conversion;
 
+use Pixonaut\WooCommerce\Catalogue\BlankPictureGenerations;
 use Pixonaut\WooCommerce\Catalogue\PictureView;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
@@ -481,6 +482,20 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->assertSame( array( $before[0] + 1, $before[1] + 1 ), $generations() );
 		$this->assertContains( 'Pictures queued to be drawn again: products 2.', $this->printed );
 		$this->assertSame( 0, $this->requests );
+	}
+
+	public function test_the_redraw_moves_the_reported_blanks_so_their_conversion_events_draw_nothing_again(): void {
+		// Pixonaut's events of the conversion, made well before the redraw that follows it.
+		$converted_at = time() - 2 * BlankPictureGenerations::COVERED_SECONDS;
+		$this->rewrite( $this->report(), array( 'write' => true ) );
+		$this->command()->redraw( array( $this->file( $this->report() ) ) );
+		$this->assertSame( 0, BlankPictureGenerations::of( self::BLANK ), 'a dry run moves nothing' );
+
+		$this->command()->redraw( array( $this->file( $this->report() ) ), array( 'write' => true ) );
+
+		$this->assertSame( 1, BlankPictureGenerations::of( self::BLANK ) );
+		$this->assertFalse( BlankPictureGenerations::changed( self::BLANK, $converted_at * BlankPictureGenerations::MS_PER_SECOND ), 'the conversion\'s own event is drawn already' );
+		$this->assertSame( 1, BlankPictureGenerations::of( self::BLANK ) );
 	}
 
 	public function test_a_shop_of_700_products_is_planned_in_two_queries_and_written_a_few_queries_a_value(): void {

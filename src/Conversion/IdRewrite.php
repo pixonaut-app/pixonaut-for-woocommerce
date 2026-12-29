@@ -13,6 +13,7 @@ namespace Pixonaut\WooCommerce\Conversion;
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the reasons here are plain text WP-CLI prints on a terminal, never HTML.
 
 use JsonException;
+use Pixonaut\WooCommerce\Catalogue\BlankPictureGenerations;
 use Pixonaut\WooCommerce\Catalogue\ProductMeta;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
 use Pixonaut\WooCommerce\Catalogue\Transaction;
@@ -310,6 +311,31 @@ final class IdRewrite {
 			++$drawn;
 		}
 		return $drawn;
+	}
+
+	/**
+	 * Draws again the pictures of every product on the blanks a report
+	 * names, whose photos and print areas the conversion changed, by moving
+	 * each blank's picture number (`ProductPictures::redraw_blank()`): the
+	 * conversion's `blank.updated` events, made before this, then find the
+	 * blank moved since and draw nothing again.
+	 *
+	 * @param array{workspaceId: string, shop: list<Finding>} $report As `report()` reads it.
+	 * @param bool                                            $write  False to count them alone.
+	 * @return int How many blanks are, or would be, drawn again.
+	 *
+	 * @throws RewriteRefused When the check of a blank's products could not be queued.
+	 */
+	public static function redraw_blanks( array $report, bool $write ): int {
+		$blanks = array_values( array_unique( array_column( $report['shop'], 'blankId' ) ) );
+		if ( $write ) {
+			foreach ( $blanks as $blank_id ) {
+				if ( ! ProductPictures::redraw_blank( $blank_id, time() * BlankPictureGenerations::MS_PER_SECOND ) ) {
+					throw new RewriteRefused( sprintf( 'The check of the products on blank %s could not be queued; run the redraw again.', $blank_id ) );
+				}
+			}
+		}
+		return count( $blanks );
 	}
 
 	/**
