@@ -80,7 +80,7 @@ final class PictureSlowdown {
 	private static function postpone( int $until ): void {
 		global $wpdb;
 		$table = $wpdb->prefix . 'actionscheduler_actions';
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Action Scheduler has no call moving a job's time; one update of its own table, only jobs no runner has claimed.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Action Scheduler has no call moving a job's time; one update of its own table, only jobs no runner has claimed.
 		if ( $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
 			// Jobs kept as posts, by an Action Scheduler older than its own tables: each waits when it starts.
 			return;
