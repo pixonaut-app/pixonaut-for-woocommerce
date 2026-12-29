@@ -84,6 +84,8 @@ final class BlankPictureGenerations {
 	public static function move( string $blank_id ): void {
 		global $wpdb;
 		$option = self::option( $blank_id );
+		// Taken before the number moves: a move noted late then never covers a change made after it.
+		$moved_at = time();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one atomic increment; the option's cached copies are dropped below.
 		$moved = $wpdb->query(
 			$wpdb->prepare(
@@ -100,8 +102,8 @@ final class BlankPictureGenerations {
 		}
 		add_option( self::MOVED_OPTION, '1', '', true );
 		if ( false !== $moved ) {
-			// Noted only once the number moved: a move that stopped before it covers no change, and one noted late draws a picture again at most.
-			update_option( $option . self::MOVED_AT_SUFFIX, (string) time(), false );
+			// Noted only once the number moved: a move that stopped before it covers no change.
+			update_option( $option . self::MOVED_AT_SUFFIX, (string) $moved_at, false );
 		}
 	}
 

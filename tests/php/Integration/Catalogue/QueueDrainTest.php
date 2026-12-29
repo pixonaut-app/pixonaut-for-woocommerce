@@ -56,6 +56,9 @@ final class QueueDrainTest extends WP_UnitTestCase {
 	 */
 	private const MAX_PAUSES = 5;
 
+	/** Claims refused in a row, fewer than the runner tries. */
+	private const DEADLOCKED_CLAIMS = 2;
+
 	private int $pauses = 0;
 
 	/**
@@ -112,6 +115,30 @@ final class QueueDrainTest extends WP_UnitTestCase {
 		$this->assertStringStartsWith( 'Left: pictures 1, product checks 0, re-checks 1;', $this->printed[0] );
 		$this->assertSame( 'The queue is empty.', $this->printed[ count( $this->printed ) - 1 ] );
 		$this->assertSame( Settings::DEFAULT_PICTURE_RUNNERS, ( new PictureRunner() )->runners(), 'the store\'s pace once it ends' );
+	}
+
+	public function test_a_claim_another_runner_deadlocked_is_tried_again(): void {
+		as_enqueue_async_action( ProductPictures::ACTION, array( self::NO_PRODUCT ), ProductPictures::GROUP );
+		$refused = 0;
+		// MySQL picks a claim as a deadlock's victim when runners claim side by side.
+		$deadlock = static function ( string $query ) use ( &$refused ): string {
+			if ( $refused < self::DEADLOCKED_CLAIMS && str_contains( $query, 'SET claim_id=' ) ) {
+				++$refused;
+				return 'SELECT * FROM no_such_table';
+			}
+			return $query;
+		};
+		add_filter( 'query', $deadlock );
+		$errors = $GLOBALS['wpdb']->suppress_errors( true );
+		try {
+			$this->assertTrue( $this->drain(), implode( "\n", $this->printed ) );
+		} finally {
+			$GLOBALS['wpdb']->suppress_errors( $errors );
+			remove_filter( 'query', $deadlock );
+		}
+
+		$this->assertSame( self::DEADLOCKED_CLAIMS, $refused );
+		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
 	}
 
 	public function test_a_drain_leaves_a_job_due_much_later_and_says_when(): void {
