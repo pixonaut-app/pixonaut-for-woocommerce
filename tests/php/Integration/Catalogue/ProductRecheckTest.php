@@ -13,9 +13,11 @@ use Pixonaut\WooCommerce\Admin\LowResolutionWarnings;
 use Pixonaut\WooCommerce\Admin\VariantNotice;
 use Pixonaut\WooCommerce\Api\Catalogue;
 use Pixonaut\WooCommerce\Api\CheckSlowdown;
+use Pixonaut\WooCommerce\Catalogue\BlankPictureGenerations;
 use Pixonaut\WooCommerce\Catalogue\InvalidDetail;
 use Pixonaut\WooCommerce\Catalogue\InvalidReason;
 use Pixonaut\WooCommerce\Catalogue\LowResolutionSize;
+use Pixonaut\WooCommerce\Catalogue\PictureQueue;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductIndex;
@@ -97,6 +99,8 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 	 */
 	private const RETRY_AFTER_SECONDS = 30;
 
+	private const MS_PER_SECOND = 1000;
+
 	private int $sequence = 0;
 
 	public function set_up(): void {
@@ -161,6 +165,71 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
 	}
 
+	public function test_following_the_live_templates_rechecks_only_the_products_a_published_version_passed(): void {
+		$other = $this->product( self::OTHER_TEMPLATE, self::OTHER_BLANK );
+		$live  = array(
+			DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION,
+			self::OTHER_TEMPLATE            => DesignFixture::LIVE_VERSION,
+		);
+		$this->live_list( $live );
+
+		$this->assertSame(
+			array(
+				'followed' => 1,
+				'left'     => 0,
+			),
+			$this->plugin->product_recheck()->follow_templates( false ),
+			'counted alone'
+		);
+		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
+
+		$this->recorder->requests = array();
+		$this->script_recheck( $live );
+		$this->assertSame(
+			array(
+				'followed' => 1,
+				'left'     => 0,
+			),
+			$this->plugin->product_recheck()->follow_templates( true )
+		);
+
+		$this->assertSame( self::NEW_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
+		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $other )->sides[0]->template_version );
+		$this->assertSame( array( 'GET /v1/templates', 'GET /v1/blanks/' . DesignFixture::BLANK_ID, 'POST /v1/templates/' . DesignFixture::TEMPLATE_BASE_ID . '@' . self::NEW_VERSION . '/print-size' ), $this->requested(), 'one live list, then the product passed alone' );
+	}
+
+	public function test_following_the_live_templates_counts_a_product_pixonaut_held_back_as_left(): void {
+		$this->live_list( array( DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION ) );
+		$this->recorder->json( 200, BlankFixture::answer() );
+		$this->slow_down();
+
+		$this->assertSame(
+			array(
+				'followed' => 1,
+				'left'     => 1,
+			),
+			$this->plugin->product_recheck()->follow_templates( true )
+		);
+		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
+	}
+
+	public function test_a_published_version_the_products_followed_before_their_drawing_draws_nothing_again(): void {
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION ) );
+		$this->plugin->product_recheck()->follow_templates( true );
+		$this->draw_picture();
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION ) );
+
+		$this->deliver(
+			ProductRecheck::TEMPLATE_PUBLISHED,
+			array(
+				'templateId' => DesignFixture::TEMPLATE_BASE_ID . '@' . self::NEW_VERSION,
+				'version'    => self::NEW_VERSION,
+			)
+		);
+
+		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
+	}
+
 	public function test_a_published_version_finds_the_standing_design_of_the_new_version(): void {
 		$product = $this->reload( $this->product_id );
 		$side    = self::config()->sides[0];
@@ -209,6 +278,69 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 
 		$this->assertSame( array( 'GET /v1/templates', 'GET /v1/blanks/' . self::OTHER_BLANK, 'POST /v1/templates/' . self::OTHER_TEMPLATE . '@' . DesignFixture::LIVE_VERSION . '/print-size' ), $this->requested() );
 		$this->assertTrue( $this->stored( $other )->valid );
+	}
+
+	public function test_a_late_copy_of_a_blank_update_the_last_redraw_covers_draws_nothing_again(): void {
+		$this->draw_picture();
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+		$this->deliver_blank_updated();
+		ActionSchedulerRunner::run_pending( PictureQueue::QUEUE_ACTION );
+		$this->draw_picture();
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+
+		// A change made before that redraw, delivered late, as a pull of many events after a move.
+		$this->deliver_blank_updated( time() - BlankPictureGenerations::COVERED_SECONDS - self::RETRY_AFTER_SECONDS );
+		ActionSchedulerRunner::run_pending( PictureQueue::QUEUE_ACTION );
+
+		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
+		$this->assertSame( ProductPictures::basis( $this->reload( $this->product_id ) ), ProductPictures::stored( $this->reload( $this->product_id ) )['basis'] );
+	}
+
+	public function test_a_blank_update_after_its_last_redraw_draws_the_pictures_again(): void {
+		$this->draw_picture();
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+		$this->deliver_blank_updated();
+		ActionSchedulerRunner::run_pending( PictureQueue::QUEUE_ACTION );
+		$this->draw_picture();
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+
+		$this->deliver_blank_updated();
+		ActionSchedulerRunner::run_pending( PictureQueue::QUEUE_ACTION );
+
+		$this->assertCount( 1, ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
+	}
+
+	public function test_events_close_together_re_check_a_product_once(): void {
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION ) );
+		$this->receive_blank_updated();
+		ActionSchedulerRunner::run_due( Processor::PROCESS_HOOK );
+		ActionSchedulerRunner::run_due( ProductRecheck::QUEUE_ACTION );
+		ActionSchedulerRunner::run_due( ProductRecheck::ACTION );
+		$this->receive(
+			ProductRecheck::TEMPLATE_PUBLISHED,
+			array(
+				'templateId' => DesignFixture::TEMPLATE_BASE_ID . '@' . DesignFixture::LIVE_VERSION,
+				'version'    => DesignFixture::LIVE_VERSION,
+			)
+		);
+		ActionSchedulerRunner::run_due( Processor::PROCESS_HOOK );
+		ActionSchedulerRunner::run_due( ProductRecheck::QUEUE_ACTION );
+		ActionSchedulerRunner::run_due( ProductRecheck::ACTION );
+
+		ActionSchedulerRunner::run_pending( ProductRecheck::QUEUE_ACTION );
+		$this->assertSame( 1, ActionSchedulerRunner::run_pending( ProductRecheck::ACTION ) );
+		$this->assertSame( array( 'GET /v1/templates', 'GET /v1/blanks/' . DesignFixture::BLANK_ID, 'POST /v1/templates/' . DesignFixture::TEMPLATE_BASE_ID . '@' . DesignFixture::LIVE_VERSION . '/print-size' ), $this->requested() );
+	}
+
+	public function test_an_event_re_checks_its_products_once_they_have_settled(): void {
+		$received = time();
+		$this->receive_blank_updated();
+		ActionSchedulerRunner::run_once( Processor::PROCESS_HOOK );
+
+		$this->assertGreaterThanOrEqual( $received + ProductRecheck::SETTLE_SECONDS, ActionSchedulerRunner::due_at( ProductRecheck::QUEUE_ACTION )[0] );
+		$paged = time();
+		ActionSchedulerRunner::run_once( ProductRecheck::QUEUE_ACTION );
+		$this->assertGreaterThanOrEqual( $paged + ProductRecheck::SETTLE_SECONDS, ActionSchedulerRunner::due_at( ProductRecheck::ACTION )[0] );
 	}
 
 	public function test_a_blank_update_keeps_what_was_read_of_the_template_version_and_a_new_version_forgets_it(): void {
@@ -560,12 +692,12 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 	}
 
 	public function test_an_event_whose_recheck_cannot_be_queued_is_handled_again(): void {
-		$refuse = static fn ( $pre, string $hook ) => ProductRecheck::QUEUE_ACTION === $hook ? 0 : $pre;
-		add_filter( 'pre_as_enqueue_async_action', $refuse, 10, 2 );
+		$refuse = static fn ( $pre, int $timestamp, string $hook ) => ProductRecheck::QUEUE_ACTION === $hook ? 0 : $pre;
+		add_filter( 'pre_as_schedule_single_action', $refuse, 10, 3 );
 		try {
 			$this->deliver_blank_updated();
 		} finally {
-			remove_filter( 'pre_as_enqueue_async_action', $refuse, 10 );
+			remove_filter( 'pre_as_schedule_single_action', $refuse, 10 );
 		}
 		$event_id = 'evt_recheck_' . $this->sequence;
 
@@ -1027,8 +1159,22 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 		$this->recorder->json( self::TOO_MANY_REQUESTS, array( 'error' => 'rate_limited' ), array( 'Retry-After' => (string) self::RETRY_AFTER_SECONDS ) );
 	}
 
-	private function deliver_blank_updated(): void {
+	/**
+	 * @param int|null $changed_at When the change was made, as Unix time; now when null.
+	 */
+	private function deliver_blank_updated( ?int $changed_at = null ): void {
 		$this->deliver(
+			ProductRecheck::BLANK_UPDATED,
+			array(
+				'blankId' => DesignFixture::BLANK_ID,
+				'fields'  => array( 'placements' ),
+			),
+			$changed_at
+		);
+	}
+
+	private function receive_blank_updated(): void {
+		$this->receive(
 			ProductRecheck::BLANK_UPDATED,
 			array(
 				'blankId' => DesignFixture::BLANK_ID,
@@ -1040,16 +1186,30 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 	/**
 	 * Delivers an event signed as Pixonaut signs it, then runs the jobs it queues once.
 	 *
-	 * @param string               $type    Event type.
-	 * @param array<string, mixed> $payload Its payload.
+	 * @param string               $type       Event type.
+	 * @param array<string, mixed> $payload    Its payload.
+	 * @param int|null             $changed_at When it happened, as Unix time; now when null.
 	 */
-	private function deliver( string $type, array $payload ): void {
+	private function deliver( string $type, array $payload, ?int $changed_at = null ): void {
+		$this->receive( $type, $payload, $changed_at );
+		ActionSchedulerRunner::run_once( Processor::PROCESS_HOOK );
+		$this->run_rechecks();
+	}
+
+	/**
+	 * Delivers an event signed as Pixonaut signs it, and runs nothing.
+	 *
+	 * @param string               $type       Event type.
+	 * @param array<string, mixed> $payload    Its payload.
+	 * @param int|null             $changed_at When it happened, as Unix time; now when null.
+	 */
+	private function receive( string $type, array $payload, ?int $changed_at = null ): void {
 		$body = (string) wp_json_encode(
 			array(
 				'id'        => 'evt_recheck_' . ( ++$this->sequence ),
 				'type'      => $type,
 				'payload'   => $payload,
-				'createdAt' => time() * 1000,
+				'createdAt' => ( $changed_at ?? time() ) * self::MS_PER_SECOND,
 			)
 		);
 		OpenApiAssert::webhook( $type, $body );
@@ -1060,9 +1220,6 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 		$request->set_header( Signature::SIGNATURE_HEADER, 'v1=' . hash_hmac( 'sha256', "{$timestamp}.{$body}", self::SECRET ) );
 		$request->set_body( $body );
 		$this->assertSame( 200, rest_do_request( $request )->get_status() );
-
-		ActionSchedulerRunner::run_once( Processor::PROCESS_HOOK );
-		$this->run_rechecks();
 	}
 
 	/**

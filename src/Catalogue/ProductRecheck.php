@@ -38,7 +38,11 @@ use WC_Product;
  * queues the next page after its own, and re-checked in batches, one Action
  * Scheduler job each. A product already waiting in a batch is left out of
  * the next one (`PendingRechecks`), so events arriving faster than the
- * re-checks run queue each product once. A product that cannot be re-checked because Pixonaut
+ * re-checks run queue each product once. An event's first page, and the
+ * batches its pages queue, wait `SETTLE_SECONDS` before they start: the
+ * events of one change, or of one pull, arrive close together, and each
+ * then finds the job of the one before still waiting rather than run, so a
+ * product they all name is re-checked once, against what is true by then. A product that cannot be re-checked because Pixonaut
  * did not answer keeps its configuration and is tried again later, up to
  * MAX_ATTEMPTS times in all; Pixonaut being away never makes a product
  * unsellable. One Pixonaut refused because the store sent too many requests
@@ -121,6 +125,12 @@ final class ProductRecheck {
 	 * Products one queueing job pages through.
 	 */
 	public const QUEUE_PAGE = 100;
+
+	/**
+	 * How long an event's re-checks wait before they start, so the events
+	 * arriving meanwhile join them (`queue_first()`, `queue_page()`).
+	 */
+	public const SETTLE_SECONDS = 60;
 
 	/**
 	 * Products one re-check job checks: each costs a blank read and a check
@@ -255,7 +265,7 @@ final class ProductRecheck {
 			as_unschedule_all_actions( self::ACTION );
 			as_unschedule_all_actions( self::QUEUE_ACTION );
 		}
-		if ( $this->queue_after( self::BACKFILL_UNFINISHED === $backfill ? self::BY_UNFINISHED : self::BY_ANY, '', 0 ) ) {
+		if ( $this->queue_after( self::BACKFILL_UNFINISHED === $backfill ? self::BY_UNFINISHED : self::BY_ANY, '', 0, 0 ) ) {
 			delete_option( self::BACKFILL_OPTION );
 		}
 	}
@@ -282,8 +292,8 @@ final class ProductRecheck {
 		$blank_id = Payload::string( $event, 'blankId' );
 		// A blank's photos and print areas can change under the same ids.
 		if ( null !== $blank_id && in_array( $event->type, array( self::BLANK_UPDATED, self::BLANK_RESTORED ), true ) ) {
-			if ( ! ProductPictures::redraw_blank( $blank_id ) ) {
-				// Handled again, the blank moves once more: its pictures are drawn again either way.
+			if ( ! ProductPictures::redraw_blank( $blank_id, $event->createdAt ) ) {
+				// Handled again: the products not drawn since its blank moved are queued then.
 				throw new RuntimeException( 'The redraw of the pictures on a blank could not be queued.' );
 			}
 		}
@@ -329,7 +339,78 @@ final class ProductRecheck {
 	 * @return bool False when it could not be queued.
 	 */
 	public function queue_recheck_all(): bool {
-		return $this->queue_after( self::BY_ANY, '', 0 );
+		return $this->queue_after( self::BY_ANY, '', 0, 0 );
+	}
+
+	/**
+	 * Re-checks now, in this process, the products and variations a live
+	 * template version has passed: those whose sides or page layouts would
+	 * roll to a newer version. A redraw after templates were published
+	 * then draws their pictures from the versions they sell, and the
+	 * `template.published` events, made before it, find nothing to change
+	 * and draw nothing again. One Pixonaut could not check now is queued
+	 * for later, as a re-check's are.
+	 *
+	 * @param bool $write False to count them alone.
+	 * @return array{followed: int, left: int} How many are, or would be,
+	 *     re-checked, and how many of those a live version still passes
+	 *     after writing: held back or refused, so queued for later.
+	 * @throws ApiException When Pixonaut could not list the live templates.
+	 */
+	public function follow_templates( bool $write ): array {
+		$live   = $this->catalogue->live_versions();
+		$behind = array();
+		$after  = 0;
+		do {
+			$ids = ProductIndex::configured( $after, self::QUEUE_PAGE );
+			foreach ( $ids as $product_id ) {
+				$after = $product_id;
+				if ( self::passed( $product_id, $live ) ) {
+					$behind[] = $product_id;
+				}
+			}
+			$full = self::QUEUE_PAGE === count( $ids );
+		} while ( $full );
+		$left = 0;
+		if ( $write ) {
+			foreach ( array_chunk( $behind, self::BATCH ) as $batch ) {
+				$this->recheck_against( $batch, 1, null, $live );
+			}
+			$left = count( array_filter( $behind, static fn ( int $product_id ): bool => self::passed( $product_id, $live ) ) );
+		}
+		return array(
+			'followed' => count( $behind ),
+			'left'     => $left,
+		);
+	}
+
+	/**
+	 * Whether a live template version has passed what a product's
+	 * configuration holds, read without asking Pixonaut.
+	 *
+	 * @param int               $product_id A product or variation.
+	 * @param array<string,int> $live       The live templates' versions, by base id.
+	 */
+	private static function passed( int $product_id, array $live ): bool {
+		$product = wc_get_product( $product_id );
+		if ( ! $product instanceof WC_Product || TrashedProducts::in_trash( $product ) ) {
+			return false;
+		}
+		$document = ProductConfig::document_on( $product );
+		if ( null === $document ) {
+			return false;
+		}
+		$stored = ProductConfig::from_json( $document );
+		if ( ! $stored->personalise ) {
+			return false;
+		}
+		foreach ( $stored->sides as $side ) {
+			$rolled = ( isset( $live[ $side->template_base_id ] ) ? $side->rolled_to( $live[ $side->template_base_id ] ) : $side )->with_page_templates_rolled( $live );
+			if ( $rolled->to_array() !== $side->to_array() ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -348,12 +429,14 @@ final class ProductRecheck {
 			self::BY_UNFINISHED => ProductIndex::awaiting_check( (int) $after, self::QUEUE_PAGE ),
 			default             => ProductIndex::configured( (int) $after, self::QUEUE_PAGE ),
 		};
+		// An event's products wait for the other events of the same change, which then find them waiting.
+		$settle = in_array( $by, array( self::BY_TEMPLATE, self::BY_BLANK ), true ) ? self::SETTLE_SECONDS : 0;
 		$queued = true;
 		foreach ( array_chunk( $ids, self::BATCH ) as $batch ) {
-			$queued = $this->queue_batch( $batch, 1, 0, null ) && $queued;
+			$queued = $this->queue_batch( $batch, 1, $settle, null ) && $queued;
 		}
 		if ( self::QUEUE_PAGE === count( $ids ) ) {
-			$queued = $this->queue_after( $by, $key, $ids[ self::QUEUE_PAGE - 1 ] ) && $queued;
+			$queued = $this->queue_after( $by, $key, $ids[ self::QUEUE_PAGE - 1 ], 0 ) && $queued;
 		}
 		if ( ! $queued ) {
 			throw new RuntimeException( 'The re-check of some products could not be queued.' );
@@ -372,6 +455,19 @@ final class ProductRecheck {
 	 * @throws ApiException When Pixonaut could not list the live templates; the batch is tried again later.
 	 */
 	public function recheck( array $product_ids, int|string $attempt = 1, int|string|null $priority = null ): void {
+		$this->recheck_against( $product_ids, $attempt, $priority, null );
+	}
+
+	/**
+	 * As `recheck()`, against live versions already listed, or listed now when null.
+	 *
+	 * @param array<int|string>      $product_ids Products and variations.
+	 * @param int|string             $attempt     Which attempt this is, from 1.
+	 * @param int|string|null        $priority    As `recheck()` takes it.
+	 * @param array<string,int>|null $live        The live templates' versions, by base id.
+	 * @throws ApiException When Pixonaut could not list the live templates; the batch is tried again later.
+	 */
+	private function recheck_against( array $product_ids, int|string $attempt, int|string|null $priority, ?array $live ): void {
 		$product_ids    = array_values( array_map( 'intval', $product_ids ) );
 		$attempt        = max( 1, (int) $attempt );
 		$this->priority = null === $priority ? null : (int) $priority;
@@ -383,7 +479,7 @@ final class ProductRecheck {
 			return;
 		}
 		try {
-			$live = $this->catalogue->live_versions();
+			$live ??= $this->catalogue->live_versions();
 		} catch ( ApiException $e ) {
 			$this->failed( $product_ids, $attempt, $e->getMessage() );
 			throw $e;
@@ -820,14 +916,16 @@ final class ProductRecheck {
 	}
 
 	/**
-	 * Queues the queueing job for the first page of products.
+	 * Queues the queueing job for the first page of an event's products,
+	 * `SETTLE_SECONDS` on, unless one waits already: another event about
+	 * the same template or blank arriving meanwhile joins it.
 	 *
 	 * @param string $by  What the products use.
 	 * @param string $key Which template or blank.
 	 * @throws RuntimeException When the job could not be queued.
 	 */
 	private function queue_first( string $by, string $key ): void {
-		if ( ! $this->queue_after( $by, $key, 0 ) ) {
+		if ( ! $this->queue_after( $by, $key, 0, self::SETTLE_SECONDS ) ) {
 			throw new RuntimeException( 'The re-check of products could not be queued.' );
 		}
 	}
@@ -838,9 +936,10 @@ final class ProductRecheck {
 	 * @param string $by    What the products use.
 	 * @param string $key   Which template or blank.
 	 * @param int    $after The product id the page starts after.
+	 * @param int    $delay Seconds to wait; 0 to run as soon as possible.
 	 * @return bool False when the job could not be queued.
 	 */
-	private function queue_after( string $by, string $key, int $after ): bool {
+	private function queue_after( string $by, string $key, int $after, int $delay ): bool {
 		$args = array(
 			'by'    => $by,
 			'key'   => $key,
@@ -849,7 +948,10 @@ final class ProductRecheck {
 		if ( WaitingJob::exists( self::QUEUE_ACTION, $args, self::GROUP ) ) {
 			return true;
 		}
-		if ( 0 === as_enqueue_async_action( self::QUEUE_ACTION, $args, self::GROUP, false, self::PRIORITY ) ) {
+		$queued = 0 === $delay
+			? as_enqueue_async_action( self::QUEUE_ACTION, $args, self::GROUP, false, self::PRIORITY )
+			: as_schedule_single_action( time() + $delay, self::QUEUE_ACTION, $args, self::GROUP, false, self::PRIORITY );
+		if ( 0 === $queued ) {
 			$this->logger->error( 'The re-check of products could not be queued.', $args );
 			return false;
 		}

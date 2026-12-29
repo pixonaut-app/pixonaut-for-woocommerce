@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Conversion;
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the reasons here are plain text WP-CLI prints on a terminal, never HTML.
 
 use Closure;
+use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
 use RuntimeException;
 
@@ -40,12 +41,14 @@ final class BlankIdsCommand {
 	 * @param Closure      $out        `fn(string): void` prints a line.
 	 * @param Closure      $fail       `fn(string): void` prints why it stopped and ends the command with an error; it does not return.
 	 * @param Closure|null $stored     `fn(): StoredIds` the shop's rows; `StoredIds::read()` when null.
+	 * @param Closure|null $follow     `fn(bool $write): array{followed: int, left: int}` re-checks the products a live template version passed, before a redraw, and counts those it could not move; none when null.
 	 */
 	public function __construct(
 		private readonly Closure $connection,
 		private readonly Closure $out,
 		private readonly Closure $fail,
 		private readonly ?Closure $stored = null,
+		private readonly ?Closure $follow = null,
 	) {
 	}
 
@@ -124,9 +127,9 @@ final class BlankIdsCommand {
 	}
 
 	/**
-	 * Draws again the pictures of the products holding the conversion's rewrites; with --back, those holding what they replaced.
+	 * Draws again the pictures of the products holding the conversion's rewrites, and of every product on the blanks the report names; with --back, those holding what they replaced.
 	 *
-	 * It moves each product's picture generation, which queues its drawing. Without --write it counts them, and writes nothing.
+	 * It first re-checks the products a live template version has passed, so their pictures are drawn from the versions they sell, then moves each product's picture generation and the picture number of each blank the conversion converted, which queue their drawing. The conversion's own blank.updated events and the template.published events made before it then draw nothing again. Without --write it counts them, and writes nothing.
 	 *
 	 * ## OPTIONS
 	 *
@@ -148,9 +151,29 @@ final class BlankIdsCommand {
 		$back  = self::flag( $assoc_args, 'back' );
 		$this->stopping(
 			function () use ( $args, $write, $back ): void {
-				$plan  = $this->rewrite_of()->plan( $this->report( $args[0] ), $back );
-				$drawn = IdRewrite::redraw( $plan, $write );
-				$this->print( array( sprintf( '%s: products %d.', $write ? 'Pictures queued to be drawn again' : 'Pictures to draw again', $drawn ) ), $write );
+				$report = $this->report( $args[0] );
+				$plan   = $this->rewrite_of()->plan( $report, $back );
+				// First, so the drawings queued below are of the template versions the products sell from now on.
+				/** @var array{followed: int, left: int}|null $follow */
+				$follow   = null === $this->follow ? null : ( $this->follow )( $write );
+				$followed = $follow['followed'] ?? null;
+				if ( null !== $follow && $follow['left'] > 0 ) {
+					// Drawn now, those would be drawn from the versions they leave, and drawn again once moved.
+					$held = CheckSlowdown::until();
+					throw new RuntimeException( sprintf( '%d products are not yet on their templates\' live versions: Pixonaut %s. Nothing was drawn and no blank moved: run the redraw again then.', $follow['left'], null === $held ? 'did not check them now' : 'holds the store\'s checks back until ' . gmdate( 'H:i:s', $held ) . ' UTC' ) );
+				}
+				$drawn  = IdRewrite::redraw( $plan, $write );
+				$blanks = IdRewrite::redraw_blanks( $report, $write );
+				$this->print(
+					array_merge(
+						null === $followed ? array() : array( sprintf( '%s: %d.', $write ? 'Products moved onto their templates\' live versions first' : 'Products to move onto their templates\' live versions first', $followed ) ),
+						array(
+							sprintf( '%s: products %d.', $write ? 'Pictures queued to be drawn again' : 'Pictures to draw again', $drawn ),
+							sprintf( '%s: %d.', $write ? 'Blanks whose products are checked for pictures to draw again' : 'Blanks whose products to check for pictures to draw again', $blanks ),
+						)
+					),
+					$write
+				);
 			}
 		);
 	}
@@ -178,7 +201,7 @@ final class BlankIdsCommand {
 	 * The report in a file.
 	 *
 	 * @param string $file The file.
-	 * @return array{workspaceId: string, shop: list<array{blankId: string, on: string, field: string, from: string, to: string|null, why: string|null}>}
+	 * @return array{workspaceId: string, shop: list<array{blankId: string, on: string, field: string, from: string, to: string|null, why: string|null}>, converted: list<string>}
 	 *
 	 * @throws RewriteRefused When it cannot be read, or is not a report.
 	 */

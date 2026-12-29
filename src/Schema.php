@@ -391,6 +391,14 @@ final class Schema {
 	const PICTURE_RUNNER_OPTION_PREFIX = 'pixonaut_wc_picture_runner_';
 
 	/**
+	 * The start of the options in which each `wp pixonaut pictures drain`
+	 * keeps how many runners of the pictures' jobs it lends the store, and
+	 * until when, one per drain; under the runners' prefix, so the
+	 * uninstall deletes them with their slots.
+	 */
+	const PICTURE_RUNNERS_LENT_OPTION = self::PICTURE_RUNNER_OPTION_PREFIX . 'lent';
+
+	/**
 	 * Option set while every product's picture waits to be checked after an
 	 * upgrade, until the job doing it is queued.
 	 */
@@ -412,6 +420,12 @@ final class Schema {
 	 * again, as Unix time, after it refused one for too many requests.
 	 */
 	const CHECKS_SLOWED_UNTIL_OPTION = 'pixonaut_wc_checks_slowed_until';
+
+	/**
+	 * Option holding when the store's picture drawings ask Pixonaut again,
+	 * as Unix time, after it refused one for too many requests.
+	 */
+	const PICTURES_SLOWED_UNTIL_OPTION = 'pixonaut_wc_pictures_slowed_until';
 
 	/**
 	 * Option set while every variable product's split cards wait to be

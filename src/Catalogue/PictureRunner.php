@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Catalogue;
 
 use ActionScheduler;
+use ActionScheduler_ActionClaim;
 use ActionScheduler_Compatibility;
 use ActionScheduler_FatalErrorMonitor;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Settings\Settings;
+use RuntimeException;
 use WP_Async_Request;
 
 /**
@@ -27,7 +29,9 @@ use WP_Async_Request;
  *
  * At most as many as the store's "Pictures saved at once" setting run in
  * the store at once, however often it is started: each holds one of that
- * many slots while it runs. A request that queued a drawing to start at
+ * many slots while it runs. `wp pixonaut pictures drain` lends the store
+ * more for as long as it runs (`lend()`); the setting holds again once it
+ * ends, or soon after it stops without ending. A request that queued a drawing to start at
  * once starts them as it ends (`started()`), so a long queue is drained
  * side by side rather than by WP-Cron's one runner a minute.
  */
@@ -38,6 +42,20 @@ final class PictureRunner extends WP_Async_Request {
 	 * Prefix of the option a runner holds while it runs, followed by its slot.
 	 */
 	public const SLOT_OPTION_PREFIX = Schema::PICTURE_RUNNER_OPTION_PREFIX;
+
+	public const LENT_OPTION = Schema::PICTURE_RUNNERS_LENT_OPTION;
+
+	/**
+	 * The most runners a drain lends the store: each holds one of the web
+	 * server's PHP workers while it runs.
+	 */
+	public const MAX_LENT_RUNNERS = 16;
+
+	/** How many times a runner claims a job before it ends, leaving the rest to the next runner the queue starts. */
+	private const CLAIM_TRIES = 3;
+
+	/** The longest pause between two claims the database refused: a tenth of a second. */
+	private const CLAIM_PAUSE_MICROSECONDS = 100000;
 
 	/**
 	 * How long a runner claims jobs; one it started runs to its end.
@@ -74,6 +92,11 @@ final class PictureRunner extends WP_Async_Request {
 	private readonly ?\Closure $memory;
 
 	/**
+	 * @var \Closure `fn(int $seconds): void` waits that long.
+	 */
+	private readonly \Closure $sleep;
+
+	/**
 	 * Its admin-ajax action is `pixonaut_wc_pictures`.
 	 *
 	 * @var string
@@ -88,10 +111,14 @@ final class PictureRunner extends WP_Async_Request {
 	/**
 	 * @param \Closure|null $memory   `fn(): int` the memory in use, in bytes; `memory_get_usage()` when null.
 	 * @param Settings|null $settings Says how many run at once; `Settings::DEFAULT_PICTURE_RUNNERS` when null.
+	 * @param \Closure|null $sleep    `fn(int $seconds): void` waits out Pixonaut's wait; `sleep()` when null.
 	 */
-	public function __construct( ?\Closure $memory = null, private readonly ?Settings $settings = null ) {
+	public function __construct( ?\Closure $memory = null, private readonly ?Settings $settings = null, ?\Closure $sleep = null ) {
 		parent::__construct();
 		$this->memory = $memory;
+		$this->sleep  = $sleep ?? static function ( int $seconds ): void {
+			sleep( $seconds );
+		};
 	}
 
 	/**
@@ -121,7 +148,7 @@ final class PictureRunner extends WP_Async_Request {
 		}
 		$left_work = false;
 		try {
-			[ $ran, $left_work ] = $this->claim_and_run();
+			[ $ran, $left_work ] = $this->claim_and_run( self::HOOKS, self::RUN_SECONDS );
 			return $ran;
 		} finally {
 			self::release( $slot[0], $slot[1] );
@@ -133,19 +160,99 @@ final class PictureRunner extends WP_Async_Request {
 	}
 
 	/**
+	 * Runs the jobs of the hooks due now in this process, one at a time, as
+	 * a runner does but holding no slot, until none is left, `$seconds`
+	 * passed or memory runs short.
+	 *
+	 * @param string[] $hooks   The jobs' hooks.
+	 * @param int      $seconds How long it claims jobs; one it started runs to its end.
+	 * @phpstan-param list<string> $hooks
+	 * @return int How many jobs it ran.
+	 */
+	public function run_here( array $hooks, int $seconds ): int {
+		return $this->claim_and_run( $hooks, $seconds )[0];
+	}
+
+	/**
+	 * Lends the store more runners than its setting until a time: a drain
+	 * renews its lend while it runs, so one stopped without ending it
+	 * lapses on its own. Each drain's lend is an option of its own, so
+	 * drains side by side never write over one another's; the store runs
+	 * as many as the largest lend standing.
+	 *
+	 * @param string $owner   The drain lending them.
+	 * @param int    $runners How many run at once, up to `MAX_LENT_RUNNERS`.
+	 * @param int    $until   Unix time the lend lapses at.
+	 */
+	public static function lend( string $owner, int $runners, int $until ): void {
+		update_option( self::lend_option( $owner ), array( max( 1, min( self::MAX_LENT_RUNNERS, $runners ) ), $until ), false );
+	}
+
+	/**
+	 * Ends a drain's lend; another drain's stands.
+	 *
+	 * @param string $owner The drain that lent them.
+	 */
+	public static function end_lend( string $owner ): void {
+		delete_option( self::lend_option( $owner ) );
+	}
+
+	/**
+	 * The runners lent to the store now: the largest lend standing; 0 when none is.
+	 */
+	private static function lent(): int {
+		global $wpdb;
+		$prefix = self::LENT_OPTION . '_';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- each runner reads the lends standing now, which other processes write.
+		$stored = $wpdb->get_col( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) );
+		$lent   = 0;
+		foreach ( $stored as $value ) {
+			$lend = maybe_unserialize( $value );
+			if ( is_array( $lend ) && isset( $lend[0], $lend[1] ) && (int) $lend[1] >= time() ) {
+				$lent = max( $lent, (int) $lend[0] );
+			}
+		}
+		return $lent;
+	}
+
+	/**
+	 * The option a drain's lend is kept in.
+	 *
+	 * @param string $owner The drain.
+	 */
+	private static function lend_option( string $owner ): string {
+		return self::LENT_OPTION . '_' . sanitize_key( $owner );
+	}
+
+	/**
 	 * Claims and runs the jobs due, one at a time.
 	 *
+	 * @param string[] $hooks   The jobs' hooks.
+	 * @param int      $seconds How long it claims jobs.
+	 * @phpstan-param list<string> $hooks
 	 * @return array{int, bool} How many it ran, and whether it stopped for its time or memory before the jobs due ran out.
 	 */
-	private function claim_and_run(): array {
-		ActionScheduler_Compatibility::raise_time_limit( self::RUN_SECONDS + ProductPictures::LOCK_SECONDS );
+	private function claim_and_run( array $hooks, int $seconds ): array {
+		ActionScheduler_Compatibility::raise_time_limit( $seconds + ProductPictures::LOCK_SECONDS );
 		$store    = ActionScheduler::store();
-		$deadline = time() + self::RUN_SECONDS;
+		$deadline = time() + $seconds;
 		$ran      = 0;
 		while ( time() < $deadline && ! $this->memory_short() ) {
-			// By hook alone: a store that never held a job of the group refuses to claim by it.
-			$claim = $store->stake_claim( 1, null, self::HOOKS );
-			$ids   = $claim->get_actions();
+			$until = PictureSlowdown::until();
+			if ( null !== $until ) {
+				if ( $until > $deadline ) {
+					// Longer than it runs: `PictureSlowdown::RESUME_ACTION` sends the runners again once it ends.
+					return array( $ran, false );
+				}
+				( $this->sleep )( max( 1, $until - time() ) );
+				continue;
+			}
+			$claim = $this->stake_claim( $hooks );
+			if ( null === $claim ) {
+				// The database refused every try: no runner is started after it, so a lasting fault starts none over and over.
+				return array( $ran, false );
+			}
+			$ids = $claim->get_actions();
 			// Marks the claimed job failed when PHP dies while it runs, as Action Scheduler's runner does.
 			$monitor = new ActionScheduler_FatalErrorMonitor( $store );
 			$monitor->attach( $claim );
@@ -166,6 +273,29 @@ final class PictureRunner extends WP_Async_Request {
 			}
 		}
 		return array( $ran, true );
+	}
+
+	/**
+	 * Claims one job due, trying again when the database refuses the claim:
+	 * MySQL ends one of two claims made side by side as a deadlock.
+	 *
+	 * @param string[] $hooks The jobs' hooks.
+	 * @phpstan-param list<string> $hooks
+	 * @return ActionScheduler_ActionClaim|null Null when every try was refused.
+	 */
+	private function stake_claim( array $hooks ): ?ActionScheduler_ActionClaim {
+		for ( $tried = 1; ; ++$tried ) {
+			try {
+				// By hook alone: a store that never held a job of the group refuses to claim by it.
+				return ActionScheduler::store()->stake_claim( 1, null, $hooks );
+			} catch ( RuntimeException $refused ) {
+				if ( $tried >= self::CLAIM_TRIES ) {
+					return null;
+				}
+				// Apart, so the runners that met do not meet again.
+				usleep( wp_rand( 1, self::CLAIM_PAUSE_MICROSECONDS ) );
+			}
+		}
 	}
 
 	/**
@@ -191,7 +321,9 @@ final class PictureRunner extends WP_Async_Request {
 	 */
 	public function concurrent_batches( mixed $batches ): int {
 		$running = 0;
-		for ( $slot = 0; $slot < Settings::MAX_PICTURE_RUNNERS; ++$slot ) {
+		// A slot past the setting's most is held only while runners are lent.
+		$slots = max( Settings::MAX_PICTURE_RUNNERS, self::lent() );
+		for ( $slot = 0; $slot < $slots; ++$slot ) {
 			if ( null !== self::holder( $slot ) ) {
 				++$running;
 			}
@@ -200,11 +332,12 @@ final class PictureRunner extends WP_Async_Request {
 	}
 
 	/**
-	 * How many runners run in the store at once: its setting.
+	 * How many runners run in the store at once: its setting, or the
+	 * runners a drain lends it while it runs, when more.
 	 */
 	public function runners(): int {
 		$runners = null === $this->settings ? Settings::DEFAULT_PICTURE_RUNNERS : (int) $this->settings->get( Settings::PICTURE_RUNNERS );
-		return max( 1, min( Settings::MAX_PICTURE_RUNNERS, $runners ) );
+		return max( 1, min( Settings::MAX_PICTURE_RUNNERS, $runners ), self::lent() );
 	}
 
 	/**
