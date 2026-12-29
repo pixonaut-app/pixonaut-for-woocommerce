@@ -158,33 +158,61 @@ final class PictureRunner extends WP_Async_Request {
 
 	/**
 	 * Lends the store more runners than its setting until a time: a drain
-	 * renews the lend while it runs, so one stopped without ending it
-	 * lapses on its own.
+	 * renews its lend while it runs, so one stopped without ending it
+	 * lapses on its own. Each drain's lend is its own; the store runs as
+	 * many as the largest lend standing.
 	 *
-	 * @param int $runners How many run at once, up to `MAX_LENT_RUNNERS`.
-	 * @param int $until   Unix time the lend lapses at.
+	 * @param string $owner   The drain lending them.
+	 * @param int    $runners How many run at once, up to `MAX_LENT_RUNNERS`.
+	 * @param int    $until   Unix time the lend lapses at.
 	 */
-	public static function lend( int $runners, int $until ): void {
-		update_option( self::LENT_OPTION, array( max( 1, min( self::MAX_LENT_RUNNERS, $runners ) ), $until ), false );
+	public static function lend( string $owner, int $runners, int $until ): void {
+		$lends           = self::lends();
+		$lends[ $owner ] = array( max( 1, min( self::MAX_LENT_RUNNERS, $runners ) ), $until );
+		update_option( self::LENT_OPTION, $lends, false );
 	}
 
 	/**
-	 * Ends a lend: the store's setting holds again.
+	 * Ends a drain's lend; another drain's stands.
+	 *
+	 * @param string $owner The drain that lent them.
 	 */
-	public static function end_lend(): void {
-		delete_option( self::LENT_OPTION );
+	public static function end_lend( string $owner ): void {
+		$lends = self::lends();
+		unset( $lends[ $owner ] );
+		if ( array() === $lends ) {
+			delete_option( self::LENT_OPTION );
+			return;
+		}
+		update_option( self::LENT_OPTION, $lends, false );
 	}
 
 	/**
-	 * The runners lent to the store now; 0 when none are.
+	 * The runners lent to the store now: the largest lend standing; 0 when none is.
 	 */
 	private static function lent(): int {
-		wp_cache_delete( self::LENT_OPTION, 'options' );
-		$lent = get_option( self::LENT_OPTION );
-		if ( ! is_array( $lent ) || ! isset( $lent[0], $lent[1] ) || (int) $lent[1] < time() ) {
-			return 0;
+		$lent = 0;
+		foreach ( self::lends() as $lend ) {
+			$lent = max( $lent, $lend[0] );
 		}
-		return (int) $lent[0];
+		return $lent;
+	}
+
+	/**
+	 * The lends standing, by drain: how many runners, and until when.
+	 *
+	 * @return array<string, array{int, int}>
+	 */
+	private static function lends(): array {
+		wp_cache_delete( self::LENT_OPTION, 'options' );
+		$stored = get_option( self::LENT_OPTION );
+		$lends  = array();
+		foreach ( is_array( $stored ) ? $stored : array() as $owner => $lend ) {
+			if ( is_array( $lend ) && isset( $lend[0], $lend[1] ) && (int) $lend[1] >= time() ) {
+				$lends[ (string) $owner ] = array( (int) $lend[0], (int) $lend[1] );
+			}
+		}
+		return $lends;
 	}
 
 	/**
@@ -249,7 +277,9 @@ final class PictureRunner extends WP_Async_Request {
 	 */
 	public function concurrent_batches( mixed $batches ): int {
 		$running = 0;
-		for ( $slot = 0; $slot < self::MAX_LENT_RUNNERS; ++$slot ) {
+		// A slot past the setting's most is held only while runners are lent.
+		$slots = max( Settings::MAX_PICTURE_RUNNERS, self::lent() );
+		for ( $slot = 0; $slot < $slots; ++$slot ) {
 			if ( null !== self::holder( $slot ) ) {
 				++$running;
 			}

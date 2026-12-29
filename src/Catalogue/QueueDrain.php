@@ -73,7 +73,9 @@ final class QueueDrain {
 	public function drain( int $runners, int $every ): bool {
 		$every   = max( 1, $every );
 		$printed = null;
-		// Since when nothing finished, and what was left then.
+		$owner   = wp_generate_uuid4();
+		$started = as_get_datetime_object();
+		// Since when nothing finished, and how many had finished then.
 		$idle = null;
 		try {
 			while ( true ) {
@@ -81,7 +83,7 @@ final class QueueDrain {
 					( $this->out )( self::report() );
 					$printed = time();
 				}
-				PictureRunner::lend( $runners, time() + self::LEND_SECONDS );
+				PictureRunner::lend( $owner, $runners, time() + self::LEND_SECONDS );
 				$this->runner->start();
 				$ran  = $this->runner->run_here( self::HOOKS, $every );
 				$left = self::left();
@@ -97,9 +99,10 @@ final class QueueDrain {
 					}
 					$this->pause( max( 1, min( $every, $wait ) ) );
 				} elseif ( 0 === $ran ) {
-					// The runners hold every job due: their turn, unless nothing has moved for longer than a runner runs.
-					if ( null === $idle || $left['now'] < $idle[1] ) {
-						$idle = array( time(), $left['now'] );
+					// The runners hold every job due: their turn, unless none has finished for longer than a runner runs.
+					$finished = self::finished_since( $started );
+					if ( null === $idle || $finished > $idle[1] ) {
+						$idle = array( time(), $finished );
 					} elseif ( time() - $idle[0] > PictureRunner::STALE_SECONDS ) {
 						( $this->out )( sprintf( 'Left: %d due or running, none finished for %d minutes. Neither the runners nor this process take them: check that the store reaches its own address, and PHP\'s memory limit for WP-CLI.', $left['now'], intdiv( time() - $idle[0], MINUTE_IN_SECONDS ) ) );
 						return false;
@@ -110,7 +113,7 @@ final class QueueDrain {
 				$idle = null;
 			}
 		} finally {
-			PictureRunner::end_lend();
+			PictureRunner::end_lend( $owner );
 		}
 	}
 
@@ -173,6 +176,22 @@ final class QueueDrain {
 			'running' => $running,
 			'later'   => $later,
 			'next'    => $next,
+		);
+	}
+
+	/**
+	 * How many jobs of the hooks finished, done or failed, since a time.
+	 *
+	 * @param \DateTime $since When, on Action Scheduler's clock.
+	 */
+	private static function finished_since( \DateTime $since ): int {
+		return self::count(
+			self::HOOKS,
+			array( ActionScheduler_Store::STATUS_COMPLETE, ActionScheduler_Store::STATUS_FAILED ),
+			array(
+				'modified'         => $since,
+				'modified_compare' => '>=',
+			)
 		);
 	}
 

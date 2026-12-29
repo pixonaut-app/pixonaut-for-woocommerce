@@ -1,6 +1,6 @@
 ---
 title: Blank conversion
-description: The WP-CLI commands that list the ids a shop holds of Pixonaut blanks for the conversion to the new blank model, write the rewrites it reports, put them back, and draw the pictures again.
+description: The WP-CLI commands that list the ids a shop holds of Pixonaut blanks for the conversion to the new blank model, write the rewrites it reports, put them back, draw the pictures again, and drain the picture queue faster for a while.
 ---
 
 When Pixonaut converts every stored blank to its new model, the ids of
@@ -88,5 +88,33 @@ shop opens again.
 ## Drawing again
 
 `redraw` draws again the pictures of the products holding the report's `to`
-(with `--back`, its `from`), by moving each product's picture generation;
-the drawings are queued and run as the shop's other picture jobs do.
+(with `--back`, its `from`), by moving each product's picture generation,
+and of every product on the blanks the report names, by moving each blank's
+picture number; the drawings are queued and run as the shop's other picture
+jobs do.
+
+The conversion also records a `blank.updated` event for each blank it
+converted, which the shop takes in once its event pull or webhooks reach it.
+An event made well before the blank's pictures were last asked for again,
+as the conversion's own are after `redraw`, moves nothing: each picture is
+drawn once, by `redraw` or by the events, not once by each. An event made
+later, by a change in the studio, draws the blank's pictures again as
+before. Events about the same products arriving close together, such as
+the `template.published` events of the templates moved after the
+conversion, re-check each product once: an event's re-checks wait a minute
+before they start, and those after it join them.
+
+A queue of many drawings takes the shop's own runners, at its "Pictures
+saved at once", a long while. To draw it faster for a while:
+
+```sh
+wp pixonaut pictures drain --runners=8
+```
+
+It lends the shop more picture runners while it runs (at most 16, each one
+of the web server's PHP workers), runs the re-checks and drawings due in its
+own process beside them, and prints what is left every minute (`--every`),
+until none is due. Jobs due later, such as a drawing to try again in an
+hour, are left for the shop's own runner and named. The setting holds again
+once it ends, or within two minutes when it is stopped. It does not take in
+events or process orders: the shop's own runner keeps doing those.

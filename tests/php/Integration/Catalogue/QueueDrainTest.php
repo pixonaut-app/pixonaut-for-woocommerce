@@ -35,6 +35,10 @@ final class QueueDrainTest extends WP_UnitTestCase {
 
 	private const RUNNERS = 8;
 
+	private const OWNER = 'drain-one';
+
+	private const OTHER_OWNER = 'drain-two';
+
 	/**
 	 * Seconds between the drain's reports.
 	 */
@@ -83,7 +87,8 @@ final class QueueDrainTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_filter( 'pre_http_request', array( $this, 'catch_runner' ) );
 		ini_set( 'memory_limit', $this->memory_limit ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- the limit the tests run under.
-		PictureRunner::end_lend();
+		PictureRunner::end_lend( self::OWNER );
+		PictureRunner::end_lend( self::OTHER_OWNER );
 		parent::tear_down();
 	}
 
@@ -120,18 +125,27 @@ final class QueueDrainTest extends WP_UnitTestCase {
 	}
 
 	public function test_runners_lent_take_more_slots_than_the_setting_until_the_lend_ends_or_lapses(): void {
-		PictureRunner::lend( self::RUNNERS, time() + MINUTE_IN_SECONDS );
+		PictureRunner::lend( self::OWNER, self::RUNNERS, time() + MINUTE_IN_SECONDS );
 		$this->assertSame( self::RUNNERS, ( new PictureRunner() )->runners() );
 
-		PictureRunner::lend( PictureRunner::MAX_LENT_RUNNERS + 1, time() + MINUTE_IN_SECONDS );
+		PictureRunner::lend( self::OWNER, PictureRunner::MAX_LENT_RUNNERS + 1, time() + MINUTE_IN_SECONDS );
 		$this->assertSame( PictureRunner::MAX_LENT_RUNNERS, ( new PictureRunner() )->runners() );
 
-		PictureRunner::lend( self::RUNNERS, time() - 1 );
+		PictureRunner::lend( self::OWNER, self::RUNNERS, time() - MINUTE_IN_SECONDS );
 		$this->assertSame( Settings::DEFAULT_PICTURE_RUNNERS, ( new PictureRunner() )->runners(), 'a lend whose drain stopped lapses' );
 
-		PictureRunner::lend( self::RUNNERS, time() + MINUTE_IN_SECONDS );
-		PictureRunner::end_lend();
+		PictureRunner::lend( self::OWNER, self::RUNNERS, time() + MINUTE_IN_SECONDS );
+		PictureRunner::end_lend( self::OWNER );
 		$this->assertSame( Settings::DEFAULT_PICTURE_RUNNERS, ( new PictureRunner() )->runners() );
+	}
+
+	public function test_a_drain_ending_leaves_another_drains_lend_standing(): void {
+		PictureRunner::lend( self::OWNER, self::RUNNERS, time() + MINUTE_IN_SECONDS );
+		PictureRunner::lend( self::OTHER_OWNER, Settings::MAX_PICTURE_RUNNERS + 1, time() + MINUTE_IN_SECONDS );
+
+		PictureRunner::end_lend( self::OWNER );
+
+		$this->assertSame( Settings::MAX_PICTURE_RUNNERS + 1, ( new PictureRunner() )->runners() );
 	}
 
 	/**
