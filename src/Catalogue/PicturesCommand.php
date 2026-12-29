@@ -60,9 +60,9 @@ final class PicturesCommand {
 	 * default: 60
 	 * ---
 	 *
-	 * @param array                      $args       Unused.
+	 * @param array                          $args       Unused.
 	 * @phpstan-param list<string> $args
-	 * @param array<string, string|bool> $assoc_args `runners`, `every`.
+	 * @param array<string, string|int|bool> $assoc_args `runners`, `every`.
 	 */
 	public function drain( array $args, array $assoc_args = array() ): void {
 		unset( $args );
@@ -85,11 +85,13 @@ final class PicturesCommand {
 	}
 
 	/**
-	 * A whole number option, or its default when not given.
+	 * A whole number option, or its default when not given. WP-CLI fills an
+	 * option left out with the docblock's default, which it reads as YAML:
+	 * a number, then.
 	 *
-	 * @param array<string, string|bool> $assoc_args The options.
-	 * @param string                     $name       The option.
-	 * @param int                        $fallback   Its default.
+	 * @param array<string, string|int|bool> $assoc_args The options.
+	 * @param string                         $name       The option.
+	 * @param int                            $fallback   Its default.
 	 * @return int|null Null when it is not a whole number.
 	 */
 	private static function number( array $assoc_args, string $name, int $fallback ): ?int {
@@ -97,6 +99,9 @@ final class PicturesCommand {
 			return $fallback;
 		}
 		$value = $assoc_args[ $name ];
+		if ( is_int( $value ) ) {
+			return $value;
+		}
 		return is_string( $value ) && ctype_digit( $value ) ? (int) $value : null;
 	}
 }
