@@ -57,17 +57,25 @@ async function change(
 	expect((await response.json()).attempts).toMatchObject([{ status: 200 }]);
 }
 
-/** Runs the plugin's jobs until those of the events received are done. A
- *  re-check retried later, of a product earlier runs left, is not waited for. */
+/** Runs the plugin's jobs until those of the events received are done. An
+ *  event's re-checks wait a minute for the rest of its change before they are
+ *  due (`ProductRecheck::SETTLE_SECONDS`), so they are run before then. */
 async function settle(request: APIRequestContext): Promise<void> {
 	for (let round = 0; round < MAX_ROUNDS; round++) {
 		const pending: { hook: string; due: boolean }[] = await (
 			await request.get(restUrl('/pixonaut-e2e/v1/jobs'))
 		).json();
-		if (!pending.some((job) => job.due && EVENT_JOBS.includes(job.hook))) {
+		const waiting = new Set(
+			pending
+				.map((job) => job.hook)
+				.filter((hook) => EVENT_JOBS.includes(hook)),
+		);
+		if (waiting.size === 0) {
 			return;
 		}
-		await runJobs(request);
+		for (const hook of waiting) {
+			await runJobs(request, { hook });
+		}
 	}
 	throw new Error('The catalogue event jobs did not settle.');
 }
