@@ -265,6 +265,15 @@ an hour. One job draws a product at a time; a product that changed while it
 drew is drawn again after it, and the picture drawn for what it was is not
 set.
 
+A drawing Pixonaut refuses for too many requests (`429 rate_limited`) is no
+failure: every drawing of the store waits together for the `Retry-After` it
+names (`PictureSlowdown`, kept in `pixonaut_wc_pictures_slowed_until`). The
+drawing jobs waiting are moved to that time in one update of Action
+Scheduler's table, so no job is queued again per refusal; a drawing queued
+meanwhile is queued for that time; a runner sleeps through a wait shorter
+than it runs and otherwise ends, and one `pixonaut_wc_catalogue_pictures_resume`
+job at the end of the wait sends the runners again.
+
 A product can show its template's showcase sets instead of its defaults:
 `_pixonaut_showcase_images` on the product (JSON, a list of `{id, name,
 kind, view?, photo?}`, `kind` `mockup` or `preview`), written by the Pixonaut tab's

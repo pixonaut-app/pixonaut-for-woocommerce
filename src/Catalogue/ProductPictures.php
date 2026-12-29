@@ -274,6 +274,12 @@ final class ProductPictures {
 		if ( ! $product instanceof WC_Product ) {
 			return;
 		}
+		$until = PictureSlowdown::until();
+		if ( null !== $until ) {
+			// Pixonaut asked the store to wait: this one, claimed before the others were moved, waits with them.
+			PictureQueue::schedule( $product->get_id(), $until );
+			return;
+		}
 		$held = $this->lock( $product->get_id() );
 		if ( null === $held ) {
 			// Another job is drawing it from what the product was before; this one runs after it.
@@ -617,9 +623,8 @@ final class ProductPictures {
 			sprintf( 'Pixonaut asked the store to slow down while drawing the picture of product #%d; it is drawn again later.', $product->get_id() ),
 			array( 'product_id' => $product->get_id() )
 		);
-		// A drawing of it queued meanwhile waits too, rather than asking again at once.
-		as_unschedule_all_actions( self::ACTION, array( $product->get_id() ), self::GROUP );
-		PictureQueue::schedule( $product->get_id(), $this->now() + max( 1, $retry_after ?? self::SLOWED_DOWN_SECONDS ) );
+		// Every drawing of the store waits with it, a drawing of it queued meanwhile among them.
+		PictureQueue::schedule( $product->get_id(), PictureSlowdown::note( $retry_after ) );
 	}
 
 	/**

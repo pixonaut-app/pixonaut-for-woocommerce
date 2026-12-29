@@ -300,6 +300,8 @@ final class PictureQueue {
 		if ( self::waiting( ProductPictures::ACTION, $product_id ) ) {
 			return;
 		}
+		// While Pixonaut has the store wait, a drawing is due when the wait ends.
+		$at = max( $at, PictureSlowdown::until() ?? 0 );
 		if ( 0 === $at ) {
 			self::$queued_now = 0 !== as_enqueue_async_action( ProductPictures::ACTION, array( $product_id ), ProductPictures::GROUP, false, ProductPictures::PRIORITY ) || self::$queued_now;
 		} else {
@@ -360,6 +362,10 @@ final class PictureQueue {
 	 * @param int $now        The time, as Unix time.
 	 */
 	public static function resume( int $product_id, int $now ): void {
+		if ( null !== PictureSlowdown::until() ) {
+			// It waits with the others for the end of Pixonaut's wait.
+			return;
+		}
 		$later = as_get_scheduled_actions(
 			array(
 				'hook'         => ProductPictures::ACTION,

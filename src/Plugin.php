@@ -147,6 +147,7 @@ use Pixonaut\WooCommerce\Catalogue\PictureStorage;
 use Pixonaut\WooCommerce\Catalogue\TermPictures;
 use Pixonaut\WooCommerce\Catalogue\VariationPictureCost;
 use Pixonaut\WooCommerce\Catalogue\PictureRunner;
+use Pixonaut\WooCommerce\Catalogue\PictureSlowdown;
 use Pixonaut\WooCommerce\Catalogue\PicturesCommand;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
@@ -1144,6 +1145,7 @@ final class Plugin {
 			$this->picture_runner = new PictureRunner( null, $this->settings() );
 			add_action( 'shutdown', array( $this->picture_runner, 'started' ) );
 			add_filter( 'action_scheduler_queue_runner_concurrent_batches', array( $this->picture_runner, 'concurrent_batches' ) );
+			add_action( PictureSlowdown::RESUME_ACTION, array( $this->picture_runner, 'start' ) );
 		}
 		return $this->picture_runner;
 	}

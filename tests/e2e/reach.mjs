@@ -85,6 +85,7 @@ export const NO_SPEC = [
 	'src/Api/BatchClient.php',
 	'src/Api/Catalogue.php',
 	'src/Api/CheckSlowdown.php', // every print size check passes through it
+	'src/Api/SlowedUntil.php', // the waits CheckSlowdown and PictureSlowdown keep
 	'src/Api/Deprecations.php',
 	'src/Api/Designs.php',
 	'src/Api/HookListener.php',
@@ -118,6 +119,7 @@ export const NO_SPEC = [
 	'src/Conversion/', // WP-CLI commands of the blank conversion; no spec runs WP-CLI, BlankIdsTest covers them
 	'src/Catalogue/PicturesCommand.php', // WP-CLI; no spec runs WP-CLI, QueueDrainTest covers the drain
 	'src/Catalogue/QueueDrain.php',
+	'src/Catalogue/PictureSlowdown.php', // a refusal for too many requests, which the fake never sends; PictureSlowdownTest covers it
 	'src/TemplateOverride.php', // the status report's template overrides
 	'src/Admin/StatusReport.php',
 	'templates/admin/status-report.php',

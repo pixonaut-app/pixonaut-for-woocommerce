@@ -92,6 +92,11 @@ final class PictureRunner extends WP_Async_Request {
 	private readonly ?\Closure $memory;
 
 	/**
+	 * @var \Closure `fn(int $seconds): void` waits that long.
+	 */
+	private readonly \Closure $sleep;
+
+	/**
 	 * Its admin-ajax action is `pixonaut_wc_pictures`.
 	 *
 	 * @var string
@@ -106,10 +111,14 @@ final class PictureRunner extends WP_Async_Request {
 	/**
 	 * @param \Closure|null $memory   `fn(): int` the memory in use, in bytes; `memory_get_usage()` when null.
 	 * @param Settings|null $settings Says how many run at once; `Settings::DEFAULT_PICTURE_RUNNERS` when null.
+	 * @param \Closure|null $sleep    `fn(int $seconds): void` waits out Pixonaut's wait; `sleep()` when null.
 	 */
-	public function __construct( ?\Closure $memory = null, private readonly ?Settings $settings = null ) {
+	public function __construct( ?\Closure $memory = null, private readonly ?Settings $settings = null, ?\Closure $sleep = null ) {
 		parent::__construct();
 		$this->memory = $memory;
+		$this->sleep  = $sleep ?? static function ( int $seconds ): void {
+			sleep( $seconds );
+		};
 	}
 
 	/**
@@ -229,6 +238,15 @@ final class PictureRunner extends WP_Async_Request {
 		$deadline = time() + $seconds;
 		$ran      = 0;
 		while ( time() < $deadline && ! $this->memory_short() ) {
+			$until = PictureSlowdown::until();
+			if ( null !== $until ) {
+				if ( $until > $deadline ) {
+					// Longer than it runs: `PictureSlowdown::RESUME_ACTION` sends the runners again once it ends.
+					return array( $ran, false );
+				}
+				( $this->sleep )( max( 1, $until - time() ) );
+				continue;
+			}
 			$claim = $this->stake_claim( $hooks );
 			if ( null === $claim ) {
 				// The database refused every try: no runner is started after it, so a lasting fault starts none over and over.
