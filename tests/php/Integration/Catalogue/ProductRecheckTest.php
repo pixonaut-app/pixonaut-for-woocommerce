@@ -14,6 +14,7 @@ use Pixonaut\WooCommerce\Admin\VariantNotice;
 use Pixonaut\WooCommerce\Api\Catalogue;
 use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Catalogue\BlankPictureGenerations;
+use Pixonaut\WooCommerce\Catalogue\FormGroups;
 use Pixonaut\WooCommerce\Catalogue\InvalidDetail;
 use Pixonaut\WooCommerce\Catalogue\InvalidReason;
 use Pixonaut\WooCommerce\Catalogue\LowResolutionSize;
@@ -196,6 +197,49 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 		$this->assertSame( self::NEW_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
 		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $other )->sides[0]->template_version );
 		$this->assertSame( array( 'GET /v1/templates', 'GET /v1/blanks/' . DesignFixture::BLANK_ID, 'POST /v1/templates/' . DesignFixture::TEMPLATE_BASE_ID . '@' . self::NEW_VERSION . '/print-size' ), $this->requested(), 'one live list, then the product passed alone' );
+	}
+
+	public function test_following_the_live_templates_passes_over_a_product_whose_form_has_offered_values(): void {
+		$side    = self::config()->sides[0];
+		$groups  = FormGroups::from_array(
+			array(
+				'groups' => array(
+					array(
+						'id'    => 'size',
+						'items' => array(
+							array(
+								'field'   => 'size:value',
+								'options' => array( 'Small', 'Large' ),
+							),
+						),
+					),
+				),
+			)
+		);
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Tee with a form' );
+		$product->set_regular_price( '20' );
+		$product->save();
+		( new ProductConfig(
+			personalise: true,
+			blank_id: self::OTHER_BLANK,
+			sides: array( new Side( $side->key, $side->label, $side->placement_id, $side->placement_name, self::OTHER_TEMPLATE, DesignFixture::LIVE_VERSION, null, null, array( new PrintSize( DesignFixture::WIDTH_MM, DesignFixture::HEIGHT_MM, 'Large' ) ), form_groups: $groups ) ),
+		) )->save_to( $product );
+		$this->live_list(
+			array(
+				DesignFixture::TEMPLATE_BASE_ID => DesignFixture::LIVE_VERSION,
+				self::OTHER_TEMPLATE            => DesignFixture::LIVE_VERSION,
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'followed' => 0,
+				'left'     => 0,
+			),
+			$this->plugin->product_recheck()->follow_templates( false ),
+			'its form, read twice, is the same form'
+		);
 	}
 
 	public function test_following_the_live_templates_counts_a_product_pixonaut_held_back_as_left(): void {

@@ -406,7 +406,7 @@ final class ProductRecheck {
 		}
 		foreach ( $stored->sides as $side ) {
 			$rolled = ( isset( $live[ $side->template_base_id ] ) ? $side->rolled_to( $live[ $side->template_base_id ] ) : $side )->with_page_templates_rolled( $live );
-			if ( $rolled->to_array() !== $side->to_array() ) {
+			if ( ! StoredShape::same( $rolled->to_array(), $side->to_array() ) ) {
 				return true;
 			}
 		}
@@ -742,7 +742,7 @@ final class ProductRecheck {
 			$this->note_failed( $product, $document, $stored, $checked );
 			return ErrorCode::RATE_LIMITED === $checked->invalid_detail?->code ? self::SLOWED_DOWN : self::NOT_ASKED;
 		}
-		if ( $checked->to_array() !== $stored->to_array() ) {
+		if ( ! StoredShape::same( $checked->to_array(), $stored->to_array() ) ) {
 			try {
 				if ( ! $checked->replace_on( $product, $document ) ) {
 					// Saved meanwhile: that configuration is newer, and its save raised its notice.
