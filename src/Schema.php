@@ -391,6 +391,13 @@ final class Schema {
 	const PICTURE_RUNNER_OPTION_PREFIX = 'pixonaut_wc_picture_runner_';
 
 	/**
+	 * How many runners of the pictures' jobs `wp pixonaut pictures drain`
+	 * lends the store, and until when; under the runners' prefix, so the
+	 * uninstall deletes it with their slots.
+	 */
+	const PICTURE_RUNNERS_LENT_OPTION = self::PICTURE_RUNNER_OPTION_PREFIX . 'lent';
+
+	/**
 	 * Option set while every product's picture waits to be checked after an
 	 * upgrade, until the job doing it is queued.
 	 */

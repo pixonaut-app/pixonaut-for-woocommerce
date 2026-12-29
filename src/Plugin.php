@@ -147,6 +147,7 @@ use Pixonaut\WooCommerce\Catalogue\PictureStorage;
 use Pixonaut\WooCommerce\Catalogue\TermPictures;
 use Pixonaut\WooCommerce\Catalogue\VariationPictureCost;
 use Pixonaut\WooCommerce\Catalogue\PictureRunner;
+use Pixonaut\WooCommerce\Catalogue\PicturesCommand;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Catalogue\FilterDataRefresh;
@@ -156,6 +157,7 @@ use Pixonaut\WooCommerce\Catalogue\ArchiveIndexes;
 use Pixonaut\WooCommerce\Catalogue\NotLiveProducts;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\Purchasability;
+use Pixonaut\WooCommerce\Catalogue\QueueDrain;
 use Pixonaut\WooCommerce\Catalogue\SmallerPictures;
 use Pixonaut\WooCommerce\Catalogue\LinkCheck;
 use Pixonaut\WooCommerce\Catalogue\UnfinishedPictures;
@@ -492,6 +494,23 @@ final class Plugin {
 				fn (): ?StoredConnection => $this->connection_store()->load(),
 				static function ( string $line ): void {
 					\WP_CLI::log( $line );
+				},
+				static function ( string $reason ): void {
+					\WP_CLI::error( $reason );
+				}
+			)
+		);
+		\WP_CLI::add_command(
+			'pixonaut pictures',
+			new PicturesCommand(
+				function (): ?QueueDrain {
+					$runner = $this->picture_runner();
+					return null === $runner ? null : new QueueDrain(
+						$runner,
+						static function ( string $line ): void {
+							\WP_CLI::log( $line );
+						}
+					);
 				},
 				static function ( string $reason ): void {
 					\WP_CLI::error( $reason );

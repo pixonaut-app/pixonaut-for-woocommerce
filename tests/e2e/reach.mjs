@@ -116,6 +116,8 @@ export const NO_SPEC = [
 	'src/Privacy/',
 	'src/Bridge/',
 	'src/Conversion/', // WP-CLI commands of the blank conversion; no spec runs WP-CLI, BlankIdsTest covers them
+	'src/Catalogue/PicturesCommand.php', // WP-CLI; no spec runs WP-CLI, QueueDrainTest covers the drain
+	'src/Catalogue/QueueDrain.php',
 	'src/TemplateOverride.php', // the status report's template overrides
 	'src/Admin/StatusReport.php',
 	'templates/admin/status-report.php',
