@@ -97,10 +97,11 @@ on the blanks the conversion converted (the report's `converted` list and
 the blanks its rewrites are on), by moving each blank's picture number; the
 drawings are queued and run as the shop's other picture jobs do.
 
-When Pixonaut holds the store's checks back for too many requests while
-`redraw` moves the products, some are left on the versions they sell from
-now: `redraw` then stops before it draws or moves anything, and says until
-when. Run it again after then; the products moved already move nothing.
+When Pixonaut holds back or refuses the check of a product `redraw`
+moves, that product is left on the version it leaves: `redraw` then stops
+before it draws or moves anything, says how many are left and, while the
+store waits, until when. Run it again then; the products moved already
+move nothing. A wait that holds back no check of these stops nothing.
 
 The conversion also records a `blank.updated` event for each blank it
 converted, which the shop takes in once its event pull or webhooks reach it.

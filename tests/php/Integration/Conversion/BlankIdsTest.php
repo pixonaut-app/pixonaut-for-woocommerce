@@ -542,14 +542,23 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->printed = array();
 		$followed      = array();
 		$command       = $this->command(
-			function ( bool $write ) use ( &$followed ): int {
+			function ( bool $write ) use ( &$followed ): array {
 				$followed[] = array( $write, self::drawings_queued() );
-				return self::FOLLOWED;
+				// Pixonaut holds checks back meanwhile, for other products: these all moved.
+				CheckSlowdown::note( self::CHECKS_HELD_SECONDS );
+				return array(
+					'followed' => self::FOLLOWED,
+					'left'     => 0,
+				);
 			}
 		);
 
-		$command->redraw( array( $this->file( $this->report() ) ) );
-		$command->redraw( array( $this->file( $this->report() ) ), array( 'write' => true ) );
+		try {
+			$command->redraw( array( $this->file( $this->report() ) ) );
+			$command->redraw( array( $this->file( $this->report() ) ), array( 'write' => true ) );
+		} finally {
+			delete_option( CheckSlowdown::OPTION );
+		}
 
 		$this->assertSame( array( array( false, 0 ), array( true, 0 ) ), $followed, 'counted on a dry run, followed before any drawing is queued' );
 		$this->assertGreaterThan( 0, self::drawings_queued() );
@@ -557,29 +566,26 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->assertContains( sprintf( 'Products moved onto their templates\' live versions first: %d.', self::FOLLOWED ), $this->printed );
 	}
 
-	public function test_the_redraw_draws_nothing_while_pixonaut_holds_back_the_checks_that_move_products_onto_the_live_templates(): void {
+	public function test_the_redraw_draws_nothing_while_a_product_is_left_behind_its_templates_live_versions(): void {
 		$this->rewrite( $this->report(), array( 'write' => true ) );
 		foreach ( self::DRAWING_HOOKS as $hook ) {
 			as_unschedule_all_actions( $hook );
 		}
 		$moved_at = BlankPictureGenerations::of( self::BLANK );
 		$command  = $this->command(
-			static function ( bool $write ): int {
-				if ( $write ) {
-					// Pixonaut refused one of them: the rest wait their turn.
-					CheckSlowdown::note( self::CHECKS_HELD_SECONDS );
-				}
-				return self::FOLLOWED;
-			}
+			// Pixonaut held one back, and the wait has passed since.
+			static fn ( bool $write ): array => array(
+				'followed' => self::FOLLOWED,
+				'left'     => $write ? 1 : 0,
+			)
 		);
 
 		try {
 			$command->redraw( array( $this->file( $this->report() ) ), array( 'write' => true ) );
 			$this->fail( 'The redraw went on.' );
 		} catch ( RewriteRefused $refused ) {
+			$this->assertStringContainsString( '1 products are not yet on their templates\' live versions', $refused->getMessage() );
 			$this->assertStringContainsString( 'run the redraw again', $refused->getMessage() );
-		} finally {
-			delete_option( CheckSlowdown::OPTION );
 		}
 
 		$this->assertSame( 0, self::drawings_queued() );

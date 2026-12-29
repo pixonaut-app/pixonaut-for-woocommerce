@@ -173,16 +173,44 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 		);
 		$this->live_list( $live );
 
-		$this->assertSame( 1, $this->plugin->product_recheck()->follow_templates( false ), 'counted alone' );
+		$this->assertSame(
+			array(
+				'followed' => 1,
+				'left'     => 0,
+			),
+			$this->plugin->product_recheck()->follow_templates( false ),
+			'counted alone'
+		);
 		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
 
 		$this->recorder->requests = array();
 		$this->script_recheck( $live );
-		$this->assertSame( 1, $this->plugin->product_recheck()->follow_templates( true ) );
+		$this->assertSame(
+			array(
+				'followed' => 1,
+				'left'     => 0,
+			),
+			$this->plugin->product_recheck()->follow_templates( true )
+		);
 
 		$this->assertSame( self::NEW_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
 		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $other )->sides[0]->template_version );
 		$this->assertSame( array( 'GET /v1/templates', 'GET /v1/blanks/' . DesignFixture::BLANK_ID, 'POST /v1/templates/' . DesignFixture::TEMPLATE_BASE_ID . '@' . self::NEW_VERSION . '/print-size' ), $this->requested(), 'one live list, then the product passed alone' );
+	}
+
+	public function test_following_the_live_templates_counts_a_product_pixonaut_held_back_as_left(): void {
+		$this->live_list( array( DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION ) );
+		$this->recorder->json( 200, BlankFixture::answer() );
+		$this->slow_down();
+
+		$this->assertSame(
+			array(
+				'followed' => 1,
+				'left'     => 1,
+			),
+			$this->plugin->product_recheck()->follow_templates( true )
+		);
+		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
 	}
 
 	public function test_a_published_version_the_products_followed_before_their_drawing_draws_nothing_again(): void {

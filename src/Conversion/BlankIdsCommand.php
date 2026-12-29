@@ -41,7 +41,7 @@ final class BlankIdsCommand {
 	 * @param Closure      $out        `fn(string): void` prints a line.
 	 * @param Closure      $fail       `fn(string): void` prints why it stopped and ends the command with an error; it does not return.
 	 * @param Closure|null $stored     `fn(): StoredIds` the shop's rows; `StoredIds::read()` when null.
-	 * @param Closure|null $follow     `fn(bool $write): int` re-checks the products a live template version passed, before a redraw; none when null.
+	 * @param Closure|null $follow     `fn(bool $write): array{followed: int, left: int}` re-checks the products a live template version passed, before a redraw, and counts those it could not move; none when null.
 	 */
 	public function __construct(
 		private readonly Closure $connection,
@@ -154,11 +154,13 @@ final class BlankIdsCommand {
 				$report = $this->report( $args[0] );
 				$plan   = $this->rewrite_of()->plan( $report, $back );
 				// First, so the drawings queued below are of the template versions the products sell from now on.
-				$followed = null === $this->follow ? null : ( $this->follow )( $write );
-				$held     = CheckSlowdown::until();
-				if ( $write && null !== $followed && null !== $held ) {
-					// Drawn now, those still waiting would be drawn from the versions they leave, and drawn again once moved.
-					throw new RuntimeException( sprintf( 'Pixonaut holds the store\'s checks back until %s, so some products are not yet on their templates\' live versions. Nothing was drawn and no blank moved: run the redraw again after then.', gmdate( 'H:i:s', $held ) . ' UTC' ) );
+				/** @var array{followed: int, left: int}|null $follow */
+				$follow   = null === $this->follow ? null : ( $this->follow )( $write );
+				$followed = $follow['followed'] ?? null;
+				if ( null !== $follow && $follow['left'] > 0 ) {
+					// Drawn now, those would be drawn from the versions they leave, and drawn again once moved.
+					$held = CheckSlowdown::until();
+					throw new RuntimeException( sprintf( '%d products are not yet on their templates\' live versions: Pixonaut %s. Nothing was drawn and no blank moved: run the redraw again then.', $follow['left'], null === $held ? 'did not check them now' : 'holds the store\'s checks back until ' . gmdate( 'H:i:s', $held ) . ' UTC' ) );
 				}
 				$drawn  = IdRewrite::redraw( $plan, $write );
 				$blanks = IdRewrite::redraw_blanks( $report, $write );

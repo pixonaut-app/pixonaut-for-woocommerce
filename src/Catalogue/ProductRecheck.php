@@ -352,10 +352,12 @@ final class ProductRecheck {
 	 * for later, as a re-check's are.
 	 *
 	 * @param bool $write False to count them alone.
-	 * @return int How many are, or would be, re-checked.
+	 * @return array{followed: int, left: int} How many are, or would be,
+	 *     re-checked, and how many of those a live version still passes
+	 *     after writing: held back or refused, so queued for later.
 	 * @throws ApiException When Pixonaut could not list the live templates.
 	 */
-	public function follow_templates( bool $write ): int {
+	public function follow_templates( bool $write ): array {
 		$live   = $this->catalogue->live_versions();
 		$behind = array();
 		$after  = 0;
@@ -369,12 +371,17 @@ final class ProductRecheck {
 			}
 			$full = self::QUEUE_PAGE === count( $ids );
 		} while ( $full );
+		$left = 0;
 		if ( $write ) {
 			foreach ( array_chunk( $behind, self::BATCH ) as $batch ) {
 				$this->recheck_against( $batch, 1, null, $live );
 			}
+			$left = count( array_filter( $behind, static fn ( int $product_id ): bool => self::passed( $product_id, $live ) ) );
 		}
-		return count( $behind );
+		return array(
+			'followed' => count( $behind ),
+			'left'     => $left,
+		);
 	}
 
 	/**
