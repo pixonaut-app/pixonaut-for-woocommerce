@@ -51,7 +51,7 @@ final class PictureRunner extends WP_Async_Request {
 	 */
 	public const MAX_LENT_RUNNERS = 16;
 
-	/** How many times a runner claims a job before it leaves the rest to its next run. */
+	/** How many times a runner claims a job before it ends, leaving the rest to the next runner the queue starts. */
 	private const CLAIM_TRIES = 3;
 
 	/** The longest pause between two claims the database refused: a tenth of a second. */
@@ -231,7 +231,8 @@ final class PictureRunner extends WP_Async_Request {
 		while ( time() < $deadline && ! $this->memory_short() ) {
 			$claim = $this->stake_claim( $hooks );
 			if ( null === $claim ) {
-				return array( $ran, true );
+				// The database refused every try: no runner is started after it, so a lasting fault starts none over and over.
+				return array( $ran, false );
 			}
 			$ids = $claim->get_actions();
 			// Marks the claimed job failed when PHP dies while it runs, as Action Scheduler's runner does.

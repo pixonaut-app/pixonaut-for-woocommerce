@@ -133,6 +133,23 @@ final class PictureRunnerTest extends WP_UnitTestCase {
 		$this->assertCount( Settings::DEFAULT_PICTURE_RUNNERS, $this->sent, 'sent on' );
 	}
 
+	public function test_a_runner_the_database_refuses_every_claim_ends_and_sends_none(): void {
+		as_enqueue_async_action( ProductPictures::ACTION, array( self::NO_PRODUCT ), ProductPictures::GROUP );
+		$refuse = static fn ( string $query ): string => str_contains( $query, 'SET claim_id=' ) ? 'SELECT * FROM no_such_table' : $query;
+		add_filter( 'query', $refuse );
+		$errors = $GLOBALS['wpdb']->suppress_errors( true );
+		try {
+			$ran = ( new PictureRunner() )->run();
+		} finally {
+			$GLOBALS['wpdb']->suppress_errors( $errors );
+			remove_filter( 'query', $refuse );
+		}
+
+		$this->assertSame( 0, $ran );
+		$this->assertNotSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ), 'left for the next runner' );
+		$this->assertSame( array(), $this->sent, 'a lasting fault starts no runner over and over' );
+	}
+
 	public function test_a_runner_that_ran_out_of_jobs_sends_none(): void {
 		$this->assertSame( 1, ( new PictureRunner() )->run() );
 
