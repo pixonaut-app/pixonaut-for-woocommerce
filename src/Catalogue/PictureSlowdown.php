@@ -56,6 +56,23 @@ final class PictureSlowdown {
 	}
 
 	/**
+	 * Sends the runners again once the wait is over; while a wait noted
+	 * since this job was queued still holds, queues it again for that
+	 * wait's end. Two refusals noted at once can leave this job at the
+	 * earlier one's time.
+	 *
+	 * @param \Closure $start `fn(): void` sends the runners.
+	 */
+	public static function resumed( \Closure $start ): void {
+		$until = self::until();
+		if ( null !== $until ) {
+			self::resume_at( $until );
+			return;
+		}
+		$start();
+	}
+
+	/**
 	 * Moves the drawings waiting to start before a time to that time.
 	 *
 	 * @param int $until The time, as Unix time.

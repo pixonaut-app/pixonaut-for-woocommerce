@@ -18,12 +18,17 @@ namespace Pixonaut\WooCommerce\Api;
 final class SlowedUntil {
 
 	/**
-	 * When the store may ask again, as Unix time; null when it may now.
+	 * When the store may ask again, as Unix time; null when it may now. Read
+	 * from the database each time: another process notes a wait, and a
+	 * runner or drain that read none before would keep asking through it
+	 * from its own request's option cache.
 	 *
 	 * @param string $option The option the time is kept in.
 	 */
 	public static function of( string $option ): ?int {
-		$until = (int) get_option( $option, 0 );
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the option cache of a long request is what this must not read.
+		$until = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
 		return $until > time() ? $until : null;
 	}
 

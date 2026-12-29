@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Conversion;
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the reasons here are plain text WP-CLI prints on a terminal, never HTML.
 
 use Closure;
+use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
 use RuntimeException;
 
@@ -154,8 +155,13 @@ final class BlankIdsCommand {
 				$plan   = $this->rewrite_of()->plan( $report, $back );
 				// First, so the drawings queued below are of the template versions the products sell from now on.
 				$followed = null === $this->follow ? null : ( $this->follow )( $write );
-				$drawn    = IdRewrite::redraw( $plan, $write );
-				$blanks   = IdRewrite::redraw_blanks( $report, $write );
+				$held     = CheckSlowdown::until();
+				if ( $write && null !== $followed && null !== $held ) {
+					// Drawn now, those still waiting would be drawn from the versions they leave, and drawn again once moved.
+					throw new RuntimeException( sprintf( 'Pixonaut holds the store\'s checks back until %s, so some products are not yet on their templates\' live versions. Nothing was drawn and no blank moved: run the redraw again after then.', gmdate( 'H:i:s', $held ) . ' UTC' ) );
+				}
+				$drawn  = IdRewrite::redraw( $plan, $write );
+				$blanks = IdRewrite::redraw_blanks( $report, $write );
 				$this->print(
 					array_merge(
 						null === $followed ? array() : array( sprintf( '%s: %d.', $write ? 'Products moved onto their templates\' live versions first' : 'Products to move onto their templates\' live versions first', $followed ) ),

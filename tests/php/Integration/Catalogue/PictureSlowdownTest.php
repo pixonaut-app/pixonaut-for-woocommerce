@@ -156,6 +156,30 @@ final class PictureSlowdownTest extends WP_UnitTestCase {
 		$this->assertNotSame( array(), $this->sent );
 	}
 
+	public function test_another_process_noting_a_wait_holds_a_runner_that_read_none_before(): void {
+		$this->assertNull( PictureSlowdown::until() );
+		global $wpdb;
+		$until = time() + self::RETRY_AFTER;
+		// Another runner's process notes it: this request's option cache knows nothing of it.
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->options} ( option_name, option_value, autoload ) VALUES ( %s, %s, 'no' )", PictureSlowdown::OPTION, (string) $until ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- what another process writes.
+
+		$this->assertSame( $until, PictureSlowdown::until() );
+	}
+
+	public function test_a_resume_that_starts_before_a_wait_noted_since_ends_waits_for_it(): void {
+		PictureSlowdown::note( PictureRunner::RUN_SECONDS + self::RETRY_AFTER );
+		$first = PictureSlowdown::until();
+		// A longer wait noted by another runner, its own resume lost to a race.
+		PictureSlowdown::note( PictureRunner::RUN_SECONDS + self::RETRY_AFTER * 2 );
+		as_unschedule_all_actions( PictureSlowdown::RESUME_ACTION );
+		as_schedule_single_action( (int) $first, PictureSlowdown::RESUME_ACTION, array(), ProductPictures::GROUP );
+
+		ActionSchedulerRunner::run_once( PictureSlowdown::RESUME_ACTION );
+
+		$this->assertSame( array(), $this->sent, 'no runner sent while it still waits' );
+		$this->assertSame( array( PictureSlowdown::until() ), ActionSchedulerRunner::due_at( PictureSlowdown::RESUME_ACTION ), 'due again when the wait ends' );
+	}
+
 	/**
 	 * Answers a runner's request without sending it.
 	 *

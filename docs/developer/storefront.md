@@ -272,7 +272,9 @@ drawing jobs waiting are moved to that time in one update of Action
 Scheduler's table, so no job is queued again per refusal; a drawing queued
 meanwhile is queued for that time; a runner sleeps through a wait shorter
 than it runs and otherwise ends, and one `pixonaut_wc_catalogue_pictures_resume`
-job at the end of the wait sends the runners again.
+job at the end of the wait sends the runners again, or waits on when a
+longer wait was noted since. The wait is read from the database each time,
+not from a request's option cache, so a runner sees another's.
 
 A product can show its template's showcase sets instead of its defaults:
 `_pixonaut_showcase_images` on the product (JSON, a list of `{id, name,

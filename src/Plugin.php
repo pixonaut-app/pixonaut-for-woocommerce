@@ -1145,7 +1145,13 @@ final class Plugin {
 			$this->picture_runner = new PictureRunner( null, $this->settings() );
 			add_action( 'shutdown', array( $this->picture_runner, 'started' ) );
 			add_filter( 'action_scheduler_queue_runner_concurrent_batches', array( $this->picture_runner, 'concurrent_batches' ) );
-			add_action( PictureSlowdown::RESUME_ACTION, array( $this->picture_runner, 'start' ) );
+			$runner = $this->picture_runner;
+			add_action(
+				PictureSlowdown::RESUME_ACTION,
+				static function () use ( $runner ): void {
+					PictureSlowdown::resumed( $runner->start( ... ) );
+				}
+			);
 		}
 		return $this->picture_runner;
 	}

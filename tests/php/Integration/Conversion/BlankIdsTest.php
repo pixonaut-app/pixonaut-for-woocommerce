@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Tests\Integration\Conversion;
 
 use Closure;
+use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Catalogue\BlankPictureGenerations;
 use Pixonaut\WooCommerce\Catalogue\PictureQueue;
 use Pixonaut\WooCommerce\Catalogue\PictureView;
@@ -66,6 +67,11 @@ final class BlankIdsTest extends WP_UnitTestCase {
 
 	/** How many products the redraw's template follow re-checks, in these tests. */
 	private const FOLLOWED = 3;
+
+	/**
+	 * Seconds Pixonaut holds the store's checks back for, in these tests.
+	 */
+	private const CHECKS_HELD_SECONDS = 600;
 
 	/**
 	 * Queries a plan may make, whatever the shop's size: the rows, and the
@@ -549,6 +555,35 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->assertGreaterThan( 0, self::drawings_queued() );
 		$this->assertContains( sprintf( 'Products to move onto their templates\' live versions first: %d.', self::FOLLOWED ), $this->printed );
 		$this->assertContains( sprintf( 'Products moved onto their templates\' live versions first: %d.', self::FOLLOWED ), $this->printed );
+	}
+
+	public function test_the_redraw_draws_nothing_while_pixonaut_holds_back_the_checks_that_move_products_onto_the_live_templates(): void {
+		$this->rewrite( $this->report(), array( 'write' => true ) );
+		foreach ( self::DRAWING_HOOKS as $hook ) {
+			as_unschedule_all_actions( $hook );
+		}
+		$moved_at = BlankPictureGenerations::of( self::BLANK );
+		$command  = $this->command(
+			static function ( bool $write ): int {
+				if ( $write ) {
+					// Pixonaut refused one of them: the rest wait their turn.
+					CheckSlowdown::note( self::CHECKS_HELD_SECONDS );
+				}
+				return self::FOLLOWED;
+			}
+		);
+
+		try {
+			$command->redraw( array( $this->file( $this->report() ) ), array( 'write' => true ) );
+			$this->fail( 'The redraw went on.' );
+		} catch ( RewriteRefused $refused ) {
+			$this->assertStringContainsString( 'run the redraw again', $refused->getMessage() );
+		} finally {
+			delete_option( CheckSlowdown::OPTION );
+		}
+
+		$this->assertSame( 0, self::drawings_queued() );
+		$this->assertSame( $moved_at, BlankPictureGenerations::of( self::BLANK ), 'no blank moved, so the redraw run again moves it once' );
 	}
 
 	public function test_a_shop_of_700_products_is_planned_in_two_queries_and_written_a_few_queries_a_value(): void {

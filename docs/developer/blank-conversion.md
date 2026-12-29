@@ -25,8 +25,9 @@ wp pixonaut blank-ids redraw convert/<workspace>.json --write
 ```
 
 Each command reads and writes this shop's database alone and asks nothing of
-Pixonaut, so all of them can be tried on a copy of the shop that reaches
-nothing; `redraw` only queues the drawings, and a trial can leave it out.
+Pixonaut but `redraw --write`, which checks the products' templates, so all
+of them can be tried on a copy of the shop that reaches nothing; `redraw`
+then only queues the drawings, and a trial can leave it out.
 They print counts and ids, never a customer's data, and no order, cart or
 customer is read or written.
 
@@ -95,6 +96,11 @@ pictures of the products holding the report's `to` (with `--back`, its
 on the blanks the conversion converted (the report's `converted` list and
 the blanks its rewrites are on), by moving each blank's picture number; the
 drawings are queued and run as the shop's other picture jobs do.
+
+When Pixonaut holds the store's checks back for too many requests while
+`redraw` moves the products, some are left on the versions they sell from
+now: `redraw` then stops before it draws or moves anything, and says until
+when. Run it again after then; the products moved already move nothing.
 
 The conversion also records a `blank.updated` event for each blank it
 converted, which the shop takes in once its event pull or webhooks reach it.
