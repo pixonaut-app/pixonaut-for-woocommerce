@@ -343,6 +343,70 @@ final class ProductRecheck {
 	}
 
 	/**
+	 * Re-checks now, in this process, the products and variations a live
+	 * template version has passed: those whose sides or page layouts would
+	 * roll to a newer version. A redraw after templates were published
+	 * then draws their pictures from the versions they sell, and the
+	 * `template.published` events, made before it, find nothing to change
+	 * and draw nothing again. One Pixonaut could not check now is queued
+	 * for later, as a re-check's are.
+	 *
+	 * @param bool $write False to count them alone.
+	 * @return int How many are, or would be, re-checked.
+	 * @throws ApiException When Pixonaut could not list the live templates.
+	 */
+	public function follow_templates( bool $write ): int {
+		$live   = $this->catalogue->live_versions();
+		$behind = array();
+		$after  = 0;
+		do {
+			$ids = ProductIndex::configured( $after, self::QUEUE_PAGE );
+			foreach ( $ids as $product_id ) {
+				$after = $product_id;
+				if ( self::passed( $product_id, $live ) ) {
+					$behind[] = $product_id;
+				}
+			}
+			$full = self::QUEUE_PAGE === count( $ids );
+		} while ( $full );
+		if ( $write ) {
+			foreach ( array_chunk( $behind, self::BATCH ) as $batch ) {
+				$this->recheck_against( $batch, 1, null, $live );
+			}
+		}
+		return count( $behind );
+	}
+
+	/**
+	 * Whether a live template version has passed what a product's
+	 * configuration holds, read without asking Pixonaut.
+	 *
+	 * @param int               $product_id A product or variation.
+	 * @param array<string,int> $live       The live templates' versions, by base id.
+	 */
+	private static function passed( int $product_id, array $live ): bool {
+		$product = wc_get_product( $product_id );
+		if ( ! $product instanceof WC_Product || TrashedProducts::in_trash( $product ) ) {
+			return false;
+		}
+		$document = ProductConfig::document_on( $product );
+		if ( null === $document ) {
+			return false;
+		}
+		$stored = ProductConfig::from_json( $document );
+		if ( ! $stored->personalise ) {
+			return false;
+		}
+		foreach ( $stored->sides as $side ) {
+			$rolled = ( isset( $live[ $side->template_base_id ] ) ? $side->rolled_to( $live[ $side->template_base_id ] ) : $side )->with_page_templates_rolled( $live );
+			if ( $rolled->to_array() !== $side->to_array() ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * The queueing job: queues the re-check of a page of products, in
 	 * batches, then the job for the page after when this one was full.
 	 *
@@ -384,6 +448,19 @@ final class ProductRecheck {
 	 * @throws ApiException When Pixonaut could not list the live templates; the batch is tried again later.
 	 */
 	public function recheck( array $product_ids, int|string $attempt = 1, int|string|null $priority = null ): void {
+		$this->recheck_against( $product_ids, $attempt, $priority, null );
+	}
+
+	/**
+	 * As `recheck()`, against live versions already listed, or listed now when null.
+	 *
+	 * @param array<int|string>      $product_ids Products and variations.
+	 * @param int|string             $attempt     Which attempt this is, from 1.
+	 * @param int|string|null        $priority    As `recheck()` takes it.
+	 * @param array<string,int>|null $live        The live templates' versions, by base id.
+	 * @throws ApiException When Pixonaut could not list the live templates; the batch is tried again later.
+	 */
+	private function recheck_against( array $product_ids, int|string $attempt, int|string|null $priority, ?array $live ): void {
 		$product_ids    = array_values( array_map( 'intval', $product_ids ) );
 		$attempt        = max( 1, (int) $attempt );
 		$this->priority = null === $priority ? null : (int) $priority;
@@ -395,7 +472,7 @@ final class ProductRecheck {
 			return;
 		}
 		try {
-			$live = $this->catalogue->live_versions();
+			$live ??= $this->catalogue->live_versions();
 		} catch ( ApiException $e ) {
 			$this->failed( $product_ids, $attempt, $e->getMessage() );
 			throw $e;

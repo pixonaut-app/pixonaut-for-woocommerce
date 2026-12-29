@@ -87,17 +87,22 @@ shop opens again.
 
 ## Drawing again
 
-`redraw` draws again the pictures of the products holding the report's `to`
-(with `--back`, its `from`), by moving each product's picture generation,
-and of every product on the blanks the report names, by moving each blank's
-picture number; the drawings are queued and run as the shop's other picture
-jobs do.
+`redraw` first moves the products a live template version has passed onto
+it, as the re-check of a `template.published` event does, so the pictures
+are drawn from the templates published before it. It then draws again the
+pictures of the products holding the report's `to` (with `--back`, its
+`from`), by moving each product's picture generation, and of every product
+on the blanks the conversion converted (the report's `converted` list and
+the blanks its rewrites are on), by moving each blank's picture number; the
+drawings are queued and run as the shop's other picture jobs do.
 
 The conversion also records a `blank.updated` event for each blank it
 converted, which the shop takes in once its event pull or webhooks reach it.
 An event made well before the blank's pictures were last asked for again,
 as the conversion's own are after `redraw`, moves nothing: each picture is
-drawn once, by `redraw` or by the events, not once by each. An event made
+drawn once, by `redraw` or by the events, not once by each. The
+`template.published` events made before `redraw` re-check their products,
+which are on those versions already: nothing changes, and nothing is drawn. An event made
 later, by a change in the studio, draws the blank's pictures again as
 before. Events about the same products arriving close together, such as
 the `template.published` events of the templates moved after the

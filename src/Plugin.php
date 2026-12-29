@@ -497,7 +497,8 @@ final class Plugin {
 				},
 				static function ( string $reason ): void {
 					\WP_CLI::error( $reason );
-				}
+				},
+				follow: fn ( bool $write ): int => $this->product_recheck()->follow_templates( $write )
 			)
 		);
 		\WP_CLI::add_command(

@@ -165,6 +165,43 @@ final class ProductRecheckTest extends PersonalisedCartTestCase {
 		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
 	}
 
+	public function test_following_the_live_templates_rechecks_only_the_products_a_published_version_passed(): void {
+		$other = $this->product( self::OTHER_TEMPLATE, self::OTHER_BLANK );
+		$live  = array(
+			DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION,
+			self::OTHER_TEMPLATE            => DesignFixture::LIVE_VERSION,
+		);
+		$this->live_list( $live );
+
+		$this->assertSame( 1, $this->plugin->product_recheck()->follow_templates( false ), 'counted alone' );
+		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
+
+		$this->recorder->requests = array();
+		$this->script_recheck( $live );
+		$this->assertSame( 1, $this->plugin->product_recheck()->follow_templates( true ) );
+
+		$this->assertSame( self::NEW_VERSION, $this->stored( $this->product_id )->sides[0]->template_version );
+		$this->assertSame( DesignFixture::LIVE_VERSION, $this->stored( $other )->sides[0]->template_version );
+		$this->assertSame( array( 'GET /v1/templates', 'GET /v1/blanks/' . DesignFixture::BLANK_ID, 'POST /v1/templates/' . DesignFixture::TEMPLATE_BASE_ID . '@' . self::NEW_VERSION . '/print-size' ), $this->requested(), 'one live list, then the product passed alone' );
+	}
+
+	public function test_a_published_version_the_products_followed_before_their_drawing_draws_nothing_again(): void {
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION ) );
+		$this->plugin->product_recheck()->follow_templates( true );
+		$this->draw_picture();
+		$this->script_recheck( array( DesignFixture::TEMPLATE_BASE_ID => self::NEW_VERSION ) );
+
+		$this->deliver(
+			ProductRecheck::TEMPLATE_PUBLISHED,
+			array(
+				'templateId' => DesignFixture::TEMPLATE_BASE_ID . '@' . self::NEW_VERSION,
+				'version'    => self::NEW_VERSION,
+			)
+		);
+
+		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
+	}
+
 	public function test_a_published_version_finds_the_standing_design_of_the_new_version(): void {
 		$product = $this->reload( $this->product_id );
 		$side    = self::config()->sides[0];

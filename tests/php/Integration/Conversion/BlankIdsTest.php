@@ -7,7 +7,9 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Tests\Integration\Conversion;
 
+use Closure;
 use Pixonaut\WooCommerce\Catalogue\BlankPictureGenerations;
+use Pixonaut\WooCommerce\Catalogue\PictureQueue;
 use Pixonaut\WooCommerce\Catalogue\PictureView;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
@@ -20,6 +22,7 @@ use Pixonaut\WooCommerce\Conversion\RewriteRefused;
 use Pixonaut\WooCommerce\Conversion\ShopIdList;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Schema;
+use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\DesignFixture;
 use WC_Product;
 use WC_Product_Simple;
@@ -54,6 +57,15 @@ final class BlankIdsTest extends WP_UnitTestCase {
 	 * A shop of 700 products holds about 3,600 entries.
 	 */
 	private const LARGE_SHOP_PRODUCTS = 700;
+
+	/** A blank the conversion converted that no stored id names. */
+	private const UNREWRITTEN_BLANK = 'blank_unrewritten';
+
+	/** The jobs that draw pictures, or queue their drawing. */
+	private const DRAWING_HOOKS = array( ProductPictures::ACTION, PictureQueue::QUEUE_ACTION, PictureQueue::VARIATIONS_ACTION );
+
+	/** How many products the redraw's template follow re-checks, in these tests. */
+	private const FOLLOWED = 3;
 
 	/**
 	 * Queries a plan may make, whatever the shop's size: the rows, and the
@@ -498,6 +510,47 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		$this->assertSame( 1, BlankPictureGenerations::of( self::BLANK ) );
 	}
 
+	public function test_the_redraw_moves_every_blank_the_conversion_converted_with_no_id_to_rewrite_too(): void {
+		$converted_at = time() - 2 * BlankPictureGenerations::COVERED_SECONDS;
+		$report       = $this->report() + array(
+			'converted' => array(
+				array( 'blankId' => self::BLANK ),
+				array( 'blankId' => self::UNREWRITTEN_BLANK ),
+			),
+		);
+
+		$this->command()->redraw( array( $this->file( $report ) ), array( 'write' => true ) );
+
+		$this->assertSame( 1, BlankPictureGenerations::of( self::UNREWRITTEN_BLANK ) );
+		$this->assertSame( 1, BlankPictureGenerations::of( self::BLANK ), 'a blank named twice moves once' );
+		$this->assertFalse( BlankPictureGenerations::changed( self::UNREWRITTEN_BLANK, $converted_at * BlankPictureGenerations::MS_PER_SECOND ) );
+		$this->assertContains( 'Blanks whose products are checked for pictures to draw again: 2.', $this->printed );
+	}
+
+	public function test_the_redraw_moves_the_products_onto_the_live_templates_before_it_queues_a_drawing(): void {
+		$this->rewrite( $this->report(), array( 'write' => true ) );
+		// The drawings the shop's own saves queued: none is the redraw's.
+		foreach ( self::DRAWING_HOOKS as $hook ) {
+			as_unschedule_all_actions( $hook );
+		}
+		$this->printed = array();
+		$followed      = array();
+		$command       = $this->command(
+			function ( bool $write ) use ( &$followed ): int {
+				$followed[] = array( $write, self::drawings_queued() );
+				return self::FOLLOWED;
+			}
+		);
+
+		$command->redraw( array( $this->file( $this->report() ) ) );
+		$command->redraw( array( $this->file( $this->report() ) ), array( 'write' => true ) );
+
+		$this->assertSame( array( array( false, 0 ), array( true, 0 ) ), $followed, 'counted on a dry run, followed before any drawing is queued' );
+		$this->assertGreaterThan( 0, self::drawings_queued() );
+		$this->assertContains( sprintf( 'Products to move onto their templates\' live versions first: %d.', self::FOLLOWED ), $this->printed );
+		$this->assertContains( sprintf( 'Products moved onto their templates\' live versions first: %d.', self::FOLLOWED ), $this->printed );
+	}
+
 	public function test_a_shop_of_700_products_is_planned_in_two_queries_and_written_a_few_queries_a_value(): void {
 		global $wpdb;
 		$entries = array();
@@ -737,7 +790,21 @@ final class BlankIdsTest extends WP_UnitTestCase {
 		return $list;
 	}
 
-	private function command(): BlankIdsCommand {
+	/**
+	 * How many drawings, and checks that queue drawings, wait to run.
+	 */
+	private static function drawings_queued(): int {
+		$queued = 0;
+		foreach ( self::DRAWING_HOOKS as $hook ) {
+			$queued += count( ActionSchedulerRunner::pending( $hook ) );
+		}
+		return $queued;
+	}
+
+	/**
+	 * @param Closure|null $follow Moves the products onto the live templates, as the redraw does first.
+	 */
+	private function command( ?Closure $follow = null ): BlankIdsCommand {
 		return new BlankIdsCommand(
 			fn (): ?StoredConnection => $this->plugin->connection_store()->load(),
 			function ( string $line ): void {
@@ -745,7 +812,8 @@ final class BlankIdsTest extends WP_UnitTestCase {
 			},
 			static function ( string $reason ): void {
 				throw new RewriteRefused( $reason );
-			}
+			},
+			follow: $follow
 		);
 	}
 
