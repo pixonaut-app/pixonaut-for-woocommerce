@@ -183,7 +183,7 @@ final class PixonautRefusal {
 	 * site's own time.
 	 */
 	private static function slowed(): string {
-		$until = CheckSlowdown::until();
+		$until = CheckSlowdown::shown_until();
 		if ( null === $until ) {
 			return __( 'Pixonaut got more requests from the store than it takes at once. The configuration is checked again by itself in a moment; there is nothing to do.', 'pixonaut-for-woocommerce' );
 		}

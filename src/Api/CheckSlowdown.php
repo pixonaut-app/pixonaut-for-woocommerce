@@ -45,6 +45,14 @@ final class CheckSlowdown {
 	}
 
 	/**
+	 * When checks may ask Pixonaut again, as this request read it, to show
+	 * a store manager; null when they may now.
+	 */
+	public static function shown_until(): ?int {
+		return SlowedUntil::as_read( self::OPTION );
+	}
+
+	/**
 	 * Seconds until checks may ask Pixonaut again; 0 when they may now.
 	 */
 	public static function seconds_left(): int {

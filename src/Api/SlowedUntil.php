@@ -33,6 +33,17 @@ final class SlowedUntil {
 	}
 
 	/**
+	 * When the store may ask again, as this request read it: for a page or
+	 * a message, which a short request shows at once, and which asks nothing.
+	 *
+	 * @param string $option The option the time is kept in.
+	 */
+	public static function as_read( string $option ): ?int {
+		$until = (int) get_option( $option, 0 );
+		return $until > time() ? $until : null;
+	}
+
+	/**
 	 * Holds back until a time, leaving a later one noted as it is.
 	 *
 	 * @param string $option The option the time is kept in.
