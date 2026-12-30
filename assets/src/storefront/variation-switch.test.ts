@@ -635,23 +635,32 @@ describe('ProductDesigner on a variable product', () => {
 		);
 	});
 
-	it('mounts the side again on the view the customer was on', async () => {
+	it('mounts the side again on the view the customer was on, on the same blank', async () => {
 		const sdk = fakeSdk();
 		sdk.mount
 			.mockResolvedValueOnce(sdk.designer)
 			.mockResolvedValue(fakeDesigner());
-		const { form, mount, sdkDesigner } = start({ sdk });
+		const { form, mount, sdkDesigner } = start({
+			sdk,
+			variations: {
+				'41': personalised('S', { front: FRONT }),
+				// The same blank, drawn otherwise: the side mounts again on it.
+				'42': personalised('L', {
+					front: { ...FRONT, drawAtTemplateRatio: true },
+				}),
+			},
+		});
 		await settle();
 		sdkDesigner.getView.mockReturnValue('scn_wall');
 		sdkDesigner.getViews.mockReturnValue(views('scn_studio', 'scn_wall'));
 
-		await choose(form, '13');
+		await choose(form, '42');
 
 		expect(options(mount, 1)).toMatchObject({
-			blankId: 'blank_hoodie',
+			blankId: 'blank_tee',
 			initialView: 'scn_wall',
-			initialViewIndex: 1,
 		});
+		expect(options(mount, 1)).not.toHaveProperty('initialViewIndex');
 	});
 
 	it('mounts the side again on the variation’s own starting view when its views leave out the one the customer was on', async () => {
@@ -685,7 +694,7 @@ describe('ProductDesigner on a variable product', () => {
 		expect(hoodie.setView).not.toHaveBeenCalled();
 	});
 
-	it('mounts the side again with the place of the view the customer was on, and corrects no view after it, when the other blank lacks that view', async () => {
+	it('names no view of another blank, so it opens on its first photo, and corrects no view after it', async () => {
 		const sdk = fakeSdk();
 		const hoodie = fakeDesigner();
 		hoodie.getView.mockReturnValue('own_a');
@@ -698,14 +707,13 @@ describe('ProductDesigner on a variable product', () => {
 
 		await choose(form, '13');
 
-		expect(options(mount, 1)).toMatchObject({
-			blankId: 'blank_hoodie',
-			initialViewIndex: 1,
-		});
+		expect(options(mount, 1)).toMatchObject({ blankId: 'blank_hoodie' });
+		expect(options(mount, 1)).not.toHaveProperty('initialView');
+		expect(options(mount, 1)).not.toHaveProperty('initialViewIndex');
 		expect(hoodie.setView).not.toHaveBeenCalled();
 	});
 
-	it('passes the place again on a mount tried again after one that failed', async () => {
+	it('names no view of another blank on a mount tried again after one that failed', async () => {
 		const sdk = fakeSdk();
 		const hoodie = fakeDesigner();
 		sdk.mount
@@ -721,11 +729,35 @@ describe('ProductDesigner on a variable product', () => {
 		await designer.mount();
 
 		expect(mount).toHaveBeenCalledTimes(3);
-		expect(options(mount, 2)).toMatchObject({ initialViewIndex: 1 });
+		expect(options(mount, 2)).not.toHaveProperty('initialView');
+		expect(options(mount, 2)).not.toHaveProperty('initialViewIndex');
 		expect(hoodie.setView).not.toHaveBeenCalled();
 	});
 
-	it('passes the place alone when the side’s views leave out the view the customer was on', async () => {
+	it('names no view of another blank whose views list one of the same id', async () => {
+		const sdk = fakeSdk();
+		sdk.mount
+			.mockResolvedValueOnce(sdk.designer)
+			.mockResolvedValue(fakeDesigner());
+		const { form, mount, sdkDesigner } = start({
+			sdk,
+			variations: {
+				'41': personalised('S', { front: FRONT }),
+				'42': personalised('L', {
+					front: { ...FRONT, blankId: 'blank_hoodie', views: ['front'] },
+				}),
+			},
+		});
+		await settle();
+		sdkDesigner.getView.mockReturnValue('front');
+		sdkDesigner.getViews.mockReturnValue(views('front'));
+
+		await choose(form, '42');
+
+		expect(options(mount, 1)).not.toHaveProperty('initialView');
+	});
+
+	it('names nothing when the side’s views leave out the view the customer was on', async () => {
 		const sdk = fakeSdk();
 		const hoodie = fakeDesigner();
 		sdk.mount.mockResolvedValueOnce(sdk.designer).mockResolvedValue(hoodie);
@@ -748,12 +780,12 @@ describe('ProductDesigner on a variable product', () => {
 
 		await choose(form, '42');
 
-		expect(options(mount, 1)).toMatchObject({ initialViewIndex: 1 });
+		expect(options(mount, 1)).not.toHaveProperty('initialViewIndex');
 		expect(options(mount, 1)).not.toHaveProperty('initialView');
 		expect(hoodie.setView).not.toHaveBeenCalled();
 	});
 
-	it('mounts the side again on the view the customer was on when its views are every view', async () => {
+	it('names no view of another blank when its views are every view', async () => {
 		const sdk = fakeSdk();
 		sdk.mount
 			.mockResolvedValueOnce(sdk.designer)
@@ -773,10 +805,58 @@ describe('ProductDesigner on a variable product', () => {
 
 		await choose(form, '42');
 
-		expect(options(mount, 1)).toMatchObject({
-			initialView: 'scn_wall',
-			initialViewIndex: 1,
+		expect(options(mount, 1)).not.toHaveProperty('initialView');
+		expect(options(mount, 1)).not.toHaveProperty('initialViewIndex');
+	});
+	it('opens each blank on its own first photo when the shopper switches over three blanks and back, and keeps the Design view across them', async () => {
+		const sdk = fakeSdk();
+		const tee = sdk.designer;
+		const longSleeve = fakeDesigner();
+		const kidTee = fakeDesigner();
+		const teeAgain = fakeDesigner();
+		const kidDesign = fakeDesigner();
+		sdk.mount
+			.mockResolvedValueOnce(tee)
+			.mockResolvedValueOnce(longSleeve)
+			.mockResolvedValueOnce(kidTee)
+			.mockResolvedValueOnce(teeAgain)
+			.mockResolvedValue(kidDesign);
+		const { form, mount } = start({
+			sdk,
+			variations: {
+				'41': personalised('S', { front: { ...FRONT, views: [] } }),
+				'42': personalised('L', {
+					front: { ...FRONT, blankId: 'blank_long_sleeve', views: [] },
+				}),
+				'43': personalised('K', {
+					front: { ...FRONT, blankId: 'blank_kid_tee', views: [] },
+				}),
+			},
 		});
+		await settle();
+		// Each blank's Studio photo sits second, after another blank's place of it.
+		tee.getView.mockReturnValue('tee_studio');
+		tee.getViews.mockReturnValue(views('tee_flat', 'tee_studio'));
+		longSleeve.getView.mockReturnValue('long_studio');
+		longSleeve.getViews.mockReturnValue(views('long_studio', 'design'));
+		kidTee.getView.mockReturnValue('kid_studio');
+		kidTee.getViews.mockReturnValue(views('kid_studio', 'design'));
+		teeAgain.getView.mockReturnValue('design');
+		teeAgain.getViews.mockReturnValue(
+			views('tee_flat', 'tee_studio', 'design'),
+		);
+
+		await choose(form, '42');
+		await choose(form, '43');
+		await choose(form, '41');
+		await choose(form, '43');
+
+		for (const call of [1, 2, 3]) {
+			expect(options(mount, call)).not.toHaveProperty('initialView');
+			expect(options(mount, call)).not.toHaveProperty('initialViewIndex');
+		}
+		expect(options(mount, 4)).toMatchObject({ initialView: 'design' });
+		expect(options(mount, 4)).not.toHaveProperty('initialViewIndex');
 	});
 
 	describe('a variation that names its starting view and shows every view', () => {
@@ -792,7 +872,7 @@ describe('ProductDesigner on a variable product', () => {
 			}),
 		};
 
-		it('opens on its own view, then shows the view the customer was on where its blank has it', async () => {
+		it('opens on its own view on another blank, even one with a view of the same id', async () => {
 			const sdk = fakeSdk();
 			const hoodie = fakeDesigner();
 			hoodie.getView.mockReturnValue('scn_studio');
@@ -807,7 +887,7 @@ describe('ProductDesigner on a variable product', () => {
 
 			expect(options(mount, 1)).toMatchObject({ initialView: 'scn_studio' });
 			expect(options(mount, 1)).not.toHaveProperty('initialViewIndex');
-			expect(hoodie.setView).toHaveBeenCalledExactlyOnceWith('scn_wall');
+			expect(hoodie.setView).not.toHaveBeenCalled();
 		});
 
 		it('stays on its own view on a blank without the view the customer was on', async () => {

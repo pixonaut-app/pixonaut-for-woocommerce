@@ -27,6 +27,7 @@ use Pixonaut\WooCommerce\Layout;
 use Pixonaut\WooCommerce\OptionGroups;
 use Pixonaut\WooCommerce\Settings\Settings;
 use WC_Product;
+use WC_Product_Variable;
 use WC_Product_Variation;
 
 /**
@@ -345,6 +346,8 @@ final class InlineProducts {
 			if ( null === $side->template_version || ( null === $config->blank_id ) !== ( null === $side->placement_id ) ) {
 				return array();
 			}
+			// A variable product's own side is put at no row; its variations' are (`VariationSize`).
+			$side    = $product instanceof WC_Product_Variable ? $side->offered() : $side;
 			$options = array(
 				'publishableKey'         => $connection->publishable_key,
 				'apiBase'                => Hosts::api(),
