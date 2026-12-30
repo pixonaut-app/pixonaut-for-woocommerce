@@ -22,7 +22,7 @@ use WC_Product;
  * product's image, the others are its gallery; a variation's image is drawn
  * with its product's first. A set may be chosen more than once, each time
  * drawn on another view or photo, so a gallery can show the same example
- * values on several of the blank's views and scenes. The designer never sees
+ * values on several of the blank's views. The designer never sees
  * them: a customer always starts from the template's own defaults.
  *
  * Each choice keeps the set's name, so one Pixonaut no longer has can still

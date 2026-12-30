@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-11-29T17:30:31+00:00\n"
+"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,12 +18,12 @@ msgstr ""
 "X-Domain: pixonaut-for-woocommerce\n"
 
 #. Plugin Name of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:3
 msgid "Pixonaut for WooCommerce"
 msgstr "Pixonaut for WooCommerce"
 
 #. Plugin URI of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:4
 msgid ""
 "https://github.com/pixonaut-app/pixonaut-for-woocommerce/blob/main/docs/"
 "merchant/index.md"
@@ -32,7 +32,7 @@ msgstr ""
 "merchant/index.md"
 
 #. Description of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:5
 msgid ""
 "Personalised products for WooCommerce through Pixonaut: customers design on "
 "the product page, paid lines become printshop orders."
@@ -46,14 +46,14 @@ msgstr ""
 #. translators: Title of the Pixonaut tab on the product edit page, shown to the merchant; the product name, keep it as it is.
 #. translators: The plugin's item in the admin menu, shown to the merchant; the product name, keep it as it is.
 #. translators: Heading of the Pixonaut fields on a variation of a variable product, shown to the merchant; the product name, keep it as it is.
-#: pixonaut-for-woocommerce.php src/Abilities/Abilities.php:63
+#: pixonaut-for-woocommerce.php:15 src/Abilities/Abilities.php:63
 #: src/Admin/OrderBox.php:118 src/Admin/ProductPanel.php:228
 #: src/Settings/SettingsPage.php:278 templates/admin/product-variation.php:42
 msgid "Pixonaut"
 msgstr "Pixonaut"
 
 #. Author URI of the plugin
-#: pixonaut-for-woocommerce.php
+#: pixonaut-for-woocommerce.php:16
 msgid "https://pixonaut.app"
 msgstr "https://pixonaut.app"
 
@@ -928,21 +928,20 @@ msgid ""
 "on: the image drawn without a showcase set (a variation: its own choice), "
 "and each showcase set chosen, each on the photo the product page starts on, "
 "on a view and photo of the blank, or flat; the views of its side's placement "
-"with their photos, scenes included; and, of a product, the showcase sets its "
-"template offers, the ids `set-product-showcase` takes, and its sides, the "
-"keys `set-product-showcase` takes in `side_pictures`, with the ones its "
-"gallery shows. Set them with `set-product-picture-view`."
+"with their photos; and, of a product, the showcase sets its template offers, "
+"the ids `set-product-showcase` takes, and its sides, the keys `set-product-"
+"showcase` takes in `side_pictures`, with the ones its gallery shows. Set "
+"them with `set-product-picture-view`."
 msgstr ""
 "Leest waarop de Pixonaut-afbeeldingen van een gepersonaliseerd product of "
 "een variatie worden aangemaakt: de afbeelding die zonder voorbeeldset wordt "
 "aangemaakt (bij een variatie: haar eigen keuze) en elke gekozen "
 "voorbeeldset, elk op de foto waarmee de productpagina opent, op een aanzicht "
 "en foto van het blanco product, of plat; de aanzichten van de drukpositie "
-"van de zijde met hun foto's, scènes inbegrepen; en, bij een product, de "
-"voorbeeldsets die het sjabloon biedt, de ID's die `set-product-showcase` "
-"aanneemt, en zijn zijden, de sleutels die `set-product-showcase` aanneemt in "
-"`side_pictures`, met de zijden die de galerij toont. Stel ze in met `set-"
-"product-picture-view`."
+"van de zijde met hun foto's; en, bij een product, de voorbeeldsets die het "
+"sjabloon biedt, de ID's die `set-product-showcase` aanneemt, en zijn zijden, "
+"de sleutels die `set-product-showcase` aanneemt in `side_pictures`, met de "
+"zijden die de galerij toont. Stel ze in met `set-product-picture-view`."
 
 #: src/Abilities/GetProductPictureViews.php:53
 #: src/Abilities/SetProductPictureView.php:47
@@ -3304,26 +3303,26 @@ msgstr "Instellen waarop een productafbeelding wordt aangemaakt"
 #: src/Abilities/SetProductPictureView.php:41
 msgid ""
 "Sets what one Pixonaut image of a personalised product or variation is drawn "
-"on: a view of the blank and, of that view, a photo (a scene photo too), as "
-"`get-product-picture-views` lists them; neither for the photo the product "
-"page starts on; or `kind` `preview` for the flat design. On a product, "
-"`showcase` names one of the showcase sets chosen with `set-product-"
-"showcase`; without it, the image drawn while no set is chosen. On a "
-"variation, it sets the variation's own image, and neither view nor photo "
-"makes it follow its product again; a variation is not drawn flat. The "
-"pictures are drawn again. The answer is `get-product-picture-views`'."
+"on: a view of the blank and, of that view, a photo, as `get-product-picture-"
+"views` lists them; neither for the photo the product page starts on; or "
+"`kind` `preview` for the flat design. On a product, `showcase` names one of "
+"the showcase sets chosen with `set-product-showcase`; without it, the image "
+"drawn while no set is chosen. On a variation, it sets the variation's own "
+"image, and neither view nor photo makes it follow its product again; a "
+"variation is not drawn flat. The pictures are drawn again. The answer is "
+"`get-product-picture-views`'."
 msgstr ""
 "Stelt in waarop één Pixonaut-afbeelding van een gepersonaliseerd product of "
 "een variatie wordt aangemaakt: een aanzicht van het blanco product en een "
-"foto van dat aanzicht (ook een scènefoto), zoals `get-product-picture-views` "
-"ze geeft; geen van beide voor de foto waarmee de productpagina opent; of "
-"`kind` `preview` voor het platte ontwerp. Bij een product noemt `showcase` "
-"een van de voorbeeldsets die met `set-product-showcase` zijn gekozen; zonder "
-"`showcase` geldt het voor de afbeelding die wordt aangemaakt zolang er geen "
-"set is gekozen. Bij een variatie stelt het de eigen afbeelding van de "
-"variatie in, en zonder aanzicht en foto volgt de variatie weer haar product; "
-"een variatie wordt niet plat aangemaakt. De afbeeldingen worden opnieuw "
-"aangemaakt. Het antwoord is dat van `get-product-picture-views`."
+"foto van dat aanzicht, zoals `get-product-picture-views` ze geeft; geen van "
+"beide voor de foto waarmee de productpagina opent; of `kind` `preview` voor "
+"het platte ontwerp. Bij een product noemt `showcase` een van de "
+"voorbeeldsets die met `set-product-showcase` zijn gekozen; zonder `showcase` "
+"geldt het voor de afbeelding die wordt aangemaakt zolang er geen set is "
+"gekozen. Bij een variatie stelt het de eigen afbeelding van de variatie in, "
+"en zonder aanzicht en foto volgt de variatie weer haar product; een variatie "
+"wordt niet plat aangemaakt. De afbeeldingen worden opnieuw aangemaakt. Het "
+"antwoord is dat van `get-product-picture-views`."
 
 #: src/Abilities/SetProductPictureView.php:52
 msgid ""
@@ -3550,17 +3549,17 @@ msgstr ""
 "Een variatie volgt haar product voor option_groups en group_numbers: stel ze "
 "in op het product."
 
-#: src/Abilities/SetProductShowcase.php:51
+#: src/Abilities/SetProductShowcase.php:50
 msgid "The sets the product's template offers, by id and name."
 msgstr "De sets die het sjabloon van het product biedt, met ID en naam."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/SetProductShowcase.php:55
+#: src/Abilities/SetProductShowcase.php:54
 msgid "Set a product's showcase pictures"
 msgstr "De voorbeeldafbeeldingen van een product instellen"
 
 #. translators: 1: how many showcase pictures a product shows at most, e.g. 10; 2: how many pictures of its other sides, e.g. 9.
-#: src/Abilities/SetProductShowcase.php:58
+#: src/Abilities/SetProductShowcase.php:57
 #, php-format
 msgid ""
 "Sets which of its template's showcase sets a personalised simple or variable "
@@ -3568,16 +3567,16 @@ msgid ""
 "has, and an empty list removes them. Each is drawn on the blank's photo "
 "(`mockup`) or as the flat design (`preview`); a product without a blank has "
 "only the flat design. On the photo, `view` and `photo` name a view of the "
-"blank and one of its photos, a scene's too, as `get-product-picture-views` "
-"lists them; `view` null is the photo the product page starts on, and leaving "
-"both out keeps what the set was drawn on before. A set may be named more "
-"than once, on another view or photo each time, so a gallery can show the "
-"same set on several views. `side_pictures`, up to %2$d, names the product's "
-"other sides its gallery shows after them, such as a calendar's month page or "
-"a shirt's back, each drawn with its side's template and the values that side "
-"is sold with, from the sides `get-product-picture-views` lists; it replaces "
-"the ones it has, and left out keeps them. The pictures are drawn again. The "
-"answer lists the sets the template offers."
+"blank and one of its photos, as `get-product-picture-views` lists them; "
+"`view` null is the photo the product page starts on, and leaving both out "
+"keeps what the set was drawn on before. A set may be named more than once, "
+"on another view or photo each time, so a gallery can show the same set on "
+"several views. `side_pictures`, up to %2$d, names the product's other sides "
+"its gallery shows after them, such as a calendar's month page or a shirt's "
+"back, each drawn with its side's template and the values that side is sold "
+"with, from the sides `get-product-picture-views` lists; it replaces the ones "
+"it has, and left out keeps them. The pictures are drawn again. The answer "
+"lists the sets the template offers."
 msgstr ""
 "Stelt in met welke voorbeeldsets van zijn sjabloon de afbeeldingen van een "
 "gepersonaliseerd simpel of variabel product worden aangemaakt, op volgorde, "
@@ -3585,25 +3584,24 @@ msgstr ""
 "wordt aangemaakt op de foto van het blanco product (`mockup`) of als plat "
 "ontwerp (`preview`); een product zonder blanco product heeft alleen het "
 "platte ontwerp. Op de foto noemen `view` en `photo` een aanzicht van het "
-"blanco product en een van de foto's ervan, ook van een scène, zoals `get-"
-"product-picture-views` ze geeft; `view` null is de foto waarmee de "
-"productpagina begint, en worden beide weggelaten, dan blijft de set staan op "
-"het aanzicht of de foto waarop hij eerder werd aangemaakt. Een set mag meer "
-"dan eens worden genoemd, telkens op een ander aanzicht of een andere foto, "
-"zodat een galerij dezelfde set op meerdere aanzichten kan tonen. "
-"`side_pictures`, tot %2$d, noemt de andere zijden van het product die de "
-"galerij erna toont, zoals de maandpagina van een kalender of de achterkant "
-"van een shirt, elk aangemaakt met het sjabloon van zijn zijde en de waarden "
-"waarmee die zijde wordt verkocht, uit de zijden die `get-product-picture-"
-"views` geeft; vervangt de huidige, en weggelaten blijven ze staan. De "
-"afbeeldingen worden opnieuw aangemaakt. Het antwoord geeft de sets die het "
-"sjabloon biedt."
+"blanco product en een van de foto's ervan, zoals `get-product-picture-views` "
+"ze geeft; `view` null is de foto waarmee de productpagina begint, en worden "
+"beide weggelaten, dan blijft de set staan op het aanzicht of de foto waarop "
+"hij eerder werd aangemaakt. Een set mag meer dan eens worden genoemd, "
+"telkens op een ander aanzicht of een andere foto, zodat een galerij dezelfde "
+"set op meerdere aanzichten kan tonen. `side_pictures`, tot %2$d, noemt de "
+"andere zijden van het product die de galerij erna toont, zoals de "
+"maandpagina van een kalender of de achterkant van een shirt, elk aangemaakt "
+"met het sjabloon van zijn zijde en de waarden waarmee die zijde wordt "
+"verkocht, uit de zijden die `get-product-picture-views` geeft; vervangt de "
+"huidige, en weggelaten blijven ze staan. De afbeeldingen worden opnieuw "
+"aangemaakt. Het antwoord geeft de sets die het sjabloon biedt."
 
-#: src/Abilities/SetProductShowcase.php:77
+#: src/Abilities/SetProductShowcase.php:76
 msgid "One of the template's showcase sets, by id."
 msgstr "Een van de voorbeeldsets van het sjabloon, op ID."
 
-#: src/Abilities/SetProductShowcase.php:86
+#: src/Abilities/SetProductShowcase.php:85
 msgid ""
 "On the photo, one of the views `get-product-picture-views` lists; null for "
 "the one the product page starts on. Left out with `photo`, the set keeps "
@@ -3614,7 +3612,7 @@ msgstr ""
 "`photo` weggelaten, dan blijft de set staan op het aanzicht of de foto "
 "waarop hij eerder werd aangemaakt."
 
-#: src/Abilities/SetProductShowcase.php:90
+#: src/Abilities/SetProductShowcase.php:89
 msgid ""
 "On the photo, one of the photos `get-product-picture-views` lists; its view "
 "is found when `view` is left out. Without it, the view's photo of the "
@@ -3624,7 +3622,7 @@ msgstr ""
 "`view` wordt het aanzicht opgezocht. Zonder foto geldt de foto van het "
 "aanzicht in de verkochte variant."
 
-#: src/Abilities/SetProductShowcase.php:105
+#: src/Abilities/SetProductShowcase.php:104
 msgid ""
 "One of the product's sides, by key, as `get-product-picture-views` lists "
 "them in `sides`."
@@ -3632,7 +3630,7 @@ msgstr ""
 "Een van de zijden van het product, op sleutel, zoals `get-product-picture-"
 "views` ze geeft in `sides`."
 
-#: src/Abilities/SetProductShowcase.php:143
+#: src/Abilities/SetProductShowcase.php:142
 msgid ""
 "The product is not personalised with a template, so it has no showcase sets. "
 "Set it up first."
@@ -3640,7 +3638,7 @@ msgstr ""
 "Het product is niet gepersonaliseerd met een sjabloon en heeft dus geen "
 "voorbeeldsets. Stel het eerst in."
 
-#: src/Abilities/SetProductShowcase.php:148
+#: src/Abilities/SetProductShowcase.php:147
 msgid ""
 "Pixonaut could not be asked for the template's showcase sets. Try again "
 "later."
@@ -3649,18 +3647,18 @@ msgstr ""
 "opgevraagd. Probeer het later opnieuw."
 
 #. translators: 1: a showcase set's id; 2: the ids the template offers, e.g. "graduate, wedding".
-#: src/Abilities/SetProductShowcase.php:163
+#: src/Abilities/SetProductShowcase.php:162
 #, php-format
 msgid "The template has no showcase set \"%1$s\". It has: %2$s."
 msgstr "Het sjabloon heeft geen voorbeeldset “%1$s”. Het heeft: %2$s."
 
-#: src/Abilities/SetProductShowcase.php:165
+#: src/Abilities/SetProductShowcase.php:164
 msgctxt "showcase sets a template offers"
 msgid "none"
 msgstr "geen"
 
 #. translators: 1: how many pictures were asked for, e.g. 12; 2: how many a product shows at most, e.g. 10.
-#: src/Abilities/SetProductShowcase.php:199
+#: src/Abilities/SetProductShowcase.php:198
 #, php-format
 msgid ""
 "That is %1$d pictures, and a product shows at most %2$d: its showcase sets, "
@@ -3673,7 +3671,7 @@ msgstr ""
 "met `side_pictures`."
 
 #. translators: 1: a side's key; 2: the keys of the product's sides, e.g. "front, back".
-#: src/Abilities/SetProductShowcase.php:235
+#: src/Abilities/SetProductShowcase.php:234
 #, php-format
 msgid "The product has no side \"%1$s\". It has: %2$s."
 msgstr "Het product heeft geen zijde “%1$s”. Het heeft: %2$s."
@@ -5428,18 +5426,18 @@ msgid "No such product."
 msgstr "Dit product bestaat niet."
 
 #. translators: Message in the blank search on the product edit page, shown to the merchant.
-#: src/Admin/CatalogueProducts.php:148 src/Admin/CatalogueProducts.php:222
+#: src/Admin/CatalogueProducts.php:190 src/Admin/CatalogueProducts.php:313
 #: src/Admin/CatalogueSearch.php:374
 msgid "Connect the store to Pixonaut to search its catalogue."
 msgstr "Koppel de winkel aan Pixonaut om in de catalogus te zoeken."
 
-#: src/Admin/CatalogueProducts.php:149 src/Admin/CatalogueSearch.php:284
+#: src/Admin/CatalogueProducts.php:191 src/Admin/CatalogueSearch.php:284
 #: src/Admin/CatalogueSearch.php:375
 msgid "Pixonaut could not be searched. Try again in a moment."
 msgstr "Er kon niet in Pixonaut worden gezocht. Probeer het zo meteen opnieuw."
 
 #. translators: %s: the name of a printshop's product, such as "Classic poster". Shown under the Printed on field of the product edit page.
-#: src/Admin/CatalogueProducts.php:201
+#: src/Admin/CatalogueProducts.php:249
 #, php-format
 msgid ""
 "Pixonaut already has a blank called %s. Choose it under Your blanks in "
@@ -5449,23 +5447,80 @@ msgstr ""
 "blanco producten in Pixonaut, of geef het in Pixonaut een andere naam en "
 "kies dit product opnieuw."
 
-#: src/Admin/CatalogueProducts.php:206
+#: src/Admin/CatalogueProducts.php:284
 msgid "Pixonaut cannot print on this product: it has no print position."
 msgstr "Pixonaut kan niet op dit product drukken: het heeft geen drukpositie."
 
+#: src/Admin/CatalogueProducts.php:285
+msgid ""
+"Pixonaut cannot import this product: it is sold in more variants than a "
+"blank can hold."
+msgstr ""
+"Pixonaut kan dit product niet importeren: het wordt in meer varianten "
+"verkocht dan een blanco product kan bevatten."
+
+#: src/Admin/CatalogueProducts.php:286
+msgid ""
+"Pixonaut cannot import this product: it has more print areas than a blank "
+"can hold."
+msgstr ""
+"Pixonaut kan dit product niet importeren: het heeft meer drukgebieden dan "
+"een blanco product kan bevatten."
+
+#: src/Admin/CatalogueProducts.php:287
+msgid "The printshop did not answer Pixonaut. Try again in a moment."
+msgstr ""
+"De drukkerij heeft Pixonaut niet geantwoord. Probeer het zo meteen opnieuw."
+
+#: src/Admin/CatalogueProducts.php:288
+msgid "The printshop refused to give Pixonaut this product."
+msgstr "De drukkerij heeft Pixonaut dit product geweigerd."
+
+#. translators: "Choose from" is the label of the field above Printed on that picks the printshop; keep its translation. Shown under the Printed on field of the product edit page.
+#: src/Admin/CatalogueProducts.php:290
+msgid ""
+"This printshop is no longer connected to Pixonaut. Choose another under "
+"Choose from."
+msgstr ""
+"Deze drukkerij is niet meer gekoppeld aan Pixonaut. Kies een andere onder "
+"Kiezen uit."
+
+#: src/Admin/CatalogueProducts.php:291
+msgid ""
+"Pixonaut can no longer reach this printshop. Connect the printshop again in "
+"Pixonaut, then pick this product again."
+msgstr ""
+"Pixonaut kan deze drukkerij niet meer bereiken. Koppel de drukkerij opnieuw "
+"in Pixonaut en kies dit product daarna opnieuw."
+
+#: src/Admin/CatalogueProducts.php:292
+msgid ""
+"A sandbox workspace in Pixonaut reaches no printshop, so this product cannot "
+"be imported."
+msgstr ""
+"Een sandbox-werkruimte in Pixonaut bereikt geen drukkerij, dus dit product "
+"kan niet worden geïmporteerd."
+
 #. translators: Shown under Printed on in the product edit page when a printshop's product could not be turned into a blank.
-#: src/Admin/CatalogueProducts.php:223 templates/admin/product-panel.php:32
+#: src/Admin/CatalogueProducts.php:296 src/Admin/CatalogueProducts.php:314
+#: templates/admin/product-panel.php:32
 msgid "Pixonaut could not import this product. Try again in a moment."
 msgstr ""
 "Pixonaut kon dit product niet importeren. Probeer het zo meteen opnieuw."
 
+#. translators: %s: Pixonaut's reason, in English, such as "The product has no variant left.". Shown under the Printed on field of the product edit page.
+#: src/Admin/CatalogueProducts.php:298
+#, php-format
+msgid "Pixonaut could not import this product: %s"
+msgstr "Pixonaut kon dit product niet importeren: %s"
+
 #. translators: Under a printshop's product in the catalogue picker of the product edit page: the printshop did not say how many variants it is sold in.
-#: src/Admin/CatalogueProducts.php:255
+#: src/Admin/CatalogueProducts.php:346
 msgid "Variants not stated"
 msgstr "Aantal varianten niet opgegeven"
 
 #. translators: %d: how many variants, such as sizes, a printshop's product is sold in. Under the product in the catalogue picker of the product edit page.
-#: src/Admin/CatalogueProducts.php:257
+#: src/Admin/CatalogueProducts.php:348
 #, php-format
 msgid "%d variant"
 msgid_plural "%d variants"
@@ -5473,7 +5528,7 @@ msgstr[0] "%d variant"
 msgstr[1] "%d varianten"
 
 #. translators: %s: how many variants the product is sold in, such as "30 variants". Under a printshop's product in the catalogue picker of the product edit page: Pixonaut already has it as a blank.
-#: src/Admin/CatalogueProducts.php:260
+#: src/Admin/CatalogueProducts.php:351
 #, php-format
 msgid "%s · Imported"
 msgstr "%s · Geïmporteerd"
@@ -7575,6 +7630,100 @@ msgstr ""
 "Pixonaut kan deze configuratie niet drukken en antwoordde ‘%s’. Werk "
 "Pixonaut for WooCommerce bij, of neem met deze code contact op met Pixonaut."
 
+#. translators: %d: how many products are linked to a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:32
+#, php-format
+msgid ""
+"After the update, Pixonaut checked the %d product linked to a blank and "
+"found its blank, variants, views and photos. Nothing was changed."
+msgid_plural ""
+"After the update, Pixonaut checked the %d products linked to a blank and "
+"found their blanks, variants, views and photos. Nothing was changed."
+msgstr[0] ""
+"Na de update heeft Pixonaut het %d product gecontroleerd dat aan een blanco "
+"product is gekoppeld, en het blanco product, de varianten, weergaven en "
+"foto's ervan gevonden. Er is niets gewijzigd."
+msgstr[1] ""
+"Na de update heeft Pixonaut de %d producten gecontroleerd die aan een blanco "
+"product zijn gekoppeld, en hun blanco producten, varianten, weergaven en "
+"foto's gevonden. Er is niets gewijzigd."
+
+#: src/Catalogue/LinkCheckReport.php:41
+msgid ""
+"After the update, Pixonaut checked the products linked to a blank. Nothing "
+"was changed."
+msgstr ""
+"Na de update heeft Pixonaut de producten gecontroleerd die aan een blanco "
+"product zijn gekoppeld. Er is niets gewijzigd."
+
+#: src/Catalogue/LinkCheckReport.php:43
+msgid ""
+"These products name something of their blank that Pixonaut no longer has. "
+"Open each and choose again:"
+msgstr ""
+"Deze producten noemen iets van hun blanco product dat Pixonaut niet meer "
+"heeft. Open elk product en kies opnieuw:"
+
+#. translators: %d: how many more products, each with what it names, the notice does not name.
+#: src/Catalogue/LinkCheckReport.php:54
+#, php-format
+msgid ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgid_plural ""
+"And %d more, listed in the Pixonaut log under WooCommerce > Status > Logs."
+msgstr[0] ""
+"En nog %d, vermeld in het Pixonaut-log onder WooCommerce > Status > Logs."
+msgstr[1] ""
+"En nog %d, vermeld in het Pixonaut-log onder WooCommerce > Status > Logs."
+
+#. translators: %d: how many blanks Pixonaut could not be asked about.
+#: src/Catalogue/LinkCheckReport.php:64
+#, php-format
+msgid ""
+"Pixonaut could not be asked about %d blank, so its products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names it."
+msgid_plural ""
+"Pixonaut could not be asked about %d blanks, so their products were not "
+"checked. The Pixonaut log under WooCommerce > Status > Logs names them."
+msgstr[0] ""
+"Pixonaut kon niet worden bevraagd over %d blanco product, dus de producten "
+"ervan zijn niet gecontroleerd. Het Pixonaut-log onder WooCommerce > Status > "
+"Logs noemt het."
+msgstr[1] ""
+"Pixonaut kon niet worden bevraagd over %d blanco producten, dus hun "
+"producten zijn niet gecontroleerd. Het Pixonaut-log onder WooCommerce > "
+"Status > Logs noemt ze."
+
+#. translators: 1: the product's name, 2: the variation's number.
+#: src/Catalogue/LinkCheckReport.php:104
+#, php-format
+msgid "%1$s, variation #%2$d"
+msgstr "%1$s, variatie #%2$d"
+
+#. translators: %s: the id of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:122
+#, php-format
+msgid "the blank %s"
+msgstr "het blanco product %s"
+
+#. translators: %s: the id of a variant of a Pixonaut blank, e.g. "black-m".
+#: src/Catalogue/LinkCheckReport.php:124
+#, php-format
+msgid "the blank variant %s"
+msgstr "de variant van het blanco product %s"
+
+#. translators: %s: the id of a view of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:126
+#, php-format
+msgid "the view %s"
+msgstr "de weergave %s"
+
+#. translators: %s: the id of a photo of a Pixonaut blank.
+#: src/Catalogue/LinkCheckReport.php:128
+#, php-format
+msgid "the photo %s"
+msgstr "de foto %s"
+
 #. translators: %l: the sizes, e.g. "XL and 3XL". Beside a template in the template search of the admin product page: the template cannot be printed at these sizes of the blank.
 #: src/Catalogue/MisfitSizes.php:88
 msgid "Cannot print at %l"
@@ -7591,7 +7740,7 @@ msgstr ""
 "worden gedrukt. Kies een sjabloon dat in elke maat past, of verkoop die "
 "maten niet meer."
 
-#: src/Catalogue/PixonautRefusal.php:110
+#: src/Catalogue/PixonautRefusal.php:117
 msgid ""
 "The store is not connected to Pixonaut. Connect it on the Pixonaut settings "
 "page, then update the product."
@@ -7600,7 +7749,7 @@ msgstr ""
 "instellingen en werk daarna het product bij."
 
 #
-#: src/Catalogue/PixonautRefusal.php:112
+#: src/Catalogue/PixonautRefusal.php:119
 msgid ""
 "Pixonaut could not be reached to check the configuration. It is checked "
 "again in a while; if this stays, check the connection on the Pixonaut "
@@ -7610,7 +7759,7 @@ msgstr ""
 "tijdje wordt die opnieuw gecontroleerd; blijft dit zo, controleer dan de "
 "koppeling in de Pixonaut-instellingen en werk daarna het product bij."
 
-#: src/Catalogue/PixonautRefusal.php:114
+#: src/Catalogue/PixonautRefusal.php:121
 msgid ""
 "Pixonaut answered in a way this version of Pixonaut for WooCommerce does not "
 "understand. Update the plugin, then update the product."
@@ -7618,7 +7767,7 @@ msgstr ""
 "Pixonaut antwoordde op een manier die deze versie van Pixonaut for "
 "WooCommerce niet begrijpt. Werk de plugin bij en daarna het product."
 
-#: src/Catalogue/PixonautRefusal.php:116
+#: src/Catalogue/PixonautRefusal.php:123
 msgid ""
 "Pixonaut no longer accepts the store’s connection. Connect the store again "
 "on the Pixonaut settings page, then update the product."
@@ -7626,7 +7775,7 @@ msgstr ""
 "Pixonaut accepteert de koppeling van de winkel niet meer. Koppel de winkel "
 "opnieuw in de Pixonaut-instellingen en werk daarna het product bij."
 
-#: src/Catalogue/PixonautRefusal.php:118
+#: src/Catalogue/PixonautRefusal.php:125
 msgid ""
 "The store’s connection may not do this in Pixonaut. Check the connection’s "
 "permissions in the Pixonaut studio, then update the product."
@@ -7634,7 +7783,7 @@ msgstr ""
 "De koppeling van de winkel mag dit niet in Pixonaut. Controleer de rechten "
 "van de koppeling in de Pixonaut-studio en werk daarna het product bij."
 
-#: src/Catalogue/PixonautRefusal.php:120
+#: src/Catalogue/PixonautRefusal.php:127
 msgid ""
 "Pixonaut refused the store’s web address. If the store moved to another "
 "address, connect it again on the Pixonaut settings page, then update the "
@@ -7644,7 +7793,7 @@ msgstr ""
 "ander adres verhuisd, koppel de winkel dan opnieuw in de Pixonaut-"
 "instellingen en werk daarna het product bij."
 
-#: src/Catalogue/PixonautRefusal.php:122
+#: src/Catalogue/PixonautRefusal.php:129
 msgid ""
 "The Pixonaut workspace does not include the API. Check its plan in the "
 "Pixonaut studio, then update the product."
@@ -7652,7 +7801,7 @@ msgstr ""
 "De Pixonaut-werkruimte bevat de API niet. Controleer het abonnement in de "
 "Pixonaut-studio en werk daarna het product bij."
 
-#: src/Catalogue/PixonautRefusal.php:124
+#: src/Catalogue/PixonautRefusal.php:131
 msgid ""
 "The Pixonaut workspace is suspended. Contact Pixonaut to lift it, then "
 "update the product."
@@ -7660,13 +7809,13 @@ msgstr ""
 "De Pixonaut-werkruimte is opgeschort. Neem contact op met Pixonaut om de "
 "opschorting op te heffen en werk daarna het product bij."
 
-#: src/Catalogue/PixonautRefusal.php:128
+#: src/Catalogue/PixonautRefusal.php:135
 msgid "Pixonaut had a problem of its own. Update the product again in a while."
 msgstr ""
 "Pixonaut had zelf een probleem. Werk het product over een tijdje opnieuw bij."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:132
+#: src/Catalogue/PixonautRefusal.php:139
 #, php-format
 msgid ""
 "The template, blank or print position no longer exists in Pixonaut. Choose "
@@ -7675,7 +7824,7 @@ msgstr ""
 "Het sjabloon, het blanco product of de drukpositie bestaat niet meer in "
 "Pixonaut. Kies %s een alternatief."
 
-#: src/Catalogue/PixonautRefusal.php:136
+#: src/Catalogue/PixonautRefusal.php:143
 msgid ""
 "Pixonaut could not read what the store sent. Update Pixonaut for "
 "WooCommerce, then update the product."
@@ -7684,7 +7833,7 @@ msgstr ""
 "WooCommerce bij en daarna het product."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:140
+#: src/Catalogue/PixonautRefusal.php:147
 #, php-format
 msgid ""
 "The template’s own design breaks one of its rules at this print size. Fix "
@@ -7696,7 +7845,7 @@ msgstr ""
 "formaat of sjabloon."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:146
+#: src/Catalogue/PixonautRefusal.php:153
 #, php-format
 msgid ""
 "The template cannot be made with the blank’s print technique, such as "
@@ -7706,7 +7855,7 @@ msgstr ""
 "product, zoals borduren of steunkleuren. Kies %s een sjabloon dat daarvoor "
 "gemaakt is."
 
-#: src/Catalogue/PixonautRefusal.php:150
+#: src/Catalogue/PixonautRefusal.php:157
 msgid ""
 "Pixonaut could not read the template’s design. Publish the template again in "
 "the Pixonaut studio, then update the product."
@@ -7714,7 +7863,7 @@ msgstr ""
 "Pixonaut kon het ontwerp van het sjabloon niet lezen. Publiceer het sjabloon "
 "opnieuw in de Pixonaut-studio en werk daarna het product bij."
 
-#: src/Catalogue/PixonautRefusal.php:152
+#: src/Catalogue/PixonautRefusal.php:159
 msgid ""
 "Pixonaut could not use an earlier proof of the design. Update the product "
 "again."
@@ -7722,7 +7871,7 @@ msgstr ""
 "Pixonaut kon een eerdere drukproef van het ontwerp niet gebruiken. Werk het "
 "product opnieuw bij."
 
-#: src/Catalogue/PixonautRefusal.php:156
+#: src/Catalogue/PixonautRefusal.php:163
 msgid ""
 "The blank needs a variant for this print position, or the variant chosen is "
 "not one of the blank’s. Pick the variant in the variation’s Pixonaut fields."
@@ -7732,7 +7881,7 @@ msgstr ""
 "Pixonaut-velden van de variatie."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:160
+#: src/Catalogue/PixonautRefusal.php:167
 #, php-format
 msgid ""
 "The printshop is unknown, disconnected, unavailable, or not the one the "
@@ -7743,7 +7892,7 @@ msgstr ""
 "waar het blanco product wordt gedrukt. Kies %s een andere drukkerij, of "
 "koppel de drukkerij opnieuw in de Pixonaut-studio."
 
-#: src/Catalogue/PixonautRefusal.php:164
+#: src/Catalogue/PixonautRefusal.php:171
 msgid ""
 "Pixonaut does not hold the value set of the product’s own values for its "
 "template. Set the product’s values again, then update the product."
@@ -7752,7 +7901,17 @@ msgstr ""
 "sjabloon niet meer. Stel de waarden van het product opnieuw in en werk het "
 "product dan bij."
 
-#: src/Catalogue/PixonautRefusal.php:179
+#: src/Catalogue/PixonautRefusal.php:173
+msgid ""
+"A print area of the blank has no size in Pixonaut for the size the product "
+"sells. Give the area that size on the blank in the Pixonaut studio, then "
+"update the product."
+msgstr ""
+"Een drukgebied van het blanco product heeft in Pixonaut geen formaat voor de "
+"maat waarin het product wordt verkocht. Geef het gebied dat formaat bij het "
+"blanco product in de Pixonaut-studio en werk daarna het product bij."
+
+#: src/Catalogue/PixonautRefusal.php:188
 msgid ""
 "Pixonaut got more requests from the store than it takes at once. The "
 "configuration is checked again by itself in a moment; there is nothing to do."
@@ -7762,7 +7921,7 @@ msgstr ""
 "u hoeft niets te doen."
 
 #. translators: %s: a time of day in the site's time format, e.g. "14:05".
-#: src/Catalogue/PixonautRefusal.php:183
+#: src/Catalogue/PixonautRefusal.php:192
 #, php-format
 msgid ""
 "Pixonaut got more requests from the store than it takes at once. The "
@@ -7780,7 +7939,9 @@ msgstr "De afbeelding van de kaart kon niet van de URL worden gekopieerd."
 msgid ""
 "The picture the product form shows this value with: `{ src }`, a public "
 "address the store keeps a copy of; `{}` takes it off."
-msgstr "De afbeelding waarmee het productformulier deze waarde toont: `{ src }`, een openbaar adres waarvan de winkel een kopie bewaart; `{}` haalt hem weg."
+msgstr ""
+"De afbeelding waarmee het productformulier deze waarde toont: `{ src }`, een "
+"openbaar adres waarvan de winkel een kopie bewaart; `{}` haalt hem weg."
 
 #: src/Catalogue/TermPictures.php:174
 msgid "Adding a picture to the media library is not allowed for this member."
@@ -7790,10 +7951,12 @@ msgstr "Dit lid mag geen afbeeldingen aan de mediabibliotheek toevoegen."
 msgid ""
 "Give the picture's public address as pixonaut_picture.src, or {} to take it "
 "off."
-msgstr "Geeft u het openbare adres van de afbeelding op als pixonaut_picture.src, of {} om hem weg te halen."
+msgstr ""
+"Geeft u het openbare adres van de afbeelding op als pixonaut_picture.src, of "
+"{} om hem weg te halen."
 
-#: src/Catalogue/TermPictures.php:319
 #
+#: src/Catalogue/TermPictures.php:319
 msgid "The picture could not be downloaded."
 msgstr "De afbeelding kon niet worden gedownload."
 
@@ -7803,8 +7966,8 @@ msgstr "De afbeelding kon niet worden gedownload."
 msgid "The picture is larger than %s."
 msgstr "De afbeelding is groter dan %s."
 
-#: src/Catalogue/TermPictures.php:329
 #
+#: src/Catalogue/TermPictures.php:329
 msgid "The address does not answer with a picture."
 msgstr "Het adres antwoordt niet met een afbeelding."
 
@@ -8967,7 +9130,36 @@ msgstr ""
 "is: het product verkoopt geen enkele variant van het blanco product. Kies de "
 "variant bij het product en betaal het artikel daarna terug of annuleer het."
 
+#: src/Fulfilment/NeedsAttention.php:121
+msgid ""
+"A value of the item's blank variant has no name in Pixonaut, and the "
+"printshop needs it to make the item. Name the value on the blank in "
+"Pixonaut, then retry."
+msgstr ""
+"Een waarde van de variant van het blanco product van het artikel heeft in "
+"Pixonaut geen naam, en de drukkerij heeft die nodig om het artikel te maken. "
+"Geef de waarde in Pixonaut een naam bij het blanco product en probeer het "
+"daarna opnieuw."
+
 #: src/Fulfilment/NeedsAttention.php:122
+msgid ""
+"The item's blank is not ready to sell in Pixonaut. Finish setting it up in "
+"Pixonaut, then retry."
+msgstr ""
+"Het blanco product van het artikel is in Pixonaut nog niet klaar voor "
+"verkoop. Rond de inrichting ervan af in Pixonaut en probeer het daarna "
+"opnieuw."
+
+#: src/Fulfilment/NeedsAttention.php:123
+msgid ""
+"A print area of the item's blank has no size for the item's size in "
+"Pixonaut. Give the area a size for it on the blank in Pixonaut, then retry."
+msgstr ""
+"Een drukgebied van het blanco product van het artikel heeft in Pixonaut geen "
+"formaat voor de maat van het artikel. Geef het gebied in Pixonaut een "
+"formaat daarvoor bij het blanco product en probeer het daarna opnieuw."
+
+#: src/Fulfilment/NeedsAttention.php:125
 msgid ""
 "The item's print is at a size its position on the blank does not print, or "
 "larger than the printshop's machine takes. Check the blank's positions and "
@@ -8980,7 +9172,7 @@ msgstr ""
 "drukkerij in Pixonaut, en laat de klant het artikel daarna opnieuw "
 "personaliseren in een formaat dat wel gedrukt kan worden."
 
-#: src/Fulfilment/NeedsAttention.php:123
+#: src/Fulfilment/NeedsAttention.php:126
 msgid ""
 "The printshop's embroidery machine cannot stitch the item's design as it is, "
 "for example a photo or a picture of too many colours. Check the design in "
@@ -8991,7 +9183,7 @@ msgstr ""
 "kleuren. Controleer het ontwerp in Pixonaut en laat de klant het artikel "
 "daarna opnieuw personaliseren."
 
-#: src/Fulfilment/NeedsAttention.php:124
+#: src/Fulfilment/NeedsAttention.php:127
 msgid ""
 "The printshop's embroidery machine could not read the item's design. Check "
 "the design in Pixonaut, then retry."
@@ -8999,7 +9191,7 @@ msgstr ""
 "De borduurmachine van de drukkerij kon het ontwerp van het artikel niet "
 "lezen. Controleer het ontwerp in Pixonaut en probeer het daarna opnieuw."
 
-#: src/Fulfilment/NeedsAttention.php:125
+#: src/Fulfilment/NeedsAttention.php:128
 msgid ""
 "The printshop charges a fee to set up the embroidery, and the fee has not "
 "been accepted in Pixonaut. Accept it for the printshop in Pixonaut, then "
@@ -9009,7 +9201,7 @@ msgstr ""
 "kosten zijn in Pixonaut nog niet geaccepteerd. Accepteer ze voor de "
 "drukkerij in Pixonaut en probeer het daarna opnieuw."
 
-#: src/Fulfilment/NeedsAttention.php:126
+#: src/Fulfilment/NeedsAttention.php:129
 msgid ""
 "The printshop needs a value the blank's variant or placement does not have. "
 "Fill it in for the blank in Pixonaut, then retry."
@@ -9018,7 +9210,7 @@ msgstr ""
 "blanco product niet heeft. Vul die in Pixonaut in bij het blanco product en "
 "probeer het daarna opnieuw."
 
-#: src/Fulfilment/NeedsAttention.php:127
+#: src/Fulfilment/NeedsAttention.php:130
 msgid ""
 "The design already has a printshop order in Pixonaut that this item did not "
 "place, for example one placed in the studio. Check that order; if the item "
@@ -9029,7 +9221,7 @@ msgstr ""
 "opdracht; als het artikel ook gemaakt moet worden, kies dan Toch opnieuw "
 "bestellen."
 
-#: src/Fulfilment/NeedsAttention.php:128
+#: src/Fulfilment/NeedsAttention.php:131
 msgid ""
 "The design's personal data was erased in Pixonaut, so it can no longer be "
 "printed."
@@ -9037,12 +9229,12 @@ msgstr ""
 "De persoonsgegevens van het ontwerp zijn in Pixonaut gewist, dus het kan "
 "niet meer worden gedrukt."
 
-#: src/Fulfilment/NeedsAttention.php:130
+#: src/Fulfilment/NeedsAttention.php:133
 msgid "The design changed in Pixonaut since the customer approved it."
 msgstr ""
 "Het ontwerp is in Pixonaut gewijzigd sinds de klant het heeft goedgekeurd."
 
-#: src/Fulfilment/NeedsAttention.php:131
+#: src/Fulfilment/NeedsAttention.php:134
 msgid ""
 "The design was deleted in Pixonaut, so it can no longer be printed. Check "
 "the order with the customer."
@@ -9050,7 +9242,7 @@ msgstr ""
 "Het ontwerp is in Pixonaut verwijderd, dus het kan niet meer worden gedrukt. "
 "Overleg over de bestelling met de klant."
 
-#: src/Fulfilment/NeedsAttention.php:132
+#: src/Fulfilment/NeedsAttention.php:135
 msgid ""
 "The design was changed in Pixonaut after it was approved, so it was not sent "
 "to the printshop. Check the design before it is printed."
@@ -9059,13 +9251,13 @@ msgstr ""
 "niet naar de drukkerij gestuurd. Controleer het ontwerp voordat het wordt "
 "gedrukt."
 
-#: src/Fulfilment/NeedsAttention.php:133
+#: src/Fulfilment/NeedsAttention.php:136
 msgid "Pixonaut no longer accepts the store's key. Reconnect the store."
 msgstr ""
 "Pixonaut accepteert de sleutel van de winkel niet meer. Koppel de winkel "
 "opnieuw."
 
-#: src/Fulfilment/NeedsAttention.php:134
+#: src/Fulfilment/NeedsAttention.php:137
 msgid ""
 "The design was changed in Pixonaut after the customer bought it, so their "
 "proof no longer shows it. Check the design with the customer."
@@ -9074,7 +9266,7 @@ msgstr ""
 "drukproef van de klant toont het niet meer. Overleg over het ontwerp met de "
 "klant."
 
-#: src/Fulfilment/NeedsAttention.php:135
+#: src/Fulfilment/NeedsAttention.php:138
 msgid ""
 "The design was no longer waiting for the customer's approval when the order "
 "was paid, for example because it was rejected in Pixonaut."
@@ -9082,7 +9274,7 @@ msgstr ""
 "Het ontwerp wachtte niet meer op goedkeuring van de klant toen de bestelling "
 "werd betaald, bijvoorbeeld omdat het in Pixonaut was afgewezen."
 
-#: src/Fulfilment/NeedsAttention.php:136
+#: src/Fulfilment/NeedsAttention.php:139
 msgid ""
 "The customer did not approve the design by the deadline, so it was rejected "
 "and will not be printed. Refund or cancel the item."
@@ -9090,7 +9282,7 @@ msgstr ""
 "De klant heeft het ontwerp niet binnen de termijn goedgekeurd, dus het is "
 "afgewezen en wordt niet gedrukt. Betaal het artikel terug of annuleer het."
 
-#: src/Fulfilment/NeedsAttention.php:137
+#: src/Fulfilment/NeedsAttention.php:140
 msgid ""
 "The customer rejected the proof of the design, so it will not be printed. "
 "Refund or cancel the item."
@@ -9098,18 +9290,18 @@ msgstr ""
 "De klant heeft de drukproef van het ontwerp afgewezen, dus het wordt niet "
 "gedrukt. Betaal het artikel terug of annuleer het."
 
-#: src/Fulfilment/NeedsAttention.php:139
+#: src/Fulfilment/NeedsAttention.php:142
 msgid "Pixonaut could not be reached, or kept failing. Retry the item."
 msgstr ""
 "Pixonaut was niet bereikbaar of bleef fouten geven. Probeer het artikel "
 "opnieuw."
 
-#: src/Fulfilment/NeedsAttention.php:140
+#: src/Fulfilment/NeedsAttention.php:143
 msgid "The printshop order failed. Retry it, or cancel the item."
 msgstr ""
 "De drukopdracht is mislukt. Probeer het opnieuw of annuleer het artikel."
 
-#: src/Fulfilment/NeedsAttention.php:141
+#: src/Fulfilment/NeedsAttention.php:144
 msgid ""
 "Pixonaut cannot tell whether the printshop received the order. Check with "
 "the printshop, then tell Pixonaut whether it has the order."
@@ -9118,12 +9310,12 @@ msgstr ""
 "het na bij de drukkerij en laat Pixonaut daarna weten of de drukkerij de "
 "bestelling heeft."
 
-#: src/Fulfilment/NeedsAttention.php:142
+#: src/Fulfilment/NeedsAttention.php:145
 msgid "Check the order in Pixonaut."
 msgstr "Controleer de bestelling in Pixonaut."
 
 #. translators: %s: product name of the order line.
-#: src/Fulfilment/NeedsAttention.php:154
+#: src/Fulfilment/NeedsAttention.php:157
 #, php-format
 msgid ""
 "Pixonaut: the printshop order for \"%s\" was sent, but its answer was lost, "
@@ -11316,14 +11508,33 @@ msgstr ""
 "het blanco product heeft geen drukpositie meer waarop een van de zijden "
 "wordt gedrukt. Kies de drukposities opnieuw in het Pixonaut-tabblad."
 
-#. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
+#. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
 #: src/Storefront/KeptDesignerLinks.php:780
+msgid ""
+"a print area of its blank has no size in Pixonaut for one of the sizes it "
+"sells. Give the area that size on the blank in the Pixonaut studio."
+msgstr ""
+"een drukgebied van het blanco product heeft in Pixonaut geen formaat voor "
+"een van de maten waarin het wordt verkocht. Geef het gebied dat formaat bij "
+"het blanco product in de Pixonaut-studio."
+
+#. translators: Why Pixonaut refused a product, filling in %2$s of a message on the admin product page. Ends a sentence; lower case.
+#: src/Storefront/KeptDesignerLinks.php:782
+msgid ""
+"its blank is not ready to sell in Pixonaut. Finish setting it up in the "
+"Pixonaut studio."
+msgstr ""
+"het blanco product is in Pixonaut nog niet klaar voor verkoop. Rond de "
+"inrichting ervan af in de Pixonaut-studio."
+
+#. translators: %s: the error code Pixonaut answered, e.g. `invalid_input`.
+#: src/Storefront/KeptDesignerLinks.php:784
 #, php-format
 msgid "Pixonaut answered %s."
 msgstr "Pixonaut antwoordde %s."
 
 #. translators: 1: the product's name, 2: why Pixonaut refused its link.
-#: src/Storefront/KeptDesignerLinks.php:784
+#: src/Storefront/KeptDesignerLinks.php:788
 #, php-format
 msgid "Customers cannot open the designer for %1$s: %2$s"
 msgstr "Klanten kunnen de ontwerptool voor %1$s niet openen: %2$s"
@@ -16219,12 +16430,6 @@ msgstr[1] "%s weergaven"
 #~ msgstr ""
 #~ "Het gesprek kon niet uit Pixonaut worden gelezen. Laad de pagina opnieuw "
 #~ "om het nog eens te proberen."
-
-#~ msgid ""
-#~ "The conversation could not be ended in Pixonaut. Try again in a moment."
-#~ msgstr ""
-#~ "Het gesprek kon niet worden beëindigd in Pixonaut. Probeer het zo meteen "
-#~ "opnieuw."
 
 #~ msgid "Connect to your Pixonaut account"
 #~ msgstr "Koppelen aan uw Pixonaut-account"

@@ -72,6 +72,31 @@ final class ActionSchedulerRunner {
 	}
 
 	/**
+	 * Runs the hook's pending jobs that are due now, as Action Scheduler's
+	 * runner would, once: a job waiting for a later time is left.
+	 *
+	 * @param string $hook The jobs' hook.
+	 *
+	 * @return int How many ran.
+	 */
+	public static function run_due( string $hook ): int {
+		$ids = as_get_scheduled_actions(
+			array(
+				'hook'         => $hook,
+				'status'       => ActionScheduler_Store::STATUS_PENDING,
+				'date'         => gmdate( 'Y-m-d H:i:s' ),
+				'date_compare' => '<=',
+				'per_page'     => -1,
+			),
+			'ids'
+		);
+		foreach ( $ids as $id ) {
+			ActionScheduler::runner()->process_action( (int) $id, self::CONTEXT );
+		}
+		return count( $ids );
+	}
+
+	/**
 	 * When the hook's pending jobs are due.
 	 *
 	 * @param string $hook The jobs' hook.

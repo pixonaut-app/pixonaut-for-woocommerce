@@ -44,7 +44,7 @@ final class GetProductPictureViews implements Ability {
 		return array(
 			/* translators: Name of an ability an AI assistant or an MCP client can use on the store. */
 			'label'               => __( 'Read what a product\'s images are drawn on', 'pixonaut-for-woocommerce' ),
-			'description'         => __( 'Reads what a personalised product\'s or variation\'s Pixonaut images are drawn on: the image drawn without a showcase set (a variation: its own choice), and each showcase set chosen, each on the photo the product page starts on, on a view and photo of the blank, or flat; the views of its side\'s placement with their photos, scenes included; and, of a product, the showcase sets its template offers, the ids `set-product-showcase` takes, and its sides, the keys `set-product-showcase` takes in `side_pictures`, with the ones its gallery shows. Set them with `set-product-picture-view`.', 'pixonaut-for-woocommerce' ),
+			'description'         => __( 'Reads what a personalised product\'s or variation\'s Pixonaut images are drawn on: the image drawn without a showcase set (a variation: its own choice), and each showcase set chosen, each on the photo the product page starts on, on a view and photo of the blank, or flat; the views of its side\'s placement with their photos; and, of a product, the showcase sets its template offers, the ids `set-product-showcase` takes, and its sides, the keys `set-product-showcase` takes in `side_pictures`, with the ones its gallery shows. Set them with `set-product-picture-view`.', 'pixonaut-for-woocommerce' ),
 			'input_schema'        => array(
 				'type'                 => 'object',
 				'properties'           => array(

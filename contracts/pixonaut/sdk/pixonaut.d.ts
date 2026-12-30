@@ -33,6 +33,8 @@ declare interface AddedLayerMessages {
     "form.added-noun-shapes": string;
 }
 
+declare type Answer = AnswerOf<"/v1/blanks/{id}/mockups">;
+
 /** What `P`'s `GET` answers, as JSON. */
 export declare type AnswerOf<P extends ReadPath> = ReadOf<P> extends {
     responses: {
@@ -64,7 +66,7 @@ export declare type ApproveResult = paths["/v1/proofs"]["post"]["responses"][201
  *  `client.blanks.variants.list(blankId)`. */
 export declare interface BlankViewsRead {
     /** The blank's placements, views and photos. */
-    mockups: AnswerOf<"/v1/blanks/{id}/mockups">;
+    mockups: MockupsRead;
     /** The blank's option axes, its options with how each value looks, and
      *  its variants. */
     variants: AnswerOf<"/v1/blanks/{id}/variants">;
@@ -412,7 +414,15 @@ export declare interface DesignerPixel {
 export declare class DesignerProduct {
     /** Each view the product allows, for the variant shown: a view with no
      *  photo of it (`hasPhoto: false`) is hidden, and `setView()` refuses
-     *  it. The Design view (`kind: "design"`), the artwork alone, follows. */
+     *  it, unless it shows the variant on another's photo in its place
+     *  (`standIn`), which is shown and taken as a view with a photo is
+     *  (`showsPhoto`). The Design view (`kind: "design"`), the artwork alone,
+     *  follows. A view split by the variants it is shown on, such as a scene
+     *  photographed once per size, is listed once, at its place, by the id of
+     *  the sibling shown on the variant: its `viewId` changes with the
+     *  variant, and `setVariant()` moves the view shown to that sibling,
+     *  which `on("view")` reports. A `views` list names every sibling it
+     *  allows. */
     getViews(): ProductView[];
     /** The view shown; undefined when the product has none with a photo. */
     getView(): string | undefined;
@@ -444,13 +454,15 @@ export declare class DesignerProduct {
      *  switches the editor to that placement, and to the template the product
      *  prints there, keeping the customer's values as `setTemplate()` does.
      *  Resolves once it is shown; `on("view")` reports it. A view the product
-     *  does not allow, or one without a photo of the variant shown, rejects
-     *  with a `TypeError`. */
+     *  does not allow, or one without a photo of the variant shown, its own
+     *  or another's in its place (`standIn`), rejects with a `TypeError`. */
     setView(viewId: string): Promise<void>;
     /** A PNG of view `viewId` with the design on it, for a thumbnail in the
      *  host's own markup: in `variant`'s photo (the variant shown when
      *  absent), its longest edge `maxEdgePx` (240 when absent); the Design
-     *  view's is the design alone. Rejects as `setView()` does, and when the
+     *  view's is the design alone. A view showing the variant on another's
+     *  photo (`standIn`) draws it on that photo, with no note: tell the
+     *  shopper beside the picture. Rejects as `setView()` does, and when the
      *  photo cannot be read (served without CORS). */
     renderView(viewId: string, options?: RenderViewOptions): Promise<Blob>;
     /** A PNG of template `templateId` for a gallery, drawn in the designer's
@@ -465,6 +477,11 @@ export declare class DesignerProduct {
      *  `on("preload")` reports it. A target the product does not allow is a
      *  `TypeError`. Shows nothing, and fails no switch. */
     preload(target: PreloadTarget, options?: PreloadOptions): Promise<void>;
+    /** Load variant `ref`'s photos before the rest of the preload: one the
+     *  shopper points at or focuses, which a choice may show next; null when
+     *  none is. Starts no preload of its own: with the preload off, as on a
+     *  saver connection, it loads nothing. */
+    preloadFirst(ref: string | null): void;
     /** Stop the preload's queued and in-flight loads; what loaded stays. */
     cancelPreload(): void;
     /** What `preload: "auto"` would do and why, loading nothing. */
@@ -551,9 +568,7 @@ export declare class DesignerProduct {
      *  has moved since; `approve()` and `commit()` wait for them all.
      *  Answers the files placed, those that failed, and those past the most,
      *  which were not added. A `TypeError` for a layer holding no grid. */
-    addGridPictures(layerId: string, files: readonly File[], options?: {
-        progress?(done: number, of: number): void;
-    }): Promise<GridPicturesAdded>;
+    addGridPictures(layerId: string, files: readonly File[], options?: GridAddOptions): Promise<GridPicturesAdded>;
     /** Move picture `from` of the grid on `layerId` to place `to`, both from
      *  0; the pictures between move up or down one. */
     moveGridCell(layerId: string, from: number, to: number): void;
@@ -745,8 +760,10 @@ export declare const FILL_PROPERTIES: {
     };
 };
 
-/** What `fillPages()` is told as it goes. */
-export declare interface FillPagesOptions {
+/** What `fillPages()` is told as it goes, and what stops it: an upload
+ *  the api refused for its rate waits to go again (`waiting`), and stops
+ *  when `signal` aborts. */
+export declare interface FillPagesOptions extends UploadRetryOptions {
     /** Called as each photo's upload ends, placed or not. */
     progress?(done: number, of: number): void;
 }
@@ -756,26 +773,6 @@ export declare interface FillPagesOptions {
 export declare interface FillProperty {
     name: `--pixonaut-${string}`;
     fallback: string;
-}
-
-/** A product's flat layout: its parts on the sheet. */
-declare interface FlatLayout {
-    parts: FlatLayoutPart[];
-}
-
-/** One part of a flat layout, in mm on the sheet from its top-left. */
-declare interface FlatLayoutPart {
-    name: string;
-    xMm: number;
-    yMm: number;
-    widthMm: number;
-    heightMm: number;
-    /** Whether it is a panel: false for a glue tab, hidden once folded. The
-     *  sheet's print still runs over a glue tab; nothing masks it. */
-    printed: boolean;
-    /** Which way is up on the part, in quarter turns clockwise from the
-     *  sheet's up: a lid flap folded over lies upside down on the sheet. */
-    up: QuarterTurns;
 }
 
 /** The point of the flow's members' combined extent that stays put while
@@ -1174,6 +1171,12 @@ declare interface FormStepTransform {
     transform: Record<string, unknown>;
 }
 
+/** What `addPictures` tells as its uploads go. */
+export declare interface GridAddOptions extends UploadRetryOptions {
+    /** Called as each upload ends. */
+    progress?(done: number, of: number): void;
+}
+
 /** One cell as the shopper sees it: its picture's asset id once uploaded,
  *  its caption, and whether its picture is still on its way. */
 export declare interface GridCell {
@@ -1190,6 +1193,7 @@ declare interface GridMessages {
     "grid.empty": string;
     "grid.add": string;
     "grid.uploading": string;
+    "grid.waiting": string;
     /** A full grid, under its button. */
     "grid.full": string;
     /** More pictures picked than fit, and uploads that failed. */
@@ -1221,6 +1225,20 @@ declare interface GroupSpec {
     label: string;
     order: number;
     layerIds: string[];
+}
+
+/** A part of a sheet (`SheetPart`) as a public read serves it: its place
+ *  and size in mm from the sheet's top left, whether it is printed (false
+ *  for a glue tab) and the quarter turns clockwise it is turned once
+ *  folded, without the id the editor keeps. */
+declare interface GuidePart {
+    name: string;
+    xMm: number;
+    yMm: number;
+    widthMm: number;
+    heightMm: number;
+    printed: boolean;
+    up: number;
 }
 
 /** An improvement that came back. */
@@ -1390,8 +1408,13 @@ export declare type LinkPreset = (typeof LINK_PRESETS)[number];
  * is that area is judged by the part of it inside the fold too. Only that
  * size: the area takes no other, and one that is not it is judged by its own
  * shape, as with no area known.
+ *
+ * `rowArea` is the print area at the variant chosen, on a product whose
+ * print area changes with its size: a shopper's print is judged at their
+ * own size's area, so a size it does not take (`placementSizeReason`) is
+ * refused, whatever its shape, and can be picked once another variant is.
  */
-export declare function markPrintSizes(template: SizeConstrainedTemplate, options: readonly PrintSizeOption[], selectedIndex: number, repeats?: boolean, printArea?: FoldedPrintArea): PrintSizeChoice[];
+export declare function markPrintSizes(template: SizeConstrainedTemplate, options: readonly PrintSizeOption[], selectedIndex: number, repeats?: boolean, printArea?: FoldedPrintArea, rowArea?: PlacementBounds): PrintSizeChoice[];
 
 /** One of the consumer's own product photos, shown as a view.
  *
@@ -1440,6 +1463,19 @@ export declare interface MockupOption {
      *  mockup image draws it, and the console says so once. */
     displacementStrength?: number | null;
 }
+
+/** The mockups read, as the views read it. `cloth`, `glazed` and
+ *  `garments` are optional: an api from before them answers none, and the
+ *  photo is read for the garment instead (`print-look.ts`). */
+declare type MockupsRead = Omit<Answer, "placements" | "views" | "cloth" | "glazed" | "garments"> & {
+    cloth?: boolean;
+    glazed?: boolean;
+    garments?: Readonly<Record<string, readonly string[]>>;
+    placements: (Omit<Answer["placements"][number], "views"> & {
+        views: PlacementViewRead[];
+    })[];
+    views: RegionViewRead[];
+};
 
 /** A mockup's wrap, as stored on `BlankMockup.warp` and as a storefront
  *  passes it. */
@@ -1536,7 +1572,8 @@ declare interface MountOptionsBase extends ErrorOption, FormMountOptions, SideMo
     initialView?: string;
     /** Where to open when `initialView` is omitted or names no view of
      *  `placementId` with a photo: the place, from 0, among the views
-     *  `getViews()` lists with a photo. A host mounting again on another blank
+     *  `getViews()` lists with a photo, its own or another's in its place
+     *  (`showsPhoto`: a view with `standIn` counts). A host mounting again on another blank
      *  passes the place of the view its last designer showed, and opens there
      *  from the first frame. A place past the end, or of a view of another
      *  placement, opens the first view with a photo. */
@@ -1892,6 +1929,10 @@ declare function operations({ json, raw }: Reads): {
     blanks: {
         /** Read a blank */
         get: (id: string) => Promise<AnswerOf<"/v1/blanks/{id}">>;
+        import: {
+            /** Read how a blank's import stands */
+            get: (id: string) => Promise<AnswerOf<"/v1/blanks/{id}/import">>;
+        };
         /** List the tenant's blanks */
         list: (query?: QueryOf<"/v1/blanks">) => Promise<AnswerOf<"/v1/blanks">>;
         mockups: {
@@ -2031,10 +2072,6 @@ declare function operations({ json, raw }: Reads): {
         /** Read a set of approved proofs */
         get: (proofSet: string) => Promise<AnswerOf<"/v1/proof-sets/{proofSet}">>;
     };
-    scenes: {
-        /** List the library's scenes */
-        list: (query?: QueryOf<"/v1/scenes">) => Promise<AnswerOf<"/v1/scenes">>;
-    };
     shareLinks: {
         designer: {
             /** Read what a designer link was handed out with */
@@ -2125,7 +2162,9 @@ export declare interface OptionMessages {
 /** How a value of an option looks to a shopper. */
 export declare type OptionValueAppearance = 
 /** Drawn flat in `colours`: one `#rrggbb`, or two for a heather or a
-*  two-tone, drawn half and half. */
+*  two-tone, drawn half and half. A value whose inside is another
+*  colour, such as a white mug with a pink inside, is a two-tone: its
+*  outside's colour, then its inside's. */
     {
     kind: "fill";
     colours: readonly string[];
@@ -2164,6 +2203,7 @@ declare interface PageMessages {
     "pages.fill": string;
     "pages.fill-note": string;
     "pages.fill-uploading": string;
+    "pages.fill-waiting": string;
     "pages.fill-placed": string;
     "pages.fill-failed": string;
     /** Photos no empty page was left for, and the count that holds them. */
@@ -2284,6 +2324,16 @@ export declare interface PanelLayoutWindow {
     rotationDeg?: 0 | 90 | 180 | 270;
     /** Whether the piece is flipped left to right on the canvas. */
     mirrored?: boolean;
+}
+
+/** A part could not be loaded: not served, refused by its hash, or not
+ *  runnable. A later load asks again. */
+export declare class PartUnavailableError extends Error {
+    /** The part's name: `box`, or `messages-<language>` (`partFile`). */
+    readonly part: string;
+    constructor(
+    /** The part's name: `box`, or `messages-<language>` (`partFile`). */
+    part: string, message: string, options?: ErrorOptions);
 }
 
 /** A path's `{name}` segments, by name. */
@@ -2416,6 +2466,7 @@ declare const Pixonaut: {
     mount: typeof mount;
     version: string;
     PagesChangedError: typeof PagesChangedError;
+    PartUnavailableError: typeof PartUnavailableError;
     PixelUnavailableError: typeof PixelUnavailableError;
     PlacementChangedError: typeof PlacementChangedError;
     TemplateChangedError: typeof TemplateChangedError;
@@ -2527,6 +2578,8 @@ export declare class PixonautDesigner extends DesignerProduct {
     private apiClient;
     /** The blank and placement requests carry, switched by `setView`. */
     private placement;
+    /** What only a box needs, fetched once the product is known to be one. */
+    private box;
     /** A layer's place as the customer moved it. */
     private transforms;
     /** What the proof waits for: an upload being improved (#1092). */
@@ -2734,17 +2787,16 @@ export declare class PixonautDesigner extends DesignerProduct {
      *  under `sides`. Rejects with a `PixonautApiError` (its `violations`, or
      *  `status` and `code`; its `placementId` and `page` name the side refused),
      *  a `PlacementChangedError` when the side shown switched while the proofs
-     *  were being made, a `TemplateChangedError` when `setTemplate()` switched
-     *  the template, or a `PagesChangedError` when `setPageCount()` changed
-     *  the count. */
+     *  were made, a `TemplateChangedError` when `setTemplate()` switched the
+     *  template, a `PagesChangedError` when `setPageCount()` changed the
+     *  count, or a `PartUnavailableError` while a box's folds cannot load. */
     approve(): Promise<Approved>;
     /** Switch to another published template without remounting (#1363): a
      *  value on a keyed field follows its key into it, and the rest is kept
      *  for the way back. Resolves once it is drawn, an upload or improvement
-     *  under way having landed in the template it was made on first; a
-     *  template the key may not read rejects with a `PixonautApiError`, and
-     *  the template shown stays. A stored design keeps its template: a
-     *  `TypeError`. */
+     *  under way having landed in the template it was made on first; a template
+     *  the key may not read rejects with a `PixonautApiError`, and the template
+     *  shown stays. A stored design keeps its template: a `TypeError`. */
     setTemplate(templateId: string): Promise<void>;
     /** Server-side commit of every enabled side, with no proof first: one
      *  design per side, for one order. Several sides are each checked before
@@ -2764,10 +2816,23 @@ export declare class PixonautDesigner extends DesignerProduct {
     setLocked(locked: boolean): void;
 }
 
+/** Every coverage a placement may have, in the order they are offered. */
+declare const PLACEMENT_COVERAGES: readonly ["within", "full"];
+
 /** A template's constraints at a placement, as
  *  `client.templates.constraints.get(templateId, { blankId, placementId })`
  *  resolves them. */
 export declare type PlacementAnswer = AnswerOf<"/v1/templates/{id}/constraints">;
+
+/** The part of a placement the rule reads: its maximum print area,
+ *  whether a print covers all of it, and how far in from its trim the
+ *  product folds. */
+declare type PlacementBounds = {
+    maxWidthMm: number;
+    maxHeightMm: number;
+    coverage?: PlacementCoverage;
+    foldMm?: number;
+};
 
 /** The box a named pair fits the design to: the template's ratio fitted into
  *  the placement's default box, with the placement's bleed and safe area —
@@ -2797,7 +2862,7 @@ declare interface PlacementBox extends PrintMargins {
     foldMm?: number;
     /** How the product is printed flat on one sheet and folded, such as a
      *  folding box: its folds and panels are drawn over the preview. */
-    flatLayout?: FlatLayout;
+    flatLayout?: SheetLayout;
     /** The blank's sizes the template can't be printed at on the pair, by
      *  option value (`"XL"`): a size whose panel is another shape. Absent
      *  for none, and from an api that names none. */
@@ -2815,6 +2880,22 @@ declare interface PlacementBox extends PrintMargins {
 export declare class PlacementChangedError extends Error {
     constructor(message?: string);
 }
+
+declare type PlacementCoverage = (typeof PLACEMENT_COVERAGES)[number];
+
+declare type PlacementViewNow = Answer["placements"][number]["views"][number];
+
+/** A view of one placement, as the views read it. */
+declare type PlacementViewRead = Omit<PlacementViewNow, "photos"> & {
+    printWindowMm?: ServedPrintWindowMm;
+    pieceSizeMm?: ServedPieceSizeMm;
+    photos: (PlacementViewNow["photos"][number] & {
+        generatedDraw?: {
+            job: string;
+            imageUrls: string[];
+        };
+    })[];
+};
 
 /** What a preload would load, and what it chose to. */
 export declare interface PreloadChoice {
@@ -2968,17 +3049,20 @@ export declare interface PrintSizeChoice extends PrintSizeOption {
     /** The rule's own code when illegal, verbatim — the same vocabulary
      *  `POST /v1/templates/:id/print-size` answers with, so a host can branch on
      *  one set of strings whichever side told it (ADR 019). */
-    reason?: "wrong_ratio" | "too_large";
+    reason?: "wrong_ratio" | "too_large" | "print_size_not_area";
     /** The shape check ran. Always true: it needs only the template. */
     checkedRatio: boolean;
-    /** The ceiling check ran. Always FALSE here, and deliberately visible rather
-     *  than implied: bounds live on a blank's placement, and the browser does
-     *  not resolve the blank's bounds, even for a mount that names one. A host drawing its own radio buttons must be able to tell "this
-     *  size is legal" from "this size has no known ratio problem and I could not
-     *  check its ceiling" — different claims, and only one of them is a green
-     *  tick. A host that has named a placement and wants a complete answer
-     *  before letting a customer invest work calls `POST /print-size`, which
-     *  exists for that and is already reachable with a publishable key. */
+    /** The ceiling check ran: true only where the print area of the variant
+     *  chosen is known, on a product whose print area changes with its size
+     *  (#4729). Deliberately visible rather than implied: elsewhere the
+     *  browser does not resolve the blank's bounds, even for a mount that
+     *  names one. A host drawing its own radio buttons must be able to tell
+     *  "this size is legal" from "this size has no known ratio problem and I
+     *  could not check its ceiling" — different claims, and only one of them
+     *  is a green tick. A host that has named a placement and wants a complete
+     *  answer before letting a customer invest work calls `POST /print-size`,
+     *  which exists for that and is already reachable with a publishable
+     *  key. */
     checkedBounds: boolean;
     /** Whether this is the currently chosen entry. */
     selected: boolean;
@@ -3091,57 +3175,47 @@ export declare interface ProductView {
      *  empty for the Design view and a storefront photo naming none. */
     placements: string[];
     /** Whether it has a photo of the variant shown: a view without one is
-     *  hidden, and `setView()` refuses it. The Design view needs none, and is
-     *  always true. */
+     *  hidden, and `setView()` refuses it, unless it shows the variant on
+     *  another's photo (`standIn`). The Design view needs none, and is always
+     *  true. */
     hasPhoto: boolean;
-    /** Whether it has a photo of any variant offered: a view that is false
-     *  here never shows, whichever variant is chosen, while one that is true
-     *  with `hasPhoto` false waits for another variant, such as a wall that
-     *  takes other sizes of the poster. The Design view is always true. */
+    /** Present while the view shows the variant on the photo of another, as
+     *  a colour with no photo of its own is shown on the view's main photo:
+     *  `hasPhoto` is false, the view is shown and can be chosen, and the
+     *  designer says beside the picture which values the photo really shows.
+     *  `setView()` takes it, and `renderView()` draws the design on that
+     *  photo, with no note: the note is words on the page, never in a
+     *  picture. A host drawing its own views shows it as one with a photo
+     *  (`showsPhoto`), and tells the shopper the same. Absent on every other
+     *  view. */
+    standIn?: ViewStandIn;
+    /** Whether it has a photo of any variant offered, its own or another's
+     *  in its place: a view that is false here never shows, whichever variant
+     *  is chosen, while one that is true with `hasPhoto` false and no
+     *  `standIn` waits for another variant, such as a wall that takes other
+     *  sizes of the poster. The Design view is always true. */
     hasPhotoOfAnyVariant: boolean;
-    /** The url of its photo of the variant shown; null without one, and for
-     *  the Design view. A variant whose photo of a view is the same url, in
-     *  the same `dye`, changes nothing that view shows. */
+    /** The url of the photo it shows the variant shown on: its own, or the
+     *  one `standIn` names; null without one, and for the Design view. A
+     *  variant whose photo of a view is the same url changes nothing that
+     *  view shows. */
     photoUrl: string | null;
-    /** The colour, `#rrggbb`, a view drawn from a 3D render dyes its garment
-     *  in for the variant shown (CONTEXT.md → Garment dye); null for a photo
-     *  shown as photographed, and for the Design view. A variant changing it
-     *  changes what the view shows though its photo is the same url. */
-    dye: string | null;
     /** `"photo"` for a photographed view; `"design"` for the Design view, the
      *  artwork alone on a transparency checker, whose `renderView()` picture
      *  is the artwork on a transparent ground. */
     kind: "photo" | "design";
-    /** Whether its picture is an estimate: a stock scene with its product in
-     *  the photo, never true to exact placement or size. The designer says
-     *  nothing about it; telling shoppers is the host's to do, or not. False
-     *  for a product drawn into a setting from its own measures in the variant
-     *  shown, which is exact, for a printshop's or the merchant's own photo,
-     *  and for the Design view. */
+    /** Whether its picture is an estimate, not true to exact placement or
+     *  size. Always false: every view shows a printshop's, the merchant's own
+     *  or a generated photo, each true to where its print lands.
+     *  @deprecated No picture is an estimate; the field stays for hosts that
+     *  read it. */
     estimated: boolean;
-    /** Where its scene is photographed: `key` is the same on every view of
-     *  that setting, `label` its words. Null for a view that shows no scene:
-     *  the merchant's own or a printshop's photo, a storefront photo, and the
-     *  Design view. */
-    setting: ViewFacet | null;
-    /** Who is in its scene, as `setting` names where; null for a scene nobody
-     *  is in, and for a view that shows no scene. */
-    person: ViewFacet | null;
-    /** How its scene shows the product, as the scene names it, such as
-     *  `"front"`; null for a view that shows no scene. */
-    pose: string | null;
-    /** What a host groups views by: its setting's key. `getViews()` lists the
-     *  views of one group side by side. Null for a view that shows no scene,
-     *  which belongs to no group. */
-    group: string | null;
 }
 
 declare interface ProfileTables {
     estimate: CmykEstimateTableFile;
     preview: CmykPreviewTableFile;
 }
-
-declare type QuarterTurns = 0 | 1 | 2 | 3;
 
 /** The query `P`'s `GET` takes. */
 export declare type QueryOf<P extends ReadPath> = ReadOf<P> extends {
@@ -3198,6 +3272,16 @@ declare interface RegionPrint {
         heightMm: number;
     };
 }
+
+declare type RegionViewNow = Answer["views"][number];
+
+/** A view of several placements, as the views read it. */
+declare type RegionViewRead = Omit<RegionViewNow, "regions"> & {
+    regions: (RegionViewNow["regions"][number] & {
+        printWindowMm?: ServedPrintWindowMm;
+        pieceSizeMm?: ServedPieceSizeMm;
+    })[];
+};
 
 /** A constraint failure as it arrives from the API, which strips `allowed`
  *  before responding (issue #61, ADR 016 Amendment 3).
@@ -3527,10 +3611,25 @@ export declare interface SdkMessages extends OptionMessages, ViewMessages, Pixel
     "size.legend": string;
     /** appended to an option the rule refuses for its shape */
     "size.illegal.wrong-ratio": string;
-    /** appended to an option that exceeds the print area. Unreachable from the
-     *  widget's own local check, which has no blank and so no ceiling to test;
-     *  it exists because a headless host may attach a server verdict. */
+    /** appended to an option over the variant chosen's print area */
     "size.illegal.too-large": string;
+    /** appended to an option that is not the variant chosen's edge-to-edge area */
+    "size.illegal.not-area": string;
+}
+
+declare interface ServedPieceSizeMm {
+    widthMm: number;
+    heightMm: number;
+}
+
+/** The part of a piece a print covers, in mm from its top-left: written out
+ *  rather than taken from the schema's zod module, so the SDK's published
+ *  types carry no zod. */
+declare interface ServedPrintWindowMm {
+    xMm: number;
+    yMm: number;
+    widthMm: number;
+    heightMm: number;
 }
 
 /** Written out, not inferred, so the SDK's published types carry no zod. */
@@ -3542,6 +3641,17 @@ declare type ShapeGeometryValue = {
 /** What an id resolves against: the live rows (a draft) or the frozen
  *  snapshot (a published version), as one argument type. */
 declare type ShapeSource = Readonly<Record<string, ShapeGeometryValue>>;
+
+/** A sheet as a canvas draws it: its parts. */
+declare interface SheetLayout {
+    parts: readonly GuidePart[];
+}
+
+/** Whether `view`, as `getViews()` lists it, shows a photo in the variant
+ *  shown: its own (`hasPhoto`), or another's in its place (`standIn`). The
+ *  Design view always does. The views a strip of views lists, and the ones
+ *  `initialViewIndex` counts. */
+export declare function showsPhoto(view: Pick<ProductView, "hasPhoto" | "standIn">): boolean;
 
 /** One side's committed design, or one page's. */
 export declare type SideCommit = CommitResult & PrintedOn;
@@ -4115,6 +4225,15 @@ export declare interface UploadResult {
     threads?: readonly ThreadOfColour[];
 }
 
+/** What a refused upload is told while it waits, and what stops it. */
+export declare interface UploadRetryOptions {
+    /** The upload waits `ms` before it is sent again. */
+    waiting?(ms: number): void;
+    /** Aborted when the upload is no longer wanted: a wait under way ends
+     *  at once, and nothing is sent again. */
+    signal?: AbortSignal;
+}
+
 /** Params interpolated into a localized asset-upload warning (see SdkMessages).
  *
  *  A union keyed by `warningKey`: `asset.low-resolution` carries the
@@ -4160,14 +4279,6 @@ export declare type VariantUnavailableReason =
 /** This SDK's release. The wasm it boots must report the same one. */
 export declare const version: string;
 
-/** A setting or a person a view's scene is chosen by. */
-export declare interface ViewFacet {
-    /** The value, the same on every view that names it. */
-    key: string;
-    /** Its words, for a heading or a caption. */
-    label: string;
-}
-
 /** The view, variant and preview words `SdkMessages` carries. */
 export declare interface ViewMessages {
     /** The views' heading. One key, where the size picker needs three: the
@@ -4180,6 +4291,16 @@ export declare interface ViewMessages {
     /** Under the views while an embroidered side is shown: the threads are
      *  shown flat and the stitched result varies (ADR 419). */
     "views.thread-note": string;
+    /** Over the preview while a view shows the variant on another's photo,
+     *  as a colour with no photo of its own is shown on the main photo;
+     *  interpolates {shown}, the values the photo shows, and {yours}, the
+     *  variant's own. */
+    "views.stand-in-note": string;
+    /** The same, when the photo names no value it shows. */
+    "views.stand-in-note-other": string;
+    /** Beside a view of a print that goes round the item, when the design
+     *  has something on the part the photo does not show. */
+    "views.wrap-note": string;
     /** Once above the colour swatches (#1522).
      *  @deprecated The picker names each row by its option (#1548), as the
      *  blank names it; this key is no longer drawn. */
@@ -4202,18 +4323,29 @@ export declare interface ViewMessages {
     "preview.alt": string;
     /** Over the preview's space until its first view is drawn (#2482). */
     "preview.loading": string;
-    /** The preview's zoom on a scene: the control's name, its buttons, and what
-     *  its level says at the limit. */
-    "preview.zoom": string;
-    "preview.zoom-in": string;
-    "preview.zoom-out": string;
-    "preview.zoom-limit": string;
+    /** Over the preview while a folding box's own code could not be loaded
+     *  (#4897): the box is drawn without its folds and panel names, and its
+     *  design is not proofed or committed until they are. */
+    "preview.box-unavailable": string;
+    /** Its button, which asks for it again. */
+    "preview.box-retry": string;
     /** Under the preview when the designer fills its element (`fill`), on a
      *  desktop. */
     "preview.caption": string;
     /** Under the views when the print area has a shape (#2300): the print is
      *  cut to the product's outline and nothing is printed in its cut-outs. */
     "preview.shape-note": string;
+}
+
+/** What a view shown on a stand-in says of it (`ProductView.standIn`). */
+export declare interface ViewStandIn {
+    /** The values its photo really shows where the variant shown has others,
+     *  by option, as the blank names them in the shopper's language: such as
+     *  `{ Colour: "Light grey" }` for a hoodie chosen in Sand. Empty when the
+     *  photo shows none in particular. */
+    shows: Record<string, string>;
+    /** The variant's own values of the same options: `{ Colour: "Sand" }`. */
+    yours: Record<string, string>;
 }
 
 /** A constraint failure as the WASM core emits it, `allowed` included. Only

@@ -520,6 +520,50 @@ final class Side {
 	}
 
 	/**
+	 * The side of a variable product's own configuration as its designer
+	 * offers it: on a side whose rows each print at their own area, the
+	 * placement's default copied when it was linked is no size of its own,
+	 * as a row's area may have changed since; each variation's side names
+	 * its row's size itself (`VariationSize`), which joins the menu. A size
+	 * a row prints at, or one entered by hand, stays. The size the designer
+	 * starts on moves with the menu, to the first size when it was dropped.
+	 */
+	public function offered(): self {
+		if ( array() === $this->row_sizes ) {
+			return $this;
+		}
+		$sizes = array();
+		$start = null;
+		foreach ( $this->print_sizes as $at => $size ) {
+			if ( $size->placement_default && ! $this->is_row_size( $size ) ) {
+				continue;
+			}
+			$start   = $at === $this->start_size ? count( $sizes ) : $start;
+			$sizes[] = $size;
+		}
+		return count( $sizes ) === count( $this->print_sizes ) ? $this : $this->copy(
+			array(
+				'print_sizes' => $sizes,
+				'start_size'  => $start ?? 0,
+			)
+		);
+	}
+
+	/**
+	 * Whether one of the side's rows prints at `$size`.
+	 *
+	 * @param PrintSize $size A size of the side.
+	 */
+	private function is_row_size( PrintSize $size ): bool {
+		foreach ( $this->row_sizes as $row ) {
+			if ( null !== $row->size && $row->size->width_mm === $size->width_mm && $row->size->height_mm === $size->height_mm ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * A copy with other versions and sizes, everything else kept.
 	 *
 	 * @param int|null    $template_version The template's live version.

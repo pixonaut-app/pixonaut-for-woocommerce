@@ -85,6 +85,7 @@ export const NO_SPEC = [
 	'src/Api/BatchClient.php',
 	'src/Api/Catalogue.php',
 	'src/Api/CheckSlowdown.php', // every print size check passes through it
+	'src/Api/SlowedUntil.php', // the waits CheckSlowdown and PictureSlowdown keep
 	'src/Api/Deprecations.php',
 	'src/Api/Designs.php',
 	'src/Api/HookListener.php',
@@ -107,12 +108,19 @@ export const NO_SPEC = [
 	'src/Catalogue/StoppedPictureJobs.php', // AS failure hooks; a job is never cut off in e2e
 	'src/Catalogue/SmallerPictures.php', // the upgrade's conversion of PNG pictures; new pictures go through SharedPictures
 	'src/Catalogue/UnfinishedPictures.php', // pictures a stopped job left; a job is never cut off in e2e
+	'src/Catalogue/LinkCheck.php', // the update's check of linked products; runs once, from a migration
+	'src/Catalogue/LinkCheckReport.php',
 	'src/Catalogue/SlowedCheck.php', // a check refused for too many requests; the fake never refuses one
+	'src/Catalogue/StoredShape.php', // whether two stored shapes hold the same values; StoredShapeTest covers it
 	'src/Catalogue/AttributeOrderCache.php', // WooCommerce's persistent product terms cache; e2e sites have no persistent object cache
 	'src/Updates/',
 	'templates/admin/upgrade-notice.php',
 	'src/Privacy/',
 	'src/Bridge/',
+	'src/Conversion/', // WP-CLI commands of the blank conversion; no spec runs WP-CLI, BlankIdsTest covers them
+	'src/Catalogue/PicturesCommand.php', // WP-CLI; no spec runs WP-CLI, QueueDrainTest covers the drain
+	'src/Catalogue/QueueDrain.php',
+	'src/Catalogue/PictureSlowdown.php', // a refusal for too many requests, which the fake never sends; PictureSlowdownTest covers it
 	'src/TemplateOverride.php', // the status report's template overrides
 	'src/Admin/StatusReport.php',
 	'templates/admin/status-report.php',

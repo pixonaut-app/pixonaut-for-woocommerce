@@ -115,7 +115,10 @@ final class RetryRefusal {
 			ErrorCode::FIELD_VALUE_MISSING,
 			ErrorCode::VARIANT_NOT_OF_BLANK,
 			ErrorCode::VARIANT_RETIRED,
-			ErrorCode::VARIANT_REQUIRED          => NeedsAttention::explain( $code ),
+			ErrorCode::VARIANT_REQUIRED,
+			ErrorCode::VARIANT_VALUE_UNNAMED,
+			ErrorCode::BLANK_NOT_READY,
+			ErrorCode::PRINT_AREA_UNSIZED        => NeedsAttention::explain( $code ),
 			default                               => null,
 		};
 	}

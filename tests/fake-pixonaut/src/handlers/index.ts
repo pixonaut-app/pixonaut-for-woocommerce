@@ -69,7 +69,7 @@ import {
 import { createOrder, listOrders, readOrder } from './orders';
 import { reportPictureStorage } from './picture-storage';
 import {
-	importCatalogueBlank,
+	importFromCatalogue,
 	listCatalogueProducts,
 } from './printshop-catalogue';
 import { readProofSet } from './proof-sets';
@@ -128,8 +128,7 @@ export const HANDLERS: Partial<Record<OperationKey, Handler>> = {
 	'POST /v1/templates/{id}/value-sets': createValueSet,
 	'GET /v1/printshop-connections': listPrintshopConnections,
 	'GET /v1/printshop-catalogue-products': listCatalogueProducts,
-	'POST /v1/printshop-catalogue-products/{productId}/blank':
-		importCatalogueBlank,
+	'POST /v1/blanks/from-catalogue': importFromCatalogue,
 	'POST /v1/designs': commitDesign,
 	'GET /v1/proof-sets/{proofSet}': readProofSet,
 	'POST /v1/designs/standing': findOrCreateStandingDesign,

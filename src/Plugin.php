@@ -147,6 +147,8 @@ use Pixonaut\WooCommerce\Catalogue\PictureStorage;
 use Pixonaut\WooCommerce\Catalogue\TermPictures;
 use Pixonaut\WooCommerce\Catalogue\VariationPictureCost;
 use Pixonaut\WooCommerce\Catalogue\PictureRunner;
+use Pixonaut\WooCommerce\Catalogue\PictureSlowdown;
+use Pixonaut\WooCommerce\Catalogue\PicturesCommand;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Catalogue\FilterDataRefresh;
@@ -156,7 +158,9 @@ use Pixonaut\WooCommerce\Catalogue\ArchiveIndexes;
 use Pixonaut\WooCommerce\Catalogue\NotLiveProducts;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\Purchasability;
+use Pixonaut\WooCommerce\Catalogue\QueueDrain;
 use Pixonaut\WooCommerce\Catalogue\SmallerPictures;
+use Pixonaut\WooCommerce\Catalogue\LinkCheck;
 use Pixonaut\WooCommerce\Catalogue\UnfinishedPictures;
 use Pixonaut\WooCommerce\Catalogue\SplitCardImageCopies;
 use Pixonaut\WooCommerce\Catalogue\SplitCards;
@@ -190,6 +194,7 @@ use Pixonaut\WooCommerce\Connection\Credentials;
 use Pixonaut\WooCommerce\Connection\StoreAccess;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
 use Pixonaut\WooCommerce\Connection\WorkspaceSettings;
+use Pixonaut\WooCommerce\Conversion\BlankIdsCommand;
 use Pixonaut\WooCommerce\Emails\Emails;
 use Pixonaut\WooCommerce\Fulfilment\AttentionAlerts;
 use Pixonaut\WooCommerce\Fulfilment\CancelTriggers;
@@ -480,6 +485,42 @@ final class Plugin {
 		load_plugin_textdomain( self::TEXT_DOMAIN, false, dirname( plugin_basename( $this->file ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- loads the bundled translations, which WordPress does not find on its own.
 	}
 
+	/**
+	 * Registers the plugin's WP-CLI commands.
+	 */
+	private function register_commands(): void {
+		\WP_CLI::add_command(
+			'pixonaut blank-ids',
+			new BlankIdsCommand(
+				fn (): ?StoredConnection => $this->connection_store()->load(),
+				static function ( string $line ): void {
+					\WP_CLI::log( $line );
+				},
+				static function ( string $reason ): void {
+					\WP_CLI::error( $reason );
+				},
+				follow: fn ( bool $write ): array => $this->product_recheck()->follow_templates( $write )
+			)
+		);
+		\WP_CLI::add_command(
+			'pixonaut pictures',
+			new PicturesCommand(
+				function (): ?QueueDrain {
+					$runner = $this->picture_runner();
+					return null === $runner ? null : new QueueDrain(
+						$runner,
+						static function ( string $line ): void {
+							\WP_CLI::log( $line );
+						}
+					);
+				},
+				static function ( string $reason ): void {
+					\WP_CLI::error( $reason );
+				}
+			)
+		);
+	}
+
 	public function on_plugins_loaded(): void {
 		// Updates come first: a store without WooCommerce still gets the release that may fix that.
 		$this->updates()->register();
@@ -493,6 +534,9 @@ final class Plugin {
 		}
 		require_once __DIR__ . '/functions.php';
 		$this->migrations->run();
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			$this->register_commands();
+		}
 		$this->request_log()->register();
 		$this->notices()->register();
 		( new InvalidProductNotice( $this->notices() ) )->register();
@@ -560,6 +604,7 @@ final class Plugin {
 		SplitCards::register();
 		SmallerPictures::register();
 		UnfinishedPictures::register();
+		( new LinkCheck( fn (): Catalogue => $this->catalogue(), $this->notices(), new WcLogger() ) )->register();
 		FilterIndex::register();
 		AttributeOrderCache::register();
 		FilterDataRefresh::register();
@@ -1100,6 +1145,13 @@ final class Plugin {
 			$this->picture_runner = new PictureRunner( null, $this->settings() );
 			add_action( 'shutdown', array( $this->picture_runner, 'started' ) );
 			add_filter( 'action_scheduler_queue_runner_concurrent_batches', array( $this->picture_runner, 'concurrent_batches' ) );
+			$runner = $this->picture_runner;
+			add_action(
+				PictureSlowdown::RESUME_ACTION,
+				static function () use ( $runner ): void {
+					PictureSlowdown::resumed( $runner->start( ... ) );
+				}
+			);
 		}
 		return $this->picture_runner;
 	}

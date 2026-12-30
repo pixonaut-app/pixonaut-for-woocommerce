@@ -75,8 +75,8 @@ final class Pixonaut {
 		'blanks.placements.fittingTemplates.list',
 		'printshopConnections.list',
 		'printshopCatalogueProducts.list',
-		// A repeat answers the blank imported before, so it takes no key.
-		'printshopCatalogueProducts.importBlank',
+		// A repeat answers the blank imported before (`already_here`), so it takes no key.
+		'blanks.fromCatalogue',
 		'designs.commit',
 		'proofSets.get',
 		// One design per store, version, blank, placement and size: a repeat answers it again, so it takes no key.

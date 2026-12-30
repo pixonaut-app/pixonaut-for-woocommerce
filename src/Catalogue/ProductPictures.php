@@ -79,7 +79,7 @@ final class ProductPictures {
 	/**
 	 * How many times a drawing asks again for a picture Pixonaut did not
 	 * answer within the client's timeout: with the first ask, two minutes of
-	 * waiting for each picture. A cold mockup on a bound scene can take
+	 * waiting for each picture. A cold mockup can take
 	 * longer than one timeout, and Pixonaut draws one at a time, so the last
 	 * of a gallery asked for at once waits behind the others. Pixonaut
 	 * finishes and keeps a picture the store stopped waiting for, and an ask
@@ -232,13 +232,17 @@ final class ProductPictures {
 	/**
 	 * Draws again the pictures of the products using a blank, whose photos
 	 * or print areas can change under the same ids; the store's other
-	 * pictures stay.
+	 * pictures stay. A change made well before the blank's pictures were
+	 * last asked for again is drawn already (`BlankPictureGenerations::changed()`):
+	 * only a product not drawn since is drawn then.
 	 *
-	 * @param string $blank_id The blank.
+	 * @param string $blank_id   The blank.
+	 * @param int    $changed_at When Pixonaut changed it, in milliseconds since the Unix epoch.
 	 * @return bool False when the check of its products could not be queued.
 	 */
-	public static function redraw_blank( string $blank_id ): bool {
-		BlankPictureGenerations::move( $blank_id );
+	public static function redraw_blank( string $blank_id, int $changed_at ): bool {
+		BlankPictureGenerations::changed( $blank_id, $changed_at );
+		// Queued either way: a check the move asked for and could not queue is queued now.
 		return PictureQueue::queue_blank( $blank_id );
 	}
 
@@ -257,6 +261,18 @@ final class ProductPictures {
 	}
 
 	/**
+	 * Whether no page shows the product: it, or a variation's product, is
+	 * in the trash or still a draft. Its pictures wait until it is shown.
+	 *
+	 * @param WC_Product $product A product or variation.
+	 */
+	public static function unshown( WC_Product $product ): bool {
+		$hidden = array( 'trash', 'draft' );
+		return in_array( get_post_status( $product->get_id() ), $hidden, true )
+			|| ( $product->get_parent_id() > 0 && in_array( get_post_status( $product->get_parent_id() ), $hidden, true ) );
+	}
+
+	/**
 	 * Draws the product's picture again when what it is drawn from changed,
 	 * makes it the product's image, and records it; puts back the image it
 	 * had once it is no longer personalised or the setting is off. When
@@ -268,6 +284,16 @@ final class ProductPictures {
 	public function refresh( mixed $product_id ): void {
 		$product = wc_get_product( (int) $product_id );
 		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+		if ( self::unshown( $product ) ) {
+			// Drawn once it is published or restored, which changes nothing it was drawn from before.
+			return;
+		}
+		$until = PictureSlowdown::until();
+		if ( null !== $until ) {
+			// Pixonaut asked the store to wait: this one, claimed before the others were moved, waits with them.
+			PictureQueue::schedule( $product->get_id(), $until );
 			return;
 		}
 		$held = $this->lock( $product->get_id() );
@@ -613,9 +639,8 @@ final class ProductPictures {
 			sprintf( 'Pixonaut asked the store to slow down while drawing the picture of product #%d; it is drawn again later.', $product->get_id() ),
 			array( 'product_id' => $product->get_id() )
 		);
-		// A drawing of it queued meanwhile waits too, rather than asking again at once.
-		as_unschedule_all_actions( self::ACTION, array( $product->get_id() ), self::GROUP );
-		PictureQueue::schedule( $product->get_id(), $this->now() + max( 1, $retry_after ?? self::SLOWED_DOWN_SECONDS ) );
+		// Every drawing of the store waits with it, a drawing of it queued meanwhile among them.
+		PictureQueue::schedule( $product->get_id(), PictureSlowdown::note( $retry_after ) );
 	}
 
 	/**

@@ -1,5 +1,4 @@
-/** On each thumbnail of the SDK's view strip: the id of the view it shows,
- *  the same on every blank that shows that scene. */
+/** On each thumbnail of the SDK's view strip: the id of the view it shows. */
 const VIEW_ID_ATTRIBUTE = 'data-view-id';
 
 /** Lends a side's held thumbnails to the next designer's strip. */
@@ -16,7 +15,7 @@ export type ThumbnailLender = {
  * Lends the thumbnails a side's last designer drew to the next one's strip,
  * where it has not drawn that view yet. The SDK draws each thumbnail after
  * the designer is shown, its picture left empty until then; a side mounted
- * again on another blank showing the same scenes would blank its whole
+ * again on a blank showing the same views would blank its whole
  * strip and draw it again. `held` are the last designer's own pictures,
  * which keep what they decoded though the SDK let go of their URLs: each
  * stands in, as a copy of its pixels, for the next strip's picture of the

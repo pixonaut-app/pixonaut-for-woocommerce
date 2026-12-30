@@ -74,6 +74,7 @@ test("links a variable product by the printshop's catalogue product and pairs it
 	});
 
 	// Picked again, the product reuses the blank it was imported as.
+	const before = (await fake.requests()).length;
 	const picked = page.waitForResponse(
 		(response) =>
 			response.url().includes('catalogue-products%2Fblank') ||
@@ -83,10 +84,14 @@ test("links a variable product by the printshop's catalogue product and pairs it
 	expect((await picked).ok()).toBe(true);
 	await expect(pairing).toBeVisible();
 	expect(await panel.locator('#pixonaut_blank').inputValue()).toBe(blankId);
-	const imports = (await fake.requests()).filter(
-		(r) =>
-			r.operation === 'POST /v1/printshop-catalogue-products/{productId}/blank',
+	const all = (await fake.requests()).map((r) => r.operation);
+	const again = all.slice(before);
+	// Pixonaut answers the blank imported before (already_here), which the
+	// pick then reads for its name, rather than importing again.
+	expect(
+		all.filter((op) => op === 'POST /v1/blanks/from-catalogue'),
+	).toHaveLength(2);
+	expect(again.indexOf('GET /v1/blanks/{id}')).toBeGreaterThan(
+		again.indexOf('POST /v1/blanks/from-catalogue'),
 	);
-	// Pixonaut answers the blank imported before rather than importing again.
-	expect(imports.map((r) => r.status)).toEqual([202, 200]);
 });

@@ -273,7 +273,8 @@ final class PictureSources {
 			return $source;
 		}
 		$variant = $product->is_type( 'variable' ) ? null : ProductVariant::sold_on( $product, $config )?->ref;
-		$where   = PictureView::resolve( PictureView::views_of( $this->mockups( $config->blank_id ), $side->placement_id ), $choice, $variant, $own );
+		$mockups = $this->mockups( $config->blank_id );
+		$where   = PictureView::resolve( PictureView::views_of( $mockups, $side->placement_id ), $choice, $variant, $own, PictureView::shown_on( $mockups, $side->placement_id ) );
 		if ( null === $where ) {
 			return $source;
 		}

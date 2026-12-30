@@ -261,9 +261,20 @@ share one attachment; a product with no such variation is drawn with no
 publishable key, sent with the site's origin. The product keeps the image it
 has until the job ran, and while Pixonaut cannot draw it: one
 `pixonaut_wc_catalogue_picture_retry` job per product queues it again after
-an hour. One job draws a product at a time; a product that changed while it
+an hour. A product in the trash or still a draft, and its variations, are not drawn: no page shows them, and publishing or restoring one draws it. One job draws a product at a time; a product that changed while it
 drew is drawn again after it, and the picture drawn for what it was is not
 set.
+
+A drawing Pixonaut refuses for too many requests (`429 rate_limited`) is no
+failure: every drawing of the store waits together for the `Retry-After` it
+names (`PictureSlowdown`, kept in `pixonaut_wc_pictures_slowed_until`). The
+drawing jobs waiting are moved to that time in one update of Action
+Scheduler's table, so no job is queued again per refusal; a drawing queued
+meanwhile is queued for that time; a runner sleeps through a wait shorter
+than it runs and otherwise ends, and one `pixonaut_wc_catalogue_pictures_resume`
+job at the end of the wait sends the runners again, or waits on when a
+longer wait was noted since. The wait is read from the database each time,
+not from a request's option cache, so a runner sees another's.
 
 A product can show its template's showcase sets instead of its defaults:
 `_pixonaut_showcase_images` on the product (JSON, a list of `{id, name,

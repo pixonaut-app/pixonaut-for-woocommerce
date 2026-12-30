@@ -391,6 +391,14 @@ final class Schema {
 	const PICTURE_RUNNER_OPTION_PREFIX = 'pixonaut_wc_picture_runner_';
 
 	/**
+	 * The start of the options in which each `wp pixonaut pictures drain`
+	 * keeps how many runners of the pictures' jobs it lends the store, and
+	 * until when, one per drain; under the runners' prefix, so the
+	 * uninstall deletes them with their slots.
+	 */
+	const PICTURE_RUNNERS_LENT_OPTION = self::PICTURE_RUNNER_OPTION_PREFIX . 'lent';
+
+	/**
 	 * Option set while every product's picture waits to be checked after an
 	 * upgrade, until the job doing it is queued.
 	 */
@@ -412,6 +420,12 @@ final class Schema {
 	 * again, as Unix time, after it refused one for too many requests.
 	 */
 	const CHECKS_SLOWED_UNTIL_OPTION = 'pixonaut_wc_checks_slowed_until';
+
+	/**
+	 * Option holding when the store's picture drawings ask Pixonaut again,
+	 * as Unix time, after it refused one for too many requests.
+	 */
+	const PICTURES_SLOWED_UNTIL_OPTION = 'pixonaut_wc_pictures_slowed_until';
 
 	/**
 	 * Option set while every variable product's split cards wait to be
@@ -717,4 +731,18 @@ final class Schema {
 	 * the notice asking to connect the store.
 	 */
 	const CONNECT_NOTICE_DISMISSED_META = '_pixonaut_wc_connect_notice_dismissed';
+
+	/**
+	 * Option holding the check of every linked product an update asked
+	 * for: the blanks checked so far, what was not found, and, once done,
+	 * the report.
+	 */
+	const LINK_CHECK_OPTION = 'pixonaut_wc_link_check';
+
+	/**
+	 * Option holding the blank variants the conversion gave new ids, old
+	 * ref to new, so lines carted or ordered before it are ordered and
+	 * pictured as the variant they were sold as.
+	 */
+	const MOVED_VARIANTS_OPTION = 'pixonaut_wc_moved_variants';
 }

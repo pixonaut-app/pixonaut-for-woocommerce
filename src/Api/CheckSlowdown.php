@@ -28,9 +28,11 @@ final class CheckSlowdown {
 	public const OPTION = Schema::CHECKS_SLOWED_UNTIL_OPTION;
 
 	/**
-	 * The wait when Pixonaut names none: its request windows are a minute long.
+	 * The wait when Pixonaut names none: short, as the refusal may come late
+	 * in its minute-long window. A re-check refused again waits longer
+	 * (`ProductRecheck::SLOWED_FIRST_WAIT_SECONDS`).
 	 */
-	public const BACKOFF_SECONDS = 60;
+	public const BACKOFF_SECONDS = 10;
 
 	/**
 	 * Pixonaut's status for a request refused for too many requests.
@@ -41,8 +43,15 @@ final class CheckSlowdown {
 	 * When checks may ask Pixonaut again, as Unix time; null when they may now.
 	 */
 	public static function until(): ?int {
-		$until = (int) get_option( self::OPTION, 0 );
-		return $until > time() ? $until : null;
+		return SlowedUntil::of( self::OPTION );
+	}
+
+	/**
+	 * When checks may ask Pixonaut again, as this request read it, to show
+	 * a store manager; null when they may now.
+	 */
+	public static function shown_until(): ?int {
+		return SlowedUntil::as_read( self::OPTION );
 	}
 
 	/**
@@ -61,25 +70,7 @@ final class CheckSlowdown {
 	 * @param int|null $retry_after Seconds Pixonaut asked the store to wait; null when it did not say.
 	 */
 	public static function note( ?int $retry_after ): void {
-		$until = time() + max( 1, $retry_after ?? self::BACKOFF_SECONDS );
-		// Written in one statement that keeps the later time, as several requests can be refused at once.
-		if ( 0 === self::extend( $until ) && ! add_option( self::OPTION, $until, '', false ) ) {
-			// Another request added it meanwhile.
-			self::extend( $until );
-		}
-		wp_cache_delete( self::OPTION, 'options' );
-	}
-
-	/**
-	 * Moves the stored time on to a later one, leaving a later one as it is.
-	 *
-	 * @param int $until The time, as Unix time.
-	 * @return int Rows changed: 0 when the option is missing or already holds as late a time.
-	 */
-	private static function extend( int $until ): int {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the option API cannot compare and write in one statement; the cache is cleared by the caller.
-		return (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND CAST( option_value AS UNSIGNED ) < %d", (string) $until, self::OPTION, $until ) );
+		SlowedUntil::note( self::OPTION, time() + max( 1, $retry_after ?? self::BACKOFF_SECONDS ) );
 	}
 
 	/**

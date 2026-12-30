@@ -17,6 +17,7 @@ use Pixonaut\WooCommerce\Api\Answers\OrderItem;
 use Pixonaut\WooCommerce\Cart\CommittedSide;
 use Pixonaut\WooCommerce\Cart\FieldValue;
 use Pixonaut\WooCommerce\Cart\StandingSide;
+use Pixonaut\WooCommerce\Conversion\MovedVariants;
 use Pixonaut\WooCommerce\Refs;
 use Pixonaut\WooCommerce\Schema;
 use RuntimeException;
@@ -648,6 +649,16 @@ final class LineState {
 		do_action( "pixonaut_wc_fulfilment_{$to}", $this->item, $from, $this );
 
 		return true;
+	}
+
+	/**
+	 * The ref of the blank variant the line was sold as, by its id now: a
+	 * line sold before the conversion gave the variant a new id answers the
+	 * new one (`MovedVariants`). Null when it was sold as none.
+	 */
+	public function variant(): ?string {
+		$ref = $this->ref( self::REF_VARIANT );
+		return is_string( $ref ) && '' !== $ref ? MovedVariants::now( $ref ) : null;
 	}
 
 	/**

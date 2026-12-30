@@ -33,6 +33,8 @@ What the plugin does for a store, and how a merchant sets it up, is in the
 - [Abilities](./abilities/): the abilities an MCP client runs on the store.
 - [Prices from costs](./pricing/): reading printshop costs, the pricing
   rule, what follows it, and the daily cost job.
+- [Blank conversion](./blank-conversion/): the WP-CLI commands that list
+  the shop's blank ids for Pixonaut's conversion and write its rewrites.
 - [Bridge functions](./bridge/): the functions another plugin reads the
   connection and abilities with.
 - [Product page](./storefront/): the inline designer's markup, its
@@ -91,6 +93,7 @@ not recorded and it runs again. What it throws decides what the store sees:
 | Option | `pixonaut_wc_workspace_settings` | The store's brand and its accent colour as `GET /v1/connect` last answered them, the workspace's default language, and when (`{brand_id, accent, default_language, read_at}`); read again a day later, forgotten on connect and disconnect ([Storefront](./storefront/#mount-options)) |
 | Option | `pixonaut_wc_variants_backfill` | Set by the upgrade that added blank variants until the re-check of every product, which resolves them, is queued; set again by migration 18, `RecheckSlowedProducts` |
 | Option | `pixonaut_wc_checks_slowed_until` | When Pixonaut takes the store's print size checks again, as Unix time, after it refused one for too many requests: until then a save is refused without asking and a re-check waits its turn |
+| Option | `pixonaut_wc_pictures_slowed_until` | When the store's picture drawings ask Pixonaut again, as Unix time, after it refused one for too many requests: every drawing waiting is moved to that time, a runner waits it out or ends, and `pixonaut_wc_catalogue_pictures_resume` sends the runners again once it passes |
 | Option | `pixonaut_wc_pictures_backfill` | Set by an upgrade that changes what pictures are drawn from (migration 5, `ReplaceKeptImages`; migration 12, `RedrawVariationPictures`; migration 14, `DrawFlatCardPictures`), and when every picture is asked for before Action Scheduler is set up, until the job checking every configured product's picture is queued |
 | Option | `pixonaut_wc_split_cards_backfill` | Set by the upgrade that added split cards (migration 10, `WriteSplitCards`), and again by the one that added cards per combination of values (migration 11, `WriteCombinationCards`), until the job writing every variable product's `_pixonaut_split_card` rows, a batch per job, is queued |
 | Option | `pixonaut_wc_smaller_pictures_backfill` | Set by the upgrade that keeps pictures as WebP (migration 16, `WriteSmallerPictures`) while the `pixonaut_wc_smaller_pictures_all` job writes every Pixonaut picture kept as a PNG again as WebP, a batch per job: the id of the last picture taken up, from which a job that stopped is queued again; deleted once none is left |

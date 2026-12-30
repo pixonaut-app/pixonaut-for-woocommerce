@@ -27,11 +27,6 @@ final class PrintshopCatalogue {
 	 */
 	public const PAGE_SIZE = 20;
 
-	/**
-	 * The most products one read asks for, as Pixonaut bounds it.
-	 */
-	private const MOST_PER_READ = 100;
-
 	public function __construct( private readonly Sdk $pixonaut ) {
 	}
 
@@ -59,47 +54,60 @@ final class PrintshopCatalogue {
 	}
 
 	/**
-	 * The blank a product was imported as through the connection, found by
-	 * its name; null when it was not imported.
+	 * `POST /v1/blanks/from-catalogue`: imports each product as a blank of
+	 * the workspace, every colour and view, under the printshop's name for
+	 * it. One request holds several products, and each has its own result:
+	 * `started` (Pixonaut fills the blank in, `importing` until it is
+	 * done), `already_here` (imported through the connection before: that
+	 * blank), `name_taken` (the workspace has a blank of that name) or
+	 * `refused`, with Pixonaut's code and reason.
 	 *
-	 * @param string $connection_id The printshop connection.
-	 * @param string $product_id    The product.
-	 * @param string $name          Its name, to find it by.
+	 * @param string   $connection_id The printshop connection.
+	 * @param string[] $product_ids   The products.
+	 * @phpstan-param list<string> $product_ids
+	 * @return array<string, array{state: string, blank: string|null, code: string|null, reason: string|null}> Each product's result, by its id; a product Pixonaut gave no result for is left out.
 	 *
-	 * @throws ApiException When Pixonaut refused, could not be reached, or answered without the list.
+	 * @throws ApiException When Pixonaut refused the whole request (`404 connection_not_found` for a connection gone) or could not be reached.
 	 */
-	public function imported_blank( string $connection_id, string $product_id, string $name ): ?string {
-		foreach ( self::rows( $this->list( $connection_id, $name, self::MOST_PER_READ, 0 ) ) as $row ) {
-			if ( $row['id'] === $product_id ) {
-				return $row['blank'];
+	public function import( string $connection_id, array $product_ids ): array {
+		$answer  = $this->pixonaut->call(
+			'blanks.fromCatalogue',
+			array(),
+			array(),
+			array(
+				'connectionId' => $connection_id,
+				'products'     => array_map( static fn ( string $id ): array => array( 'productId' => $id ), $product_ids ),
+			)
+		)->object();
+		$results = array();
+		foreach ( is_array( $answer['results'] ?? null ) ? $answer['results'] : array() as $result ) {
+			if ( ! is_array( $result ) || ! is_string( $result['productId'] ?? null ) || ! is_string( $result['state'] ?? null ) ) {
+				continue;
 			}
+			$blank                           = $result['blankId'] ?? null;
+			$results[ $result['productId'] ] = array(
+				'state'  => $result['state'],
+				'blank'  => is_string( $blank ) && '' !== $blank ? $blank : null,
+				'code'   => is_string( $result['code'] ?? null ) ? $result['code'] : null,
+				'reason' => is_string( $result['reason'] ?? null ) ? $result['reason'] : null,
+			);
 		}
-		return null;
+		return $results;
 	}
 
 	/**
-	 * `POST /v1/printshop-catalogue-products/{productId}/blank`: imports the
-	 * product as a blank of the workspace, every colour and view, under the
-	 * printshop's name for it; or, when it was imported through the
-	 * connection before, answers that blank (`200`) rather than importing
-	 * it again.
+	 * `GET /v1/blanks/{id}`: a blank's name and status, `importing` while
+	 * Pixonaut fills it in.
 	 *
-	 * @param string $connection_id The printshop connection.
-	 * @param string $product_id    The product.
-	 * @return array{id: string, name: string, status: string}|null The blank, `importing` while Pixonaut fills it in; null for a blank imported before that Pixonaut answered without a body.
+	 * @param string $blank_id The blank.
+	 * @return array{name: string|null, status: string}
 	 *
-	 * @throws ApiException When Pixonaut refused (`409 duplicate_name` for a name the workspace has, `422` for a product with nothing to print on), or could not be reached.
+	 * @throws ApiException When Pixonaut refused or could not be reached.
 	 */
-	public function import( string $connection_id, string $product_id ): ?array {
-		$result = $this->pixonaut->call( 'printshopCatalogueProducts.importBlank', array( 'productId' => $product_id ), array( 'connectionId' => $connection_id ), array() );
-		$answer = '' === trim( $result->body ) ? array() : $result->object();
-		$blank  = is_array( $answer['blank'] ?? null ) ? $answer['blank'] : array();
-		if ( ! is_string( $blank['id'] ?? null ) || '' === $blank['id'] ) {
-			return null;
-		}
+	public function blank( string $blank_id ): array {
+		$blank = $this->pixonaut->call( 'blanks.get', array( 'id' => $blank_id ) )->object();
 		return array(
-			'id'     => $blank['id'],
-			'name'   => is_string( $blank['name'] ?? null ) ? $blank['name'] : $blank['id'],
+			'name'   => is_string( $blank['name'] ?? null ) && '' !== $blank['name'] ? $blank['name'] : null,
 			'status' => is_string( $blank['status'] ?? null ) ? $blank['status'] : Catalogue::BLANK_READY,
 		);
 	}

@@ -168,7 +168,7 @@ final class PictureView {
 				}
 				$photos = array();
 				foreach ( is_array( $view['photos'] ?? null ) ? $view['photos'] : array() as $photo ) {
-					// A photo Pixonaut cannot draw on yet has no mount; one of a setting is drawn through its scene.
+					// A photo Pixonaut cannot draw on yet has no mount.
 					if ( ! is_array( $photo ) || ! is_string( $photo['id'] ?? null ) || '' === $photo['id'] || ( array_key_exists( 'mount', $photo ) && ! BlankPhoto::drawable( $photo ) ) ) {
 						continue;
 					}
@@ -191,21 +191,63 @@ final class PictureView {
 	}
 
 	/**
+	 * The variants each view of the placement is shown on, by its id, for
+	 * a view shown on some only (its `variantRefs`), such as a photo taken
+	 * per size. A view not listed is shown on every variant.
+	 *
+	 * @param array<mixed> $placements   The blank's placements, as Pixonaut lists them.
+	 * @param string       $placement_id One of them.
+	 * @return array<string, array{label: string, variants: list<string>}>
+	 */
+	public static function shown_on( array $placements, string $placement_id ): array {
+		$shown = array();
+		foreach ( $placements as $placement ) {
+			if ( ! is_array( $placement ) || ( $placement['id'] ?? null ) !== $placement_id ) {
+				continue;
+			}
+			foreach ( is_array( $placement['views'] ?? null ) ? $placement['views'] : array() as $view ) {
+				if ( is_array( $view ) && is_string( $view['id'] ?? null ) && is_array( $view['variantRefs'] ?? null ) ) {
+					$shown[ $view['id'] ] = array(
+						'label'    => is_string( $view['label'] ?? null ) ? $view['label'] : '',
+						'variants' => array_values( array_filter( $view['variantRefs'], 'is_string' ) ),
+					);
+				}
+			}
+		}
+		return $shown;
+	}
+
+	/**
 	 * Where a choice draws the picture among the placement's views: its view
 	 * and, when it names one, its photo. A photo that does not show the
 	 * variant is drawn only when it was chosen for this picture (`$own`);
 	 * followed from another's choice, the view's photo of the variant is
-	 * drawn instead. Null when the blank no longer has the view or photo.
+	 * drawn instead. A view shown per size (`shown_on()`) that the variant is
+	 * not shown on gives way to its sibling of the same label that it is,
+	 * on that sibling's own photo. Null when the blank no longer has the view
+	 * or photo, or has no sibling of it for the variant.
 	 *
 	 * @param list<array{id: string, label: string, photos: list<array{id: string, thumbnail: string, variants: list<string>}>}> $views   The placement's views, as `views_of()` lists them.
 	 * @param array{kind: string, view?: string, photo?: string}                                                                 $choice  A choice naming a view.
 	 * @param string|null                                                                                                        $variant The variant the picture shows; null for any.
 	 * @param bool                                                                                                               $own     Whether the choice is the picture's own.
+	 * @param array<string, array{label: string, variants: list<string>}>                                                        $shown   The views shown on some variants only, as `shown_on()` lists them.
 	 *
 	 * @return array{view: string, photo: string|null}|null
 	 */
-	public static function resolve( array $views, array $choice, ?string $variant, bool $own ): ?array {
+	public static function resolve( array $views, array $choice, ?string $variant, bool $own, array $shown = array() ): ?array {
 		$chosen = $choice['view'] ?? null;
+		if ( null !== $variant && is_string( $chosen ) && isset( $shown[ $chosen ] ) && ! in_array( $variant, $shown[ $chosen ]['variants'], true ) ) {
+			foreach ( $shown as $id => $sibling ) {
+				if ( $sibling['label'] === $shown[ $chosen ]['label'] && in_array( $variant, $sibling['variants'], true ) ) {
+					return array(
+						'view'  => (string) $id,
+						'photo' => null,
+					);
+				}
+			}
+			return null;
+		}
 		foreach ( $views as $view ) {
 			if ( $chosen !== $view['id'] ) {
 				continue;

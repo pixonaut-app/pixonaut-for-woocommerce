@@ -114,11 +114,12 @@ final class AdoptedOrder {
 		}
 		sort( $wanted );
 		sort( $held );
-		$variant   = $line->ref( LineState::REF_VARIANT );
+		// Pixonaut may name the variant of an order placed before the conversion by its old ref, or by its new one.
+		$variants  = array_filter( array( $line->ref( LineState::REF_VARIANT ), $line->variant() ), static fn ( mixed $ref ): bool => is_string( $ref ) && '' !== $ref );
 		$printshop = $line->ref( LineState::REF_PRINTSHOP );
 		return $wanted === $held
 			&& max( 1, $line->item()->get_quantity() ) === $item->quantity
-			&& ( ! is_string( $variant ) || '' === $variant || $item->variant_ref === $variant )
+			&& ( array() === $variants || in_array( $item->variant_ref, $variants, true ) )
 			&& ( ! is_string( $printshop ) || '' === $printshop || $item->printshop_connection_id === $printshop );
 	}
 
