@@ -16,6 +16,7 @@ use Pixonaut\WooCommerce\Catalogue\VariationPictures;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\RecordingLogger;
+use Pixonaut\WooCommerce\Tests\Support\StaleSharedCache;
 use WC_Product;
 use WP_UnitTestCase;
 
@@ -27,6 +28,7 @@ use WP_UnitTestCase;
 final class PictureReportTest extends WP_UnitTestCase {
 
 	use PicturedProducts;
+	use StaleSharedCache;
 
 	/**
 	 * Bytes of each kept picture's file; it has no image sizes.
@@ -51,6 +53,7 @@ final class PictureReportTest extends WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
+		$this->stop_sharing_the_cache();
 		$this->tear_down_pictures();
 		delete_option( Schema::PICTURE_REPORT_SENT_OPTION );
 		parent::tear_down();
@@ -113,7 +116,18 @@ final class PictureReportTest extends WP_UnitTestCase {
 			),
 			$body['products']
 		);
-		$this->assertSame( self::NOW, get_option( Schema::PICTURE_REPORT_SENT_OPTION ) );
+		// As every later request reads it: from the table, a string.
+		$this->assertSame( (string) self::NOW, get_option( Schema::PICTURE_REPORT_SENT_OPTION ) );
+	}
+
+	public function test_the_report_notes_when_it_was_sent_whatever_the_cache_holds(): void {
+		$this->sign();
+		$this->share_the_cache();
+		self::changed_elsewhere( Schema::PICTURE_REPORT_SENT_OPTION, self::NOW, self::NOW - 1 );
+
+		$this->report()->send();
+
+		$this->assertSame( (string) self::NOW, (string) self::stored( Schema::PICTURE_REPORT_SENT_OPTION ) );
 	}
 
 	public function test_a_long_product_name_is_cut_to_what_pixonaut_takes(): void {

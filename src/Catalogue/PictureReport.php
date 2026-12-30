@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use Closure;
 use Pixonaut\WooCommerce\Connection\Connection;
 use Pixonaut\WooCommerce\Connection\ConnectionStore;
@@ -150,7 +151,7 @@ final class PictureReport {
 	public function forget(): void {
 		as_unschedule_all_actions( self::ACTION, array(), self::GROUP );
 		as_unschedule_all_actions( self::ACTION, array( self::DAILY ), self::GROUP );
-		delete_option( Schema::PICTURE_REPORT_SENT_OPTION );
+		OptionRows::delete( Schema::PICTURE_REPORT_SENT_OPTION );
 	}
 
 	/**
@@ -164,7 +165,7 @@ final class PictureReport {
 		}
 		try {
 			$this->api->call( self::OPERATION, array(), array(), $this->body() );
-			update_option( Schema::PICTURE_REPORT_SENT_OPTION, ( $this->clock )(), false );
+			OptionRows::write( Schema::PICTURE_REPORT_SENT_OPTION, ( $this->clock )() );
 		} catch ( ApiException $e ) {
 			if ( ErrorCode::RATE_LIMITED === $e->errorCode ) {
 				as_schedule_single_action( ( $this->clock )() + max( 1, $e->retryAfter ?? self::DELAY_SECONDS ), self::ACTION, array(), self::GROUP );
