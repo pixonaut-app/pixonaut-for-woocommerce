@@ -111,6 +111,7 @@ export const NO_SPEC = [
 	'src/Catalogue/LinkCheck.php', // the update's check of linked products; runs once, from a migration
 	'src/Catalogue/LinkCheckReport.php',
 	'src/Catalogue/SlowedCheck.php', // a check refused for too many requests; the fake never refuses one
+	'src/Catalogue/StoredShape.php', // whether two stored shapes hold the same values; StoredShapeTest covers it
 	'src/Catalogue/AttributeOrderCache.php', // WooCommerce's persistent product terms cache; e2e sites have no persistent object cache
 	'src/Updates/',
 	'templates/admin/upgrade-notice.php',
