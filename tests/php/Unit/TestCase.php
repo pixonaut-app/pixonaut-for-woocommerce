@@ -27,6 +27,7 @@ abstract class TestCase extends PHPUnitTestCase {
 
 	protected function tearDown(): void {
 		Monkey\tearDown();
+		unset( $GLOBALS['wpdb'] );
 		parent::tearDown();
 	}
 }

@@ -16,3 +16,7 @@ require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', sys_get_temp_dir() . '/pixonaut-unit-wordpress/' );
 }
+// wpdb's result shape for an associative row, which OptionRows asks for.
+if ( ! defined( 'ARRAY_A' ) ) {
+	define( 'ARRAY_A', 'ARRAY_A' );
+}

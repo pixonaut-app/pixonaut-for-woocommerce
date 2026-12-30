@@ -10,10 +10,12 @@ namespace Pixonaut\WooCommerce\Tests\Integration\Cart;
 use Pixonaut\WooCommerce\Cart\CommitFailures;
 use Pixonaut\WooCommerce\Labels;
 use Pixonaut\WooCommerce\Tests\Support\RecordingLogger;
+use Pixonaut\WooCommerce\Tests\Support\StaleSharedCache;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 
 final class CommitFailuresTest extends PersonalisedCartTestCase {
+	use StaleSharedCache;
 
 	private const SERVER_ERROR = 500;
 
@@ -48,6 +50,40 @@ final class CommitFailuresTest extends PersonalisedCartTestCase {
 	 */
 	private function errors_logged(): array {
 		return array_values( array_filter( $this->logger->entries, static fn ( array $entry ): bool => 'error' === $entry['level'] ) );
+	}
+
+	public function test_a_failure_while_another_request_holds_the_lock_the_cache_missed_goes_uncounted(): void {
+		$this->share_the_cache();
+		try {
+			self::written_elsewhere( CommitFailures::LOCK_OPTION, (string) self::NOW );
+
+			$this->failures->failed( self::error( ErrorCode::DB_ERROR ) );
+
+			$this->assertNull( self::stored( CommitFailures::OPTION ) );
+			$this->assertSame( (string) self::NOW, self::stored( CommitFailures::LOCK_OPTION ) );
+		} finally {
+			$this->stop_sharing_the_cache();
+		}
+	}
+
+	public function test_failures_counted_elsewhere_are_forgotten_on_a_commit_the_cache_missed_them_for(): void {
+		$this->share_the_cache();
+		try {
+			self::written_elsewhere(
+				CommitFailures::OPTION,
+				array(
+					'failures' => array( self::NOW ),
+					'raised'   => null,
+				)
+			);
+
+			$this->failures->succeeded();
+
+			$this->assertNull( self::stored( CommitFailures::OPTION ) );
+			$this->assertNull( self::stored( CommitFailures::LOCK_OPTION ) );
+		} finally {
+			$this->stop_sharing_the_cache();
+		}
 	}
 
 	public function test_failures_below_the_threshold_raise_nothing(): void {

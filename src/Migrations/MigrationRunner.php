@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Migrations;
 use LogicException;
 use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
 use Pixonaut\WooCommerce\Api\WcLogger;
+use Pixonaut\WooCommerce\OptionLock;
 use Pixonaut\WooCommerce\Schema;
 use RuntimeException;
 
@@ -76,7 +77,11 @@ final class MigrationRunner {
 	 * @throws RuntimeException When a version cannot be recorded.
 	 */
 	public function run(): int {
-		if ( ! $this->has_pending( $this->current_version() ) || ! $this->acquire_lock() ) {
+		if ( ! $this->has_pending( $this->current_version() ) ) {
+			return 0;
+		}
+		$held = OptionLock::take( self::LOCK_OPTION, self::LOCK_TTL_SECONDS, time() );
+		if ( null === $held ) {
 			return 0;
 		}
 		$postponed = false;
@@ -87,7 +92,7 @@ final class MigrationRunner {
 			return $this->apply_pending( $this->current_version(), $postponed );
 		} finally {
 			if ( ! $postponed ) {
-				delete_option( self::LOCK_OPTION );
+				OptionLock::release( self::LOCK_OPTION, $held );
 			}
 		}
 	}
@@ -129,21 +134,5 @@ final class MigrationRunner {
 			++$applied;
 		}
 		return $applied;
-	}
-
-	/**
-	 * Takes the lock. The add_option() call inserts only when the option is absent, which the options
-	 * table's unique name makes atomic.
-	 */
-	private function acquire_lock(): bool {
-		if ( add_option( self::LOCK_OPTION, time(), '', false ) ) {
-			return true;
-		}
-		$held_since = (int) get_option( self::LOCK_OPTION, 0 );
-		if ( time() - $held_since < self::LOCK_TTL_SECONDS ) {
-			return false;
-		}
-		delete_option( self::LOCK_OPTION );
-		return add_option( self::LOCK_OPTION, time(), '', false );
 	}
 }

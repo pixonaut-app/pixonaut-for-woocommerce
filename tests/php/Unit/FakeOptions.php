@@ -58,5 +58,11 @@ trait FakeOptions {
 			}
 		);
 		Functions\when( 'wp_cache_delete' )->justReturn( true );
+		Functions\when( 'wp_cache_get' )->justReturn( false );
+		Functions\when( 'wp_cache_set' )->justReturn( true );
+		Functions\when( 'maybe_serialize' )->returnArg();
+		Functions\when( 'maybe_unserialize' )->returnArg();
+		// OptionRows reads and writes the same options through it.
+		$GLOBALS['wpdb'] = new FakeOptionsTable( $this->options, $this->failing_options ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- no WordPress in unit tests: this is the only $wpdb.
 	}
 }

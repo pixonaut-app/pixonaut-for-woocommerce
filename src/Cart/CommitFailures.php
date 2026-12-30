@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Cart;
 
+use Pixonaut\WooCommerce\OptionLock;
+use Pixonaut\WooCommerce\OptionRows;
 use Closure;
 use Pixonaut\WooCommerce\Admin\HelpLinks;
 use Pixonaut\WooCommerce\Admin\Notices;
@@ -88,7 +90,8 @@ final class CommitFailures {
 	 */
 	public function failed( ApiException $error ): void {
 		// Best effort: while another request holds the lock, this failure goes uncounted.
-		if ( ! $this->lock() ) {
+		$held = $this->lock();
+		if ( null === $held ) {
 			return;
 		}
 		try {
@@ -113,7 +116,7 @@ final class CommitFailures {
 			}
 			$this->save( $state );
 		} finally {
-			$this->unlock();
+			$this->unlock( $held );
 		}
 	}
 
@@ -122,39 +125,35 @@ final class CommitFailures {
 	 * notice away.
 	 */
 	public function succeeded(): void {
-		if ( false === get_option( self::OPTION ) || ! $this->lock() ) {
+		if ( null === OptionRows::read( self::OPTION ) ) {
+			return;
+		}
+		$held = $this->lock();
+		if ( null === $held ) {
 			return;
 		}
 		try {
-			delete_option( self::OPTION );
+			OptionRows::delete( self::OPTION );
 			$this->notices->remove( self::NOTICE );
 		} finally {
-			$this->unlock();
+			$this->unlock( $held );
 		}
 	}
 
 	/**
-	 * Takes the lock. The add_option() call inserts only when the option is
-	 * absent, which the options table's unique name makes atomic.
+	 * Takes the lock.
 	 *
-	 * @return bool Whether it took it; false while another request holds it.
+	 * @return string|null What it holds, for `unlock()`; null while another request holds it.
 	 */
-	private function lock(): bool {
-		if ( add_option( self::LOCK_OPTION, ( $this->clock )(), '', false ) ) {
-			// What another request wrote while this one waited is read afresh.
-			wp_cache_delete( self::OPTION, 'options' );
-			wp_cache_delete( 'notoptions', 'options' );
-			return true;
-		}
-		if ( ( $this->clock )() - (int) get_option( self::LOCK_OPTION, 0 ) < self::LOCK_TTL_SECONDS ) {
-			return false;
-		}
-		delete_option( self::LOCK_OPTION );
-		return $this->lock();
+	private function lock(): ?string {
+		return OptionLock::take( self::LOCK_OPTION, self::LOCK_TTL_SECONDS, ( $this->clock )() );
 	}
 
-	private function unlock(): void {
-		delete_option( self::LOCK_OPTION );
+	/**
+	 * @param string $held What `lock()` answered.
+	 */
+	private function unlock( string $held ): void {
+		OptionLock::release( self::LOCK_OPTION, $held );
 	}
 
 	/**
@@ -184,7 +183,8 @@ final class CommitFailures {
 	 * @return array{failures: list<int>, raised: string|null}
 	 */
 	private function state(): array {
-		$stored = get_option( self::OPTION, array() );
+		// From the table: what another request counted while this one waited for the lock.
+		$stored = OptionRows::read( self::OPTION );
 		$stored = is_array( $stored ) ? $stored : array();
 		$raised = $stored['raised'] ?? null;
 		return array(
@@ -197,6 +197,6 @@ final class CommitFailures {
 	 * @param array{failures: list<int>, raised: string|null} $state What to keep.
 	 */
 	private function save( array $state ): void {
-		update_option( self::OPTION, $state, false );
+		OptionRows::write( self::OPTION, $state );
 	}
 }
