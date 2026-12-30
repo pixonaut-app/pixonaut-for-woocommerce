@@ -81,8 +81,9 @@ final class OptionRows {
 	public static function read( string $option ): mixed {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- other processes write it, and the cache may be stale.
-		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
-		return null === $value ? null : maybe_unserialize( $value );
+		// A row, not get_var(), which answers null for an empty value too.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ), ARRAY_A );
+		return is_array( $row ) ? maybe_unserialize( $row['option_value'] ) : null;
 	}
 
 	/**

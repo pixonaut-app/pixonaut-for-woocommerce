@@ -53,6 +53,12 @@ final class OptionRowsTest extends WP_UnitTestCase {
 		$this->assertNull( OptionRows::read( 'pixonaut_wc_test_missing' ) );
 	}
 
+	public function test_a_row_holding_an_empty_value_is_read_as_empty_not_missing(): void {
+		self::written_elsewhere( self::OPTION, '' );
+
+		$this->assertSame( '', OptionRows::read( self::OPTION ) );
+	}
+
 	public function test_a_value_is_replaced_only_while_it_holds_the_one_read(): void {
 		OptionRows::add( self::OPTION, '100' );
 

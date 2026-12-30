@@ -78,7 +78,7 @@ trait StaleSharedCache {
 	 */
 	private static function stored( string $option ): mixed {
 		global $wpdb;
-		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
-		return null === $value ? null : maybe_unserialize( $value );
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ), ARRAY_A );
+		return is_array( $row ) ? maybe_unserialize( $row['option_value'] ) : null;
 	}
 }
