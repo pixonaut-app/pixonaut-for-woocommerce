@@ -622,10 +622,9 @@ export class ProductDesigner {
 		const keptView = this.keptViews.get(side);
 		// No views named is every view of the blank, which may hold the kept one.
 		const everyView = (own?.views?.length ?? 0) === 0;
-		// View ids are a blank's own: on another blank the kept one is named
-		// only where the views named hold it, and the Design view, which
-		// every blank has. Else none is, and the designer opens its first
-		// photo: a place among another blank's views is no view of this one.
+		// View ids are a blank's own: on another blank only the Design view,
+		// which every blank has, is named or shown again. Else none is, and
+		// the designer opens its first photo, or the variation's own.
 		const blankId =
 			own !== undefined && 'blankId' in own ? own.blankId : undefined;
 		const sameBlank =
@@ -636,7 +635,7 @@ export class ProductDesigner {
 		// A variation that names its starting view and shows every view opens
 		// on its own: whether its blank has the kept view is known once mounted.
 		const keptViewAfterMount =
-			keptView !== undefined && everyView && own?.initialView !== undefined;
+			keptOnBlank && everyView && own?.initialView !== undefined;
 		const { formGroups, ...lent } = this.shopStepOptions(side, own);
 		const options = filterMountOptions<SplitMountOptions>(
 			{
@@ -660,10 +659,8 @@ export class ProductDesigner {
 				// views it is mounted with may hold it.
 				...(keptView === undefined ||
 				keptViewAfterMount ||
-				!(
-					(everyView && keptOnBlank) ||
-					(own?.views?.includes(keptView.viewId) ?? false)
-				)
+				!keptOnBlank ||
+				!(everyView || (own?.views?.includes(keptView.viewId) ?? false))
 					? {}
 					: { initialView: keptView.viewId }),
 				previewTarget: this.previewTarget(side),

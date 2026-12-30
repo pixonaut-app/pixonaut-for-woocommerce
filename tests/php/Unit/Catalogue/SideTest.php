@@ -27,13 +27,11 @@ final class SideTest extends TestCase {
 		$linked = new PrintSize( 210.0, 210.0, '210 × 210 mm', true );
 		$a6     = new PrintSize( 105.0, 148.0, '105 × 148 mm', true );
 		$hand   = new PrintSize( 100.0, 140.0, 'Small' );
-		$rows   = array( new RowSize( array( 'Size' => 'A6' ), array( 'v_a6' ), 105.0, 148.0, true, $a6 ) );
-		$side   = static fn ( array $sizes, int $start ): Side => new Side( 'front', 'Front', 'front', 'Front', 'card', 1, null, 'Card', $sizes, start_size: $start, row_sizes: $rows );
 
-		$this->assertSame( array( $a6 ), $side( array( $linked, $a6 ), 1 )->offered()->print_sizes );
-		$this->assertSame( 0, $side( array( $linked, $a6 ), 1 )->offered()->selected_size_index() );
-		$this->assertSame( array( $hand ), $side( array( $linked, $hand ), 0 )->offered()->print_sizes );
-		$this->assertSame( array(), $side( array( $linked ), 0 )->offered()->print_sizes );
+		$this->assertSame( array( $a6 ), self::card( array( $linked, $a6 ), 1, $a6 )->offered()->print_sizes );
+		$this->assertSame( 0, self::card( array( $linked, $a6 ), 1, $a6 )->offered()->selected_size_index() );
+		$this->assertSame( array( $hand ), self::card( array( $linked, $hand ), 0, $a6 )->offered()->print_sizes );
+		$this->assertSame( array(), self::card( array( $linked ), 0, $a6 )->offered()->print_sizes );
 		// Without rows, the placement's default is what it prints at.
 		$plain = self::side( self::LIVE_VERSION, null, array( $linked ) );
 		$this->assertSame( $plain, $plain->offered() );
@@ -384,5 +382,17 @@ final class SideTest extends TestCase {
 	 */
 	private static function side( int $version, ?int $previous, array $sizes = array(), ?array $pending = null ): Side {
 		return new Side( 'front', 'Front', 'front', 'Front', 'mini-tee', $version, $previous, 'Mini tee', $sizes, $pending );
+	}
+
+	/**
+	 * A card's side whose one row prints at `$row`.
+	 *
+	 * @param PrintSize[] $sizes Its sizes.
+	 * @param int         $start The size it starts on.
+	 * @param PrintSize   $row   The row's size.
+	 * @phpstan-param list<PrintSize> $sizes
+	 */
+	private static function card( array $sizes, int $start, PrintSize $row ): Side {
+		return new Side( 'front', 'Front', 'front', 'Front', 'card', 1, null, 'Card', $sizes, start_size: $start, row_sizes: array( new RowSize( array( 'Size' => 'A6' ), array( 'v_a6' ), $row->width_mm, $row->height_mm, true, $row ) ) );
 	}
 }

@@ -26,6 +26,7 @@ use Pixonaut\WooCommerce\Tests\Support\BlankFixture;
 use Pixonaut\WooCommerce\Tests\Support\DesignFixture;
 use WC_Product;
 use WC_Product_Attribute;
+use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
 use WP_UnitTestCase;
@@ -537,6 +538,7 @@ final class VariationSwitchesTest extends WP_UnitTestCase {
 		$card   = static fn (): ProductConfig => self::front( array( 'size' => $linked ) )->with_sides(
 			array( new Side( 'front', 'Front', 'front', 'Front', 'mini-tee', 2, null, 'Mini tee', array( $linked ), row_sizes: array( new RowSize( array( 'Size' => 'A6' ), array( BlankFixture::VARIANT_REF ), 105.0, 148.0, true, $a6 ) ) ) )
 		);
+
 		[ $product ] = self::variable( $card(), array( 'A6' => $card() ) );
 
 		$mounts = self::data( $this->form_html( $product ), 'mounts' );
@@ -547,6 +549,38 @@ final class VariationSwitchesTest extends WP_UnitTestCase {
 					'widthMm'  => 105,
 					'heightMm' => 148,
 					'label'    => '105 × 148 mm',
+				),
+			),
+			$mounts['front']['printSizes']
+		);
+	}
+
+	public function test_a_simple_product_keeps_its_placement_default_on_a_side_its_rows_size(): void {
+		// No variation puts it at a row, and the cart checks a design against the size it was linked at.
+		$linked = new PrintSize( 210.0, 210.0, '210 × 210 mm', true );
+		$a6     = new PrintSize( 105.0, 148.0, '105 × 148 mm', true );
+		$card   = self::front( array( 'size' => $linked ) )->with_sides(
+			array( new Side( 'front', 'Front', 'front', 'Front', 'mini-tee', 2, null, 'Mini tee', array( $linked ), row_sizes: array( new RowSize( array( 'Size' => 'A6' ), array( BlankFixture::VARIANT_REF ), 105.0, 148.0, true, $a6 ) ) ) )
+		);
+
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Card' );
+		$product->set_status( 'publish' );
+		$product->set_regular_price( '30' );
+		$product->save();
+		$card->save_to( $product );
+		DesignFixture::sell_variant( $product );
+		$product = wc_get_product( $product->get_id() );
+		$this->assertInstanceOf( WC_Product::class, $product );
+
+		$mounts = self::data( $this->form_html( $product ), 'mounts' );
+
+		$this->assertSame(
+			array(
+				array(
+					'widthMm'  => 210,
+					'heightMm' => 210,
+					'label'    => '210 × 210 mm',
 				),
 			),
 			$mounts['front']['printSizes']

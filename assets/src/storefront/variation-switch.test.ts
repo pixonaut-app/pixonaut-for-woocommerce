@@ -734,6 +734,29 @@ describe('ProductDesigner on a variable product', () => {
 		expect(hoodie.setView).not.toHaveBeenCalled();
 	});
 
+	it('names no view of another blank whose views list one of the same id', async () => {
+		const sdk = fakeSdk();
+		sdk.mount
+			.mockResolvedValueOnce(sdk.designer)
+			.mockResolvedValue(fakeDesigner());
+		const { form, mount, sdkDesigner } = start({
+			sdk,
+			variations: {
+				'41': personalised('S', { front: FRONT }),
+				'42': personalised('L', {
+					front: { ...FRONT, blankId: 'blank_hoodie', views: ['front'] },
+				}),
+			},
+		});
+		await settle();
+		sdkDesigner.getView.mockReturnValue('front');
+		sdkDesigner.getViews.mockReturnValue(views('front'));
+
+		await choose(form, '42');
+
+		expect(options(mount, 1)).not.toHaveProperty('initialView');
+	});
+
 	it('names nothing when the side’s views leave out the view the customer was on', async () => {
 		const sdk = fakeSdk();
 		const hoodie = fakeDesigner();
@@ -849,7 +872,7 @@ describe('ProductDesigner on a variable product', () => {
 			}),
 		};
 
-		it('opens on its own view, then shows the view the customer was on where its blank has it', async () => {
+		it('opens on its own view on another blank, even one with a view of the same id', async () => {
 			const sdk = fakeSdk();
 			const hoodie = fakeDesigner();
 			hoodie.getView.mockReturnValue('scn_studio');
@@ -864,7 +887,7 @@ describe('ProductDesigner on a variable product', () => {
 
 			expect(options(mount, 1)).toMatchObject({ initialView: 'scn_studio' });
 			expect(options(mount, 1)).not.toHaveProperty('initialViewIndex');
-			expect(hoodie.setView).toHaveBeenCalledExactlyOnceWith('scn_wall');
+			expect(hoodie.setView).not.toHaveBeenCalled();
 		});
 
 		it('stays on its own view on a blank without the view the customer was on', async () => {

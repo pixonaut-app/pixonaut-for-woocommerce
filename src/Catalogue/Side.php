@@ -520,11 +520,12 @@ final class Side {
 	}
 
 	/**
-	 * The side as a designer offers it: on a side whose rows each print at
-	 * their own area, the placement's default copied when it was linked is
-	 * no size of its own, as a row's area may have changed since; it prints
-	 * at its row's area, which a variation's side names itself. A size a
-	 * row prints at, or one entered by hand, stays. The size the designer
+	 * The side of a variable product's own configuration as its designer
+	 * offers it: on a side whose rows each print at their own area, the
+	 * placement's default copied when it was linked is no size of its own,
+	 * as a row's area may have changed since; each variation's side names
+	 * its row's size itself (`VariationSize`), which joins the menu. A size
+	 * a row prints at, or one entered by hand, stays. The size the designer
 	 * starts on moves with the menu, to the first size when it was dropped.
 	 */
 	public function offered(): self {
