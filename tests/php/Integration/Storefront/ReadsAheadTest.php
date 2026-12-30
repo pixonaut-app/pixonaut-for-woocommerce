@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Tests\Integration\Storefront;
 
+use Pixonaut\WooCommerce\Catalogue\PostedSides;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Storefront\InlineDesigner;
 use Pixonaut\WooCommerce\Storefront\ReadsAhead;
@@ -214,6 +215,30 @@ final class ReadsAheadTest extends WP_UnitTestCase {
 		}
 
 		$this->assertCount( ReadsAhead::MAX_TARGETS, ReadsAhead::targets( $this->designer( $variations ) ) );
+	}
+
+	public function test_a_page_naming_every_side_a_product_can_hold_as_printed_is_answered(): void {
+		$product = StorefrontTest::product( StorefrontTest::personalised() )->get_id();
+
+		$this->assertSame( 200, self::dispatch( $product, PostedSides::MAX_SIDES )->get_status() );
+		$this->assertSame( 400, self::dispatch( $product, PostedSides::MAX_SIDES + 1 )->get_status() );
+	}
+
+	/**
+	 * The route's answer, through the REST server's own checks, for a page
+	 * that printed `$sides` sides.
+	 *
+	 * @param int $product The product asked for.
+	 * @param int $sides   How many sides the page names as printed.
+	 */
+	private static function dispatch( int $product, int $sides ): WP_REST_Response {
+		$request = new WP_REST_Request( 'GET', '/' . Plugin::REST_NAMESPACE . ReadsAhead::ROUTE );
+		$request->set_param( 'product', $product );
+		$request->set_param(
+			'printed',
+			array_map( static fn ( int $side ): string => ReadsAhead::key( array( 'placementId' => "month-{$side}" ) + self::TEE ), range( 1, $sides ) )
+		);
+		return rest_get_server()->dispatch( $request );
 	}
 
 	/**
