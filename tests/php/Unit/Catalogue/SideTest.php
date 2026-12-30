@@ -12,6 +12,7 @@ use Pixonaut\WooCommerce\Catalogue\FormGroups;
 use Pixonaut\WooCommerce\Catalogue\LayoutAdjustment;
 use Pixonaut\WooCommerce\Catalogue\PageTemplate;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
+use Pixonaut\WooCommerce\Catalogue\RowSize;
 use Pixonaut\WooCommerce\Catalogue\Side;
 use Pixonaut\WooCommerce\Catalogue\StandingRow;
 use Pixonaut\WooCommerce\Tests\Unit\TestCase;
@@ -21,6 +22,22 @@ final class SideTest extends TestCase {
 	private const LIVE_VERSION = 3;
 
 	private const PREVIOUS_VERSION = 2;
+
+	public function test_a_designer_is_offered_no_placement_default_copied_at_link_time_on_a_side_its_rows_size(): void {
+		$linked = new PrintSize( 210.0, 210.0, '210 × 210 mm', true );
+		$a6     = new PrintSize( 105.0, 148.0, '105 × 148 mm', true );
+		$hand   = new PrintSize( 100.0, 140.0, 'Small' );
+		$rows   = array( new RowSize( array( 'Size' => 'A6' ), array( 'v_a6' ), 105.0, 148.0, true, $a6 ) );
+		$side   = static fn ( array $sizes, int $start ): Side => new Side( 'front', 'Front', 'front', 'Front', 'card', 1, null, 'Card', $sizes, start_size: $start, row_sizes: $rows );
+
+		$this->assertSame( array( $a6 ), $side( array( $linked, $a6 ), 1 )->offered()->print_sizes );
+		$this->assertSame( 0, $side( array( $linked, $a6 ), 1 )->offered()->selected_size_index() );
+		$this->assertSame( array( $hand ), $side( array( $linked, $hand ), 0 )->offered()->print_sizes );
+		$this->assertSame( array(), $side( array( $linked ), 0 )->offered()->print_sizes );
+		// Without rows, the placement's default is what it prints at.
+		$plain = self::side( self::LIVE_VERSION, null, array( $linked ) );
+		$this->assertSame( $plain, $plain->offered() );
+	}
 
 	public function test_a_new_live_version_rolls_the_side_on_and_keeps_the_one_replaced(): void {
 		$side = self::side( self::LIVE_VERSION, self::PREVIOUS_VERSION );

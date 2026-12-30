@@ -83,7 +83,7 @@ final class DesignerLinkBody {
 		$first = $sides[0];
 		$parts = array();
 		foreach ( $sides as $index => $side ) {
-			$part = self::side( $side, $config, $variant );
+			$part = self::side( $side->offered(), $config, $variant );
 			if ( null === $part ) {
 				return null;
 			}

@@ -345,6 +345,7 @@ final class InlineProducts {
 			if ( null === $side->template_version || ( null === $config->blank_id ) !== ( null === $side->placement_id ) ) {
 				return array();
 			}
+			$side    = $side->offered();
 			$options = array(
 				'publishableKey'         => $connection->publishable_key,
 				'apiBase'                => Hosts::api(),
