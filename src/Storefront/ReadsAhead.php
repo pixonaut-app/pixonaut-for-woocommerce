@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Storefront;
 
+use Pixonaut\WooCommerce\Catalogue\PostedSides;
 use Pixonaut\WooCommerce\Plugin;
 use WC_Product;
 use WP_REST_Request;
@@ -43,11 +44,6 @@ final class ReadsAhead {
 	 * them.
 	 */
 	private const TARGET_KEYS = array( 'templateId', 'blankId', 'placementId' );
-
-	/**
-	 * The most targets a page names as printed: one per side it mounts.
-	 */
-	private const MAX_PRINTED = 8;
 
 	/**
 	 * The longest target key accepted: three ids of Pixonaut's, with room.
@@ -102,7 +98,8 @@ final class ReadsAhead {
 							'type'      => 'string',
 							'maxLength' => self::MAX_KEY_LENGTH,
 						),
-						'maxItems' => self::MAX_PRINTED,
+						// One per side the page mounts: as many as a product holds. They are left out of the reads, so they cost Pixonaut nothing.
+						'maxItems' => PostedSides::MAX_SIDES,
 						'default'  => array(),
 					),
 				),
