@@ -34,18 +34,17 @@ final class OptionLock {
 		if ( OptionRows::add( $option, $held ) ) {
 			return $held;
 		}
-		$held_since = OptionRows::read( $option );
+		// As the row holds it: a value that is no time, whatever it is, is
+		// taken over by the very text it holds.
+		$held_since = OptionRows::raw( $option );
 		if ( null === $held_since ) {
 			// Given up meanwhile.
 			return OptionRows::add( $option, $held ) ? $held : null;
 		}
-		if ( ! is_scalar( $held_since ) ) {
-			return null;
-		}
 		if ( is_numeric( $held_since ) && $now - (int) $held_since < $ttl_seconds ) {
 			return null;
 		}
-		return OptionRows::swap( $option, (string) $held_since, $held ) ? $held : null;
+		return OptionRows::swap( $option, $held_since, $held ) ? $held : null;
 	}
 
 	/**

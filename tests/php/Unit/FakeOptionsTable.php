@@ -35,7 +35,7 @@ final class FakeOptionsTable {
 	}
 
 	/**
-	 * Keeps the statement and its values apart, for `query()` and `get_var()` to read.
+	 * Keeps the statement and its values apart, for `query()` and `get_row()` to read.
 	 *
 	 * @param string $query  The statement.
 	 * @param mixed  ...$args Its values.

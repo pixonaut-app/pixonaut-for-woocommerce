@@ -61,6 +61,14 @@ final class OptionLockTest extends WP_UnitTestCase {
 		$this->assertSame( (string) self::NOW, OptionLock::take( self::OPTION, self::TTL_SECONDS, self::NOW ) );
 	}
 
+	public function test_a_lock_holding_what_is_no_time_is_taken_over(): void {
+		foreach ( array( false, 'abc', array( 1 ) ) as $value ) {
+			self::written_elsewhere( self::OPTION, $value );
+
+			$this->assertSame( (string) self::NOW, OptionLock::take( self::OPTION, self::TTL_SECONDS, self::NOW ), (string) wp_json_encode( $value ) );
+		}
+	}
+
 	public function test_giving_up_a_lock_taken_over_meanwhile_leaves_the_new_holder_s(): void {
 		$held = OptionLock::take( self::OPTION, self::TTL_SECONDS, self::NOW );
 		$this->assertNotNull( $held );

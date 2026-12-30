@@ -79,11 +79,24 @@ final class OptionRows {
 	 * @param string $option The option.
 	 */
 	public static function read( string $option ): mixed {
+		$raw = self::raw( $option );
+		return null === $raw ? null : maybe_unserialize( $raw );
+	}
+
+	/**
+	 * The option's value as the row holds it, unserialized by nothing, as
+	 * `swap()` and `delete_if()` compare it; null when there is no row.
+	 *
+	 * @phpstan-impure
+	 *
+	 * @param string $option The option.
+	 */
+	public static function raw( string $option ): ?string {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- other processes write it, and the cache may be stale.
 		// A row, not get_var(), which answers null for an empty value too.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ), ARRAY_A );
-		return is_array( $row ) ? maybe_unserialize( $row['option_value'] ) : null;
+		return is_array( $row ) ? (string) $row['option_value'] : null;
 	}
 
 	/**
