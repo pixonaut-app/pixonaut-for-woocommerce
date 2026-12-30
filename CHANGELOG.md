@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.48.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.48.0...v1.48.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* a page naming every side a product holds as printed is read ahead ([#573](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/573)) ([426abfa](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/426abfae0214b03128afeabd29a47b0bdbf5541c)), refs [#570](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/570)
+* locks, counters and marks hold under a persistent object cache ([#569](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/569)) ([51ef4c1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/51ef4c184ac021f53c20817739030148db7e3f33))
+* the parcel, commit-failure and migration locks hold under a persistent object cache ([#574](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/574)) ([684e0c1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/684e0c12f20afe8c81d8c4f437c247db6ac4d0c9))
+
 ## [1.48.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.47.0...v1.48.0) (2026-12-30)
 
 
