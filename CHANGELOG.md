@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.48.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.47.0...v1.48.0) (2026-12-30)
+
+
+### Features
+
+* **catalogue:** check every linked product after the update ([#540](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/540)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+* **catalogue:** import a printshop's product through POST /v1/blanks/from-catalogue ([#538](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/538)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+* **contracts:** pin Pixonaut API 20.0.0, SDK 0.65.0 and pixonaut-php 43 ([#565](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/565)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+* **conversion:** list the shop's blank ids and apply the blank conversion's rewrites ([#537](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/537)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+
+
+### Bug Fixes
+
+* **cart:** an open cart from before the update can still be ordered ([#541](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/541)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+* **catalogue:** a product whose form offers values is not behind the template it sells ([#559](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/559)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+* **catalogue:** a re-check refused for too many requests waits its Retry-After, or a short wait that grows ([#562](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/562)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+* **catalogue:** draw a blank's pictures once per change, settle event re-checks, and drain the picture queue on demand ([#558](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/558)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+* **storefront:** key each kept product page read by its product ([#542](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/542)) ([86e1a39](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/86e1a39fdd244eddbd0f8eb1aa6746d6b45f0372))
+* **storefront:** no link-time placement default in a variable product's size menu, and no view of another blank on a blank switch ([#563](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/563)) ([ff425ee](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ff425eea1a946622f7650ca689bc5021eadd9ab8))
+
 ## [1.47.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.46.6...v1.47.0) (2026-12-22)
 
 
