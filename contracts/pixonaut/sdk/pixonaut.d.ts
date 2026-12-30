@@ -1,3 +1,4 @@
+/*! Pixonaut SDK type declarations. Licensed under the MIT licence: see LICENSE-MIT. */
 import { paths } from './schema.js';
 
 /** The added-layer words `SdkMessages` carries. */
@@ -567,9 +568,7 @@ export declare class DesignerProduct {
      *  has moved since; `approve()` and `commit()` wait for them all.
      *  Answers the files placed, those that failed, and those past the most,
      *  which were not added. A `TypeError` for a layer holding no grid. */
-    addGridPictures(layerId: string, files: readonly File[], options?: {
-        progress?(done: number, of: number): void;
-    }): Promise<GridPicturesAdded>;
+    addGridPictures(layerId: string, files: readonly File[], options?: GridAddOptions): Promise<GridPicturesAdded>;
     /** Move picture `from` of the grid on `layerId` to place `to`, both from
      *  0; the pictures between move up or down one. */
     moveGridCell(layerId: string, from: number, to: number): void;
@@ -761,8 +760,10 @@ export declare const FILL_PROPERTIES: {
     };
 };
 
-/** What `fillPages()` is told as it goes. */
-export declare interface FillPagesOptions {
+/** What `fillPages()` is told as it goes, and what stops it: an upload
+ *  the api refused for its rate waits to go again (`waiting`), and stops
+ *  when `signal` aborts. */
+export declare interface FillPagesOptions extends UploadRetryOptions {
     /** Called as each photo's upload ends, placed or not. */
     progress?(done: number, of: number): void;
 }
@@ -1170,6 +1171,12 @@ declare interface FormStepTransform {
     transform: Record<string, unknown>;
 }
 
+/** What `addPictures` tells as its uploads go. */
+export declare interface GridAddOptions extends UploadRetryOptions {
+    /** Called as each upload ends. */
+    progress?(done: number, of: number): void;
+}
+
 /** One cell as the shopper sees it: its picture's asset id once uploaded,
  *  its caption, and whether its picture is still on its way. */
 export declare interface GridCell {
@@ -1186,6 +1193,7 @@ declare interface GridMessages {
     "grid.empty": string;
     "grid.add": string;
     "grid.uploading": string;
+    "grid.waiting": string;
     /** A full grid, under its button. */
     "grid.full": string;
     /** More pictures picked than fit, and uploads that failed. */
@@ -2154,7 +2162,9 @@ export declare interface OptionMessages {
 /** How a value of an option looks to a shopper. */
 export declare type OptionValueAppearance = 
 /** Drawn flat in `colours`: one `#rrggbb`, or two for a heather or a
-*  two-tone, drawn half and half. */
+*  two-tone, drawn half and half. A value whose inside is another
+*  colour, such as a white mug with a pink inside, is a two-tone: its
+*  outside's colour, then its inside's. */
     {
     kind: "fill";
     colours: readonly string[];
@@ -2193,6 +2203,7 @@ declare interface PageMessages {
     "pages.fill": string;
     "pages.fill-note": string;
     "pages.fill-uploading": string;
+    "pages.fill-waiting": string;
     "pages.fill-placed": string;
     "pages.fill-failed": string;
     /** Photos no empty page was left for, and the count that holds them. */
@@ -4214,6 +4225,15 @@ export declare interface UploadResult {
     threads?: readonly ThreadOfColour[];
 }
 
+/** What a refused upload is told while it waits, and what stops it. */
+export declare interface UploadRetryOptions {
+    /** The upload waits `ms` before it is sent again. */
+    waiting?(ms: number): void;
+    /** Aborted when the upload is no longer wanted: a wait under way ends
+     *  at once, and nothing is sent again. */
+    signal?: AbortSignal;
+}
+
 /** Params interpolated into a localized asset-upload warning (see SdkMessages).
  *
  *  A union keyed by `warningKey`: `asset.low-resolution` carries the
@@ -4278,6 +4298,9 @@ export declare interface ViewMessages {
     "views.stand-in-note": string;
     /** The same, when the photo names no value it shows. */
     "views.stand-in-note-other": string;
+    /** Beside a view of a print that goes round the item, when the design
+     *  has something on the part the photo does not show. */
+    "views.wrap-note": string;
     /** Once above the colour swatches (#1522).
      *  @deprecated The picker names each row by its option (#1548), as the
      *  blank names it; this key is no longer drawn. */

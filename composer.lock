@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "abc33183c9ed7d172e316af51b50a7c2",
+    "content-hash": "a947706ea77579d19f21413ddb785ec7",
     "packages": [
         {
             "name": "nyholm/psr7",
@@ -86,16 +86,16 @@
         },
         {
             "name": "pixonaut/pixonaut-php",
-            "version": "dev-blanks-next",
+            "version": "v43.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pixonaut-app/pixonaut-php.git",
-                "reference": "289bfec8ea3c6b180e6a5af9c955ea3a41f19a06"
+                "reference": "b16cff54bd55124de6851fa9ba0da1a7c9f3fd2d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/289bfec8ea3c6b180e6a5af9c955ea3a41f19a06",
-                "reference": "289bfec8ea3c6b180e6a5af9c955ea3a41f19a06",
+                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/b16cff54bd55124de6851fa9ba0da1a7c9f3fd2d",
+                "reference": "b16cff54bd55124de6851fa9ba0da1a7c9f3fd2d",
                 "shasum": ""
             },
             "require": {
@@ -120,7 +120,7 @@
             "type": "library",
             "extra": {
                 "pixonaut": {
-                    "api-version": "19.0.1"
+                    "api-version": "20.0.0"
                 }
             },
             "autoload": {
@@ -128,59 +128,7 @@
                     "Pixonaut\\Sdk\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Pixonaut\\Sdk\\Tests\\": "tests/",
-                    "Pixonaut\\Sdk\\Generator\\": "generator/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "phpunit"
-                ],
-                "test:unit": [
-                    "phpunit --testsuite unit"
-                ],
-                "test:contract": [
-                    "phpunit --testsuite contract"
-                ],
-                "test:live": [
-                    "phpunit --testsuite live --display-skipped"
-                ],
-                "analyse": [
-                    "phpstan analyse --no-progress --memory-limit=1G"
-                ],
-                "lint": [
-                    "php-cs-fixer check --diff"
-                ],
-                "format": [
-                    "php-cs-fixer fix"
-                ],
-                "spec:check": [
-                    "@php generator/spec.php check"
-                ],
-                "generate": [
-                    "@php generator/generate.php"
-                ],
-                "generate:check": [
-                    "@php generator/generate.php --check"
-                ],
-                "surface": [
-                    "@php generator/surface.php"
-                ],
-                "surface:check": [
-                    "@php generator/surface.php --check"
-                ],
-                "check": [
-                    "@composer validate --strict",
-                    "@spec:check",
-                    "@generate:check",
-                    "@surface:check",
-                    "@lint",
-                    "@analyse",
-                    "@test"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -196,7 +144,8 @@
                 "issues": "https://github.com/pixonaut-app/pixonaut-php/issues",
                 "source": "https://github.com/pixonaut-app/pixonaut-php"
             },
-            "time": "2026-12-29T04:54:34+00:00"
+            "time": "2026-12-30T11:35:36+00:00",
+            "published-time": "2026-12-30T11:35:56+00:00"
         },
         {
             "name": "psr/http-client",
@@ -7941,18 +7890,9 @@
             "time": "2025-02-09T18:58:54+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "pixonaut/pixonaut-php",
-            "version": "dev-blanks-next",
-            "alias": "43.0.0-rc",
-            "alias_normalized": "43.0.0.0-RC"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "pixonaut/pixonaut-php": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

@@ -36979,6 +36979,8 @@ export interface operations {
                                     widthPx: number;
                                 } | null;
                                 photos: {
+                                    /** @description Whether a print on this photo is lit as cloth, where that differs from the item's `cloth`: false on a photo of a cloth item of no kind that Pixonaut has not read, such as a tote laid flat, whose print is lit by the photo's own light and folds as on any item, and still printed as on cloth. Absent, the item's `cloth`. */
+                                    cloth?: boolean;
                                     /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
                                     garment?: string[] | null;
                                     /** @description The photo's height in pixels; null when `width` is. */
@@ -37183,6 +37185,8 @@ export interface operations {
                             } | null;
                             /** @description The view's photos whose upload has finished, in stored order. */
                             photos: {
+                                /** @description Whether a print on this photo is lit as cloth, where that differs from the item's `cloth`: false on a photo of a cloth item of no kind that Pixonaut has not read, such as a tote laid flat, whose print is lit by the photo's own light and folds as on any item, and still printed as on cloth. Absent, the item's `cloth`. */
+                                cloth?: boolean;
                                 /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
                                 garment?: string[] | null;
                                 height: number;
