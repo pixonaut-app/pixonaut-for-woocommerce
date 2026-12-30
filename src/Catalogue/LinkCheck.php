@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use Closure;
 use Pixonaut\WooCommerce\Admin\Notices;
 use Pixonaut\WooCommerce\Api\Catalogue;
@@ -127,14 +128,14 @@ final class LinkCheck {
 	public static function ask(): void {
 		CatalogueCache::flush_all();
 		ProductPageCache::forget_all();
-		update_option( self::OPTION, self::fresh(), false );
+		OptionRows::write( self::OPTION, self::fresh() );
 	}
 
 	/**
 	 * Queues the job while a check is asked for and no job waits or runs.
 	 */
 	public static function queue(): void {
-		if ( ! is_array( get_option( self::OPTION ) ) || ! function_exists( 'as_enqueue_async_action' ) || as_has_scheduled_action( self::HOOK ) ) {
+		if ( ! is_array( OptionRows::read( self::OPTION ) ) || ! function_exists( 'as_enqueue_async_action' ) || as_has_scheduled_action( self::HOOK ) ) {
 			return;
 		}
 		as_enqueue_async_action( self::HOOK, array(), Schema::ACTION_GROUP, true );
@@ -154,7 +155,7 @@ final class LinkCheck {
 		$blanks = self::blanks( $stored );
 		if ( array() === $blanks ) {
 			// No product is linked to a blank, as on a fresh install: nothing to report.
-			delete_option( self::OPTION );
+			OptionRows::delete( self::OPTION );
 			$this->logger->info( 'After the update, no product is linked to a blank, so none was checked.' );
 			return;
 		}
@@ -170,7 +171,7 @@ final class LinkCheck {
 				$tries = ( $progress['tries'][ $blank ] ?? 0 ) + 1;
 				if ( $tries < self::MAX_TRIES ) {
 					$progress['tries'][ $blank ] = $tries;
-					update_option( self::OPTION, $progress, false );
+					OptionRows::write( self::OPTION, $progress );
 					as_schedule_single_action( time() + self::RETRY_SECONDS, self::HOOK, array(), Schema::ACTION_GROUP, true );
 					return;
 				}
@@ -179,19 +180,19 @@ final class LinkCheck {
 					$progress['done'][]               = $unread;
 				}
 				unset( $progress['tries'][ $blank ] );
-				update_option( self::OPTION, $progress, false );
+				OptionRows::write( self::OPTION, $progress );
 				continue;
 			}
 			$progress['findings'] = array_merge( $progress['findings'], $found );
 			$progress['done'][]   = $blank;
 			unset( $progress['tries'][ $blank ] );
-			update_option( self::OPTION, $progress, false );
+			OptionRows::write( self::OPTION, $progress );
 		}
 		if ( array() !== array_diff( array_keys( $blanks ), $progress['done'] ) ) {
 			as_enqueue_async_action( self::HOOK, array(), Schema::ACTION_GROUP, true );
 			return;
 		}
-		delete_option( self::OPTION );
+		OptionRows::delete( self::OPTION );
 		$this->report( $progress, $stored );
 	}
 
@@ -375,7 +376,7 @@ final class LinkCheck {
 	 * @return Progress|null
 	 */
 	private static function progress(): ?array {
-		$progress = get_option( self::OPTION );
+		$progress = OptionRows::read( self::OPTION );
 		if ( ! is_array( $progress ) ) {
 			return null;
 		}

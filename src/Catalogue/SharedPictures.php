@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use Pixonaut\WooCommerce\Schema;
 use WC_Product;
 
@@ -230,7 +231,7 @@ final class SharedPictures {
 		$started = (int) $clock();
 		while ( true ) {
 			$now = (string) $clock();
-			if ( add_option( $option, $now, '', false ) ) {
+			if ( OptionRows::add( $option, $now ) ) {
 				// Another job may have saved its picture just before it let go.
 				$found = self::find( $product, $key );
 				if ( 0 !== $found ) {
@@ -239,9 +240,12 @@ final class SharedPictures {
 				}
 				return array( 0, $now );
 			}
-			wp_cache_delete( $option, 'options' );
-			$held_since = get_option( $option );
-			$waited     = (int) $now - $started;
+			$held_since = OptionRows::read( $option );
+			if ( null === $held_since ) {
+				// Given up meanwhile: taken at once.
+				continue;
+			}
+			$waited = (int) $now - $started;
 			if ( ! is_numeric( $held_since ) || (int) $now - (int) $held_since >= $stale || $waited >= self::WAIT_SECONDS ) {
 				// Stale, or held too long: drawn here too, rather than not at all.
 				return array( 0, null );
@@ -262,11 +266,7 @@ final class SharedPictures {
 	 * @param string     $held    The lock's value when it was taken.
 	 */
 	public static function unclaim( WC_Product $product, string $key, string $held ): void {
-		$option = self::lock_option( $product, $key );
-		wp_cache_delete( $option, 'options' );
-		if ( get_option( $option ) === $held ) {
-			delete_option( $option );
-		}
+		OptionRows::delete_if( self::lock_option( $product, $key ), $held );
 	}
 
 	/**

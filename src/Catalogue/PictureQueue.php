@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use ActionScheduler;
 use ActionScheduler_Action;
 use ActionScheduler_Store;
@@ -431,8 +432,8 @@ final class PictureQueue {
 	 * was set up, and only then forgets the ask.
 	 */
 	public function queue_backfill(): void {
-		if ( self::BACKFILL_PENDING === get_option( self::BACKFILL_OPTION ) && self::queue_all() ) {
-			delete_option( self::BACKFILL_OPTION );
+		if ( self::BACKFILL_PENDING === OptionRows::read( self::BACKFILL_OPTION ) && self::queue_all() ) {
+			OptionRows::delete( self::BACKFILL_OPTION );
 		}
 	}
 
@@ -445,7 +446,7 @@ final class PictureQueue {
 	 */
 	public static function queue_all(): bool {
 		if ( ! did_action( 'action_scheduler_init' ) ) {
-			update_option( self::BACKFILL_OPTION, self::BACKFILL_PENDING, false );
+			OptionRows::write( self::BACKFILL_OPTION, self::BACKFILL_PENDING );
 			return false;
 		}
 		return self::waiting( self::QUEUE_ACTION, 0 ) || 0 !== as_enqueue_async_action( self::QUEUE_ACTION, array( 0 ), ProductPictures::GROUP, false, ProductPictures::PRIORITY );

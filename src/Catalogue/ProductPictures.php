@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Api\Catalogue;
 use Pixonaut\WooCommerce\Api\Pixonaut;
@@ -225,7 +226,7 @@ final class ProductPictures {
 	 * Draws every picture again.
 	 */
 	public static function redraw_all(): void {
-		update_option( self::GENERATION_OPTION, self::generation() + 1, false );
+		OptionRows::increment( self::GENERATION_OPTION );
 		PictureQueue::queue_all();
 	}
 
@@ -709,9 +710,7 @@ final class ProductPictures {
 	 * @param int $now        Unix time.
 	 */
 	public static function drawing( int $product_id, int $now ): bool {
-		$option = self::LOCK_OPTION_PREFIX . $product_id;
-		wp_cache_delete( $option, 'options' );
-		$held_since = get_option( $option );
+		$held_since = OptionRows::read( self::LOCK_OPTION_PREFIX . $product_id );
 		return is_numeric( $held_since ) && $now - (int) $held_since < self::LOCK_SECONDS;
 	}
 
@@ -1077,9 +1076,10 @@ final class ProductPictures {
 	}
 
 	/**
-	 * Takes the right to draw the product's picture. `add_option()` inserts
-	 * or fails atomically, so two jobs never draw it at once; a lock older
-	 * than `LOCK_SECONDS` is taken over.
+	 * Takes the right to draw the product's picture. The lock's row is
+	 * inserted or not in one statement (`OptionRows`), so two jobs never draw
+	 * it at once, whatever a shared object cache holds; a lock older than
+	 * `LOCK_SECONDS` is taken over, by one job of those trying.
 	 *
 	 * @param int $product_id The product or variation.
 	 *
@@ -1088,28 +1088,18 @@ final class ProductPictures {
 	private function lock( int $product_id ): ?string {
 		$option = self::LOCK_OPTION_PREFIX . $product_id;
 		$now    = (string) $this->now();
-		$held   = self::take( $option, $now );
-		if ( null !== $held ) {
-			return $held;
+		if ( OptionRows::add( $option, $now ) ) {
+			return $now;
 		}
-		$held_since = get_option( $option );
+		$held_since = OptionRows::read( $option );
+		if ( null === $held_since ) {
+			// Given up meanwhile.
+			return OptionRows::add( $option, $now ) ? $now : null;
+		}
 		if ( is_numeric( $held_since ) && (int) $now - (int) $held_since < self::LOCK_SECONDS ) {
 			return null;
 		}
-		delete_option( $option );
-		return self::take( $option, $now );
-	}
-
-	/**
-	 * Adds the lock's option, which fails when it is there already.
-	 *
-	 * @param string $option The lock's option.
-	 * @param string $value  When it is taken, as Unix time.
-	 *
-	 * @return string|null The value; null when the option was there.
-	 */
-	private static function take( string $option, string $value ): ?string {
-		return add_option( $option, $value, '', false ) ? $value : null;
+		return OptionRows::swap( $option, (string) $held_since, $now ) ? $now : null;
 	}
 
 	/**
@@ -1119,11 +1109,7 @@ final class ProductPictures {
 	 * @param string $held       The lock's value when this job took it.
 	 */
 	private static function unlock( int $product_id, string $held ): void {
-		$option = self::LOCK_OPTION_PREFIX . $product_id;
-		wp_cache_delete( $option, 'options' );
-		if ( get_option( $option ) === $held ) {
-			delete_option( $option );
-		}
+		OptionRows::delete_if( self::LOCK_OPTION_PREFIX . $product_id, $held );
 	}
 
 	/**
@@ -1132,13 +1118,12 @@ final class ProductPictures {
 	 * @param int $product_id The product or variation.
 	 */
 	private static function locked( int $product_id ): bool {
-		$option = self::LOCK_OPTION_PREFIX . $product_id;
-		wp_cache_delete( $option, 'options' );
-		return false !== get_option( $option );
+		return null !== OptionRows::read( self::LOCK_OPTION_PREFIX . $product_id );
 	}
 
 	public static function generation(): int {
-		return (int) get_option( self::GENERATION_OPTION, 0 );
+		// From the table: a shared cache could keep a number read just before another process counted on.
+		return (int) OptionRows::read( self::GENERATION_OPTION );
 	}
 
 	private function now(): int {

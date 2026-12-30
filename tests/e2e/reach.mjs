@@ -33,6 +33,7 @@ export const NO_SPEC = [
 	'src/Templates.php',
 	'src/Milliseconds.php',
 	'src/DeprecatedHooks.php',
+	'src/OptionRows.php', // the options other processes write, read in the table; tested by the PHP suites under a stale shared cache
 	'src/DesignerLanguage.php', // no spec switches language
 	'src/FileTranslations.php', // read by DesignerLanguage alone
 	'src/Settings/Setting.php', // every spec sets some setting

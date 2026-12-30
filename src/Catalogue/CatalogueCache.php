@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use Closure;
 use Pixonaut\WooCommerce\Connection\ConnectionStore;
 use Pixonaut\WooCommerce\Schema;
@@ -159,7 +160,7 @@ final class CatalogueCache {
 				// The kept answer serves on until it expires; the hold on refreshing it lapses in a minute.
 				continue;
 			}
-			delete_option( self::refresh_hold_option( $key ) );
+			OptionRows::delete( self::refresh_hold_option( $key ) );
 		}
 	}
 
@@ -179,24 +180,29 @@ final class CatalogueCache {
 	}
 
 	/**
-	 * Takes the right to read a new answer in place of a kept one.
-	 * `add_option()` inserts or fails atomically, so two page views never
-	 * both read it; a hold older than a minute is taken over.
+	 * Takes the right to read a new answer in place of a kept one. The
+	 * hold's row is inserted or not in one statement (`OptionRows`), so two
+	 * page views never both read it, whatever a shared object cache holds; a
+	 * hold older than a minute is taken over, by one page view of those
+	 * trying.
 	 *
 	 * @param string $key The answer's key.
 	 */
 	private function hold_refresh( string $key ): bool {
 		$option = self::refresh_hold_option( $key );
 		$now    = time();
-		if ( add_option( $option, (string) $now, '', false ) ) {
+		if ( OptionRows::add( $option, (string) $now ) ) {
 			return true;
 		}
-		$held_since = get_option( $option );
+		$held_since = OptionRows::read( $option );
+		if ( null === $held_since ) {
+			// Given up meanwhile.
+			return OptionRows::add( $option, (string) $now );
+		}
 		if ( is_numeric( $held_since ) && $now - (int) $held_since < self::REFRESH_HOLD_SECONDS ) {
 			return false;
 		}
-		delete_option( $option );
-		return add_option( $option, (string) $now, '', false );
+		return OptionRows::swap( $option, (string) $held_since, (string) $now );
 	}
 
 	/**
@@ -244,7 +250,7 @@ final class CatalogueCache {
 	 * where no cache was made: in a migration.
 	 */
 	public static function flush_all(): void {
-		update_option( self::GENERATION_OPTION, self::generation() + 1, false );
+		OptionRows::increment( self::GENERATION_OPTION );
 	}
 
 	/**
@@ -258,6 +264,7 @@ final class CatalogueCache {
 	}
 
 	private static function generation(): int {
-		return (int) get_option( self::GENERATION_OPTION, 0 );
+		// From the table: a shared cache could keep a number read just before another process counted on.
+		return (int) OptionRows::read( self::GENERATION_OPTION );
 	}
 }

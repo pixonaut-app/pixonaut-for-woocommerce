@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use Pixonaut\WooCommerce\Schema;
 
 /**
@@ -101,7 +102,7 @@ final class UnfinishedPictures {
 	 * or runs for them.
 	 */
 	public static function queue_backfill(): void {
-		if ( false === get_option( self::BACKFILL_OPTION ) || ! function_exists( 'as_enqueue_async_action' ) || as_has_scheduled_action( self::ALL_HOOK ) ) {
+		if ( null === OptionRows::read( self::BACKFILL_OPTION ) || ! function_exists( 'as_enqueue_async_action' ) || as_has_scheduled_action( self::ALL_HOOK ) ) {
 			return;
 		}
 		as_enqueue_async_action( self::ALL_HOOK, array(), Schema::ACTION_GROUP );
@@ -114,7 +115,7 @@ final class UnfinishedPictures {
 	 * after `LOCK_SECONDS` when one was passed over.
 	 */
 	public static function delete_all(): void {
-		$progress = get_option( self::BACKFILL_OPTION );
+		$progress = OptionRows::read( self::BACKFILL_OPTION );
 		if ( ! is_array( $progress ) || ! is_numeric( $progress['after'] ?? null ) ) {
 			return;
 		}
@@ -137,7 +138,7 @@ final class UnfinishedPictures {
 			self::progress( 0, false );
 			as_schedule_single_action( time() + ProductPictures::LOCK_SECONDS, self::ALL_HOOK, array(), Schema::ACTION_GROUP );
 		} else {
-			delete_option( self::BACKFILL_OPTION );
+			OptionRows::delete( self::BACKFILL_OPTION );
 		}
 	}
 
@@ -163,13 +164,12 @@ final class UnfinishedPictures {
 	 * @param bool $deferred Whether one was passed over.
 	 */
 	private static function progress( int $after, bool $deferred ): void {
-		update_option(
+		OptionRows::write(
 			self::BACKFILL_OPTION,
 			array(
 				'after'    => $after,
 				'deferred' => $deferred,
-			),
-			false
+			)
 		);
 	}
 

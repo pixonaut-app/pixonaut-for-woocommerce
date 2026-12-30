@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use ActionScheduler;
 use ActionScheduler_ActionClaim;
 use ActionScheduler_Compatibility;
@@ -185,7 +186,7 @@ final class PictureRunner extends WP_Async_Request {
 	 * @param int    $until   Unix time the lend lapses at.
 	 */
 	public static function lend( string $owner, int $runners, int $until ): void {
-		update_option( self::lend_option( $owner ), array( max( 1, min( self::MAX_LENT_RUNNERS, $runners ) ), $until ), false );
+		OptionRows::write( self::lend_option( $owner ), array( max( 1, min( self::MAX_LENT_RUNNERS, $runners ) ), $until ) );
 	}
 
 	/**
@@ -194,7 +195,7 @@ final class PictureRunner extends WP_Async_Request {
 	 * @param string $owner The drain that lent them.
 	 */
 	public static function end_lend( string $owner ): void {
-		delete_option( self::lend_option( $owner ) );
+		OptionRows::delete( self::lend_option( $owner ) );
 	}
 
 	/**
@@ -354,9 +355,10 @@ final class PictureRunner extends WP_Async_Request {
 	}
 
 	/**
-	 * Takes a free slot. `add_option()` inserts or fails atomically, so two
-	 * runners never hold one; a slot held longer than a runner runs is taken
-	 * over.
+	 * Takes a free slot. A slot's row is inserted or not in one statement
+	 * (`OptionRows`), so two runners never hold one, whatever a shared object
+	 * cache holds; a slot held longer than a runner runs is taken over, by
+	 * one runner of those trying.
 	 *
 	 * @return array{int, string}|null The slot and the value it holds, for `release()`; null when every slot is held.
 	 */
@@ -382,26 +384,18 @@ final class PictureRunner extends WP_Async_Request {
 	 */
 	private static function take_slot( int $slot, string $now ): ?array {
 		$option = self::SLOT_OPTION_PREFIX . $slot;
-		if ( self::add( $option, $now ) ) {
+		if ( OptionRows::add( $option, $now ) ) {
 			return array( $slot, $now );
+		}
+		$held_since = OptionRows::read( $option );
+		if ( null === $held_since ) {
+			// Given up meanwhile.
+			return OptionRows::add( $option, $now ) ? array( $slot, $now ) : null;
 		}
 		if ( null !== self::holder( $slot ) ) {
 			return null;
 		}
-		delete_option( $option );
-		return self::add( $option, $now ) ? array( $slot, $now ) : null;
-	}
-
-	/**
-	 * Adds the slot's option, which fails when it is there already.
-	 *
-	 * @phpstan-impure
-	 *
-	 * @param string $option The slot's option.
-	 * @param string $now    The time, as Unix time.
-	 */
-	private static function add( string $option, string $now ): bool {
-		return add_option( $option, $now, '', false );
+		return OptionRows::swap( $option, (string) $held_since, $now ) ? array( $slot, $now ) : null;
 	}
 
 	/**
@@ -411,9 +405,7 @@ final class PictureRunner extends WP_Async_Request {
 	 * @param int $slot The slot.
 	 */
 	private static function holder( int $slot ): ?int {
-		$option = self::SLOT_OPTION_PREFIX . $slot;
-		wp_cache_delete( $option, 'options' );
-		$held_since = get_option( $option );
+		$held_since = OptionRows::read( self::SLOT_OPTION_PREFIX . $slot );
 		if ( ! is_numeric( $held_since ) || time() - (int) $held_since >= self::STALE_SECONDS ) {
 			return null;
 		}
@@ -427,11 +419,7 @@ final class PictureRunner extends WP_Async_Request {
 	 * @param string $held The slot's value when this runner took it.
 	 */
 	private static function release( int $slot, string $held ): void {
-		$option = self::SLOT_OPTION_PREFIX . $slot;
-		wp_cache_delete( $option, 'options' );
-		if ( get_option( $option ) === $held ) {
-			delete_option( $option );
-		}
+		OptionRows::delete_if( self::SLOT_OPTION_PREFIX . $slot, $held );
 	}
 
 	/**

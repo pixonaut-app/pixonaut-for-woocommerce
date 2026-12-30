@@ -19,6 +19,7 @@ use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\BlankFixture;
 use Pixonaut\WooCommerce\Tests\Support\DesignFixture;
+use Pixonaut\WooCommerce\Tests\Support\StaleSharedCache;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Webhooks\Event;
 use Pixonaut\WooCommerce\Webhooks\Payload;
 use Pixonaut\WooCommerce\Webhooks\Processor;
@@ -34,6 +35,7 @@ use WP_UnitTestCase;
 final class ProductPicturesTest extends WP_UnitTestCase {
 
 	use PicturedProducts;
+	use StaleSharedCache;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -41,6 +43,7 @@ final class ProductPicturesTest extends WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
+		$this->stop_sharing_the_cache();
 		$this->tear_down_pictures();
 		parent::tear_down();
 	}
@@ -336,6 +339,18 @@ final class ProductPicturesTest extends WP_UnitTestCase {
 	public function test_a_product_another_job_is_drawing_is_drawn_after_it(): void {
 		$product = $this->product( self::config() );
 		add_option( ProductPictures::LOCK_OPTION_PREFIX . $product->get_id(), (string) time(), '', false );
+
+		ActionSchedulerRunner::run_once( ProductPictures::ACTION );
+
+		$this->assertSame( array(), $this->recorder->requests );
+		$this->assertCount( 1, ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
+		delete_option( ProductPictures::LOCK_OPTION_PREFIX . $product->get_id() );
+	}
+
+	public function test_a_product_another_job_is_drawing_is_drawn_after_it_when_the_cache_missed_its_lock(): void {
+		$product = $this->product( self::config() );
+		$this->share_the_cache();
+		self::written_elsewhere( ProductPictures::LOCK_OPTION_PREFIX . $product->get_id(), (string) time() );
 
 		ActionSchedulerRunner::run_once( ProductPictures::ACTION );
 
