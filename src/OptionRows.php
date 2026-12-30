@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce;
 
+use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Storefront\ProductPageCache;
 
 /**
@@ -138,8 +139,8 @@ final class OptionRows {
 
 	/**
 	 * Drops the option's cached copies, its value and its `notoptions`
-	 * entry, and tells the kept product pages, as an option's write hooks
-	 * would.
+	 * entry, and tells the kept product pages and this request's kept reads,
+	 * as an option's write hooks would.
 	 *
 	 * @param string $option The option.
 	 */
@@ -151,5 +152,6 @@ final class OptionRows {
 			wp_cache_set( 'notoptions', $missing, 'options' );
 		}
 		ProductPageCache::option_written( $option );
+		RequestCache::forget_on_option( $option );
 	}
 }

@@ -241,7 +241,11 @@ final class SharedPictures {
 				return array( 0, $now );
 			}
 			$held_since = OptionRows::read( $option );
-			$waited     = (int) $now - $started;
+			if ( null === $held_since ) {
+				// Given up meanwhile: taken at once.
+				continue;
+			}
+			$waited = (int) $now - $started;
 			if ( ! is_numeric( $held_since ) || (int) $now - (int) $held_since >= $stale || $waited >= self::WAIT_SECONDS ) {
 				// Stale, or held too long: drawn here too, rather than not at all.
 				return array( 0, null );

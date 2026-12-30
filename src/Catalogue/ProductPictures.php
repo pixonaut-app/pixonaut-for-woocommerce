@@ -1122,7 +1122,8 @@ final class ProductPictures {
 	}
 
 	public static function generation(): int {
-		return (int) get_option( self::GENERATION_OPTION, 0 );
+		// From the table: a shared cache could keep a number read just before another process counted on.
+		return (int) OptionRows::read( self::GENERATION_OPTION );
 	}
 
 	private function now(): int {

@@ -94,6 +94,15 @@ final class SharedCacheOptionsTest extends WP_UnitTestCase {
 		$this->assertSame( '6', (string) self::stored( CatalogueCache::GENERATION_OPTION ) );
 	}
 
+	public function test_a_generation_another_process_counted_on_is_read_past_the_cached_one(): void {
+		self::changed_elsewhere( ProductPictures::GENERATION_OPTION, 2, 5 );
+		self::changed_elsewhere( CatalogueCache::GENERATION_OPTION, 2, 5 );
+		$catalogue = ( new \ReflectionClass( CatalogueCache::class ) )->getMethod( 'generation' );
+
+		$this->assertSame( 5, ProductPictures::generation() );
+		$this->assertSame( 5, $catalogue->invoke( null ) );
+	}
+
 	public function test_a_link_check_asked_for_elsewhere_is_queued(): void {
 		as_unschedule_all_actions( LinkCheck::HOOK );
 		self::written_elsewhere( LinkCheck::OPTION, array( 'done' => array() ) );
