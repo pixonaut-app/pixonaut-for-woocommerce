@@ -1,3 +1,4 @@
+/*! Pixonaut SDK type declarations. Licensed under the MIT licence: see LICENSE-MIT. */
 // Generated from apps/api/openapi.json by apps/api/scripts/generate-openapi.ts;
 // do not edit. Regenerate: pnpm --filter @pixonaut/api gen:openapi
 // Excluded from biome: its `check --write` on commit would reformat this
@@ -1228,7 +1229,7 @@ export interface paths {
         };
         /**
          * Read a blank's variant costs at its printshop
-         * @description What the blank's printshop charges for each variant on sale, and for shipping one to a country, as the printshop publishes it: a store prices its products from these. Each amount is in the currency the printshop bills the connected account in, which each amount names, and is never converted: the read takes a country and no currency, so amounts for one country may be in another's currency. Pixonaut holds no selling price, margin or tax. Costs are read from the printshop in the background, when a blank is imported or re-synced and once a day: a region asked for the first time is read within moments, and until then the list holds only the variants already read, so a variant missing from it has not been read yet, and `complete` is false until none is missing. A variant whose printshop publishes no price is listed with `product` null, as is every variant of a blank no printshop is bound to, and of a country its printshop prices only for a recipient it knows more of than a cost names: Printful prices an order to Brazil only with the recipient's tax number. Where a printshop prices a country by state, as Printful does the United States, Canada, Australia and Japan, the cost is the one for a state of it, which differs between states in tax alone, and a cost holds no tax. A region nobody asks for in 30 days is no longer kept read, except the workspace's own.
+         * @description What the blank's printshop charges for each variant on sale, and for shipping one to a country, as the printshop publishes it: a store prices its products from these. Each amount is in the currency the printshop bills the connected account in, which each amount names, and is never converted: the read takes a country and no currency, so amounts for one country may be in another's currency. Pixonaut holds no selling price, margin or tax. A blank no printshop's catalogue is bound to has the costs its merchant wrote instead, in the currency its printshop bills in, answered in the same shape: each variant takes each amount from the most specific row written for it (one variant's own, then the row naming the most of its values; between two rows naming as many, the one naming the earlier option), and a country's own shipping before the one written for every other country. A variant nothing is written for is listed with `product` null, never zero. Written costs need no read: `read` is always true for them. Costs are read from the printshop in the background, when a blank is imported or re-synced and once a day: a region asked for the first time is read within moments, and until then the list holds only the variants already read, so a variant missing from it has not been read yet, and `complete` is false until none is missing. A variant whose printshop publishes no price is listed with `product` null, as is every variant of a country its printshop prices only for a recipient it knows more of than a cost names: Printful prices an order to Brazil only with the recipient's tax number. Where a printshop prices a country by state, as Printful does the United States, Canada, Australia and Japan, the cost is the one for a state of it, which differs between states in tax alone, and a cost holds no tax. A region nobody asks for in 30 days is no longer kept read, except the workspace's own.
          */
         get: operations["blanks.variants.costs"];
         put?: never;
@@ -35338,7 +35339,7 @@ export interface operations {
                                         heightMm: number;
                                         /** @description The window's width, in mm. */
                                         widthMm: number;
-                                        /** @description The window's left edge, in mm from the print's left. */
+                                        /** @description The window's left edge, in mm from the print's left: below 0 where the window starts before the print, as a wrap shorter than its round item shows the bare strip beside the handle. The window draws bare where it lies past the print. */
                                         xMm: number;
                                         /** @description The window's top edge, in mm from the print's top. */
                                         yMm: number;
@@ -36318,7 +36319,7 @@ export interface operations {
                                     heightMm: number;
                                     /** @description The window's width, in mm. */
                                     widthMm: number;
-                                    /** @description The window's left edge, in mm from the print's left. */
+                                    /** @description The window's left edge, in mm from the print's left: below 0 where the window starts before the print, as a wrap shorter than its round item shows the bare strip beside the handle. The window draws bare where it lies past the print. */
                                     xMm: number;
                                     /** @description The window's top edge, in mm from the print's top. */
                                     yMm: number;
@@ -36979,6 +36980,8 @@ export interface operations {
                                     widthPx: number;
                                 } | null;
                                 photos: {
+                                    /** @description Whether a print on this photo is lit as cloth, where that differs from the item's `cloth`: false on a photo of a cloth item of no kind that Pixonaut has not read, such as a tote laid flat, whose print is lit by the photo's own light and folds as on any item, and still printed as on cloth. Absent, the item's `cloth`. */
+                                    cloth?: boolean;
                                     /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
                                     garment?: string[] | null;
                                     /** @description The photo's height in pixels; null when `width` is. */
@@ -36987,6 +36990,16 @@ export interface operations {
                                     id: string;
                                     /** @description The photo's own mask of the placement, its size, opened with no key: drawn through in place of the view's `maskUrl` on this photo. Absent, the view's. */
                                     maskUrl?: string;
+                                    /** @description On a photo framed otherwise than its view, the mesh the print is laid through at its own place, in the photo's pixels. Absent, the view's, unless `rectPx` is given, which lays it flat there. */
+                                    mesh?: {
+                                        /**
+                                         * @description The points draw a shape the print is cut to, not a mesh it bends through: the print is laid flat over the box the points span, filling it at its own proportions, and cut away outside the outer points' shape. Absent, it is warped through the mesh.
+                                         * @enum {boolean}
+                                         */
+                                        cut?: true;
+                                        /** @description The rows of control points, from the print's top edge. */
+                                        points: number[][][];
+                                    };
                                     /** @description What the designer mounts this mockup with, as one of `mockups` with its view's `label`. Null when the photo has not finished uploading, its size is not known, or its view has no print area marked. */
                                     mount: {
                                         /** @description How far the photo's folds move the design, more than 0 and at most 1. null moves nothing. Omitted, its category's, else nothing. */
@@ -37023,7 +37036,7 @@ export interface operations {
                                             kind: string;
                                         } | null;
                                     } | null;
-                                    /** @description Where the print lies on this photo, placed by a `piece` of the photo's own surface map (`uvPassUrls`): the box the piece spans on it, null where it marks none. Absent, `mount.placementRectPx`, the view's. */
+                                    /** @description Where the print lies on this photo, where that is not where it lies on the view: placed by a `piece` of the photo's own surface map (`uvPassUrls`), the box the piece spans on it, null where it marks none; or, on a photo framed otherwise than its view, its own place. Absent, `mount.placementRectPx`, the view's. */
                                     rectPx?: {
                                         /** @description The print area's height, in pixels. */
                                         h: number;
@@ -37037,6 +37050,17 @@ export interface operations {
                                     /** @description The option values a photo is limited to, by option name: it shows only the variants in `variantRefs`, and no other variant has a photo on this view. Absent on a photo limited to none. */
                                     row?: {
                                         [key: string]: string;
+                                    };
+                                    /** @description On a photo framed otherwise than its view, the part of the print it shows. Absent, the view's. */
+                                    sourceWindowMm?: {
+                                        /** @description The window's height, in mm. */
+                                        heightMm: number;
+                                        /** @description The window's width, in mm. */
+                                        widthMm: number;
+                                        /** @description The window's left edge, in mm from the print's left: below 0 where the window starts before the print, as a wrap shorter than its round item shows the bare strip beside the handle. The window draws bare where it lies past the print. */
+                                        xMm: number;
+                                        /** @description The window's top edge, in mm from the print's top. */
+                                        yMm: number;
                                     };
                                     thumbnailUrl: string;
                                     /** @description The passes of the photo's own surface map, where it holds one that is not the view's (a colour's photo generated or replaced on its own): a print placed by a `piece` is read through these on this photo, in the box its piece spans on this map (the photo's `rectPx` on a view of one placement, its `regions[].rectPx` on a view of several). Absent, the view's `uvPassUrls`. A photo whose own map has a pass with no bytes is left out. */
@@ -37094,7 +37118,7 @@ export interface operations {
                                     heightMm: number;
                                     /** @description The window's width, in mm. */
                                     widthMm: number;
-                                    /** @description The window's left edge, in mm from the print's left. */
+                                    /** @description The window's left edge, in mm from the print's left: below 0 where the window starts before the print, as a wrap shorter than its round item shows the bare strip beside the handle. The window draws bare where it lies past the print. */
                                     xMm: number;
                                     /** @description The window's top edge, in mm from the print's top. */
                                     yMm: number;
@@ -37162,6 +37186,8 @@ export interface operations {
                             } | null;
                             /** @description The view's photos whose upload has finished, in stored order. */
                             photos: {
+                                /** @description Whether a print on this photo is lit as cloth, where that differs from the item's `cloth`: false on a photo of a cloth item of no kind that Pixonaut has not read, such as a tote laid flat, whose print is lit by the photo's own light and folds as on any item, and still printed as on cloth. Absent, the item's `cloth`. */
+                                cloth?: boolean;
                                 /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
                                 garment?: string[] | null;
                                 height: number;
@@ -37173,9 +37199,19 @@ export interface operations {
                                     displacementStrength?: number | null;
                                     /** @description The photo's own mask of the region's placement, its size, opened with no key: drawn through in place of the region's `maskUrl` on this photo. Absent, the region's. */
                                     maskUrl?: string;
+                                    /** @description On a photo framed otherwise than its view, the mesh the print is laid through at its own place, in the photo's pixels. Absent, the view's, unless `rectPx` is given, which lays it flat there. */
+                                    mesh?: {
+                                        /**
+                                         * @description The points draw a shape the print is cut to, not a mesh it bends through: the print is laid flat over the box the points span, filling it at its own proportions, and cut away outside the outer points' shape. Absent, it is warped through the mesh.
+                                         * @enum {boolean}
+                                         */
+                                        cut?: true;
+                                        /** @description The rows of control points, from the print's top edge. */
+                                        points: number[][][];
+                                    };
                                     /** @description The region, by its placement. */
                                     placementId: string;
-                                    /** @description Where the region's print lies on this photo, placed by a `piece` of the photo's own surface map (`uvPassUrls`): the box the piece spans on it, null where it marks none. Absent, the region's `rectPx`. */
+                                    /** @description Where the region's print lies on this photo, where that is not where it lies on the view: placed by a `piece` of the photo's own surface map (`uvPassUrls`), the box the piece spans on it, null where it marks none; or, on a photo framed otherwise than its view, its own place. Absent, the region's `rectPx`. */
                                     rectPx?: {
                                         /** @description The print area's height, in pixels. */
                                         h: number;
@@ -37188,6 +37224,17 @@ export interface operations {
                                     } | null;
                                     /** @description How strongly the photo's light and shade carry onto the design, 0 (none) to 1 (all). Omitted, its category's, else the default strength. */
                                     shadingStrength?: number;
+                                    /** @description On a photo framed otherwise than its view, the part of the print it shows. Absent, the view's. */
+                                    sourceWindowMm?: {
+                                        /** @description The window's height, in mm. */
+                                        heightMm: number;
+                                        /** @description The window's width, in mm. */
+                                        widthMm: number;
+                                        /** @description The window's left edge, in mm from the print's left: below 0 where the window starts before the print, as a wrap shorter than its round item shows the bare strip beside the handle. The window draws bare where it lies past the print. */
+                                        xMm: number;
+                                        /** @description The window's top edge, in mm from the print's top. */
+                                        yMm: number;
+                                    };
                                     /** @description How strongly the photo's fine detail, such as a weave or a grain, shows through the print, 0 (none) to 1 (all). Omitted, its category's, else, as for null, the default strength. */
                                     textureStrength?: number | null;
                                     /** @description How the design wraps round the product. null lies it flat. Omitted, its category's, else flat. */
@@ -37285,7 +37332,7 @@ export interface operations {
                                     heightMm: number;
                                     /** @description The window's width, in mm. */
                                     widthMm: number;
-                                    /** @description The window's left edge, in mm from the print's left. */
+                                    /** @description The window's left edge, in mm from the print's left: below 0 where the window starts before the print, as a wrap shorter than its round item shows the bare strip beside the handle. The window draws bare where it lies past the print. */
                                     xMm: number;
                                     /** @description The window's top edge, in mm from the print's top. */
                                     yMm: number;
@@ -37750,6 +37797,10 @@ export interface operations {
                                     url: string;
                                 } | null;
                             };
+                            /** @description The colour of each value's inside, by value, where the blank's rows give it one other than the item's outside, such as a white mug with a pink inside: its chip is drawn as the outside's colour and this one, half and half. Only values whose look is one colour are named. Absent when none has one. */
+                            insides?: {
+                                [key: string]: string;
+                            };
                             name: string;
                             /** @description The texture of each value's finish, by value: only the values that have one. Absent when none has one. */
                             textures?: {
@@ -37884,10 +37935,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Whether a store can price every variant on sale in the region: each has been read, and has both a `product` price and a `shipping`. false while any is listed in `missing`. It tells of the whole region, also when `variant` narrows the list. Never true for a blank no printshop is bound to, which no printshop prices. */
+                        /** @description Whether a store can price every variant on sale in the region: each has been read, and has both a `product` price and a `shipping`. false while any is listed in `missing`. It tells of the whole region, also when `variant` narrows the list. For a blank no printshop is bound to, true once its merchant has written a product and a shipping to the region for every variant on sale. */
                         complete: boolean;
                         costs: {
-                            /** @description When the cost was last told as changed, as an ISO 8601 time: a read found a product or shipping amount more than 2 % from the one last told, or one that appeared, went or changed currency. null while the first read still stands. An amount that moves less, as one billed in another currency than it is priced in does with the exchange rate, is held as read without being told. */
+                            /** @description When the cost was last told as changed, as an ISO 8601 time: a read found a product or shipping amount more than 2 % from the one last told, or one that appeared, went or changed currency. null while the first read still stands. For a blank no printshop is bound to, when its merchant last wrote its costs; null with none written. An amount that moves less, as one billed in another currency than it is priced in does with the exchange rate, is held as read without being told. */
                             changedAt: string | null;
                             /** @description For a variant of a blank with a placement printed as pages, such as a notebook's, its cost at each page count the placement offers, fewest first: a printshop prices such a product only at a page count, and not in even steps. `product`, `shipping` and `times` above are then the ones at its fewest pages with a price. Empty for any other variant. */
                             pages: {
@@ -37939,7 +37990,7 @@ export interface operations {
                                 /** @description The amount's currency, as its ISO 4217 code, such as `SEK`. */
                                 currency: string;
                             } | null;
-                            /** @description When the printshop was last asked, as an ISO 8601 time; for a blank no printshop is bound to, when the variant was last changed. */
+                            /** @description When the printshop was last asked, as an ISO 8601 time; for a blank no printshop is bound to, when its merchant last wrote its costs, or, with none written, when the variant was last changed. */
                             readAt: string;
                             /** @description The country the cost is for. */
                             region: string;
@@ -37986,7 +38037,7 @@ export interface operations {
                             /** @description The variant's `ref`. */
                             variant: string;
                         }[];
-                        /** @description Whether every variant on sale has been read for the region, so no variant is missing from `costs` for not being read yet: what a page waiting on the read asks again for. false from when a region is first asked for until its last variant is read, and while a variant put on sale since waits for its read. A variant read with no price or no shipping is read: asking again soon does not change it. It tells of the whole region, also when `variant` narrows the list. Always true for a blank no printshop is bound to. */
+                        /** @description Whether every variant on sale has been read for the region, so no variant is missing from `costs` for not being read yet: what a page waiting on the read asks again for. false from when a region is first asked for until its last variant is read, and while a variant put on sale since waits for its read. A variant read with no price or no shipping is read: asking again soon does not change it. It tells of the whole region, also when `variant` narrows the list. Always true for a blank no printshop is bound to, whose costs its merchant writes. */
                         read: boolean;
                     };
                 };
@@ -52345,9 +52396,72 @@ export interface operations {
                                         }[];
                                         restyled: boolean;
                                     };
+                                    costs?: {
+                                        /** @description How many variants' cost, shipping or days the sheet moves. */
+                                        changed: number;
+                                        currency: string;
+                                        /** @description Each moving variant's cost before and after, at most 20, in the blank's order; an amount null is none. */
+                                        moves: {
+                                            pages?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                                pages: number;
+                                            }[];
+                                            product?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                            };
+                                            productionDays?: {
+                                                after: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                                before: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                            };
+                                            shipping?: {
+                                                amount?: {
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    after: string | null;
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    before: string | null;
+                                                };
+                                                days?: {
+                                                    after: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                    before: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                };
+                                                region: string;
+                                            }[];
+                                            /** @description Its values, options in order. */
+                                            variant: string;
+                                        }[];
+                                        /** @description Every variant on sale. */
+                                        variants: number;
+                                    };
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        notFollowed?: string[];
                                         photoKinds?: {
                                             colourPhotos: number;
                                             firstPhotos: number;
@@ -52642,9 +52756,72 @@ export interface operations {
                                         }[];
                                         restyled: boolean;
                                     };
+                                    costs?: {
+                                        /** @description How many variants' cost, shipping or days the sheet moves. */
+                                        changed: number;
+                                        currency: string;
+                                        /** @description Each moving variant's cost before and after, at most 20, in the blank's order; an amount null is none. */
+                                        moves: {
+                                            pages?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                                pages: number;
+                                            }[];
+                                            product?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                            };
+                                            productionDays?: {
+                                                after: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                                before: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                            };
+                                            shipping?: {
+                                                amount?: {
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    after: string | null;
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    before: string | null;
+                                                };
+                                                days?: {
+                                                    after: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                    before: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                };
+                                                region: string;
+                                            }[];
+                                            /** @description Its values, options in order. */
+                                            variant: string;
+                                        }[];
+                                        /** @description Every variant on sale. */
+                                        variants: number;
+                                    };
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        notFollowed?: string[];
                                         photoKinds?: {
                                             colourPhotos: number;
                                             firstPhotos: number;
@@ -52903,9 +53080,72 @@ export interface operations {
                                         }[];
                                         restyled: boolean;
                                     };
+                                    costs?: {
+                                        /** @description How many variants' cost, shipping or days the sheet moves. */
+                                        changed: number;
+                                        currency: string;
+                                        /** @description Each moving variant's cost before and after, at most 20, in the blank's order; an amount null is none. */
+                                        moves: {
+                                            pages?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                                pages: number;
+                                            }[];
+                                            product?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                            };
+                                            productionDays?: {
+                                                after: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                                before: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                            };
+                                            shipping?: {
+                                                amount?: {
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    after: string | null;
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    before: string | null;
+                                                };
+                                                days?: {
+                                                    after: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                    before: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                };
+                                                region: string;
+                                            }[];
+                                            /** @description Its values, options in order. */
+                                            variant: string;
+                                        }[];
+                                        /** @description Every variant on sale. */
+                                        variants: number;
+                                    };
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        notFollowed?: string[];
                                         photoKinds?: {
                                             colourPhotos: number;
                                             firstPhotos: number;
@@ -53223,9 +53463,72 @@ export interface operations {
                                         }[];
                                         restyled: boolean;
                                     };
+                                    costs?: {
+                                        /** @description How many variants' cost, shipping or days the sheet moves. */
+                                        changed: number;
+                                        currency: string;
+                                        /** @description Each moving variant's cost before and after, at most 20, in the blank's order; an amount null is none. */
+                                        moves: {
+                                            pages?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                                pages: number;
+                                            }[];
+                                            product?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                            };
+                                            productionDays?: {
+                                                after: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                                before: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                            };
+                                            shipping?: {
+                                                amount?: {
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    after: string | null;
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    before: string | null;
+                                                };
+                                                days?: {
+                                                    after: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                    before: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                };
+                                                region: string;
+                                            }[];
+                                            /** @description Its values, options in order. */
+                                            variant: string;
+                                        }[];
+                                        /** @description Every variant on sale. */
+                                        variants: number;
+                                    };
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        notFollowed?: string[];
                                         photoKinds?: {
                                             colourPhotos: number;
                                             firstPhotos: number;
@@ -53711,9 +54014,72 @@ export interface operations {
                                         }[];
                                         restyled: boolean;
                                     };
+                                    costs?: {
+                                        /** @description How many variants' cost, shipping or days the sheet moves. */
+                                        changed: number;
+                                        currency: string;
+                                        /** @description Each moving variant's cost before and after, at most 20, in the blank's order; an amount null is none. */
+                                        moves: {
+                                            pages?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                                pages: number;
+                                            }[];
+                                            product?: {
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                after: string | null;
+                                                /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                before: string | null;
+                                            };
+                                            productionDays?: {
+                                                after: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                                before: {
+                                                    /** @description The most whole days, no fewer than minDays. */
+                                                    maxDays: number;
+                                                    /** @description The fewest whole days. */
+                                                    minDays: number;
+                                                } | null;
+                                            };
+                                            shipping?: {
+                                                amount?: {
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    after: string | null;
+                                                    /** @description An amount in the printshop's billing currency, as a decimal with a point, such as `6.50`; `0` is a cost of nothing. */
+                                                    before: string | null;
+                                                };
+                                                days?: {
+                                                    after: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                    before: {
+                                                        /** @description The most whole days, no fewer than minDays. */
+                                                        maxDays: number;
+                                                        /** @description The fewest whole days. */
+                                                        minDays: number;
+                                                    } | null;
+                                                };
+                                                region: string;
+                                            }[];
+                                            /** @description Its values, options in order. */
+                                            variant: string;
+                                        }[];
+                                        /** @description Every variant on sale. */
+                                        variants: number;
+                                    };
                                     current?: {
                                         name?: string;
                                         names?: string[];
+                                        notFollowed?: string[];
                                         photoKinds?: {
                                             colourPhotos: number;
                                             firstPhotos: number;
