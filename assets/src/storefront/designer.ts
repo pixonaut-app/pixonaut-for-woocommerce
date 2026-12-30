@@ -56,7 +56,12 @@ import {
 	keptPagesOf,
 	withKeptPages,
 } from './kept-pages';
-import { type KeptView, listsView, shownViewOf } from './kept-view';
+import {
+	DESIGN_VIEW_ID,
+	type KeptView,
+	listsView,
+	shownViewOf,
+} from './kept-view';
 import { KeyedCarry } from './keyed-carry';
 import { withStandIns } from './lent-parts';
 import {
@@ -427,6 +432,9 @@ export class ProductDesigner {
 	/** The view each side's designer showed when it was destroyed to mount
 	 *  again, which the next one opens on. */
 	private readonly keptViews = new Map<string, KeptView>();
+	/** The blank each side's designer was last mounted on, so a mount after
+	 *  it knows whether the view it kept is one of the same blank. */
+	private readonly mountedBlanks = new Map<string, string | undefined>();
 	/** Gives every side a keyed value the customer chose on one. */
 	private readonly keyedCarry = new KeyedCarry(
 		(side) => this.designers.get(side),
@@ -614,6 +622,17 @@ export class ProductDesigner {
 		const keptView = this.keptViews.get(side);
 		// No views named is every view of the blank, which may hold the kept one.
 		const everyView = (own?.views?.length ?? 0) === 0;
+		// View ids are a blank's own: on another blank the kept one is named
+		// only where the views named hold it, and the Design view, which
+		// every blank has. Else none is, and the designer opens its first
+		// photo: a place among another blank's views is no view of this one.
+		const blankId =
+			own !== undefined && 'blankId' in own ? own.blankId : undefined;
+		const sameBlank =
+			!this.mountedBlanks.has(side) || this.mountedBlanks.get(side) === blankId;
+		const keptOnBlank =
+			keptView !== undefined &&
+			(sameBlank || keptView.viewId === DESIGN_VIEW_ID);
 		// A variation that names its starting view and shows every view opens
 		// on its own: whether its blank has the kept view is known once mounted.
 		const keptViewAfterMount =
@@ -641,17 +660,12 @@ export class ProductDesigner {
 				// views it is mounted with may hold it.
 				...(keptView === undefined ||
 				keptViewAfterMount ||
-				!(everyView || (own?.views?.includes(keptView.viewId) ?? false))
+				!(
+					(everyView && keptOnBlank) ||
+					(own?.views?.includes(keptView.viewId) ?? false)
+				)
 					? {}
 					: { initialView: keptView.viewId }),
-				// On a blank without that view it opens on the one at the same
-				// place, from its first frame. A starting view the variation
-				// names itself is not left for one that only stands there.
-				...(keptView === undefined ||
-				keptView.index < 0 ||
-				own?.initialView !== undefined
-					? {}
-					: { initialViewIndex: keptView.index }),
 				previewTarget: this.previewTarget(side),
 				formTarget: this.formTarget(side),
 				...this.viewsTarget(side),
@@ -787,6 +801,7 @@ export class ProductDesigner {
 		}
 		this.keptValues.delete(side);
 		this.keptViews.delete(side);
+		this.mountedBlanks.set(side, blankId);
 		this.followHosts();
 		// An attribute may have stopped applying, or applied again, while
 		// the side mounted.

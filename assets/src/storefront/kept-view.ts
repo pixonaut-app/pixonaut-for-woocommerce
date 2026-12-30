@@ -9,6 +9,9 @@ export type KeptView = {
 	index: number;
 };
 
+/** The artwork's own view, which every blank has, by the id the SDK gives it. */
+export const DESIGN_VIEW_ID = 'design';
+
 type Views = Pick<PixonautDesigner, 'getView' | 'getViews'>;
 
 /**
