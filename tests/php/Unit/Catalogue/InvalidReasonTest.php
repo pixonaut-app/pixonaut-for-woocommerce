@@ -115,6 +115,16 @@ final class InvalidReasonTest extends TestCase {
 		$this->assertStringStartsWith( 'At 700 × 1000 mm: ', InvalidReason::message( InvalidReason::TOO_LARGE, new InvalidDetail( size: '700 × 1000 mm' ) ) );
 	}
 
+	public function test_a_size_the_printshop_refuses_says_which_size_and_what_to_choose(): void {
+		$text = InvalidReason::message( InvalidReason::PRINTSHOP_REFUSES_SMALLER_PRINT, new InvalidDetail( 'Front', '150 × 200 mm' ), true );
+
+		$this->assertStringStartsWith( 'Side “Front” at 150 × 200 mm: ', $text );
+		$this->assertStringContainsString( 'whole print area', $text );
+		$this->assertStringContainsString( 'another blank', $text );
+		$this->assertStringContainsString( 'the variation’s Pixonaut fields', $text );
+		$this->assertContains( InvalidReason::PRINTSHOP_REFUSES_SMALLER_PRINT, InvalidReason::PIXONAUT_VERDICTS );
+	}
+
 	public function test_a_refused_standing_design_says_what_pixonaut_answered(): void {
 		$text = InvalidReason::message( InvalidReason::STANDING_REFUSED, new InvalidDetail( code: 'db_error' ) );
 

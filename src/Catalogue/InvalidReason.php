@@ -104,6 +104,13 @@ final class InvalidReason {
 	public const LOW_RESOLUTION = 'low_resolution';
 
 	/**
+	 * Pixonaut: the size is smaller than the print position's whole print
+	 * area, and the printshop the product is sent to prints only a file of
+	 * that whole area.
+	 */
+	public const PRINTSHOP_REFUSES_SMALLER_PRINT = 'printshop_refuses_smaller_print';
+
+	/**
 	 * A variation's template cannot be printed at its blank variant's print
 	 * area, or the variant is in none of the blank's rows of print areas.
 	 */
@@ -212,7 +219,7 @@ final class InvalidReason {
 	 * The refusals Pixonaut answers when it judges a print size
 	 * (`POST /v1/templates/{id}/print-size`), each a reason of its own.
 	 */
-	public const PIXONAUT_VERDICTS = array( self::TOO_LARGE, self::WRONG_RATIO, self::PRINT_SIZE_NOT_AREA, self::LOW_RESOLUTION );
+	public const PIXONAUT_VERDICTS = array( self::TOO_LARGE, self::WRONG_RATIO, self::PRINT_SIZE_NOT_AREA, self::LOW_RESOLUTION, self::PRINTSHOP_REFUSES_SMALLER_PRINT );
 
 	/**
 	 * Reasons that come with the error code Pixonaut answered, which says
@@ -407,6 +414,12 @@ final class InvalidReason {
 				return sprintf(
 					/* translators: %s: where the settings are, e.g. "the product's Pixonaut tab". */
 					__( 'The print position is printed across its whole print area, so the print size must be that area. Choose the print position’s size instead in %s.', 'pixonaut-for-woocommerce' ),
+					$place
+				);
+			case self::PRINTSHOP_REFUSES_SMALLER_PRINT:
+				return sprintf(
+					/* translators: %s: where the settings are, e.g. "the product's Pixonaut tab". */
+					__( 'The printshop prints only across the print position’s whole print area, so it cannot print a smaller size. Choose the print position’s own size, or sell the product on another blank, in %s.', 'pixonaut-for-woocommerce' ),
 					$place
 				);
 			case self::LOW_RESOLUTION:
