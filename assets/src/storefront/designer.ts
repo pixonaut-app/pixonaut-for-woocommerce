@@ -89,6 +89,8 @@ import { bringRefusalIntoView } from './refusal-in-view';
 import {
 	isPrintSizeRefusal,
 	joinLabels,
+	type MissingPagesNamer,
+	missingPagesText,
 	refusalBody,
 	refusedFieldLabels,
 } from './refused-fields';
@@ -2366,7 +2368,28 @@ export class ProductDesigner {
 			bringRefusalIntoView(this.container, this.unavailableMessage());
 		} else {
 			this.showRefusal(this.refusedFieldsText(side, error));
+			this.showMissingPage(side, error);
 		}
+	}
+
+	/** On a book's page refused for what it lacks, shows the first page that
+	 *  lacks something, where the SDK marks its field, and brings that into
+	 *  view. */
+	private showMissingPage(side: string, error: unknown): void {
+		const designer = this.designers.get(side) as MissingPagesNamer | undefined;
+		if (missingPagesText(error, designer) === null) {
+			return;
+		}
+		designer?.showMissingPage?.().then(
+			() => bringRefusalIntoView(this.container, this.errorMessage()),
+			(failure: unknown) => {
+				// operator-only: a page swap's failure names no customer data
+				console.warn(
+					'Pixonaut: the page lacking a photo could not be shown.',
+					failure,
+				);
+			},
+		);
 	}
 
 	/** What a failed approval of `side` says: the fields the customer must
@@ -2376,6 +2399,13 @@ export class ProductDesigner {
 	 *  be prepared. */
 	private refusedFieldsText(side: string, error: unknown): string {
 		const context = { productId: this.productId };
+		const missing = missingPagesText(
+			error,
+			this.designers.get(side) as MissingPagesNamer | undefined,
+		);
+		if (missing !== null) {
+			return missing;
+		}
 		const labels = refusedFieldLabels(error, this.designers.get(side));
 		if (labels.length === 0 && isPrintSizeRefusal(error)) {
 			console.error(
