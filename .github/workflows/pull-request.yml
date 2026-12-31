@@ -1,8 +1,9 @@
 name: Pull request
 
-# Lint and unit tests on every pull request, a fork's included: GitHub-hosted
-# runners, read-only contents and no secrets. Integration, e2e, Plugin Check
-# and the release zip stay in ci:local.
+# Lint, unit tests and the translations' check on every pull request, a fork's
+# included: GitHub-hosted runners, read-only contents and no secrets.
+# Integration, e2e, Plugin Check, the template's freshness and the release zip
+# stay in ci:local.
 on:
   pull_request:
 
@@ -84,3 +85,18 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:js
+
+  translations:
+    name: Translations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # Node's own modules only: no install. The template's freshness needs
+      # WP-CLI in wp-env, so it stays in ci:local.
+      - run: node bin/i18n-check.mjs

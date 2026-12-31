@@ -293,5 +293,7 @@ secrets:
 | PHPCS | `vendor/bin/phpcs` on PHP 8.1 |
 | PHP unit | `vendor/bin/phpunit` on PHP 8.1 and PHP 8.5 |
 | JS unit | `pnpm test:js` |
+| Translations | `pnpm i18n:check`: every PO file holds the template's strings, with matching placeholders |
 
-Integration, e2e, Plugin Check and the release zip stay in `ci:local`.
+Integration, e2e, Plugin Check, the `.pot` freshness check (WP-CLI in wp-env)
+and the release zip stay in `ci:local`.
