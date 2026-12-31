@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.51.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.50.0...v1.51.0) (2026-12-31)
+
+
+### Features
+
+* **contracts:** pin Pixonaut API 20.2.0, pixonaut-php 45 and SDK 0.68.0 ([#582](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/582)) ([28f4519](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/28f451947a52d63d325c132c8fb0ca4b513c93da))
+
+
+### Bug Fixes
+
+* **storefront:** a book refused for its pages' photos says how many and shows the first ([#580](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/580)) ([f31aadc](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/f31aadcb40496ab9796e1b6f31b1d9681c766632))
+
 ## [1.50.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.49.0...v1.50.0) (2026-12-31)
 
 
