@@ -92,6 +92,7 @@ export const NO_SPEC = [
 	'src/Api/Designs.php',
 	'src/Api/HookListener.php',
 	'src/Api/NetworkFailure.php',
+	'src/Api/NotCheckedAnswers.php', // a rate limit or gateway failure with a foreign body; no spec meets one, the PHP unit suite does
 	'src/Api/Pixonaut.php',
 	'src/Api/RateLimitBudget.php',
 	'src/Api/SdkLogger.php',
