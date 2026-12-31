@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.51.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.51.0...v1.51.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **catalogue:** a size change Pixonaut could not check keeps selling the size last checked ([#586](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/586)) ([17328ca](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/17328ca2f941c8c6ca9d8a814c4c27866d6de8e3))
+* **catalogue:** a size the printshop cannot print says which size and what to choose ([#581](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/581)) ([167525b](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/167525be150d4149e965d1dd5f5cbf21b1a53dca))
+
 ## [1.51.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.50.0...v1.51.0) (2026-12-31)
 
 
