@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-27T01:51:39+00:00\n"
+"POT-Creation-Date: 2026-12-31T17:19:24+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -4350,8 +4350,13 @@ msgid ""
 "change with an option, the size is checked against the print area of the "
 "variation's blank variant. With `clear` true and no size, takes the "
 "variation's own size off instead: it is sold at its placement's size again, "
-"its blank variant's print area where those change with an option. The answer "
-"gives the variation's validity and blank variant now."
+"its blank variant's print area where those change with an option. When "
+"Pixonaut cannot be asked (too many requests, a failure or a timeout), the "
+"size is saved to be checked again, ahead of pictures: a variation that sold "
+"keeps selling the size last checked meanwhile, unless the template has a "
+"newer version since that check, and `pending_size` gives the size waiting; "
+"it is sold once Pixonaut accepts it. The answer gives the variation's "
+"validity and blank variant now."
 msgstr ""
 "Da a una variación su propio tamaño de impresión, en milímetros, en un "
 "producto con o sin producto base: la variación pasa a tener configuración "
@@ -4363,8 +4368,14 @@ msgstr ""
 "producto base de la variación. Con `clear` true y sin tamaño, quita en "
 "cambio el tamaño propio de la variación: vuelve a venderse en el tamaño de "
 "su ubicación, o en el del área de impresión de su variante del producto base "
-"cuando estas cambian según una opción. La respuesta indica después la "
-"validez y la variante del producto base de la variación."
+"cuando estas cambian según una opción. Cuando no se puede consultar a "
+"Pixonaut (demasiadas solicitudes, un error o un tiempo de espera agotado), "
+"el tamaño se guarda para comprobarlo de nuevo, antes que las imágenes: una "
+"variación que se vendía sigue vendiéndose mientras tanto con el último "
+"tamaño comprobado, salvo que la plantilla tenga una versión más reciente "
+"desde esa comprobación, y `pending_size` indica el tamaño en espera; se "
+"vende en cuanto Pixonaut lo acepta. La respuesta indica después la validez y "
+"la variante del producto base de la variación."
 
 #: src/Abilities/SetVariationPrintSize.php:96
 msgid ""
@@ -4383,15 +4394,23 @@ msgstr ""
 "La variante del producto base que vende la variación; null si no está "
 "personalizada sobre un producto base."
 
-#: src/Abilities/SetVariationPrintSize.php:137
+#: src/Abilities/SetVariationPrintSize.php:110
+msgid ""
+"The size entered that Pixonaut has not checked yet, which is not sold until "
+"it does; null when the size entered was checked."
+msgstr ""
+"El tamaño ingresado que Pixonaut aún no ha comprobado, que no se vende hasta "
+"que lo haga; null cuando el tamaño ingresado se comprobó."
+
+#: src/Abilities/SetVariationPrintSize.php:146
 msgid "No variation has this id."
 msgstr "Ninguna variación tiene este identificador."
 
-#: src/Abilities/SetVariationPrintSize.php:143
+#: src/Abilities/SetVariationPrintSize.php:152
 msgid "Give a size or `clear`, not both."
 msgstr "Indicá un tamaño o `clear`, no ambos."
 
-#: src/Abilities/SetVariationPrintSize.php:157
+#: src/Abilities/SetVariationPrintSize.php:166
 msgid ""
 "The variation has several sides, each with its own print sizes: set them "
 "with set-product-setup."
@@ -4399,14 +4418,14 @@ msgstr ""
 "La variación tiene varias caras, cada una con sus propios tamaños de "
 "impresión: establecelas con set-product-setup."
 
-#: src/Abilities/SetVariationPrintSize.php:161
+#: src/Abilities/SetVariationPrintSize.php:170
 msgid ""
 "The variation is not personalised with a template. Link its product first."
 msgstr ""
 "La variación no está personalizada con una plantilla. Vinculá primero su "
 "producto a una plantilla."
 
-#: src/Abilities/SetVariationPrintSize.php:164
+#: src/Abilities/SetVariationPrintSize.php:173
 msgid ""
 "The variation has a setup of its own without a blank, so there is no "
 "placement whose size it could take: give it a size, or make it follow its "
@@ -5855,17 +5874,17 @@ msgstr ""
 
 #. translators: Shown to the merchant on the product edit page as the printshop of a blank: the default printshop of the Pixonaut workspace.
 #. translators: Choice of the printshop dropdown on the product edit page: send the product's orders to the default printshop of the Pixonaut workspace.
-#: src/Admin/LinkedBlank.php:343 src/Admin/ProductPanel.php:864
+#: src/Admin/LinkedBlank.php:343 src/Admin/ProductPanel.php:868
 msgid "Workspace default"
 msgstr "Predeterminada del espacio de trabajo"
 
 #. translators: %s: the workspace's default printshop.
-#: src/Admin/LinkedBlank.php:345 src/Admin/ProductPanel.php:867
+#: src/Admin/LinkedBlank.php:345 src/Admin/ProductPanel.php:871
 #, php-format
 msgid "Workspace default (%s)"
 msgstr "Predeterminada del espacio de trabajo (%s)"
 
-#: src/Admin/LinkedBlank.php:348 src/Admin/ProductPanel.php:879
+#: src/Admin/LinkedBlank.php:348 src/Admin/ProductPanel.php:883
 msgid "A printshop no longer connected to the workspace"
 msgstr "Una imprenta que ya no está conectada al espacio de trabajo"
 
@@ -5881,7 +5900,7 @@ msgstr "No se pudo consultar a Pixonaut qué imprenta es."
 
 #. translators: 1: a product side's name, e.g. "Front", 2: what is wrong with an image on it. Admin product page.
 #. translators: 1: where on the product, e.g. "Side “Front” at 300 × 400 mm", 2: what is wrong there and how to fix it.
-#: src/Admin/LowResolutionWarnings.php:116 src/Catalogue/InvalidReason.php:259
+#: src/Admin/LowResolutionWarnings.php:116 src/Catalogue/InvalidReason.php:266
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
@@ -6434,7 +6453,7 @@ msgstr "Los clientes diseñan este producto con una plantilla de Pixonaut."
 
 #. translators: Option of a product side's Canvas shape dropdown: the side draws its canvas as the product's Canvas shape setting says. Admin product page.
 #. translators: Option of a variation's Layout dropdown: the variation uses the layout of its product. Admin product page.
-#: src/Admin/ProductPanel.php:496 src/Admin/ProductPanel.php:780
+#: src/Admin/ProductPanel.php:496 src/Admin/ProductPanel.php:784
 msgid "As the product says"
 msgstr "Según el producto"
 
@@ -6444,25 +6463,25 @@ msgid "As the template says"
 msgstr "Según la plantilla"
 
 #. translators: %s: the store's default choice, e.g. a layout or an approval mode.
-#: src/Admin/ProductPanel.php:797
+#: src/Admin/ProductPanel.php:801
 #, php-format
 msgid "Store setting: %s"
 msgstr "Ajuste de la tienda: %s"
 
 #. translators: %s: the workspace's default printshop, such as Gelato, that prints only on a blank. Choice of the printshop dropdown of a product without a blank. Admin product page.
-#: src/Admin/ProductPanel.php:871
+#: src/Admin/ProductPanel.php:875
 #, php-format
 msgid "Workspace default (%s): prints only on a blank"
 msgstr ""
 "Predeterminada del espacio de trabajo (%s): solo imprime sobre un producto "
 "base"
 
-#: src/Admin/ProductPanel.php:876
+#: src/Admin/ProductPanel.php:880
 msgid "The printshop chosen before"
 msgstr "La imprenta elegida antes"
 
 #. translators: %s: a printshop, such as Gelato, that prints only on a blank. Choice of the printshop dropdown of a product without a blank, kept because it was chosen before. Admin product page.
-#: src/Admin/ProductPanel.php:878
+#: src/Admin/ProductPanel.php:882
 #, php-format
 msgid "%s (prints only on a blank)"
 msgstr "%s (solo imprime sobre un producto base)"
@@ -7068,7 +7087,7 @@ msgid "Proof by email after payment"
 msgstr "Prueba por correo electrónico tras el pago"
 
 #. translators: 1: product name, 2: Pixonaut's refusal code
-#: src/Cart/AddToCart.php:852
+#: src/Cart/AddToCart.php:854
 #, php-format
 msgid ""
 "Customers cannot add \"%1$s\" to the cart: Pixonaut will not route its "
@@ -7080,7 +7099,7 @@ msgstr ""
 "producto en el estudio de Pixonaut."
 
 #. translators: 1: link to the Pixonaut studio, 2: link to the troubleshooting guide.
-#: src/Cart/CommitFailures.php:167
+#: src/Cart/CommitFailures.php:166
 #, php-format
 msgid ""
 "Customers cannot add personalised products to the cart: Pixonaut suspended "
@@ -7097,7 +7116,7 @@ msgstr ""
 "problemas</a>"
 
 #. translators: 1: link to the Pixonaut studio, 2: link to the troubleshooting guide.
-#: src/Cart/CommitFailures.php:169
+#: src/Cart/CommitFailures.php:168
 #, php-format
 msgid ""
 "Customers cannot add personalised products to the cart: Pixonaut keeps "
@@ -7255,27 +7274,27 @@ msgid "Side “%1$s” at %2$s"
 msgstr "Cara “%1$s” en %2$s"
 
 #. translators: Where a variation's Pixonaut settings are changed, used after "in" in messages such as "Choose a template in %s." Admin product page.
-#: src/Catalogue/InvalidReason.php:241
+#: src/Catalogue/InvalidReason.php:248
 msgid "the variation’s Pixonaut fields"
 msgstr "los campos de Pixonaut de la variación"
 
 #. translators: Where a product's Pixonaut settings are changed, used after "in" in messages such as "Choose a template in %s." Admin product page.
-#: src/Catalogue/InvalidReason.php:243
+#: src/Catalogue/InvalidReason.php:250
 msgid "the product’s Pixonaut tab"
 msgstr "la pestaña Pixonaut del producto"
 
-#: src/Catalogue/InvalidReason.php:307
+#: src/Catalogue/InvalidReason.php:314
 msgid "Pixonaut cannot print this configuration."
 msgstr "Pixonaut no puede imprimir esta configuración."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:311
+#: src/Catalogue/InvalidReason.php:318
 #, php-format
 msgid "No template is chosen. Choose one in %s."
 msgstr "No se eligió ninguna plantilla. Elegí una en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:317
+#: src/Catalogue/InvalidReason.php:324
 #, php-format
 msgid ""
 "No print position is chosen for where on the blank the design is printed. "
@@ -7285,14 +7304,14 @@ msgstr ""
 "diseño en el producto base. Elegí una en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:323
+#: src/Catalogue/InvalidReason.php:330
 #, php-format
 msgid "The blank no longer exists in Pixonaut. Choose another blank in %s."
 msgstr ""
 "El producto base ya no existe en Pixonaut. Elegí otro producto base en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:329
+#: src/Catalogue/InvalidReason.php:336
 #, php-format
 msgid ""
 "The blank is deleted in Pixonaut. Restore it in the Pixonaut studio, or "
@@ -7302,7 +7321,7 @@ msgstr ""
 "Pixonaut o elegí otro producto base en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:335
+#: src/Catalogue/InvalidReason.php:342
 #, php-format
 msgid ""
 "The blank no longer has this print position, or Pixonaut cannot size a print "
@@ -7313,7 +7332,7 @@ msgstr ""
 "impresión en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:341
+#: src/Catalogue/InvalidReason.php:348
 #, php-format
 msgid ""
 "The template is not published in Pixonaut, or no longer exists. Publish it "
@@ -7323,7 +7342,7 @@ msgstr ""
 "estudio de Pixonaut o elegí otra plantilla en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:347
+#: src/Catalogue/InvalidReason.php:354
 #, php-format
 msgid ""
 "The template is paused or deleted in Pixonaut. Make it live again in the "
@@ -7333,13 +7352,13 @@ msgstr ""
 "estudio de Pixonaut o elegí otra plantilla en %s."
 
 #. translators: 1: most sides a product can have, 2: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:353
+#: src/Catalogue/InvalidReason.php:360
 #, php-format
 msgid "A product has at most %1$d sides. Remove sides in %2$s."
 msgstr "Un producto tiene como máximo %1$d caras. Quitá caras en %2$s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:360
+#: src/Catalogue/InvalidReason.php:367
 #, php-format
 msgid ""
 "Two sides use the same print position, and each print position can be one "
@@ -7350,14 +7369,14 @@ msgstr ""
 "en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:366
+#: src/Catalogue/InvalidReason.php:373
 #, php-format
 msgid "Two sides have the same key. Give each side its own in %s."
 msgstr ""
 "Dos caras tienen la misma clave. Dale a cada cara la suya propia en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:372
+#: src/Catalogue/InvalidReason.php:379
 #, php-format
 msgid ""
 "A custom print size has no width or height, or one that is not above zero. "
@@ -7368,7 +7387,7 @@ msgstr ""
 "impresión de la cara, en %s."
 
 #. translators: 1: most print sizes one side can offer, 2: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:378
+#: src/Catalogue/InvalidReason.php:385
 #, php-format
 msgid ""
 "A side offers at most %1$d print sizes. Remove sizes under the side’s print "
@@ -7378,7 +7397,7 @@ msgstr ""
 "tamaños de impresión de la cara, en %2$s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:385
+#: src/Catalogue/InvalidReason.php:392
 #, php-format
 msgid ""
 "The side has no print size, and without a blank there is no print position "
@@ -7389,7 +7408,7 @@ msgstr ""
 "%s o elegí un producto base."
 
 #. translators: %s: where the product's settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:391
+#: src/Catalogue/InvalidReason.php:398
 #, php-format
 msgid ""
 "Some variations have no print size. Add one in millimetres in %s, or one for "
@@ -7401,7 +7420,7 @@ msgstr ""
 "de Pixonaut de cada una de esas variaciones."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:397
+#: src/Catalogue/InvalidReason.php:404
 #, php-format
 msgid ""
 "The print size is larger than the print position can print. Enter a smaller "
@@ -7412,7 +7431,7 @@ msgstr ""
 "impresión en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:403
+#: src/Catalogue/InvalidReason.php:410
 #, php-format
 msgid ""
 "The print size does not match the template’s aspect ratio. Enter a size at "
@@ -7423,7 +7442,7 @@ msgstr ""
 "elegí el tamaño de la posición de impresión en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:409
+#: src/Catalogue/InvalidReason.php:416
 #, php-format
 msgid ""
 "The print position is printed across its whole print area, so the print size "
@@ -7434,7 +7453,20 @@ msgstr ""
 "posición de impresión en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:415
+#: src/Catalogue/InvalidReason.php:422
+#, php-format
+msgid ""
+"The printshop prints only across the print position’s whole print area, so "
+"it cannot print a smaller size. Choose the print position’s own size, or "
+"sell the product on another blank, in %s."
+msgstr ""
+"La imprenta solo imprime en toda el área de impresión de la posición de "
+"impresión, así que no puede imprimir un tamaño menor. Elegí el tamaño propio "
+"de la posición de impresión, o vendé el producto en otro producto base, en "
+"%s."
+
+#. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
+#: src/Catalogue/InvalidReason.php:428
 #, php-format
 msgid ""
 "An image in the template prints below its recommended resolution at this "
@@ -7446,7 +7478,7 @@ msgstr ""
 "esos tamaños. Aumentá la resolución de la imagen en el estudio de Pixonaut o "
 "elegí un tamaño de impresión más pequeño en %s."
 
-#: src/Catalogue/InvalidReason.php:419
+#: src/Catalogue/InvalidReason.php:432
 msgid ""
 "The template cannot be printed at the print area of this variation’s blank "
 "variant. Choose a template that fits, or another variant, in the variation’s "
@@ -7457,7 +7489,7 @@ msgstr ""
 "variante, en los campos de Pixonaut de la variación, o dejá de vender la "
 "variación."
 
-#: src/Catalogue/InvalidReason.php:421
+#: src/Catalogue/InvalidReason.php:434
 msgid ""
 "The variation’s own print size has not been checked since the product "
 "changed. Update the product to check it again."
@@ -7466,7 +7498,7 @@ msgstr ""
 "cambió el producto. Actualizá el producto para volver a revisarlo."
 
 #
-#: src/Catalogue/InvalidReason.php:423
+#: src/Catalogue/InvalidReason.php:436
 msgid ""
 "Pixonaut could not check the configuration. It is checked again in a while; "
 "if this stays, check the connection on the Pixonaut settings page, then "
@@ -7477,7 +7509,7 @@ msgstr ""
 "y luego actualizá el producto."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:427
+#: src/Catalogue/InvalidReason.php:440
 #, php-format
 msgid ""
 "Pixonaut refused the print size without saying why. Choose another print "
@@ -7488,7 +7520,7 @@ msgstr ""
 "de impresión en %s o actualizá el producto para volver a preguntar; si sigue "
 "igual, contactá a Pixonaut."
 
-#: src/Catalogue/InvalidReason.php:431
+#: src/Catalogue/InvalidReason.php:444
 msgid ""
 "The print size has not been checked with Pixonaut yet. It is checked in a "
 "while, and this notice clears once it is."
@@ -7497,7 +7529,7 @@ msgstr ""
 "un rato y este aviso desaparece en cuanto se revise."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:435
+#: src/Catalogue/InvalidReason.php:448
 #, php-format
 msgid ""
 "Pixonaut would not make the design of a fixed-design side. Check the side’s "
@@ -7507,7 +7539,7 @@ msgstr ""
 "la posición de impresión y el tamaño de impresión de la cara en %s y luego "
 "actualizá el producto."
 
-#: src/Catalogue/InvalidReason.php:439
+#: src/Catalogue/InvalidReason.php:452
 msgid ""
 "Pixonaut would not make the design of a fixed-design side: the store may not "
 "create and approve designs. Check the connection’s permissions in the "
@@ -7518,7 +7550,7 @@ msgstr ""
 "el estudio de Pixonaut y luego actualizá el producto."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:443
+#: src/Catalogue/InvalidReason.php:456
 #, php-format
 msgid ""
 "The template of a fixed-design side does not fit the print position at any "
@@ -7530,7 +7562,7 @@ msgstr ""
 "ninguna. Elegí una plantilla que encaje en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:449
+#: src/Catalogue/InvalidReason.php:462
 #, php-format
 msgid ""
 "The printshop prints only on a blank. Choose a blank, or a printshop that "
@@ -7540,7 +7572,7 @@ msgstr ""
 "una imprenta que imprima sin él, en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:455
+#: src/Catalogue/InvalidReason.php:468
 #, php-format
 msgid ""
 "Page layouts are offered only on a print position printed as pages, such as "
@@ -7553,7 +7585,7 @@ msgstr ""
 "así en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:461
+#: src/Catalogue/InvalidReason.php:474
 #, php-format
 msgid ""
 "A page layout’s template does not have the aspect ratio of the side’s "
@@ -7566,7 +7598,7 @@ msgstr ""
 "de la cara en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:467
+#: src/Catalogue/InvalidReason.php:480
 #, php-format
 msgid ""
 "A page layout is chosen twice, or is the side’s own template, which every "
@@ -7577,7 +7609,7 @@ msgstr ""
 "vez, además de la plantilla de la cara, en %s."
 
 #. translators: 1: most page layouts one side can offer, 2: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/InvalidReason.php:473
+#: src/Catalogue/InvalidReason.php:486
 #, php-format
 msgid ""
 "A side offers at most %1$d page layouts besides its own template. Remove "
@@ -7586,7 +7618,7 @@ msgstr ""
 "Una cara ofrece como máximo %1$d presentaciones de página además de su "
 "propia plantilla. Quitá presentaciones en %2$s."
 
-#: src/Catalogue/InvalidReason.php:478
+#: src/Catalogue/InvalidReason.php:491
 msgid ""
 "The configuration was saved by a newer version of Pixonaut for WooCommerce. "
 "Update the plugin."
@@ -7595,13 +7627,13 @@ msgstr ""
 "WooCommerce. Actualizá el plugin."
 
 #. translators: %s: why, and what to do, e.g. "Pixonaut had a problem of its own. Update the product again in a while."
-#: src/Catalogue/InvalidReason.php:496
+#: src/Catalogue/InvalidReason.php:509
 #, php-format
 msgid "Pixonaut would not make the design of a fixed-design side. %s"
 msgstr "Pixonaut se negó a generar el diseño de una cara fija. %s"
 
 #. translators: %s: the code Pixonaut answered, e.g. "too_small", kept as it is.
-#: src/Catalogue/InvalidReason.php:509
+#: src/Catalogue/InvalidReason.php:522
 #, php-format
 msgid ""
 "Pixonaut cannot print this configuration, and answered “%s”. Update Pixonaut "
@@ -8529,12 +8561,12 @@ msgid "Steps"
 msgstr "Por pasos"
 
 #. translators: Line detail on the order screen, for an item whose printshop order an automation in Pixonaut placed. The merchant reads it.
-#: src/Fulfilment/AdoptedOrder.php:220
+#: src/Fulfilment/AdoptedOrder.php:221
 msgid "A Pixonaut automation placed the printshop order."
 msgstr "Una automatización de Pixonaut hizo el pedido de impresión."
 
 #. translators: %s: the automation's name in Pixonaut.
-#: src/Fulfilment/AdoptedOrder.php:222
+#: src/Fulfilment/AdoptedOrder.php:223
 #, php-format
 msgid "The Pixonaut automation \"%s\" placed the printshop order."
 msgstr "La automatización de Pixonaut “%s” hizo el pedido de impresión."

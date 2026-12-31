@@ -226,6 +226,7 @@ final class VariationPrintSizeTest extends WP_UnitTestCase {
 				'variation_id'      => $variation->get_id(),
 				'pixonaut_validity' => self::VALID,
 				'pixonaut_variant'  => null,
+				'pending_size'      => null,
 			),
 			$answer
 		);
@@ -346,7 +347,7 @@ final class VariationPrintSizeTest extends WP_UnitTestCase {
 		$this->assertSame( self::TEMPLATE_BASE_ID, $own->sides[0]->template_base_id, 'the template it is sold with' );
 	}
 
-	public function test_a_size_that_could_not_be_checked_is_saved_unchecked_as_the_panel_saves_it(): void {
+	public function test_a_size_that_could_not_be_checked_keeps_the_variation_selling_its_products_size_and_says_it_waits(): void {
 		$product   = $this->poster();
 		$variation = $this->variation( $product, 'Small' );
 		$this->recorder->fail();
@@ -360,12 +361,36 @@ final class VariationPrintSizeTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertFalse( $answer['pixonaut_validity']['valid'] );
+		$this->assertSame( self::VALID, $answer['pixonaut_validity'], 'A check Pixonaut did not make takes no verdict away.' );
+		$this->assertSame( self::pending_answer(), $answer['pending_size'], 'The answer says the size waits for its check.' );
 		$own = ProductConfig::stored_on( $this->reload( $variation ) );
 		$this->assertTrue( $own->override );
-		$this->assertSame( array(), $own->sides[0]->print_sizes, 'nothing unchecked is sold' );
-		$this->assertEquals( array( new PrintSize( self::WIDTH_MM, self::HEIGHT_MM, PrintSize::label_for( self::WIDTH_MM, self::HEIGHT_MM ) ) ), $own->sides[0]->pending_sizes, 'kept to be checked again' );
+		$this->assertEquals( self::side()->print_sizes, $own->sides[0]->print_sizes, 'It sells the size its product was checked at.' );
+		$this->assertEquals( array( self::pending() ), $own->sides[0]->pending_sizes, 'kept to be checked again' );
 		$this->assertSame( self::PRODUCT_SIZE_MM, ProductConfig::stored_on( $this->reload( $product ) )->sides[0]->print_sizes[0]->width_mm, 'the product keeps its own' );
+	}
+
+	public function test_a_new_size_that_could_not_be_checked_keeps_a_variation_with_its_own_setup_selling_its_checked_size(): void {
+		$product   = $this->poster();
+		$variation = $this->variation( $product, 'Small' );
+		( new ProductConfig( personalise: true, override: true, sides: array( self::side() ) ) )->save_to( $variation );
+		$this->recorder->fail();
+		$this->recorder->fail();
+
+		$answer = $this->succeed(
+			array(
+				'variation_id' => $variation->get_id(),
+				'width_mm'     => self::WIDTH_MM,
+				'height_mm'    => self::HEIGHT_MM,
+			)
+		);
+
+		$this->assertSame( self::VALID, $answer['pixonaut_validity'] );
+		$this->assertSame( self::pending_answer(), $answer['pending_size'] );
+		$own = ProductConfig::stored_on( $this->reload( $variation ) );
+		$this->assertEquals( self::side()->print_sizes, $own->sides[0]->print_sizes );
+		$this->assertEquals( array( self::pending() ), $own->sides[0]->pending_sizes );
+		$this->assertTrue( $this->reload( $variation )->is_purchasable() );
 	}
 
 	public function test_a_variation_with_a_second_unfinished_side_is_refused_and_keeps_it(): void {
@@ -607,6 +632,26 @@ final class VariationPrintSizeTest extends WP_UnitTestCase {
 		$request->set_header( 'Authorization', 'Bearer ' . self::SECRET );
 		$request->set_body( (string) wp_json_encode( (object) $input ) );
 		return rest_do_request( $request );
+	}
+
+	/**
+	 * The size the tests enter, as the variation keeps it while it waits for its check.
+	 */
+	private static function pending(): PrintSize {
+		return new PrintSize( self::WIDTH_MM, self::HEIGHT_MM, PrintSize::label_for( self::WIDTH_MM, self::HEIGHT_MM ) );
+	}
+
+	/**
+	 * That size as the answer gives it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function pending_answer(): array {
+		return array(
+			'width_mm'  => self::WIDTH_MM,
+			'height_mm' => self::HEIGHT_MM,
+			'label'     => PrintSize::label_for( self::WIDTH_MM, self::HEIGHT_MM ),
+		);
 	}
 
 	/**

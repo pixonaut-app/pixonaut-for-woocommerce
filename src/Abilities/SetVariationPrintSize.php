@@ -71,7 +71,7 @@ final class SetVariationPrintSize implements Ability {
 		return array(
 			/* translators: Name of an ability an AI assistant or an MCP client can use on the store. */
 			'label'               => __( 'Set a variation\'s print size', 'pixonaut-for-woocommerce' ),
-			'description'         => __( 'Gives one variation its own print size, in millimetres, on a product with or without a blank: the variation gets a setup of its own, starting from the one it has, whose one side is sold in that size alone. Pixonaut checks the size as the variation\'s Pixonaut panel does; a size it cannot print is refused with the reason, and nothing is saved. On a blank whose print areas change with an option, the size is checked against the print area of the variation\'s blank variant. With `clear` true and no size, takes the variation\'s own size off instead: it is sold at its placement\'s size again, its blank variant\'s print area where those change with an option. The answer gives the variation\'s validity and blank variant now.', 'pixonaut-for-woocommerce' ),
+			'description'         => __( 'Gives one variation its own print size, in millimetres, on a product with or without a blank: the variation gets a setup of its own, starting from the one it has, whose one side is sold in that size alone. Pixonaut checks the size as the variation\'s Pixonaut panel does; a size it cannot print is refused with the reason, and nothing is saved. On a blank whose print areas change with an option, the size is checked against the print area of the variation\'s blank variant. With `clear` true and no size, takes the variation\'s own size off instead: it is sold at its placement\'s size again, its blank variant\'s print area where those change with an option. When Pixonaut cannot be asked (too many requests, a failure or a timeout), the size is saved to be checked again, ahead of pictures: a variation that sold keeps selling the size last checked meanwhile, unless the template has a newer version since that check, and `pending_size` gives the size waiting; it is sold once Pixonaut accepts it. The answer gives the variation\'s validity and blank variant now.', 'pixonaut-for-woocommerce' ),
 			'input_schema'        => array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -105,6 +105,15 @@ final class SetVariationPrintSize implements Ability {
 					'variation_id'      => array( 'type' => 'integer' ),
 					'pixonaut_validity' => ProductSetup::validity_schema(),
 					'pixonaut_variant'  => ProductSetup::variant_schema( __( 'The blank\'s variant the variation sells; null when it is not personalised on a blank.', 'pixonaut-for-woocommerce' ) ),
+					'pending_size'      => array(
+						'type'        => array( 'object', 'null' ),
+						'description' => __( 'The size entered that Pixonaut has not checked yet, which is not sold until it does; null when the size entered was checked.', 'pixonaut-for-woocommerce' ),
+						'properties'  => array(
+							'width_mm'  => array( 'type' => 'number' ),
+							'height_mm' => array( 'type' => 'number' ),
+							'label'     => array( 'type' => 'string' ),
+						),
+					),
 				),
 			),
 			'execute_callback'    => array( $this, 'execute' ),
@@ -202,6 +211,24 @@ final class SetVariationPrintSize implements Ability {
 			'variation_id'      => $saved->get_id(),
 			'pixonaut_validity' => ProductSetup::validity( $saved ),
 			'pixonaut_variant'  => ProductSetup::variation_variant( $saved ),
+			'pending_size'      => self::pending_size( $saved ),
+		);
+	}
+
+	/**
+	 * The size entered that waits for Pixonaut's check, on the variation's
+	 * own setup; null when none waits.
+	 *
+	 * @param WC_Product $variation The variation, as saved.
+	 * @return array<string, mixed>|null
+	 */
+	private static function pending_size( WC_Product $variation ): ?array {
+		$own  = ProductConfig::is_stored_on( $variation ) ? ProductConfig::stored_on( $variation ) : null;
+		$size = $own?->sides[0]?->pending_sizes[0] ?? null;
+		return null === $size ? null : array(
+			'width_mm'  => $size->width_mm,
+			'height_mm' => $size->height_mm,
+			'label'     => $size->label,
 		);
 	}
 
