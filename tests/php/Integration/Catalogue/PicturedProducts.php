@@ -49,6 +49,10 @@ trait PicturedProducts {
 		$this->recorder->stop();
 		$this->plugin->connection_store()->clear();
 		delete_option( Settings::OPTION );
+		// The suite rolls the database back but keeps the files a picture
+		// wrote. The next run numbers its products from the same id again,
+		// so a file left here would be read as that run's product's picture.
+		$this->remove_added_uploads();
 	}
 
 	/**
