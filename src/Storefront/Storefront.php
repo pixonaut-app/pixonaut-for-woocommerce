@@ -14,6 +14,8 @@ use Pixonaut\WooCommerce\Approval\OrderEditRoute;
 use Pixonaut\WooCommerce\ApprovalMode;
 use Pixonaut\WooCommerce\Cart\AddToCart;
 use Pixonaut\WooCommerce\Cart\CartEditRoute;
+use Pixonaut\WooCommerce\Catalogue\PictureSources;
+use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Catalogue\Side;
 use Pixonaut\WooCommerce\Catalogue\TemplateForm;
 use Pixonaut\WooCommerce\Connection\WorkspaceSettings;
@@ -514,8 +516,34 @@ final class Storefront {
 	private function posters( InlineDesigner $designer ): array {
 		$side   = array_key_first( $designer->mounts );
 		$layout = null === $side ? null : ( $this->layouts( $designer )[ (string) $side ] ?? null );
-		$poster = null === $this->posters || null === $side || null === $layout ? null : $this->posters->for_side( $designer->mounts[ $side ], $layout, $designer->shown_variant() );
+		$poster = null === $this->posters || null === $side || null === $layout ? null : $this->posters->for_side( $designer->mounts[ $side ], $layout, $designer->shown_variant(), self::opening_size( $designer, $designer->mounts[ $side ] ) );
 		return null === $poster ? array() : array( (string) $side => $poster );
+	}
+
+	/**
+	 * The size the product the page opens on is sold at on a side, which its
+	 * first picture draws its print at (`PictureSources::sold_size()`): on a
+	 * variable product, the first variation in the variant the page shows.
+	 *
+	 * @param InlineDesigner       $designer An available designer.
+	 * @param array<string, mixed> $options  The side's mount options.
+	 */
+	private static function opening_size( InlineDesigner $designer, array $options ): ?PrintSize {
+		$placement = $options['placementId'] ?? null;
+		if ( ! is_string( $placement ) ) {
+			return null;
+		}
+		if ( array() === $designer->variations ) {
+			return PictureSources::sold_size( $designer->product, $placement );
+		}
+		$shown = $designer->shown_variant();
+		foreach ( $designer->variations as $variation_id => $switch ) {
+			if ( null !== $shown && ( $switch['variant'] ?? null ) === $shown ) {
+				$variation = wc_get_product( $variation_id );
+				return $variation instanceof WC_Product ? PictureSources::sold_size( $variation, $placement ) : null;
+			}
+		}
+		return null;
 	}
 
 	/**

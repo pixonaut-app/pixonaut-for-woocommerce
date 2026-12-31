@@ -9,6 +9,7 @@ namespace Pixonaut\WooCommerce\Tests\Unit\Api;
 
 use Brain\Monkey\Functions;
 use Pixonaut\WooCommerce\Api\Deprecations;
+use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Api\Pictures;
 use Pixonaut\WooCommerce\Api\Pixonaut;
 use Pixonaut\WooCommerce\Connection\Connection;
@@ -114,6 +115,17 @@ final class PicturesTest extends TestCase {
 		$this->assertSame( self::BASE_URL . '/t/mini-mug%403/mockup.png?blankId=blk_1&placementId=front&viewId=flat&size=1200&valueSet=vs_3f2e9a1b7c4d5e6f8a9b0c1d', $this->transport->sent[0]['url'] );
 		$this->assertSame( self::BASE_URL . '/t/mini-mug%403/preview.png?size=1200&showcase=showcase-anna&valueSet=vs_3f2e9a1b7c4d5e6f8a9b0c1d', $this->transport->sent[1]['url'] );
 		$this->assertStringNotContainsString( 'valueSet', $this->transport->sent[2]['url'] );
+	}
+
+	public function test_the_size_a_product_is_sold_at_is_named_and_none_is_left_out(): void {
+		$this->transport->respond( new Response( 200, array( 'content-type' => 'image/png' ), self::PNG ) );
+		$this->transport->respond( new Response( 200, array( 'content-type' => 'image/png' ), self::PNG ) );
+
+		$this->pictures->mockup( 'kids-tee@6', 'blk_1', 'front', 'flat', 'tee-2y', 1200, null, null, null, new PrintSize( 165.0, 198.13, '' ) );
+		$this->pictures->mockup( 'kids-tee@6', 'blk_1', 'front', 'flat', 'tee-2y', 1200 );
+
+		$this->assertSame( self::BASE_URL . '/t/kids-tee%406/mockup.png?blankId=blk_1&placementId=front&viewId=flat&variant=tee-2y&size=1200&printWidthMm=165&printHeightMm=198.13', $this->transport->sent[0]['url'] );
+		$this->assertStringNotContainsString( 'printWidthMm', $this->transport->sent[1]['url'] );
 	}
 
 	public function test_mockup_without_a_variant_leaves_it_out(): void {
