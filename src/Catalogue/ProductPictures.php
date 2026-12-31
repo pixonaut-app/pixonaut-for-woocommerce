@@ -583,7 +583,7 @@ final class ProductPictures {
 		foreach ( $sources as $index => $source ) {
 			$showcase        = $with_showcase ? $source['showcase'] ?? null : null;
 			$calls[ $index ] = isset( $source['blank'], $source['placement'], $source['view'] )
-				? $this->pictures->mockup_of( $source['template'], $source['blank'], $source['placement'], $source['view'], $source['variant'] ?? null, self::SIZE, $showcase, $source['photo'] ?? null, $source['value_set'] ?? null )
+				? $this->pictures->mockup_of( $source['template'], $source['blank'], $source['placement'], $source['view'], $source['variant'] ?? null, self::SIZE, $showcase, $source['photo'] ?? null, $source['value_set'] ?? null, self::print_size_of( $source ) )
 				: $this->pictures->preview_of( $source['template'], self::SIZE, $showcase, $source['value_set'] ?? null );
 		}
 		$pngs    = array();
@@ -597,6 +597,19 @@ final class ProductPictures {
 			$waiting = array_intersect_key( $calls, array_filter( $pngs, self::unanswered( ... ) ) );
 		}
 		return $pngs;
+	}
+
+	/**
+	 * The size a source's print is drawn at (`PictureSources::sold_size()`);
+	 * null for its area's own.
+	 *
+	 * @param array<string, mixed> $source What a picture is drawn from.
+	 */
+	private static function print_size_of( array $source ): ?PrintSize {
+		$size   = $source['print_size'] ?? null;
+		$width  = is_array( $size ) ? $size['width_mm'] ?? null : null;
+		$height = is_array( $size ) ? $size['height_mm'] ?? null : null;
+		return is_float( $width ) && is_float( $height ) && PrintSize::fits( $width, $height ) ? new PrintSize( $width, $height, '' ) : null;
 	}
 
 	/**
@@ -801,6 +814,26 @@ final class ProductPictures {
 	}
 
 	/**
+	 * The sizes the product is sold at below its areas, by placement: what
+	 * its pictures on the blank's photos draw their prints at
+	 * (`PictureSources::sold_size()`).
+	 *
+	 * @param WC_Product $product The product, or the variation it is pictured as.
+	 *
+	 * @return array<string, array{float, float}>
+	 */
+	private static function sold_sizes( WC_Product $product ): array {
+		$sizes = array();
+		foreach ( ProductConfig::config_for( $product )->sides as $side ) {
+			$size = null === $side->placement_id ? null : PictureSources::sold_size( $product, $side->placement_id );
+			if ( null !== $size ) {
+				$sizes[ $side->placement_id ] ??= array( $size->width_mm, $size->height_mm );
+			}
+		}
+		return $sizes;
+	}
+
+	/**
 	 * What the picture depends on, as stored: the configuration of the
 	 * product (and of a variation's product), which holds each side's
 	 * template version, its variant, the showcase sets and other sides chosen
@@ -830,6 +863,11 @@ final class ProductPictures {
 		if ( null !== $showcase ) {
 			// Only when set, so a product without showcase sets depends on what it did before them.
 			$parts[] = $showcase;
+		}
+		$sizes = self::sold_sizes( PicturedVariation::of( $product ) ?? $product );
+		if ( array() !== $sizes ) {
+			// Only when sold below its area, so a product sold at its area depends on what it did before.
+			$parts[] = array( 'print_sizes' => $sizes );
 		}
 		$sides = SidePictures::document_on( $product );
 		if ( null !== $sides ) {

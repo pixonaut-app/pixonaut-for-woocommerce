@@ -73,7 +73,7 @@ final class PictureSources {
 	 *
 	 * @param WC_Product $product A product or variation.
 	 *
-	 * @return list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, hover?: true, value_set?: string}>
+	 * @return list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, hover?: true, value_set?: string, print_size?: array{width_mm: float, height_mm: float}}>
 	 *
 	 * @throws ApiException When the blank's views or the template's sets cannot be read.
 	 */
@@ -125,6 +125,49 @@ final class PictureSources {
 		$sources = self::with_value_set( $product, $sources );
 		if ( ! $chooser->is_type( 'variation' ) ) {
 			$sources = array_merge( $sources, $this->of_sides( $product, SidePictures::on( $chooser ), ShowcaseImages::MAX_IMAGES - count( $sources ) ) );
+		}
+		return self::with_print_size( $product, $sources );
+	}
+
+	/**
+	 * The size the product is sold at on a side, which its picture on the
+	 * blank's photo draws its print at: the size the designer starts on, as
+	 * the print is made. Null when that is the placement's own default, so
+	 * a product sold at its area keeps the pictures it has.
+	 *
+	 * @param WC_Product $product      The product or variation drawn.
+	 * @param string     $placement_id The placement the picture draws.
+	 */
+	public static function sold_size( WC_Product $product, string $placement_id ): ?PrintSize {
+		foreach ( ProductConfig::config_for( $product )->sides as $side ) {
+			if ( $side->placement_id !== $placement_id ) {
+				continue;
+			}
+			$size = $side->print_sizes[ $side->selected_size_index() ] ?? null;
+			return null === $size || $size->placement_default ? null : $size;
+		}
+		return null;
+	}
+
+	/**
+	 * The sources, each on a blank's photo with the size its side is sold
+	 * at (`sold_size()`): a picture of another size is another picture.
+	 *
+	 * @param WC_Product $product The product or variation drawn.
+	 * @param array      $sources What each picture is drawn from.
+	 * @phpstan-param list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, hover?: true, value_set?: string}> $sources
+	 *
+	 * @return list<array{template: string, blank?: string, placement?: string, view?: string, variant?: string|null, photo?: string, showcase?: string, card_photo?: true, hover?: true, value_set?: string, print_size?: array{width_mm: float, height_mm: float}}>
+	 */
+	private static function with_print_size( WC_Product $product, array $sources ): array {
+		foreach ( $sources as $at => $source ) {
+			$size = isset( $source['placement'] ) ? self::sold_size( $product, $source['placement'] ) : null;
+			if ( null !== $size ) {
+				$sources[ $at ]['print_size'] = array(
+					'width_mm'  => $size->width_mm,
+					'height_mm' => $size->height_mm,
+				);
+			}
 		}
 		return $sources;
 	}

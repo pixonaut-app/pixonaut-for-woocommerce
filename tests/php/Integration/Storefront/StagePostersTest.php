@@ -13,6 +13,7 @@ use Pixonaut\WooCommerce\Api\HookListener;
 use Pixonaut\WooCommerce\Api\Pictures;
 use Pixonaut\WooCommerce\Api\Pixonaut;
 use Pixonaut\WooCommerce\Api\WcLogger;
+use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Connection\ConnectionStore;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
 use Pixonaut\WooCommerce\Plugin;
@@ -167,6 +168,30 @@ final class StagePostersTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'valueSet=' . self::VALUE_SET, $this->recorder->requests[0]['url'] );
 		$this->assertNotNull( $this->posters()->for_side( self::OPTIONS + array( 'valueSets' => array( 'mini-tee' => self::VALUE_SET ) ), self::layout(), 'v_black' ) );
+	}
+
+	public function test_a_side_sold_below_its_area_has_a_poster_of_its_own_drawn_at_that_size(): void {
+		$this->recorder->raw( 200, PngFixture::white(), 'image/png' );
+		$this->recorder->raw( 200, PngFixture::white(), 'image/png' );
+		$this->posters->for_side( self::OPTIONS, self::layout(), 'v_black' );
+		$this->posters->draw_queued();
+		$sold = new PrintSize( 165.0, 198.13, '2 år' );
+
+		$this->assertNull( $this->posters->for_side( self::OPTIONS, self::layout(), 'v_black', $sold ), 'the poster drawn at the area is not this one' );
+		$this->posters->draw_queued();
+
+		$this->assertStringNotContainsString( 'printWidthMm', $this->recorder->requests[0]['url'] );
+		$this->assertStringEndsWith( '&printWidthMm=165&printHeightMm=198.13', $this->recorder->requests[1]['url'] );
+		$this->assertNotNull( $this->posters()->for_side( self::OPTIONS, self::layout(), 'v_black', $sold ) );
+	}
+
+	public function test_a_job_drawing_a_poster_sold_below_its_area_draws_it_at_that_size(): void {
+		$this->recorder->raw( 200, PngFixture::white(), 'image/png' );
+
+		$this->posters_without_finishing()->draw_scheduled( 'mini-tee@2', 'blank_tee', 'front', 'view_front', 'v_black', StorefrontTest::EXCHANGED['connectionId'], null, array( 165.0, 198.13 ) );
+
+		$this->assertStringEndsWith( '&printWidthMm=165&printHeightMm=198.13', $this->recorder->requests[0]['url'] );
+		$this->assertNotNull( $this->posters()->for_side( self::OPTIONS, self::layout(), 'v_black', new PrintSize( 165.0, 198.13, '' ) ) );
 	}
 
 	public function test_without_a_variant_the_side_shows_its_first(): void {

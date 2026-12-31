@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Api;
 
+use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Http\PreparedRequest;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Http\Result;
@@ -33,42 +34,44 @@ final class Pictures {
 	}
 
 	/**
-	 * `GET /t/{id}/mockup.png?blankId&placementId&mockupId|viewId&variant&size&showcase&valueSet`:
+	 * `GET /t/{id}/mockup.png?blankId&placementId&mockupId|viewId&variant&size&showcase&valueSet&printWidthMm&printHeightMm`:
 	 * the template drawn into the print area of a view's photo: the photo
 	 * named, else the view's of `$variant` when it has one.
 	 *
-	 * @param string      $template_id  `<baseId>@<version>`.
-	 * @param string      $blank_id     The blank.
-	 * @param string      $placement_id One of its placements.
-	 * @param string      $view_id      One of the placement's views.
-	 * @param string|null $variant      A variant ref of the blank; null for the view's default photo.
-	 * @param int         $size         The long edge in pixels.
-	 * @param string|null $showcase     One of the template's showcase sets to draw it with; null for its default values.
-	 * @param string|null $photo        One of the view's photos (`mockupId`), drawn whatever `$variant` is; null for the view's photo of the variant.
-	 * @param string|null $value_set    The template's value set to draw it with, under any showcase set; null for none.
+	 * @param string         $template_id  `<baseId>@<version>`.
+	 * @param string         $blank_id     The blank.
+	 * @param string         $placement_id One of its placements.
+	 * @param string         $view_id      One of the placement's views.
+	 * @param string|null    $variant      A variant ref of the blank; null for the view's default photo.
+	 * @param int            $size         The long edge in pixels.
+	 * @param string|null    $showcase     One of the template's showcase sets to draw it with; null for its default values.
+	 * @param string|null    $photo        One of the view's photos (`mockupId`), drawn whatever `$variant` is; null for the view's photo of the variant.
+	 * @param string|null    $value_set    The template's value set to draw it with, under any showcase set; null for none.
+	 * @param PrintSize|null $print_size   The size the product is sold at, the print drawn at it on its area; null for the area's own size.
 	 *
 	 * @return string The PNG's bytes.
 	 *
 	 * @throws ApiException When Pixonaut refused (`404` for any unknown id, `showcase_not_found` for an unknown set), could not be reached, or answered with no PNG.
 	 */
-	public function mockup( string $template_id, string $blank_id, string $placement_id, string $view_id, ?string $variant, int $size, ?string $showcase = null, ?string $photo = null, ?string $value_set = null ): string {
-		return $this->one( $this->mockup_of( $template_id, $blank_id, $placement_id, $view_id, $variant, $size, $showcase, $photo, $value_set ) );
+	public function mockup( string $template_id, string $blank_id, string $placement_id, string $view_id, ?string $variant, int $size, ?string $showcase = null, ?string $photo = null, ?string $value_set = null, ?PrintSize $print_size = null ): string {
+		return $this->one( $this->mockup_of( $template_id, $blank_id, $placement_id, $view_id, $variant, $size, $showcase, $photo, $value_set, $print_size ) );
 	}
 
 	/**
 	 * The call `mockup()` makes, for `all()`.
 	 *
-	 * @param string      $template_id  `<baseId>@<version>`.
-	 * @param string      $blank_id     The blank.
-	 * @param string      $placement_id One of its placements.
-	 * @param string      $view_id      One of the placement's views.
-	 * @param string|null $variant      A variant ref of the blank; null for the view's default photo.
-	 * @param int         $size         The long edge in pixels.
-	 * @param string|null $showcase     One of the template's showcase sets to draw it with; null for its default values.
-	 * @param string|null $photo        One of the view's photos (`mockupId`), drawn whatever `$variant` is; null for the view's photo of the variant.
-	 * @param string|null $value_set    The template's value set to draw it with, under any showcase set; null for none.
+	 * @param string         $template_id  `<baseId>@<version>`.
+	 * @param string         $blank_id     The blank.
+	 * @param string         $placement_id One of its placements.
+	 * @param string         $view_id      One of the placement's views.
+	 * @param string|null    $variant      A variant ref of the blank; null for the view's default photo.
+	 * @param int            $size         The long edge in pixels.
+	 * @param string|null    $showcase     One of the template's showcase sets to draw it with; null for its default values.
+	 * @param string|null    $photo        One of the view's photos (`mockupId`), drawn whatever `$variant` is; null for the view's photo of the variant.
+	 * @param string|null    $value_set    The template's value set to draw it with, under any showcase set; null for none.
+	 * @param PrintSize|null $print_size   The size the product is sold at; null for the area's own size.
 	 */
-	public function mockup_of( string $template_id, string $blank_id, string $placement_id, string $view_id, ?string $variant, int $size, ?string $showcase = null, ?string $photo = null, ?string $value_set = null ): PreparedRequest {
+	public function mockup_of( string $template_id, string $blank_id, string $placement_id, string $view_id, ?string $variant, int $size, ?string $showcase = null, ?string $photo = null, ?string $value_set = null, ?PrintSize $print_size = null ): PreparedRequest {
 		// Pixonaut takes a photo or a view, not both; a photo shows the variants it shows.
 		return $this->pixonaut->sdk()->prepare(
 			'templates.mockup.get',
@@ -81,7 +84,21 @@ final class Pictures {
 				'variant'     => null === $photo ? $variant : null,
 				'size'        => $size,
 				'showcase'    => $showcase,
-			) + ValueSetQuery::of( $value_set )
+			) + ValueSetQuery::of( $value_set ) + self::sold_at( $print_size )
+		);
+	}
+
+	/**
+	 * The query naming the size a product is sold at, or none.
+	 *
+	 * @param PrintSize|null $print_size The size; null for none.
+	 *
+	 * @return array<string, float>
+	 */
+	private static function sold_at( ?PrintSize $print_size ): array {
+		return null === $print_size ? array() : array(
+			'printWidthMm'  => $print_size->width_mm,
+			'printHeightMm' => $print_size->height_mm,
 		);
 	}
 
