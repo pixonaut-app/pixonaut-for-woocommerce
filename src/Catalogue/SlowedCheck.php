@@ -14,11 +14,12 @@ use WC_Product;
 
 /**
  * A check Pixonaut did not make, because the store sent too many requests
- * or the request failed or timed out, says nothing about the
- * configuration, and takes no verdict away. A save that entered nothing
- * new, such as the variations screen saving every variation's panel with
- * a price, keeps the configuration stored and its verdict, so a product
- * that sold still sells. A save that changed only print sizes keeps
+ * or the request failed or timed out, says nothing about the sizes it
+ * would have checked. A save Pixonaut refused for too many requests that
+ * entered nothing new, such as the variations screen saving every
+ * variation's panel with a price, keeps the configuration stored and its
+ * verdict, so a product that sold still sells. A save that changed only
+ * the print sizes of personalised sides keeps
  * selling the sizes last checked, and holds the menu entered as pending
  * beside them; the re-check its save queues checks that menu, which is
  * sold once Pixonaut accepts it. Either way the re-check runs once
@@ -60,7 +61,8 @@ final class SlowedCheck {
 
 	/**
 	 * The configuration a save stores: when Pixonaut did not check the
-	 * save, the one stored if it entered nothing new, or the one entered
+	 * save, the one stored if it entered nothing new and Pixonaut refused
+	 * it for too many requests, or the one entered
 	 * still selling the sizes last checked if it changed only those, unless
 	 * the one stored waits for a check itself; else the one checked.
 	 *
@@ -73,7 +75,8 @@ final class SlowedCheck {
 			return $checked;
 		}
 		if ( ProductConfig::is_stored_on( $product ) && self::entered( $stored ) === self::entered( $checked ) ) {
-			return $stored;
+			// Nothing new entered: kept when Pixonaut held the store back; a failed save stays a failure, to be retried.
+			return self::slowed( $checked ) ? $stored : $checked;
 		}
 		return self::selling_checked_sizes( $stored, $checked ) ?? $checked;
 	}
@@ -129,7 +132,7 @@ final class SlowedCheck {
 		$sides = array();
 		foreach ( $checked->sides as $i => $side ) {
 			$before = $stored->sides[ $i ];
-			if ( ! self::still_vouched( $before ) || self::beyond_sizes( $before ) !== self::beyond_sizes( $side ) ) {
+			if ( $before->is_standing() || ! self::still_vouched( $before ) || self::beyond_sizes( $before ) !== self::beyond_sizes( $side ) ) {
 				return null;
 			}
 			$data = array_merge( $side->to_array(), array_intersect_key( $before->to_array(), array_flip( self::SIDE_KEPT ) ) );
