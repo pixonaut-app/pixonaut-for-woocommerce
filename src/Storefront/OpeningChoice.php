@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Storefront;
 
 use Pixonaut\WooCommerce\Catalogue\ApplicableAttributes;
+use Pixonaut\WooCommerce\Catalogue\ProductVariant;
 use WC_Product;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -127,17 +128,46 @@ final class OpeningChoice {
 		if ( array() === $chosen ) {
 			return 0;
 		}
+		$first = 0;
 		foreach ( $variations as $id => $variation ) {
 			if ( ! $variation instanceof WC_Product_Variation || ! self::offered( $variation ) ) {
 				continue;
 			}
 			$attributes = $variation->get_variation_attributes();
 			$held       = array_filter( $chosen, static fn ( string $value, string $field ): bool => '' === (string) ( $attributes[ $field ] ?? '' ) || 0 === strcasecmp( (string) $attributes[ $field ], $value ), ARRAY_FILTER_USE_BOTH );
-			if ( count( $held ) === count( $chosen ) ) {
+			if ( count( $held ) !== count( $chosen ) ) {
+				continue;
+			}
+			// Of the ones agreeing, the one its blank's photos show: a garment opens at the size they show.
+			if ( true === ProductVariant::stored_on( $variation )?->shown ) {
 				return (int) $id;
 			}
+			$first = 0 === $first ? (int) $id : $first;
 		}
-		return 0;
+		return $first;
+	}
+
+	/**
+	 * The first of the variations the form offers that agrees with what is
+	 * chosen and that its blank's photos show (`ProductVariant::$shown`);
+	 * null for none.
+	 *
+	 * @param array                 $variations The product's variations, in their order.
+	 * @param array<string, string> $chosen     What is chosen, by attribute as a variation keeps it.
+	 * @phpstan-param list<WC_Product_Variation> $variations
+	 */
+	public static function shown_among( array $variations, array $chosen ): ?WC_Product_Variation {
+		foreach ( $variations as $variation ) {
+			if ( ! self::offered( $variation ) || true !== ProductVariant::stored_on( $variation )?->shown ) {
+				continue;
+			}
+			$held = array_map( 'strval', $variation->get_attributes() );
+			$off  = array_filter( $chosen, static fn ( string $value, string $attribute ): bool => '' !== ( $held[ $attribute ] ?? '' ) && $held[ $attribute ] !== $value, ARRAY_FILTER_USE_BOTH );
+			if ( array() === $off ) {
+				return $variation;
+			}
+		}
+		return null;
 	}
 
 	/**

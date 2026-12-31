@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Storefront;
 
 use Pixonaut\WooCommerce\Catalogue\PicturedVariation;
+use Pixonaut\WooCommerce\Catalogue\ProductVariant;
 use WC_Product;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -24,7 +25,10 @@ use WC_Product_Variation;
  * page's address names, as a split card's link does, and the stored defaults
  * for the rest. With neither, that is the variation the product's picture is
  * drawn for (`PicturedVariation`). An attribute that variation is sold in
- * any value of stays open. A stored default is never replaced, and
+ * any value of stays open, and so does a garment's size, the attribute in
+ * which the variation its blank's photos show differs from ones they do
+ * not (`sizes()`): the designer draws that variation meanwhile
+ * (`OpeningChoice::variation_among()`). A stored default is never replaced, and
  * nothing is stored: the product keeps the defaults it was given, which is
  * what the admin, the REST API and every other page read.
  */
@@ -117,14 +121,52 @@ final class OpeningDefaults {
 		if ( ! $variation instanceof WC_Product_Variation ) {
 			return $stored;
 		}
-		$held = array_map( 'strval', $variation->get_attributes() );
+		$held  = array_map( 'strval', $variation->get_attributes() );
+		$sizes = self::sizes( $product, $requested + $stored );
 		foreach ( array_keys( $open ) as $attribute ) {
-			// An attribute the variation is sold in any value of stays the customer's to choose.
-			if ( '' !== ( $held[ $attribute ] ?? '' ) ) {
+			// An attribute the variation is sold in any value of stays the customer's to choose, and so does a garment's size.
+			if ( '' !== ( $held[ $attribute ] ?? '' ) && ! in_array( $attribute, $sizes, true ) ) {
 				$stored[ $attribute ] = $held[ $attribute ];
 			}
 		}
 		return $stored;
+	}
+
+	/**
+	 * The attributes a garment's size is chosen in: those in which the
+	 * variation its blank's photos show (`ProductVariant::$shown`), of the
+	 * ones agreeing with what is chosen, differs from a variation the photos
+	 * do not show, all else alike. Empty for a product whose photos show no
+	 * variation of its own, which then opens on a whole variation as before.
+	 *
+	 * @param WC_Product_Variable   $product The product.
+	 * @param array<string, string> $chosen What is chosen already, by attribute.
+	 * @return list<string>
+	 */
+	private static function sizes( WC_Product_Variable $product, array $chosen ): array {
+		$variations = array();
+		foreach ( $product->get_children() as $id ) {
+			$variation = wc_get_product( $id );
+			if ( $variation instanceof WC_Product_Variation ) {
+				$variations[] = $variation;
+			}
+		}
+		$shown = OpeningChoice::shown_among( $variations, $chosen );
+		if ( null === $shown ) {
+			return array();
+		}
+		$held  = array_map( 'strval', $shown->get_attributes() );
+		$sizes = array();
+		foreach ( $variations as $other ) {
+			if ( true === ProductVariant::stored_on( $other )?->shown ) {
+				continue;
+			}
+			$differs = array_keys( array_diff_assoc( array_map( 'strval', $other->get_attributes() ), $held ) );
+			if ( 1 === count( $differs ) ) {
+				$sizes[ $differs[0] ] = true;
+			}
+		}
+		return array_keys( $sizes );
 	}
 
 	/**
