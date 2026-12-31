@@ -267,7 +267,8 @@ final class Pixonaut {
 		$origin = ( $this->origin )();
 		$key    = $timeout_seconds . ' ' . $origin;
 		if ( ! isset( $this->clients[ $key ] ) ) {
-			$http    = new UnexpectedAnswerLog( ( $this->http )( $timeout_seconds ), $this->logger );
+			// Logged as it came, then read by its status where its body is not Pixonaut's.
+			$http    = new NotCheckedAnswers( new UnexpectedAnswerLog( ( $this->http )( $timeout_seconds ), $this->logger ) );
 			$factory = new Psr17Factory();
 
 			$this->clients[ $key ] = array(
