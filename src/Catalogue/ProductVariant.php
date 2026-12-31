@@ -72,6 +72,7 @@ final class ProductVariant {
 	 * @param string|null                $retired  Why it is retired; null while it is sold.
 	 * @param array[]                    $views    The views it has a photo in, as `BlankVariant::$views` lists them.
 	 * @param array<string, string>|null $matched_on The attribute labels a match was made from; null for a pick.
+	 * @param bool                       $shown    Whether the blank's photos show it as it is (`BlankVariant::$shown`).
 	 * @phpstan-param list<array{id: string, placement: string, label: string}> $views
 	 */
 	public function __construct(
@@ -82,6 +83,7 @@ final class ProductVariant {
 		public readonly ?string $retired = null,
 		public readonly array $views = array(),
 		public readonly ?array $matched_on = null,
+		public readonly bool $shown = false,
 	) {
 	}
 
@@ -120,7 +122,7 @@ final class ProductVariant {
 		}
 		return null === $found
 			? new self( $blank_id, $pick, matched_on: $matched_on )
-			: new self( $blank_id, $pick, $found->ref, $found->label(), $found->retired, $found->views, $matched_on );
+			: new self( $blank_id, $pick, $found->ref, $found->label(), $found->retired, $found->views, $matched_on, $found->shown );
 	}
 
 	/**
@@ -300,6 +302,7 @@ final class ProductVariant {
 			null !== $ref && self::is_text( $data['retired'] ?? null ) ? $data['retired'] : null,
 			null === $ref ? array() : $views,
 			null === $pick ? self::labels( $data['matchedOn'] ?? null ) : null,
+			null !== $ref && true === ( $data['shown'] ?? null ),
 		);
 	}
 
@@ -385,7 +388,9 @@ final class ProductVariant {
 			'label'   => $this->label,
 			'retired' => $this->retired,
 			'views'   => $this->views,
-		) + ( null === $this->pick ? array( 'matchedOn' => $this->matched_on ) : array() );
+		) + ( null === $this->pick ? array( 'matchedOn' => $this->matched_on ) : array() )
+			// Written only when true, so a variant of a blank whose photos show every variant alike keeps the document it had.
+			+ ( $this->shown ? array( 'shown' => true ) : array() );
 	}
 
 	/**

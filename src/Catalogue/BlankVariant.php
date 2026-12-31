@@ -25,6 +25,7 @@ final class BlankVariant {
 	 * @param array[]               $views   The views the variant has a photo in, in the blank's order: each one's
 	 *                                       `id`, the `placement` it photographs and its `label`; empty when it has none.
 	 * @param array<string, string> $written The options as written in Pixonaut, when `$options` names them in another language; empty when it does not.
+	 * @param bool                  $shown   Whether the blank's photos show the variant as it is, such as the size a garment's photos are of; false from an api that does not say.
 	 * @phpstan-param list<array{id: string, placement: string, label: string}> $views
 	 */
 	public function __construct(
@@ -33,6 +34,7 @@ final class BlankVariant {
 		public readonly ?string $retired = null,
 		public readonly array $views = array(),
 		public readonly array $written = array(),
+		public readonly bool $shown = false,
 	) {
 	}
 
@@ -53,7 +55,7 @@ final class BlankVariant {
 			$options[ $variant->ref ] = $variant->options;
 		}
 		return array_map(
-			static fn ( self $variant ): self => new self( $variant->ref, $variant->options, $variant->retired, $variant->views, $options[ $variant->ref ] ?? array() ),
+			static fn ( self $variant ): self => new self( $variant->ref, $variant->options, $variant->retired, $variant->views, $options[ $variant->ref ] ?? array(), $variant->shown ),
 			$variants
 		);
 	}
@@ -93,7 +95,9 @@ final class BlankVariant {
 				$options,
 				// A retirement whose reason this version does not know is a retirement all the same.
 				is_array( $retired ) ? ( is_string( $retired['reason'] ?? null ) ? $retired['reason'] : 'retired' ) : null,
-				$views
+				$views,
+				array(),
+				true === ( $row['shownOnPhotos'] ?? null )
 			);
 		}
 		return $variants;

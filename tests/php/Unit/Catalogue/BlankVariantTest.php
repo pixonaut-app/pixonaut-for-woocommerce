@@ -89,4 +89,22 @@ final class BlankVariantTest extends TestCase {
 		$this->assertTrue( ( new BlankVariant( 'v_one' ) )->is_named_by( array() ) );
 		$this->assertFalse( ( new BlankVariant( 'v_one' ) )->is_named_by( array( 'Size' => 'M' ) ) );
 	}
+
+	public function test_a_variant_the_photos_show_is_read_as_shown_and_one_without_the_field_as_not(): void {
+		$variants = BlankVariant::list_from(
+			array(
+				array(
+					'ref'           => 'v_m',
+					'options'       => array( 'Size' => 'M' ),
+					'shownOnPhotos' => true,
+				),
+				array(
+					'ref'     => 'v_xs',
+					'options' => array( 'Size' => 'XS' ),
+				),
+			)
+		);
+		$this->assertSame( array( true, false ), array_map( static fn ( BlankVariant $v ): bool => $v->shown, $variants ) );
+		$this->assertTrue( BlankVariant::with_written( $variants, $variants )[0]->shown );
+	}
 }
