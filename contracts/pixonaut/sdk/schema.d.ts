@@ -35585,6 +35585,8 @@ export interface operations {
                                      * @enum {string}
                                      */
                                     kind: "garment-cut";
+                                    /** @description Its width laid flat, below the sleeves, mm: the maker's size chart. */
+                                    widthMm?: number;
                                 } | {
                                     /** @description How far its boards pass its pages, mm. */
                                     boardOverhangMm: number;
@@ -36565,6 +36567,8 @@ export interface operations {
                                  * @enum {string}
                                  */
                                 kind: "garment-cut";
+                                /** @description Its width laid flat, below the sleeves, mm: the maker's size chart. */
+                                widthMm?: number;
                             } | {
                                 /** @description How far its boards pass its pages, mm. */
                                 boardOverhangMm: number;
@@ -36984,6 +36988,15 @@ export interface operations {
                                     cloth?: boolean;
                                     /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
                                     garment?: string[] | null;
+                                    /** @description On a garment, the widths laid flat the photo's places are scaled by for each variant, by ref: a variant of another size sees each place scaled about the middle of its top by `shownMm / chosenMm`, held to the garment's width, so its print takes its share of the size bought, as Pixonaut's own pictures lay it. A variant whose size has no width is left out; absent where none has one. */
+                                    garmentWidthsMm?: {
+                                        [key: string]: {
+                                            /** @description The width laid flat of the variant's own size. */
+                                            chosenMm: number;
+                                            /** @description The width laid flat, below the sleeves, of the size the photo shows: its places are laid for it. */
+                                            shownMm: number;
+                                        };
+                                    };
                                     /** @description The photo's height in pixels; null when `width` is. */
                                     height: number | null;
                                     /** @description The photo's id: the `mockupId` a render names. */
@@ -37172,6 +37185,8 @@ export interface operations {
                                 readonly variantRefs?: string[];
                             }[];
                         }[];
+                        /** @description Whether the item is a garment: a print of another size than its print area lies at its own size at the area's top, centred across, on every photo, as its print's file lays it. Else it lies at the area's centre, or fills a photo's own place. */
+                        printsAtTop: boolean;
                         /** @description The blank's views of several placements, in order: each region with its placement, rect, mesh, window and mask, and each photo with its variants. */
                         views: {
                             /** @description The view's id, unique within the blank. */
@@ -37190,6 +37205,15 @@ export interface operations {
                                 cloth?: boolean;
                                 /** @description The colours (`#rrggbb`, two for a heather) of the colour the photo shows, as its swatch draws them: a print's ink is drawn on them, with white laid under it for a print method that lays white (DTG, screen), on any garment but a white one. Null when the photo shows a colour that has no swatch: its garment is then read from the photo. Absent when the photo shows no colour in particular: it then shows the colour of the variant drawn on it (`garments`). */
                                 garment?: string[] | null;
+                                /** @description On a garment, the widths laid flat the photo's places are scaled by for each variant, by ref: a variant of another size sees each place scaled about the middle of its top by `shownMm / chosenMm`, held to the garment's width, so its print takes its share of the size bought, as Pixonaut's own pictures lay it. A variant whose size has no width is left out; absent where none has one. */
+                                garmentWidthsMm?: {
+                                    [key: string]: {
+                                        /** @description The width laid flat of the variant's own size. */
+                                        chosenMm: number;
+                                        /** @description The width laid flat, below the sleeves, of the size the photo shows: its places are laid for it. */
+                                        shownMm: number;
+                                    };
+                                };
                                 height: number;
                                 /** @description The photo's id, unique within the blank. */
                                 id: string;

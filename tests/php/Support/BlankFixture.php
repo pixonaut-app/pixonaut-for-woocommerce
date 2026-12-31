@@ -385,12 +385,14 @@ final class BlankFixture {
 			);
 		}
 		return array(
-			// Neither cloth nor glazed, and no variant's garment colours named.
-			'cloth'      => false,
-			'glazed'     => false,
-			'garments'   => new stdClass(),
-			'placements' => $rows,
-			'views'      => array(),
+			// Neither cloth nor glazed, and no variant's garment colours named;
+			// not a garment, so a print of another size lies at its centre.
+			'cloth'       => false,
+			'glazed'      => false,
+			'garments'    => new stdClass(),
+			'placements'  => $rows,
+			'printsAtTop' => false,
+			'views'       => array(),
 		);
 	}
 }

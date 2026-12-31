@@ -569,6 +569,12 @@ export declare class DesignerProduct {
      *  read; the page left stays shown until then. `on("pages")` reports
      *  it. */
     setPage(page: number): Promise<void>;
+    /** The pages that still lack what their template requires (a photo), as
+     *  `approve()` would refuse them, with the words to say so; null if none. */
+    getMissingPages(): MissingPagesTold | null;
+    /** Show the first page `getMissingPages()` names, as `setPage()` does;
+     *  resolves it, or null when none lacks anything or the side is hidden. */
+    showMissingPage(): Promise<number | null>;
     /** Design the page shown of the side printed as pages on template
      *  `templateId`, one of those the side offers (`getPages().templates`:
      *  its own and its `pageTemplates`), while it is the side shown; else a
@@ -1446,6 +1452,26 @@ export declare type LinkPreset = (typeof LINK_PRESETS)[number];
  */
 export declare function markPrintSizes(template: SizeConstrainedTemplate, options: readonly PrintSizeOption[], selectedIndex: number, repeats?: boolean, printArea?: FoldedPrintArea, rowArea?: PlacementBounds): PrintSizeChoice[];
 
+/** The pages that still lack what they must have, as `getMissingPages()`
+ *  answers them. */
+export declare interface MissingPages {
+    /** Each such page, from 1, in page order; never one past the count. */
+    pages: number[];
+    /** Whether a photo is all every one of them lacks. */
+    pictures: boolean;
+}
+
+/** The pages lacking something, as `getMissingPages()` answers them: with
+ *  the words the designer says it in. */
+export declare interface MissingPagesTold extends MissingPages {
+    /** "27 pages have no photo yet. First: page 2." in the designer's
+     *  language, naming "Choose several photos" where the pages take several. */
+    text: string;
+    /** Whether a refusal has said it already (`showMissingPage()`), so the
+     *  page picker keeps its own line quiet until every page is done. */
+    told: boolean;
+}
+
 /** One of the consumer's own product photos, shown as a view.
  *
  *  The consumer owns ALL of this: which photos exist, what they are called,
@@ -1496,9 +1522,11 @@ export declare interface MockupOption {
 
 /** The mockups read, as the views read it. `cloth`, `glazed` and
  *  `garments` are optional: an api from before them answers none, and the
- *  photo is read for the garment instead (`print-look.ts`). */
-declare type MockupsRead = Omit<Answer, "placements" | "views" | "cloth" | "glazed" | "garments"> & {
+ *  photo is read for the garment instead (`print-look.ts`). `printsAtTop`
+ *  too: an api from before it lays every print at its area's centre. */
+declare type MockupsRead = Omit<Answer, "placements" | "views" | "cloth" | "glazed" | "garments" | "printsAtTop"> & {
     cloth?: boolean;
+    printsAtTop?: boolean;
     glazed?: boolean;
     garments?: Readonly<Record<string, readonly string[]>>;
     placements: (Omit<Answer["placements"][number], "views"> & {
@@ -2207,6 +2235,13 @@ export declare type OptionValueAppearance =
     url: string;
 };
 
+/** What every page laid in a form must have: `none`, a `photo` alone, or
+ *  something else (`required`). */
+export declare type PageAsks = "none" | "photo" | "required";
+
+/** What `schema`, the form of the page shown, requires of every page. */
+export declare function pageAsksOf(schema: FormSchema): PageAsks;
+
 /** The page words `SdkMessages` carries. */
 declare interface PageMessages {
     /** The page count's name, before the count: "Pages · 40". */
@@ -2227,8 +2262,25 @@ declare interface PageMessages {
     /** The layouts a page may be laid in, and each by its place. */
     "pages.layout": string;
     "pages.layout-option": string;
-    /** Under the picker: how a page is designed and printed. */
+    /** Under the picker: how a page is designed and printed, on a page that
+     *  asks for nothing; on one with a picture or a field it must have, that
+     *  every page needs it. */
     "pages.note": string;
+    "pages.note-photo": string;
+    "pages.note-required": string;
+    /** A page in the picker that still lacks what it must have: a photo, or
+     *  anything else. */
+    "pages.page-of-missing-photo": string;
+    "pages.page-of-missing": string;
+    /** How many pages still lack what they must have, and the first: a
+     *  photo alone, or anything else; one page, or several. */
+    "pages.missing-photo-one": string;
+    "pages.missing-photo": string;
+    "pages.missing-one": string;
+    "pages.missing": string;
+    /** After a page count lacking photos, where the pages take several at
+     *  once: the same "Choose several photos" (`pages.fill`), named. */
+    "pages.missing-fill": string;
     /** Choosing several photos at once, under the picker (`fillPages()`). */
     "pages.fill": string;
     "pages.fill-note": string;
