@@ -62,6 +62,28 @@ export function refusedFieldLabels(
 	return [...named];
 }
 
+/** The SDK calls that name a book's pages still lacking what their
+ *  template requires and show the first of them. Releases before them have
+ *  neither, and the refusal names the fields alone. */
+export type MissingPagesNamer = Partial<{
+	getMissingPages(): { pages: number[]; text: string } | null;
+	showMissingPage(): Promise<number | null>;
+}>;
+
+/** What a refusal of a book's page says, in the SDK's words: how many pages
+ *  lack what they must have and the first ("27 sidor saknar bild. Första:
+ *  sida 2."); null for a refusal of no page, or a release that cannot say. */
+export function missingPagesText(
+	error: unknown,
+	designer: MissingPagesNamer | undefined,
+): string | null {
+	const page = (error as { page?: unknown } | null)?.page;
+	if (typeof page !== 'number') {
+		return null;
+	}
+	return designer?.getMissingPages?.()?.text ?? null;
+}
+
 /** A refusal's `prop` that names the print size rather than a field: the
  *  size asked for, or the placement whose area gave it. */
 const SIZE_PROPS: ReadonlySet<string> = new Set([

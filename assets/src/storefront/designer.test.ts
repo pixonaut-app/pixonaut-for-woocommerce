@@ -1001,6 +1001,60 @@ describe('ProductDesigner', () => {
 			expect(sent).toEqual([]);
 		});
 
+		it('says how many pages of a book lack their photo, and shows the first', async () => {
+			const { button, container, sdkDesigner } = startNaming();
+			const missing = '27 sidor saknar bild. Första: sida 2.';
+			const showMissingPage = vi.fn().mockResolvedValue(2);
+			Object.assign(sdkDesigner, {
+				getFieldTexts: vi
+					.fn()
+					.mockReturnValue([
+						{ layerId: 'foto', prop: 'src', label: 'Bild', value: '' },
+					]),
+				getMissingPages: vi.fn().mockReturnValue({
+					pages: Array.from({ length: 27 }, (_, i) => i + 2),
+					pictures: true,
+					text: missing,
+				}),
+				showMissingPage,
+			});
+			sdkDesigner.approve.mockRejectedValue(
+				Object.assign(refused(['foto', 'src']), {
+					placementId: 'pages',
+					page: 2,
+				}),
+			);
+
+			button.click();
+			await settle();
+
+			expect(
+				container.querySelector('.pixonaut-form__error')?.textContent,
+			).toBe(missing);
+			expect(showMissingPage).toHaveBeenCalledOnce();
+		});
+
+		it('names the fields alone on a release that cannot name the pages', async () => {
+			const { button, container, sdkDesigner } = startNaming();
+			Object.assign(sdkDesigner, {
+				getFieldTexts: vi
+					.fn()
+					.mockReturnValue([
+						{ layerId: 'foto', prop: 'src', label: 'Bild', value: '' },
+					]),
+			});
+			sdkDesigner.approve.mockRejectedValue(
+				Object.assign(refused(['foto', 'src']), { page: 2 }),
+			);
+
+			button.click();
+			await settle();
+
+			expect(
+				container.querySelector('.pixonaut-form__error')?.textContent,
+			).toBe('label:design_fields_to_change Bild');
+		});
+
 		it('names a field whose label reads like a replacement pattern as written', async () => {
 			const { button, container, sdkDesigner } = startNaming();
 			Object.assign(sdkDesigner, {
