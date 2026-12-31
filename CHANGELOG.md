@@ -6,6 +6,7 @@
 ### Features
 
 * **contracts:** pin Pixonaut API 20.2.0, pixonaut-php 45 and SDK 0.68.0 ([#582](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/582)) ([28f4519](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/28f451947a52d63d325c132c8fb0ca4b513c93da))
+* **contracts:** needs API 20.2.0 on the server: pixonaut-php 45 refuses a mockups read without `printsAtTop`, which a server before 20.2.0 does not send ([#582](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/582))
 
 
 ### Bug Fixes
