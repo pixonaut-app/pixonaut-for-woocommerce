@@ -60443,11 +60443,22 @@ export interface operations {
                             };
                             /** @description How far in from the print's edge the product folds on every side, in millimetres, on a placement that folds, such as a canvas round its frame: a live preview draws the fold lines there, the product's front inside them. Absent when it does not fold. */
                             foldMm?: number;
+                            /**
+                             * @description True where the template is the shape of a thinner book's cover and is printed on this thicker one, a photo book's cover whose size grows with the item's `pageCount`: the design is laid centred at its own size, its spine on the spine, and its background, a colour or a pattern, carried out to the cover's edges. A live preview lays it the same way. Absent elsewhere.
+                             * @enum {boolean}
+                             */
+                            laidCentred?: true;
                             maxHeightMm: number;
                             maxWidthMm: number;
                             placementId: string;
                             printHeightMm: number;
                             printWidthMm: number;
+                            /** @description Why a proof or design of the template naming this placement and no size is refused at the item's `pageCount`, on a placement whose size changes with it, such as a photo book's cover: the size rule's code (`wrong_ratio` for a cover template whose background picture cannot be carried out to a thicker book's cover), the print area's name and the count. A designer tells the shopper when they choose the count, before the commit refuses it. Absent where it is not refused, and without `pageCount`. */
+                            refusal?: {
+                                area: string;
+                                pageCount: number;
+                                rule: string;
+                            };
                             safeAreaMm: number;
                             /** @description Where on the product a print may go, when not the whole rectangle: the outline, then each cut-out, in fractions of the print box, filled even-odd. A live preview clips the design to it and draws it as a guide, as the proof and the print file are cut to it. */
                             shape?: {

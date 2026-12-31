@@ -2361,10 +2361,12 @@ export declare interface PanelLayoutWindow {
 /** A part could not be loaded: not served, refused by its hash, or not
  *  runnable. A later load asks again. */
 export declare class PartUnavailableError extends Error {
-    /** The part's name: `box`, or `messages-<language>` (`partFile`). */
+    /** The part's name: `box`, `messages-<language>` (`partFile`), or
+     *  `cmyk-<profile>` (`table-fetch.ts`). */
     readonly part: string;
     constructor(
-    /** The part's name: `box`, or `messages-<language>` (`partFile`). */
+    /** The part's name: `box`, `messages-<language>` (`partFile`), or
+     *  `cmyk-<profile>` (`table-fetch.ts`). */
     part: string, message: string, options?: ErrorOptions);
 }
 
@@ -2620,6 +2622,8 @@ export declare class PixonautDesigner extends DesignerProduct {
     private stored;
     /** `setTemplate`, and the values of the templates not shown (#1363). */
     private templates;
+    /** The built-in UI's parts a template's form draws (#4921). */
+    private partsOf;
     /** Template reads, each template and pair read once. */
     private reads;
     /** A cover's box and designs follow the page count (#4117). */
@@ -2775,6 +2779,8 @@ export declare class PixonautDesigner extends DesignerProduct {
     getValue(layerId: string, prop: string): unknown;
     /** Each field's label and its value in words (`FieldText`). */
     getFieldTexts(): FieldText[];
+    /** How the press prints colour where the design is shown (`PrintColours`). */
+    getPrintColours(): PrintColours;
     setTransform(layerId: string, patch: LayerTransformPatch): void;
     /** Scale a layer as its scale handle does: held to the layer's bounds,
      *  rounded to its step, kept on the plate, and redrawn. */
@@ -3050,6 +3056,20 @@ declare interface PrintBoxSpec {
     printMethod?: string;
     anchor?: unknown;
     [key: string]: unknown;
+}
+
+/** How the press prints colour, through the output profile the design
+ *  previews through: what a colour picker of a host's own needs to store
+ *  a pick as the designer's own does, and to paint a stored colour as it
+ *  will print. Ask for it again after a switch of placement or variant: a
+ *  side may print through another profile. */
+export declare interface PrintColours {
+    /** The CMYK, in whole percents, a screen colour (8-bit RGB) prints as:
+     *  what a colour field stores for that pick. */
+    cmykOf(rgb: [number, number, number]): [number, number, number, number];
+    /** What a CMYK recipe looks like once printed, as 8-bit RGB on screen:
+     *  what a swatch of a stored colour is painted with. */
+    screenRgbOf(cmyk: [number, number, number, number]): [number, number, number];
 }
 
 /** Where a proof or a design is printed: its placement, null for a mount
@@ -4352,6 +4372,9 @@ export declare interface ViewMessages {
     /** Beside a view of a print that goes round the item, when the design
      *  has something on the part the photo does not show. */
     "views.wrap-note": string;
+    /** Under the Design view while it marks the part of a wrap the photo
+     *  shows (#5124). */
+    "views.wrap-guide-note": string;
     /** Once above the colour swatches (#1522).
      *  @deprecated The picker names each row by its option (#1548), as the
      *  blank names it; this key is no longer drawn. */
@@ -4380,6 +4403,12 @@ export declare interface ViewMessages {
     "preview.box-unavailable": string;
     /** Its button, which asks for it again. */
     "preview.box-retry": string;
+    /** In place of a field or picker whose code could not be loaded
+     *  (`parts/part-slot.ts`): a picture grid's, Pixel's prompt, the page
+     *  picker. What the shopper has entered is kept. */
+    "part.unavailable": string;
+    /** Its button, which asks for it again. */
+    "part.retry": string;
     /** Under the preview when the designer fills its element (`fill`), on a
      *  desktop. */
     "preview.caption": string;
