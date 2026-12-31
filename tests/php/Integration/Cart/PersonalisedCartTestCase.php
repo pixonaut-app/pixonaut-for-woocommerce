@@ -76,6 +76,9 @@ abstract class PersonalisedCartTestCase extends WP_UnitTestCase {
 		delete_option( Notices::OPTION );
 		unset( $_POST[ AddToCart::FIELD ], $_POST[ AddToCart::FIELDS_FIELD ], $_POST[ AddToCart::APPROVAL_FIELD ] );
 		delete_option( Settings::OPTION );
+		// A product's picture drawn here keeps its files past the rollback;
+		// the next run's product of the same id would read them as its own.
+		$this->remove_added_uploads();
 		parent::tear_down();
 	}
 
