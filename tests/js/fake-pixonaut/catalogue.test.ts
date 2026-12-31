@@ -787,6 +787,7 @@ describe('GET /v1/blanks/{id}/variants', () => {
 			ref: FIXTURE.variant.teeWhiteS,
 			options: { Color: 'White', Size: 'S' },
 			retired: null,
+			shownOnPhotos: false,
 			views: [
 				{
 					placementId: FIXTURE.placement.front,
@@ -828,7 +829,13 @@ describe('GET /v1/blanks/{id}/variants', () => {
 			areasVaryBy: [],
 			paintBy: null,
 			variants: [
-				{ ref: FIXTURE.variant.tote, options: {}, retired: null, views: [] },
+				{
+					ref: FIXTURE.variant.tote,
+					options: {},
+					retired: null,
+					shownOnPhotos: false,
+					views: [],
+				},
 			],
 		});
 	});

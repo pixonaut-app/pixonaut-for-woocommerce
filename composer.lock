@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "61838d1e2bf72a98333225c97f87e2e6",
+    "content-hash": "80943db9d832e37aa0494f6fe0764b2b",
     "packages": [
         {
             "name": "nyholm/psr7",
@@ -86,16 +86,16 @@
         },
         {
             "name": "pixonaut/pixonaut-php",
-            "version": "v45.0.0",
+            "version": "v46.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pixonaut-app/pixonaut-php.git",
-                "reference": "5f5b6381e342e92f140125308fd1f2fc87cf91ae"
+                "reference": "4d274ecec2b3abd14e1456b2f905538b3d318e51"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/5f5b6381e342e92f140125308fd1f2fc87cf91ae",
-                "reference": "5f5b6381e342e92f140125308fd1f2fc87cf91ae",
+                "url": "https://api.github.com/repos/pixonaut-app/pixonaut-php/zipball/4d274ecec2b3abd14e1456b2f905538b3d318e51",
+                "reference": "4d274ecec2b3abd14e1456b2f905538b3d318e51",
                 "shasum": ""
             },
             "require": {
@@ -120,7 +120,7 @@
             "type": "library",
             "extra": {
                 "pixonaut": {
-                    "api-version": "20.2.0"
+                    "api-version": "21.0.0"
                 }
             },
             "autoload": {
@@ -144,8 +144,8 @@
                 "issues": "https://github.com/pixonaut-app/pixonaut-php/issues",
                 "source": "https://github.com/pixonaut-app/pixonaut-php"
             },
-            "time": "2026-12-31T13:13:50+00:00",
-            "published-time": "2026-12-31T13:14:18+00:00"
+            "time": "2026-12-31T21:16:06+00:00",
+            "published-time": "2026-12-31T21:16:21+00:00"
         },
         {
             "name": "psr/http-client",
