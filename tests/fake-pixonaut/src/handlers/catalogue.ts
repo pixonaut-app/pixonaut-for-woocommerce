@@ -518,10 +518,18 @@ export const listBlankMockups: Handler = (context) => {
 	}));
 	// No view of the fake's shows two placements on one photo. The fake
 	// draws no lighting, so no blank of its is cloth or glazed, and it names
-	// no variant's garment colours.
+	// no variant's garment colours. None of its blanks is a garment, so a
+	// print of another size lies at its area's centre, not its top.
 	return {
 		status: 200,
-		body: { cloth: false, glazed: false, garments: {}, placements, views: [] },
+		body: {
+			cloth: false,
+			glazed: false,
+			garments: {},
+			placements,
+			printsAtTop: false,
+			views: [],
+		},
 	};
 };
 
