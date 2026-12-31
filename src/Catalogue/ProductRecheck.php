@@ -97,7 +97,8 @@ final class ProductRecheck {
 	 * Pixonaut can queue by the thousand, and behind orders, webhook
 	 * events and fulfilment, at Action Scheduler's default of 10. Someone
 	 * waits on it: the product page serves the version they left until it
-	 * runs.
+	 * runs. A save Pixonaut did not check is re-checked here too: until
+	 * then the size entered is not sold.
 	 */
 	public const LINKED_PRIORITY = 15;
 
@@ -825,17 +826,20 @@ final class ProductRecheck {
 	 * Queues a re-check of products or variations Pixonaut could not check
 	 * as they were saved, so their reason clears once it can: once Pixonaut
 	 * takes checks again when it asked the store to hold them, else a
-	 * minute on. One already waiting in a re-check is not queued again.
+	 * minute on. One already waiting in a re-check is not queued again,
+	 * unless a priority is given: it is then queued at that priority, ahead
+	 * of a bulk re-check it waits in.
 	 *
-	 * @param int[] $product_ids Products and variations.
+	 * @param int[]    $product_ids Products and variations.
+	 * @param int|null $priority    `LINKED_PRIORITY` for a save Pixonaut did not check, whose size waits for it; null for `PRIORITY`.
 	 * @phpstan-param list<int> $product_ids
 	 * @return bool Whether the re-check is queued.
 	 */
-	public static function queue_soon( array $product_ids ): bool {
+	public static function queue_soon( array $product_ids, ?int $priority = null ): bool {
 		if ( ! function_exists( 'as_schedule_single_action' ) ) {
 			return false;
 		}
-		return self::enqueue( $product_ids, 1, self::slowed_delay( null ), new WcLogger() );
+		return self::enqueue( $product_ids, 1, self::slowed_delay( null ), new WcLogger(), $priority );
 	}
 
 	/**

@@ -259,7 +259,8 @@ final class ProductIndex {
 	/**
 	 * Products and variations whose setup or print size waits for a check
 	 * Pixonaut did not finish (`InvalidReason::CHECK_FAILED`,
-	 * `InvalidReason::CHECK_PENDING`), by id.
+	 * `InvalidReason::CHECK_PENDING`), or that sell the sizes last checked
+	 * with others entered waiting beside them (`SlowedCheck`), by id.
 	 *
 	 * @param int $after Only ids above this one.
 	 * @param int $limit At most this many.
@@ -269,14 +270,18 @@ final class ProductIndex {
 		global $wpdb;
 		$keys    = array( ProductConfig::META_KEY, VariationSize::META_KEY );
 		$reasons = array_map( static fn ( string $reason ): string => '%' . $wpdb->esc_like( '"' . $reason . '"' ) . '%', array( InvalidReason::CHECK_FAILED, InvalidReason::CHECK_PENDING ) );
+		$waiting = '%' . $wpdb->esc_like( '"pendingSizes"' ) . '%';
+		$sold    = '%' . $wpdb->esc_like( '"valid":true' ) . '%';
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- matches a value inside a JSON document, paged by id, which no meta query can do; read by background jobs only.
 		$ids = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ( %s, %s ) AND ( meta_value LIKE %s OR meta_value LIKE %s ) AND post_id > %d ORDER BY post_id LIMIT %d",
+				"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ( %s, %s ) AND ( meta_value LIKE %s OR meta_value LIKE %s OR ( meta_value LIKE %s AND meta_value LIKE %s ) ) AND post_id > %d ORDER BY post_id LIMIT %d",
 				$keys[0],
 				$keys[1],
 				$reasons[0],
 				$reasons[1],
+				$waiting,
+				$sold,
 				$after,
 				$limit
 			)

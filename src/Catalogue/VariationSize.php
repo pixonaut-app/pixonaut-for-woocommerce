@@ -254,7 +254,7 @@ final class VariationSize {
 	 * @param string|null $reason  Why the variation cannot be sold, set when this side cannot be.
 	 */
 	private static function at_row( Side $side, ?string $variant, ?string &$reason ): Side {
-		if ( array() === $side->row_sizes || null !== $side->pending_sizes ) {
+		if ( array() === $side->row_sizes ) {
 			return $side;
 		}
 		$sizes = array();
@@ -286,7 +286,7 @@ final class VariationSize {
 		if ( array() === $sizes ) {
 			$reason ??= $other;
 		}
-		return $sizes === $side->print_sizes ? $side : $side->with( $side->template_version, $side->previous_version, $sizes, null, $start ?? 0 );
+		return $sizes === $side->print_sizes ? $side : $side->with( $side->template_version, $side->previous_version, $sizes, $side->pending_sizes, $start ?? 0 );
 	}
 
 	/**

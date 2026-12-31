@@ -14,7 +14,10 @@ use Pixonaut\WooCommerce\Admin\VariationPanel;
 use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Catalogue\InvalidReason;
 use Pixonaut\WooCommerce\Catalogue\PostedSides;
+use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
+use Pixonaut\WooCommerce\Catalogue\ProductIndex;
+use Pixonaut\WooCommerce\Catalogue\ProductPictures;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\FailingCheckAge;
@@ -48,6 +51,11 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 
 	private const PRINT_SIZE_PATH = '/print-size';
 
+	/**
+	 * Another version of the tee template than the one the product sells.
+	 */
+	private const OTHER_TEMPLATE_ID = 'mini-tee@3';
+
 	public function set_up(): void {
 		parent::set_up();
 		delete_option( CheckSlowdown::OPTION );
@@ -60,7 +68,59 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 		parent::tear_down();
 	}
 
-	public function test_a_changed_setup_refused_for_too_many_requests_is_checked_again_after_the_wait_pixonaut_names(): void {
+	public function test_a_size_change_refused_for_too_many_requests_keeps_selling_the_checked_size_with_the_new_one_pending(): void {
+		$product = $this->linked_product();
+		$before  = ProductConfig::stored_on( $this->reload( $product->get_id() ) );
+		$this->script_blank( $this->blank() );
+		$this->slow_down();
+
+		$saved_at = time();
+		$this->save( $product->get_id(), array(), $this->a4_side() );
+
+		$fresh  = $this->reload( $product->get_id() );
+		$config = ProductConfig::stored_on( $fresh );
+		$this->assertTrue( $config->valid, 'A check Pixonaut did not make takes no verdict away.' );
+		$this->assertEquals( $before->sides[0]->print_sizes, $config->sides[0]->print_sizes, 'It sells the size last checked.' );
+		$this->assertEquals( array( self::a4() ), $config->sides[0]->pending_sizes, 'The size entered waits for its check.' );
+		$this->assertTrue( $fresh->is_purchasable() );
+		$this->assertRecheckedAfter( $saved_at + self::RETRY_AFTER_SECONDS, $product->get_id() );
+		$this->assertRecheckedAhead( $product->get_id() );
+		$this->assertContains( $product->get_id(), ProductIndex::awaiting_check( 0, self::VARIATIONS_IN_A_ROW ), 'A sweep of unfinished checks still finds it.' );
+	}
+
+	public function test_a_size_change_pixonaut_did_not_answer_keeps_selling_the_checked_size_and_is_checked_again(): void {
+		$product = $this->linked_product();
+		$before  = ProductConfig::stored_on( $this->reload( $product->get_id() ) );
+		$this->script_blank( $this->blank() );
+		$this->recorder->fail();
+
+		$this->save( $product->get_id(), array(), $this->a4_side() );
+
+		$config = ProductConfig::stored_on( $this->reload( $product->get_id() ) );
+		$this->assertTrue( $config->valid );
+		$this->assertEquals( $before->sides[0]->print_sizes, $config->sides[0]->print_sizes );
+		$this->assertEquals( array( self::a4() ), $config->sides[0]->pending_sizes );
+		$this->assertRecheckedAhead( $product->get_id() );
+	}
+
+	public function test_the_pending_size_is_sold_once_its_re_check_accepts_it(): void {
+		$product = $this->linked_product();
+		$this->script_blank( $this->blank() );
+		$this->slow_down();
+		$this->save( $product->get_id(), array(), $this->a4_side() );
+		delete_option( CheckSlowdown::OPTION );
+		list( $base_id, $version ) = explode( '@', self::TEMPLATE_ID );
+
+		$this->script_blank( $this->blank() );
+		$this->recorder->json( 200, array( 'verdicts' => array( VerdictAnswers::LEGAL ) ) );
+		$config = $this->linker->recheck( ProductConfig::stored_on( $this->reload( $product->get_id() ) ), array( $base_id => (int) $version ) );
+
+		$this->assertTrue( $config->valid );
+		$this->assertEquals( array( self::a4() ), $config->sides[0]->print_sizes );
+		$this->assertNull( $config->sides[0]->pending_sizes );
+	}
+
+	public function test_a_setup_changed_beyond_its_sizes_refused_for_too_many_requests_is_not_sold_and_is_checked_again_after_the_wait(): void {
 		$product = $this->linked_product();
 		$this->script_blank( $this->blank() );
 		$this->slow_down();
@@ -68,7 +128,7 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 		FailingCheckAge::set( $product->get_id() );
 
 		$saved_at = time();
-		$this->save( $product->get_id(), array(), $this->a4_side() );
+		$this->save( $product->get_id(), array(), array( 'template' => self::OTHER_TEMPLATE_ID ) + $this->a4_side() );
 
 		$config = ProductConfig::stored_on( $this->reload( $product->get_id() ) );
 		$this->assertSame( array( false, InvalidReason::CHECK_FAILED, ErrorCode::RATE_LIMITED ), array( $config->valid, $config->invalid_reason, $config->invalid_detail?->code ) );
@@ -78,12 +138,30 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 		$this->assertStringNotContainsString( 'update the product', $notice );
 	}
 
+	public function test_a_size_change_on_a_side_whose_template_has_moved_on_since_its_check_is_not_sold_unchecked(): void {
+		$product = $this->linked_product();
+		$stored  = ProductConfig::stored_on( $this->reload( $product->get_id() ) );
+		$side    = $stored->sides[0];
+		// A newer version was published after the size sold was checked: that check no longer vouches for it.
+		$stored->with_sides( array( $side->with_versions( false, $side->previous_version, (int) $side->template_version + 1 ) ) )->save_to( $this->reload( $product->get_id() ) );
+		$this->script_blank( $this->blank() );
+		$this->slow_down();
+
+		$this->save( $product->get_id(), array(), $this->a4_side() );
+
+		$fresh  = $this->reload( $product->get_id() );
+		$config = ProductConfig::stored_on( $fresh );
+		$this->assertSame( array( false, InvalidReason::CHECK_FAILED ), array( $config->valid, $config->invalid_reason ) );
+		$this->assertSame( array(), $config->sides[0]->print_sizes );
+		$this->assertFalse( $fresh->is_purchasable() );
+	}
+
 	public function test_the_notice_says_again_when_it_is_checked_once_the_wait_is_over(): void {
 		$product = $this->linked_product();
 		$this->script_blank( $this->blank() );
 		$this->slow_down();
 		FailingCheckAge::set( $product->get_id() );
-		$this->save( $product->get_id(), array(), $this->a4_side() );
+		$this->save( $product->get_id(), array(), array( 'template' => self::OTHER_TEMPLATE_ID ) + $this->a4_side() );
 		$key = ProductPanel::notice_key( $product->get_id() );
 
 		update_option( CheckSlowdown::OPTION, time() - 1, false );
@@ -144,7 +222,7 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 		$this->save( $product->get_id(), array(), $this->a4_side() );
 
 		$this->assertSame( array( 'GET /v1/blanks/' . self::BLANK_ID ), $this->requested_since( $requests ) );
-		$this->assertSame( ErrorCode::RATE_LIMITED, ProductConfig::stored_on( $this->reload( $product->get_id() ) )->invalid_detail?->code );
+		$this->assertEquals( array( self::a4() ), ProductConfig::stored_on( $this->reload( $product->get_id() ) )->sides[0]->pending_sizes, 'The size entered waits for the check.' );
 		$this->assertRecheckedAfter( (int) get_option( CheckSlowdown::OPTION ), $product->get_id() );
 	}
 
@@ -195,6 +273,30 @@ final class SlowedCheckTest extends ProductPanelTestCase {
 			}
 		}
 		$this->assertTrue( $found, 'The product is checked again.' );
+	}
+
+	/**
+	 * Asserts the product's re-check is queued ahead of picture jobs.
+	 *
+	 * @param int $product_id The product.
+	 */
+	private function assertRecheckedAhead( int $product_id ): void {
+		$priorities = array();
+		foreach ( ActionSchedulerRunner::pending( ProductRecheck::ACTION ) as $id ) {
+			$action = \ActionScheduler::store()->fetch_action( (string) $id );
+			if ( in_array( $product_id, $action->get_args()['product_ids'] ?? array(), true ) ) {
+				$priorities[] = $action->get_priority();
+			}
+		}
+		$this->assertNotSame( array(), $priorities, 'The product is checked again.' );
+		$this->assertLessThan( ProductPictures::PRIORITY, array() === $priorities ? PHP_INT_MAX : min( $priorities ), 'A size waiting for its check goes before pictures.' );
+	}
+
+	/**
+	 * A4, as the panel stores it from `a4_side()`.
+	 */
+	private static function a4(): PrintSize {
+		return new PrintSize( 210.0, 297.0, 'A4' );
 	}
 
 	/**

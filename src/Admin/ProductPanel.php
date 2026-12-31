@@ -694,19 +694,20 @@ final class ProductPanel {
 	/**
 	 * Saves a configuration `checked()` made on its product or variation and
 	 * raises or clears its notice. One Pixonaut could not check is checked
-	 * again in the background; one it refused to check for too many
-	 * requests keeps what is stored when nothing new was entered
-	 * (`SlowedCheck`), and is checked again as well, as is one with a page
-	 * layout left without its side's values (`LayoutValueSets`).
+	 * again in the background, ahead of pictures; one it did not check
+	 * keeps what is stored when nothing new was entered, and the sizes last
+	 * checked when only sizes changed (`SlowedCheck`), and is checked again
+	 * as well, as is one with a page layout left without its side's values
+	 * (`LayoutValueSets`).
 	 *
 	 * @param WC_Product    $product The product or variation.
 	 * @param ProductConfig $config  The checked configuration.
 	 * @return ProductConfig The configuration it has now.
 	 */
 	public function store( WC_Product $product, ProductConfig $config ): ProductConfig {
-		$slowed  = SlowedCheck::slowed( $config );
-		$config  = SlowedCheck::kept( $product, $config );
-		$pending = false;
+		$unanswered = SlowedCheck::unanswered( $config );
+		$config     = SlowedCheck::kept( $product, $config );
+		$pending    = false;
 		try {
 			$config->save_to( $product );
 			// The sides' own values reach the page layouts they offer now; a layout left without them is made again by a re-check.
@@ -715,8 +716,11 @@ final class ProductPanel {
 			// A newer plugin version's configuration is kept as it is; the notice says why.
 			$config = ProductConfig::stored_on( $product );
 		}
-		if ( $slowed || $pending || InvalidReason::CHECK_FAILED === $config->invalid_reason ) {
-			// Asked again in the background, which clears the notice once Pixonaut answers.
+		if ( $unanswered || InvalidReason::CHECK_FAILED === $config->invalid_reason ) {
+			// Asked again in the background, which clears the notice once Pixonaut answers; ahead of
+			// pictures, as a size waiting for its check is not sold, or not the one entered.
+			ProductRecheck::queue_soon( array( $product->get_id() ), ProductRecheck::LINKED_PRIORITY );
+		} elseif ( $pending ) {
 			ProductRecheck::queue_soon( array( $product->get_id() ) );
 		}
 		$this->note( $product, $config );
