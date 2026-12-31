@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProductDesigner } from './designer';
 import {
 	fakeSdk,
 	MOUNTS,
 	pageDeps,
 	productPage,
-	settle,
 	TWO_SIDES,
 } from './test-support';
+import { VARIATION_SETTLE_MS } from './variations';
 
 // A product with several sides keeps its variation fields where the theme
 // printed them, above the sides' tabs: no one side's designer can draw them
@@ -43,14 +43,23 @@ function started(mounts: object) {
 }
 
 describe('the variation fields of a product with several sides', () => {
+	// The form's choices settle on a timer: the fake clock runs it within the
+	// test, and what is left is cleared before the page goes, so it never
+	// fires on a torn-down document.
+	beforeEach(() => {
+		vi.useFakeTimers(); // fake-timer: the choices' settle timer
+	});
+
 	afterEach(() => {
+		vi.clearAllTimers();
+		vi.useRealTimers();
 		vi.restoreAllMocks();
 	});
 
 	it('are drawn as swatches where the theme printed them', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const page = started(TWO_SIDES);
-		await settle();
+		await vi.advanceTimersByTimeAsync(VARIATION_SETTLE_MS);
 
 		expect(page.attributeSwatches).toHaveBeenCalledOnce();
 		expect(page.attributeSwatches).toHaveBeenCalledWith(page.form);
@@ -59,7 +68,7 @@ describe('the variation fields of a product with several sides', () => {
 	it('are left to the designer to lend on a product with one side', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const page = started(MOUNTS);
-		await settle();
+		await vi.advanceTimersByTimeAsync(VARIATION_SETTLE_MS);
 
 		expect(page.attributeSwatches).not.toHaveBeenCalledWith(page.form);
 	});
