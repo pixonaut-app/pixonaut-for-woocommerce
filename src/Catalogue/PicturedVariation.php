@@ -15,11 +15,13 @@ use WC_Product_Variation;
 
 /**
  * A variable product's own picture shows one of the variations a customer
- * can buy, never a variant of its blank that it does not sell: the first
- * that agrees with the product's default attributes, else the first of
- * them, in the product's order of variations. A variation leaving a default
- * attribute open agrees with it. A product with no such variation is drawn
- * as itself, for no variant.
+ * can buy, never a variant of its blank that it does not sell: of those
+ * that agree with the product's default attributes, the first whose variant
+ * the blank's photos show as it is, such as the size a garment's photos
+ * are of, so its print looks the size it is; else the first that agrees;
+ * else the first of them, in the product's order of variations. A
+ * variation leaving a default attribute open agrees with it. A product with
+ * no such variation is drawn as itself, for no variant.
  */
 final class PicturedVariation {
 
@@ -35,13 +37,17 @@ final class PicturedVariation {
 		}
 		$defaults = array_filter( array_map( 'strval', $product->get_default_attributes() ), static fn ( string $value ): bool => '' !== $value );
 		$first    = null;
+		$agreeing = null;
 		foreach ( self::bought_of( $product ) as $variation ) {
 			if ( self::agrees( $variation, $defaults ) ) {
-				return $variation;
+				if ( true === ProductVariant::stored_on( $variation )?->shown ) {
+					return $variation;
+				}
+				$agreeing ??= $variation;
 			}
 			$first ??= $variation;
 		}
-		return $first;
+		return $agreeing ?? $first;
 	}
 
 	/**
