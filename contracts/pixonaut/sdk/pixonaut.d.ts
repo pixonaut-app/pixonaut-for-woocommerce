@@ -201,6 +201,25 @@ declare type CorrectionLinkMount = MountOptionsBase & CorrectionLinkCredential &
     template?: never;
 };
 
+/** What a placement's box says of a cover at the item's count. */
+declare interface CoverLaying {
+    /** The template is laid centred at its own size (`laidCentred`). */
+    laidCentred?: true;
+    /** Why a design of the template is refused at the count. */
+    refusal?: CoverRefusal;
+}
+
+/** Why a cover is refused at the item's page count, as the api reads it:
+ *  the size rule's code (`wrong_ratio`), the cover's area and the count. */
+export declare interface CoverRefusal {
+    /** The size rule's code, as a commit's refusal names it. */
+    rule: string;
+    /** The name of the cover's print area. */
+    area: string;
+    /** The item's page count it is refused at. */
+    pageCount: number;
+}
+
 /** A client reading as `key`. In a browser, a key that must stay on a server
  *  is refused here, before it is sent anywhere. */
 export declare function createClient(opts: ClientOptions): PixonautClient;
@@ -307,6 +326,11 @@ export declare interface DesignerEvents {
     /** The pages of the side printed as pages changed: their count
      *  (`setPageCount()`), the page shown (`setPage()`), or the side shown. */
     pages: PagesState;
+    /** The item's cover is refused at its page count (#5045), or no longer
+     *  is: told as the count is chosen, before the commit refuses it. */
+    cover: {
+        refusal: CoverRefusal | null;
+    };
     /** A placement of a linked side was taken out of its group, put back,
      *  or mirrored (`setSideLink()`). */
     link: SideLinkEvent;
@@ -531,6 +555,12 @@ export declare class DesignerProduct {
      *  area changed. Ignored on a designer of the side printed as pages,
      *  which counts its own (`setPageCount()`). */
     setItemPageCount(count: number): void;
+    /** Why the item's cover is refused at its page count, as a commit would
+     *  refuse it, told by `on("cover")`; null when it is not (#5045). */
+    getCoverRefusal(): CoverRefusal | null;
+    /** The refusal the item's cover told in another designer
+     *  (`on("cover")`), for its page count to tell; null once it is not. */
+    setItemCoverRefusal(refusal: CoverRefusal | null): void;
     /** Show page `page`, from 1 to the count, of the side printed as pages
      *  while it is the side shown, else a `TypeError`. Each page keeps its
      *  own template and values: the page left keeps its, and a page never
@@ -2212,6 +2242,8 @@ declare interface PageMessages {
     /** Photos not placed as the shopper left the pages while they uploaded. */
     "pages.fill-stopped": string;
     "pages.fill-count": string;
+    /** Under the count: the item's cover is refused at it (#5045). */
+    "pages.cover-refused": string;
 }
 
 /** What `approve()` and `commit()` reject with when `setPageCount()`
@@ -2832,13 +2864,18 @@ declare type PlacementBounds = {
     maxHeightMm: number;
     coverage?: PlacementCoverage;
     foldMm?: number;
+    /** On an area whose size changes with the item's page count, such as a
+     *  photo book's cover, the size of each band of the row judged: a
+     *  template of a thinner band is laid on a thicker one
+     *  (`cover-on-thicker-book.ts`). */
+    bandSizes?: readonly PrintSize[];
 };
 
 /** The box a named pair fits the design to: the template's ratio fitted into
  *  the placement's default box, with the placement's bleed and safe area —
  *  what a proof naming the pair and no size is printed at. The live preview
  *  draws and judges against it, so it frames the design as the proof does. */
-declare interface PlacementBox extends PrintMargins {
+declare interface PlacementBox extends PrintMargins, CoverLaying {
     widthMm: number;
     heightMm: number;
     /** The placement's own box, when `widthMm` and `heightMm` are a stored
@@ -3038,6 +3075,15 @@ declare interface PrintResolution {
     /** The pixels that axis needs at the floor it was judged against. */
     minPx: number;
     low: boolean;
+}
+
+/** A print size in millimetres: a size a consumer ASKED for — the question
+ *  the print-size rule answers — or one fitted for a request that named none.
+ *  Declared in this leaf so `fittedPrintSize` can name it without the zod
+ *  module the rule lives beside; `print-size-is-legal.ts` re-exports it. */
+declare interface PrintSize {
+    widthMm: number;
+    heightMm: number;
 }
 
 /** One entry, with the rule's verdict attached. */
@@ -3715,8 +3761,13 @@ export declare interface SideMountOptions {
     pageTemplates?: readonly string[];
 }
 
-/** A side's print as it is drawn into a region: unshaded, at its print box. */
-export declare type SidePrint = RegionPrint;
+/** A side's print as it is drawn into a region: unshaded, at its print box.
+ *  `variant`, where a designer drew it for another (`renderSidePrint()`):
+ *  the variant whose area it was drawn at, which a view of several
+ *  placements lays it in until a print of the variant it shows is handed. */
+export declare type SidePrint = RegionPrint & {
+    variant?: string;
+};
 
 /** How `renderSidePrint()` draws a side's print. */
 export declare interface SidePrintOptions {
