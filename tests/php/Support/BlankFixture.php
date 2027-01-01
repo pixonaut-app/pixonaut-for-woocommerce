@@ -291,10 +291,12 @@ final class BlankFixture {
 			'variants'    => array_map(
 				static fn ( array $variant ): array => array_merge(
 					array(
-						'ref'     => self::VARIANT_REF,
-						'options' => new \stdClass(),
-						'retired' => null,
-						'views'   => array(
+						'ref'           => self::VARIANT_REF,
+						'options'       => new \stdClass(),
+						'retired'       => null,
+						// Its photos show every size alike, as Pixonaut answers for an item not photographed at one size.
+						'shownOnPhotos' => false,
+						'views'         => array(
 							array(
 								'placementId' => DesignFixture::PLACEMENT_ID,
 								'viewId'      => self::VIEW_ID,

@@ -45,10 +45,11 @@ final class StandingVaryingAreasTest extends StandingTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$variant                = static fn ( string $ref, string $size ): array => array(
-			'ref'     => $ref,
-			'options' => array( self::AREAS_VARY_BY => $size ),
-			'retired' => null,
-			'views'   => array(),
+			'ref'           => $ref,
+			'options'       => array( self::AREAS_VARY_BY => $size ),
+			'retired'       => null,
+			'shownOnPhotos' => false,
+			'views'         => array(),
 		);
 		$this->variants->answer = array(
 			'axes'        => array( self::AREAS_VARY_BY ),
