@@ -19,6 +19,12 @@ use ActionScheduler;
  * such job of `ProductPictures::ACTION` is recorded on its product
  * (`ProductPictures::cut_off()`), which tries it again a bounded number of
  * times. A job given up while its drawing may still run is left to it.
+ *
+ * A job another runner started first is marked failed too, by the runner
+ * that could not mark it in progress: it never ran here, and is no stopped
+ * drawing. The runner holding it draws the product, and records its own
+ * stop if it has one; when no drawing runs, the product is queued again at
+ * once rather than left without a job.
  */
 final class StoppedPictureJobs {
 
@@ -36,6 +42,33 @@ final class StoppedPictureJobs {
 	private const GIVEN_UP_ACTION = 'action_scheduler_failed_action';
 
 	/**
+	 * Action Scheduler's action telling a job threw, or could not be marked
+	 * in progress.
+	 */
+	private const THREW_ACTION = 'action_scheduler_failed_execution';
+
+	/**
+	 * Runs before every other callback of a drawing's job, so it sees the
+	 * job start even when one of them throws.
+	 */
+	private const BEFORE_EVERY_CALLBACK = PHP_INT_MIN;
+
+	/**
+	 * The job this request is running, from before Action Scheduler marks
+	 * it in progress; null before the first.
+	 *
+	 * @var int|null
+	 */
+	private ?int $running = null;
+
+	/**
+	 * Whether the job running here got as far as its callbacks.
+	 *
+	 * @var bool
+	 */
+	private bool $ran = false;
+
+	/**
 	 * @param ProductPictures $pictures Records the stopped drawing.
 	 */
 	public function __construct( private readonly ProductPictures $pictures ) {
@@ -45,6 +78,25 @@ final class StoppedPictureJobs {
 		foreach ( self::FAILURE_ACTIONS as $action ) {
 			add_action( $action, array( $this, 'failed' ) );
 		}
+		add_action( 'action_scheduler_begin_execute', array( $this, 'begun' ) );
+		add_action( ProductPictures::ACTION, array( $this, 'ran' ), self::BEFORE_EVERY_CALLBACK, 0 );
+	}
+
+	/**
+	 * Notes the job this request is about to mark in progress and run.
+	 *
+	 * @param mixed $action_id The job.
+	 */
+	public function begun( mixed $action_id ): void {
+		$this->running = (int) $action_id;
+		$this->ran     = false;
+	}
+
+	/**
+	 * Notes that the drawing's job was marked in progress and started.
+	 */
+	public function ran(): void {
+		$this->ran = true;
 	}
 
 	/**
@@ -63,11 +115,28 @@ final class StoppedPictureJobs {
 		if ( self::GIVEN_UP_ACTION === current_action() && $this->pictures->drawing_now( $product_id ) ) {
 			return;
 		}
+		if ( self::THREW_ACTION === current_action() && (int) $action_id === $this->running && ! $this->ran ) {
+			$this->not_claimed( $product_id );
+			return;
+		}
 		// The pictures the job stopped while saving, when it ran in this request; one given up ran in another, and its product's next drawing deletes them.
 		UnfinishedPictures::delete_stopped();
 		$product = PictureQueue::fresh( $product_id );
 		if ( null !== $product ) {
 			$this->pictures->cut_off( $product );
+		}
+	}
+
+	/**
+	 * A job this request could not mark in progress: another runner took it
+	 * first, and its drawing of the product is left to it. When none runs,
+	 * the product is queued again now.
+	 *
+	 * @param int $product_id The job's product or variation.
+	 */
+	private function not_claimed( int $product_id ): void {
+		if ( ! $this->pictures->drawing_now( $product_id ) ) {
+			PictureQueue::schedule( $product_id );
 		}
 	}
 }

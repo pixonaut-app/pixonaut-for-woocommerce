@@ -363,7 +363,7 @@ final class ProductPictures {
 					'product_id' => $product->get_id(),
 					'status'     => $e->status,
 					'code'       => $e->errorCode,
-				)
+				) + self::transport_failure( $e )
 			);
 			$this->failed( $product, $basis, $stored );
 			return;
@@ -703,6 +703,19 @@ final class ProductPictures {
 		if ( $cut_offs <= self::CUT_OFF_RETRIES ) {
 			$this->retry_later( $product );
 		}
+	}
+
+	/**
+	 * What the HTTP layer said of a request it could not send, such as a
+	 * socket it could not open, for the log; nothing for any other failure.
+	 * It holds no credential.
+	 *
+	 * @param ApiException $e The failure.
+	 * @return array{transport?: string}
+	 */
+	private static function transport_failure( ApiException $e ): array {
+		$said = $e->details['message'] ?? null;
+		return ApiException::TRANSPORT_FAILED === $e->errorCode && is_string( $said ) && '' !== $said ? array( 'transport' => $said ) : array();
 	}
 
 	/**
