@@ -77,13 +77,14 @@ abstract class StandingTestCase extends ProductPanelTestCase {
 		);
 		$this->script_blank( $blank );
 		$variant = static fn ( string $ref, string $color, string $size, ?array $retired = null ): array => array(
-			'ref'     => $ref,
-			'options' => array(
+			'ref'           => $ref,
+			'options'       => array(
 				'Color'             => $color,
 				self::AREAS_VARY_BY => $size,
 			),
-			'retired' => $retired,
-			'views'   => array(),
+			'retired'       => $retired,
+			'shownOnPhotos' => false,
+			'views'         => array(),
 		);
 		// Read beside the script; the read of the blank's variants after the save gets the same.
 		$this->variants->answer = array(

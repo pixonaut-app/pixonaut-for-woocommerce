@@ -25725,7 +25725,7 @@ export interface operations {
                     "text/plain": string;
                 };
             };
-            /** @description Refused: asset_map_too_large, design_doc_unreadable, mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, unknown_variant, variant_retired, variant_has_no_photo, no_photos, mockup_mask_unreadable, mockup_uv_unreadable */
+            /** @description Refused: asset_map_too_large, design_doc_unreadable, mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, unknown_variant, variant_retired, variant_has_no_photo, no_photos, mockup_mask_unreadable, mockup_uv_unreadable, print_size_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -25855,7 +25855,7 @@ export interface operations {
                     "text/plain": string;
                 };
             };
-            /** @description Refused: asset_map_too_large, design_doc_unreadable, mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, unknown_variant, variant_retired, variant_has_no_photo, no_photos, mockup_mask_unreadable, mockup_uv_unreadable */
+            /** @description Refused: asset_map_too_large, design_doc_unreadable, mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, unknown_variant, variant_retired, variant_has_no_photo, no_photos, mockup_mask_unreadable, mockup_uv_unreadable, print_size_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -26222,6 +26222,10 @@ export interface operations {
                 size?: string;
                 /** @description Refused: a full-bleed reference cannot be composited. */
                 bleed?: string;
+                /** @description The width the product is sold at, in mm, with `printHeightMm`: the print is drawn at that size on its area, as the designer and the print file draw it. Both or neither; neither draws the size of the area's row. Positive, and no larger than the area. */
+                printWidthMm?: number;
+                /** @description The height the product is sold at, in mm, with `printWidthMm`. */
+                printHeightMm?: number;
                 /** @description The id of one of the template's showcases, as its read lists them: the template is drawn with that set's values in place of its defaults. */
                 showcase?: string;
                 /** @description A value set of the template, by the id `POST /v1/templates/{id}/value-sets` answered: the template is read with its values written in as its layers' own, so an offered layer starts at the set's value and a fixed one holds it. A store product names its own. One the template holds no set by is `value_set_not_found`. */
@@ -26309,7 +26313,7 @@ export interface operations {
                     "text/plain": string;
                 };
             };
-            /** @description Refused: mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, unknown_variant, variant_retired, variant_has_no_photo, no_photos, mockup_mask_unreadable, mockup_uv_unreadable, asset_map_too_large, invalid_query */
+            /** @description Refused: mockup_rect_unusable, mockup_rect_outside_photo, mockup_placed_box_empty, photo_decode_failed, mockup_mesh_unusable, mockup_cut_unusable, mockup_mask_decode_failed, mockup_uv_decode_failed, mockup_uv_pass_mismatch, unknown_variant, variant_retired, variant_has_no_photo, no_photos, mockup_mask_unreadable, mockup_uv_unreadable, print_size_too_large, asset_map_too_large, invalid_query */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -37845,6 +37849,8 @@ export interface operations {
                             retired: {
                                 reason: string;
                             } | null;
+                            /** @description Whether the blank's photos show this variant as it is: of a garment sold in sizes, true for the size its photos are of, in every colour, so a print drawn on them at its own size looks that size on this variant. False on every variant of an item whose photos show each size alike. */
+                            shownOnPhotos: boolean;
                             /** @description The views of one placement it has a photo in, in the blank's order: each view one of whose photos shows its values. */
                             views: {
                                 label: string;
@@ -61417,6 +61423,8 @@ export interface operations {
                     blankId?: string;
                     heightMm: number;
                     placementId?: string;
+                    /** @description The printshop connection the item is sent to, where it is not the blank's own: a size smaller than the area is judged at it. Read only with a `blankId`. */
+                    printshopId?: string;
                     /** @description A variant of the blank, by ref (`v_…`): on a blank whose print areas change with an option, each size is judged against that variant's print area. A ref the blank has no variant of is refused with `variant_not_of_blank`. On any other blank it is not checked. */
                     variant?: string;
                     /** @description The size the print is for, as the blank's option values, such as `{"Size": "40x50"}`, in place of `variant`: a value of each option the blank's print areas change with, and nothing else, or it is refused with `variant_row_invalid`. Ignored on a blank whose print areas change with nothing. */
@@ -61427,6 +61435,8 @@ export interface operations {
                 } | {
                     blankId?: string;
                     placementId?: string;
+                    /** @description The printshop connection the item is sent to, where it is not the blank's own: a size smaller than the area is judged at it. Read only with a `blankId`. */
+                    printshopId?: string;
                     sizes: {
                         heightMm: number;
                         widthMm: number;
@@ -61463,6 +61473,23 @@ export interface operations {
                             /** @description The resolution it is judged against: the template's minimum, else the workspace's. */
                             recommendedDpi: number;
                         }[];
+                        /** @description Present when the size is smaller than the placement's print area, on an item that is not a garment, at a printshop that does not place a smaller print. `refused`: the printshop prints only a file of the whole area, so the size is illegal with `printshop_refuses_smaller_print`; sell the area's own size, or the item on another blank. `enlarged`: the printshop scales the print up until it fills the area, cropping what runs past it; the size stays legal, and the item comes back at the area's size: tell the merchant. */
+                        smallerThanArea?: {
+                            /** @description The whole print area of the placement it is printed in. */
+                            areaMm: {
+                                heightMm: number;
+                                widthMm: number;
+                            };
+                            /** @description What that printshop does with a print smaller than its area: `refused`, an order of it is refused; `enlarged`, it is scaled up to fill the area and what runs past the area is cropped. */
+                            handling: string;
+                            /** @description The size asked about. */
+                            printMm: {
+                                heightMm: number;
+                                widthMm: number;
+                            };
+                            /** @description The name of the printshop the item is sent to: the one the request names, else the blank's. */
+                            printshop: string;
+                        };
                     } | {
                         /** @enum {boolean} */
                         legal: false;
@@ -61479,6 +61506,23 @@ export interface operations {
                             recommendedDpi: number;
                         }[];
                         reason: string;
+                        /** @description Present when the size is smaller than the placement's print area, on an item that is not a garment, at a printshop that does not place a smaller print. `refused`: the printshop prints only a file of the whole area, so the size is illegal with `printshop_refuses_smaller_print`; sell the area's own size, or the item on another blank. `enlarged`: the printshop scales the print up until it fills the area, cropping what runs past it; the size stays legal, and the item comes back at the area's size: tell the merchant. */
+                        smallerThanArea?: {
+                            /** @description The whole print area of the placement it is printed in. */
+                            areaMm: {
+                                heightMm: number;
+                                widthMm: number;
+                            };
+                            /** @description What that printshop does with a print smaller than its area: `refused`, an order of it is refused; `enlarged`, it is scaled up to fill the area and what runs past the area is cropped. */
+                            handling: string;
+                            /** @description The size asked about. */
+                            printMm: {
+                                heightMm: number;
+                                widthMm: number;
+                            };
+                            /** @description The name of the printshop the item is sent to: the one the request names, else the blank's. */
+                            printshop: string;
+                        };
                     } | {
                         verdicts: ({
                             /** @enum {boolean} */
@@ -61495,6 +61539,23 @@ export interface operations {
                                 /** @description The resolution it is judged against: the template's minimum, else the workspace's. */
                                 recommendedDpi: number;
                             }[];
+                            /** @description Present when the size is smaller than the placement's print area, on an item that is not a garment, at a printshop that does not place a smaller print. `refused`: the printshop prints only a file of the whole area, so the size is illegal with `printshop_refuses_smaller_print`; sell the area's own size, or the item on another blank. `enlarged`: the printshop scales the print up until it fills the area, cropping what runs past it; the size stays legal, and the item comes back at the area's size: tell the merchant. */
+                            smallerThanArea?: {
+                                /** @description The whole print area of the placement it is printed in. */
+                                areaMm: {
+                                    heightMm: number;
+                                    widthMm: number;
+                                };
+                                /** @description What that printshop does with a print smaller than its area: `refused`, an order of it is refused; `enlarged`, it is scaled up to fill the area and what runs past the area is cropped. */
+                                handling: string;
+                                /** @description The size asked about. */
+                                printMm: {
+                                    heightMm: number;
+                                    widthMm: number;
+                                };
+                                /** @description The name of the printshop the item is sent to: the one the request names, else the blank's. */
+                                printshop: string;
+                            };
                         } | {
                             /** @enum {boolean} */
                             legal: false;
@@ -61511,6 +61572,23 @@ export interface operations {
                                 recommendedDpi: number;
                             }[];
                             reason: string;
+                            /** @description Present when the size is smaller than the placement's print area, on an item that is not a garment, at a printshop that does not place a smaller print. `refused`: the printshop prints only a file of the whole area, so the size is illegal with `printshop_refuses_smaller_print`; sell the area's own size, or the item on another blank. `enlarged`: the printshop scales the print up until it fills the area, cropping what runs past it; the size stays legal, and the item comes back at the area's size: tell the merchant. */
+                            smallerThanArea?: {
+                                /** @description The whole print area of the placement it is printed in. */
+                                areaMm: {
+                                    heightMm: number;
+                                    widthMm: number;
+                                };
+                                /** @description What that printshop does with a print smaller than its area: `refused`, an order of it is refused; `enlarged`, it is scaled up to fill the area and what runs past the area is cropped. */
+                                handling: string;
+                                /** @description The size asked about. */
+                                printMm: {
+                                    heightMm: number;
+                                    widthMm: number;
+                                };
+                                /** @description The name of the printshop the item is sent to: the one the request names, else the blank's. */
+                                printshop: string;
+                            };
                         })[];
                     };
                 };

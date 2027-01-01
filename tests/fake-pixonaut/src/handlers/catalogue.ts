@@ -560,6 +560,9 @@ export const listBlankVariants: Handler = (context) => {
 			]),
 		),
 		retired: variant.retired === null ? null : { ...variant.retired },
+		// The fake's photos show every size alike, as the API answers for an
+		// item not photographed at one size.
+		shownOnPhotos: false,
 		views: blank.placements.flatMap((p) =>
 			p.views
 				.filter((v) => showsVariant(v, variant.ref))
