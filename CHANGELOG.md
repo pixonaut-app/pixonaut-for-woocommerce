@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.52.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.51.1...v1.52.0) (2027-01-01)
+
+
+### Features
+
+* a product's picture is drawn at the size its blank's photos show ([#589](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/589)) ([edca4f4](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/edca4f4bdb4fbf98918e3ad959d7b04876f65b00))
+* **contracts:** pin Pixonaut API 21.0.0, pixonaut-php 46 and SDK 0.68.1 ([#593](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/593)) ([ba80d2e](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ba80d2ed69fcbc76f88fbecb7ae7358e9f5fc34b))
+
+
+### Bug Fixes
+
+* **api:** a 429 or gateway failure with a foreign body is read as not checked ([#592](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/592)) ([0e3f541](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/0e3f5413fb2de074f3a7a31f3274f9abf6bfcaa8))
+* **catalogue:** a product sold below its print area is pictured at the size it is sold at ([#590](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/590)) ([01a6f1e](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/01a6f1e4e078e7441c8ed67800683e5f40c2c674))
+* **storefront:** a garment's page opens with its size left to the shopper ([#591](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/591)) ([0ba4f9e](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/0ba4f9e746714036912394dbd66b15ce9b479a5e))
+
 ## [1.51.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.51.0...v1.51.1) (2026-12-31)
 
 
