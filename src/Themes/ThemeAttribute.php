@@ -183,14 +183,13 @@ final class ThemeAttribute {
 	public static function products_in( int $term_id, int $limit ): array {
 		$ids = get_posts(
 			array(
-				'post_type'        => 'product',
-				'post_status'      => array( 'publish', 'private', 'draft', 'pending', 'future' ),
-				'posts_per_page'   => $limit,
-				'fields'           => 'ids',
-				'no_found_rows'    => true,
-				'suppress_filters' => true,
+				'post_type'      => 'product',
+				'post_status'    => array( 'publish', 'private', 'draft', 'pending', 'future' ),
+				'posts_per_page' => $limit,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- one term's products, on its own admin screen.
-				'tax_query'        => array(
+				'tax_query'      => array(
 					array(
 						'taxonomy' => self::TAXONOMY,
 						'terms'    => array( $term_id ),
