@@ -29,6 +29,7 @@ use Pixonaut\WooCommerce\Tests\Support\BlankFixture;
 use Pixonaut\WooCommerce\Tests\Support\FreshRequest;
 use Pixonaut\WooCommerce\Tests\Support\HttpRecorder;
 use Pixonaut\WooCommerce\Tests\Support\OpenApiAssert;
+use Pixonaut\WooCommerce\Tests\Support\StaleSharedCache;
 use Pixonaut\WooCommerce\Tests\Support\VerdictAnswers;
 use Pixonaut\WooCommerce\Api\Catalogue;
 use Pixonaut\WooCommerce\Api\CheckSlowdown;
@@ -51,6 +52,7 @@ use Pixonaut\WooCommerce\Admin\VariationPlanPanel;
  * blank gains a colour, and once one of its colours is retired.
  */
 final class VariationGenerationTest extends PricingTestCase {
+	use StaleSharedCache;
 
 	private const POSTER = 'blank_poster';
 
@@ -588,6 +590,52 @@ final class VariationGenerationTest extends PricingTestCase {
 			'a dry run still lists'
 		);
 		delete_option( Schema::VARIATION_PLAN_LOCK_OPTION_PREFIX . $product->get_id() );
+	}
+
+	public function test_a_product_another_run_is_generating_is_not_generated_when_the_shared_cache_missed_its_hold(): void {
+		$product = $this->poster();
+		$hold    = Schema::VARIATION_PLAN_LOCK_OPTION_PREFIX . $product->get_id();
+		$this->share_the_cache();
+		try {
+			self::written_elsewhere( $hold, (string) time() );
+
+			$answer = $this->generate->execute(
+				array(
+					'product_id' => $product->get_id(),
+					'entries'    => self::PLAN,
+					'dry_run'    => false,
+				)
+			);
+
+			$this->assertInstanceOf( WP_Error::class, $answer );
+			$this->assertSame( 'pixonaut_wc_ability_variations_generating', $answer->get_error_code() );
+			$this->assertSame( array(), $this->reread( $product )->get_children() );
+			$this->assertNotNull( self::stored( $hold ), 'the other run keeps its hold' );
+		} finally {
+			$this->stop_sharing_the_cache();
+			delete_option( $hold );
+		}
+	}
+
+	public function test_a_run_gives_up_its_hold_under_a_shared_cache(): void {
+		$product = $this->poster();
+		$hold    = Schema::VARIATION_PLAN_LOCK_OPTION_PREFIX . $product->get_id();
+		$this->script_costs_twice();
+		$this->share_the_cache();
+		try {
+			$this->assertIsArray(
+				$this->generate->execute(
+					array(
+						'product_id' => $product->get_id(),
+						'entries'    => self::PLAN,
+						'dry_run'    => false,
+					)
+				)
+			);
+			$this->assertNull( self::stored( $hold ) );
+		} finally {
+			$this->stop_sharing_the_cache();
+		}
 	}
 
 	/**

@@ -11,6 +11,7 @@ namespace Pixonaut\WooCommerce\Abilities;
 
 use Pixonaut\WooCommerce\Catalogue\VariationChanges;
 use Pixonaut\WooCommerce\Catalogue\VariationPlan;
+use Pixonaut\WooCommerce\OptionLock;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use WC_Product;
@@ -209,35 +210,15 @@ final class GenerateProductVariations implements Ability {
 	}
 
 	/**
-	 * Takes the product's hold, or one older than `LOCK_SECONDS`.
+	 * Takes the product's hold, or one older than `LOCK_SECONDS`. It is a
+	 * row of the options table (`OptionLock`), so a shared object cache
+	 * another process left stale never hides it.
 	 *
 	 * @param int $product_id The variable product.
 	 * @return string|null The hold's value, for `unlock()`; null when another run holds it.
 	 */
 	private static function lock( int $product_id ): ?string {
-		$option = Schema::VARIATION_PLAN_LOCK_OPTION_PREFIX . $product_id;
-		$now    = (string) time();
-		if ( null !== self::take( $option, $now ) ) {
-			return $now;
-		}
-		wp_cache_delete( $option, 'options' );
-		$since = get_option( $option );
-		if ( is_numeric( $since ) && (int) $now - (int) $since < self::LOCK_SECONDS ) {
-			return null;
-		}
-		delete_option( $option );
-		return self::take( $option, $now );
-	}
-
-	/**
-	 * Adds the hold's option, which fails when it is there already.
-	 *
-	 * @param string $option The hold's option.
-	 * @param string $value  When it is taken, as Unix time.
-	 * @return string|null The value; null when the option was there.
-	 */
-	private static function take( string $option, string $value ): ?string {
-		return add_option( $option, $value, '', false ) ? $value : null;
+		return OptionLock::take( Schema::VARIATION_PLAN_LOCK_OPTION_PREFIX . $product_id, self::LOCK_SECONDS, time() );
 	}
 
 	/**
@@ -247,10 +228,6 @@ final class GenerateProductVariations implements Ability {
 	 * @param string $held       The hold's value when this run took it.
 	 */
 	private static function unlock( int $product_id, string $held ): void {
-		$option = Schema::VARIATION_PLAN_LOCK_OPTION_PREFIX . $product_id;
-		wp_cache_delete( $option, 'options' );
-		if ( get_option( $option ) === $held ) {
-			delete_option( $option );
-		}
+		OptionLock::release( Schema::VARIATION_PLAN_LOCK_OPTION_PREFIX . $product_id, $held );
 	}
 }
