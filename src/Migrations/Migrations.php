@@ -41,6 +41,7 @@ final class Migrations {
 			new MoveCatalogueJobsBack(),
 			new RecheckUnfinishedChecks(),
 			new CheckLinkedProducts(),
+			new ProjectProductThemes(),
 		);
 	}
 }

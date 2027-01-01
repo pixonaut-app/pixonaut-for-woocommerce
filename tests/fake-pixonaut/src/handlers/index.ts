@@ -78,6 +78,7 @@ import { deleteSession } from './sessions';
 import { createShareLink } from './share-links';
 import { findOrCreateStandingDesign } from './standing-designs';
 import { readTemplateMockup, readTemplatePreview } from './template-images';
+import { reportTemplateUsage } from './template-usage';
 import { readTemplate, readTemplateConstraints } from './templates';
 import type { Handler } from './types';
 import { createValueSet } from './value-sets';
@@ -96,6 +97,7 @@ export const HANDLERS: Partial<Record<OperationKey, Handler>> = {
 	'POST /v1/connect/token': exchangeConnectCode,
 	'PUT /v1/connect/picture-storage': reportPictureStorage,
 	'PUT /v1/connect/store-access': setStoreAccess,
+	'PUT /v1/connect/template-usage': reportTemplateUsage,
 	'DELETE /v1/connect/store-access': deleteStoreAccess,
 	'GET /f/{file}': readFontFile,
 	'GET /i/{token}': readImage,

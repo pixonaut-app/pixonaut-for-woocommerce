@@ -160,6 +160,7 @@ final class ProductPanel {
 	 * @param SoldRows|null               $sold_rows  Tells the rows of the blank the product sells, the only ones a side's misfit warning names; null names every row its template misfits.
 	 * @param VariationPicturesField|null $variation_pictures Renders a variable product's Picture for every variation choice; null for none.
 	 * @param LayoutValueSets|null        $layout_sets Gives the page layouts a configuration saved offers the sides' own values; null gives them none.
+	 * @param ProductThemesField|null     $themes      The Themes section; null shows none.
 	 */
 	public function __construct(
 		private readonly ProductLinker $linker,
@@ -178,6 +179,7 @@ final class ProductPanel {
 		private readonly ?SoldRows $sold_rows = null,
 		private readonly ?VariationPicturesField $variation_pictures = null,
 		private readonly ?LayoutValueSets $layout_sets = null,
+		private readonly ?ProductThemesField $themes = null,
 	) {
 		$this->low_resolution = new LowResolutionWarnings( $settings, $templates );
 	}
@@ -254,6 +256,7 @@ final class ProductPanel {
 						'variation_pictures_html' => null === $this->variation_pictures ? '' : $this->variation_pictures->html( $product_object ),
 						'regenerate_html'         => null === $this->regenerate ? '' : $this->regenerate->html( $product_object ),
 						'pricing_html'            => null === $this->pricing ? '' : $this->pricing->html( $product_object, in_array( PricingPanel::DISCLOSURE, is_array( $panel['open'] ) ? $panel['open'] : array(), true ) ),
+						'themes_html'             => null === $this->themes ? '' : $this->themes->html( $product_object ),
 					)
 				),
 				'search_urls'  => self::search_urls(),

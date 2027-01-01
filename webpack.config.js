@@ -14,6 +14,7 @@ module.exports = {
 		'admin-products': './assets/src/admin/products-list.ts',
 		'admin-developer-tools': './assets/src/admin/developer-tools.ts',
 		'admin-settings': './assets/src/admin/settings.ts',
+		'admin-theme': './assets/src/admin/theme-screen.ts',
 	},
 	output: {
 		...defaultConfig.output,

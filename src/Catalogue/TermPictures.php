@@ -215,6 +215,26 @@ final class TermPictures {
 	}
 
 	/**
+	 * Sets a term's picture to an attachment of the media library, as a
+	 * term's screen chooses it; 0, or an attachment that is not a picture,
+	 * takes it off.
+	 *
+	 * @param int $term_id       The term.
+	 * @param int $attachment_id The picture's attachment; 0 for none.
+	 */
+	public static function choose( int $term_id, int $attachment_id ): void {
+		$before = self::attachment_of( $term_id );
+		if ( $attachment_id > 0 && wp_attachment_is_image( $attachment_id ) ) {
+			update_term_meta( $term_id, self::META, $attachment_id );
+		} else {
+			delete_term_meta( $term_id, self::META );
+		}
+		if ( null !== $before && self::attachment_of( $term_id ) !== $before ) {
+			self::forget( $before );
+		}
+	}
+
+	/**
 	 * The looks of a variable product's global attributes whose values have
 	 * pictures, by the field each is posted as: each such value's picture,
 	 * by its slug. An attribute none of whose values has one is left out.

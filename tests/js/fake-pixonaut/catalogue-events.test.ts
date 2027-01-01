@@ -9,6 +9,7 @@ const asStore = { headers: bearer(MAIN.integrationKey) };
 const LIVE_BASE = 'mini-tee';
 const LIVE_VERSION = 2;
 const PAUSED_BASE = 'mini-tee-paused';
+const NOTHING_CHANGED = { added: [], retired: [], unready: [] };
 
 function control(path: string, json: unknown) {
 	return send(fake, `/__fake/${path}`, { method: 'POST', json });
@@ -65,7 +66,14 @@ describe('template changes', () => {
 		expect(await pulled()).toEqual([
 			expect.objectContaining({
 				type: 'template.published',
-				payload: { templateId: next, version: LIVE_VERSION + 1 },
+				payload: {
+					templateId: next,
+					version: LIVE_VERSION + 1,
+					// A template without layouts or themes changes none.
+					layouts: NOTHING_CHANGED,
+					themes: NOTHING_CHANGED,
+					pairs: NOTHING_CHANGED,
+				},
 			}),
 		]);
 		expect((await liveTemplates())[LIVE_BASE]).toBe(LIVE_VERSION + 1);

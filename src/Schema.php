@@ -264,6 +264,24 @@ final class Schema {
 	const PRODUCT_VARIATION_PICTURES_META = '_pixonaut_variation_pictures';
 
 	/**
+	 * Product meta holding what the product sells of its templates' themes
+	 * and layouts, and the ones the merchant excluded (`ProductThemes`).
+	 */
+	const PRODUCT_THEMES_META = '_pixonaut_themes';
+
+	/**
+	 * Term meta of a theme's `pa_tema` term holding the name the plugin
+	 * last gave it, so a merchant's rename is kept (`ThemeAttribute`).
+	 */
+	const THEME_TERM_NAME_META = '_pixonaut_theme_name';
+
+	/**
+	 * Option holding the ids of the products waiting to be reported to
+	 * Pixonaut as selling templates (`UsageReport`).
+	 */
+	const TEMPLATE_USAGE_PENDING_OPTION = 'pixonaut_wc_template_usage_pending';
+
+	/**
 	 * Option holding when the picture report was last sent to Pixonaut, as
 	 * a Unix time (`PictureReport`).
 	 */

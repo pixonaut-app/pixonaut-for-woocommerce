@@ -225,6 +225,15 @@ export const NO_SPEC = [
 	'src/Admin/VariationPriceRuleField.php',
 	'templates/admin/term-price-rule.php',
 	'templates/admin/variation-price-rule.php',
+	// Themes: a product's pa_tema row, its adoption of template versions, its pages' availability, the usage report and the theme screen: the PHP suites.
+	'src/Themes/',
+	'src/Admin/ThemeScreen.php',
+	'src/Admin/ProductThemesField.php',
+	'templates/admin/theme-screen.php',
+	'templates/admin/product-themes.php',
+	'assets/src/admin/theme-screen.ts',
+	'src/Abilities/GetProductThemes.php',
+	'src/Abilities/SetProductThemes.php',
 	// The lowest margin warning: its email, notice and products list view: the PHP suites.
 	'src/Admin/MarginFloorList.php',
 	'src/Emails/MarginFloorEmail.php',

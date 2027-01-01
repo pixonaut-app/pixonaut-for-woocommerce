@@ -1062,6 +1062,37 @@ export const SCENARIOS: Scenario[] = [
 		},
 	},
 	{
+		name: "report the template versions, layouts and themes a store's products sell",
+		async run(session, found) {
+			const templateId = need(found.templateId, 'a template');
+			const storeProductId = `scenario-${randomUUID()}`;
+			const looks = {
+				layouts: { sold: [], excluded: [] },
+				themes: { sold: [], excluded: [] },
+			};
+			await session.call('PUT /v1/connect/template-usage', {
+				json: {
+					products: [
+						{
+							storeProductId,
+							name: 'Scenario poster',
+							sides: [{ side: 'front', templateId }],
+							...looks,
+						},
+					],
+				},
+			});
+			// A product that no longer sells a template is listed with no sides.
+			await session.call('PUT /v1/connect/template-usage', {
+				json: {
+					products: [
+						{ storeProductId, name: 'Scenario poster', sides: [], ...looks },
+					],
+				},
+			});
+		},
+	},
+	{
 		name: 'read a proof set the hosted designer did not return',
 		async run(session) {
 			// Only a hosted designer's approval of pages makes a set, which a scenario cannot drive.

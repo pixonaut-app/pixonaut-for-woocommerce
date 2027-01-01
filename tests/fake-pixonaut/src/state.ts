@@ -118,6 +118,10 @@ export type Store = {
 	/** The last picture storage report the store sent, as it sent it; absent
 	 *  until it sends one, and after it disconnects. */
 	pictureStorage?: unknown;
+	/** The template usage the store last reported for each of its products,
+	 *  by store product id, as it sent it; a product reported with no sides
+	 *  is dropped. Empty until it reports, and after it disconnects. */
+	templateUsage: Map<string, unknown>;
 	webhook: WebhookEndpoint;
 };
 
@@ -244,6 +248,22 @@ export type CorrectionPage = {
 
 export type TemplateStatus = 'live' | 'paused';
 
+/** Where a template's layout or theme stands: offered, being made, or
+ *  offered to no new design. */
+export type LookStatus = 'ready' | 'draft' | 'retired';
+
+/** One of a template version's layouts: what is asked and where it sits. */
+export type TemplateLayout = {
+	id: string;
+	handle: string;
+	name: string;
+	description?: string;
+	status: LookStatus;
+};
+
+/** One of a template version's themes: a look, naming a workspace theme key. */
+export type TemplateTheme = TemplateLayout & { key: string };
+
 export type TemplateVersion = {
 	tenantId: string;
 	baseId: string;
@@ -282,6 +302,13 @@ export type TemplateVersion = {
 	 *  workspace does with such a size; absent, every image is sharp
 	 *  enough at any size. Set by `POST /__fake/templates/:id/low-resolution`. */
 	lowResolution?: LowResolutionSetup;
+	/** Its layouts, in order; absent or empty, the implicit `default`. */
+	layouts?: TemplateLayout[];
+	/** Its themes, in order; absent or empty, its own look alone. */
+	themes?: TemplateTheme[];
+	/** The pairs whose fitting is not checked, by layout handle and theme
+	 *  key: unavailable, `cell_not_ready`, though both are ready. */
+	uncheckedPairs?: { layout: string; theme: string }[];
 };
 
 /** Images a print size judges against their recommended resolution. */
