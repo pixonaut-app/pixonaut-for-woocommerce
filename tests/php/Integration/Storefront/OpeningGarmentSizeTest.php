@@ -41,6 +41,11 @@ final class OpeningGarmentSizeTest extends WP_UnitTestCase {
 		Plugin::boot( dirname( __DIR__, 4 ) . '/pixonaut-for-woocommerce.php' );
 	}
 
+	public function tear_down(): void {
+		Plugin::instance()->connection_store()->clear();
+		parent::tear_down();
+	}
+
 	public function test_the_page_opens_on_a_colour_with_the_size_left_open(): void {
 		$tee = $this->tee();
 		$this->go_to( (string) get_permalink( $tee->get_id() ) );
@@ -61,6 +66,35 @@ final class OpeningGarmentSizeTest extends WP_UnitTestCase {
 				'size'   => self::SHOWN,
 			),
 			$opening->get_attributes()
+		);
+	}
+
+	public function test_the_page_tells_the_designer_which_size_the_photos_show_in_each_colour(): void {
+		$plugin = Plugin::boot( dirname( __DIR__, 4 ) . '/pixonaut-for-woocommerce.php' );
+		StorefrontTest::connect( $plugin->connection_store() );
+		$tee = $this->tee();
+		$this->go_to( (string) get_permalink( $tee->get_id() ) );
+
+		$designer = $plugin->inline_products()->for_product( $tee );
+
+		$this->assertNotNull( $designer );
+		$shown = array();
+		foreach ( $designer->variations as $id => $switch ) {
+			$variation = wc_get_product( $id );
+			$this->assertInstanceOf( WC_Product_Variation::class, $variation );
+			$shown[ $variation->get_attribute( 'colour' ) . ' ' . $variation->get_attribute( 'size' ) ] = $switch['shown'] ?? false;
+		}
+		// The script draws the one shown while the size is open: the menu's first size sizes the print otherwise.
+		$this->assertSame(
+			array(
+				'Vit XS'   => false,
+				'Vit M'    => true,
+				'Vit XL'   => false,
+				'Svart XS' => false,
+				'Svart M'  => true,
+				'Svart XL' => false,
+			),
+			$shown
 		);
 	}
 

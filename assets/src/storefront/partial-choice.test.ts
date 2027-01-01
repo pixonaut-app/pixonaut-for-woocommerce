@@ -56,6 +56,28 @@ function sold(
 	];
 }
 
+/** A garment's variation: the frame stands for its colour and the picture
+ *  for its size. Every size draws alike on the page; only its variant, which
+ *  the SDK sizes the print area by, tells them apart, and `shown` marks the
+ *  size its blank's photos show. */
+function garment(
+	id: string,
+	colour: string,
+	size: string,
+	shown = false,
+): [string, object] {
+	const [, variation] = sold(id, 'poster', 'with');
+	return [
+		id,
+		{
+			...variation,
+			attributes: { attribute_frame: colour, attribute_picture: size },
+			variant: `v_${colour}_${size}`,
+			...(shown ? { shown: true } : {}),
+		},
+	];
+}
+
 /** A print sold framed or not, with a picture or without: the choice with
  *  a picture comes last, so the first variation that fits is never it. */
 const VARIATIONS = Object.fromEntries([
@@ -131,6 +153,29 @@ describe('variationDrawnFor', () => {
 		};
 
 		expect(variationDrawnFor(variations, form, small, all)).toBe('72');
+	});
+
+	it("opens on the size its blank's photos show while the size is open", () => {
+		const variations = Object.fromEntries([
+			garment('81', 'poster', 'xs'),
+			garment('82', 'poster', 'm', true),
+			garment('83', 'poster', 'xl'),
+		]) as Variations;
+		const form = formHolding({ attribute_frame: 'poster' });
+
+		expect(variationDrawnFor(variations, form, OPENING, all)).toBe('82');
+	});
+
+	it('keeps the size drawn before over the one the photos show', () => {
+		const variations = Object.fromEntries([
+			garment('91', 'framed', 'xs'),
+			garment('92', 'poster', 'm', true),
+			garment('93', 'poster', 'xs'),
+		]) as Variations;
+		const form = formHolding({ attribute_frame: 'poster' });
+		const drawn = { ...OPENING, variation: variations['91'] };
+
+		expect(variationDrawnFor(variations, form, drawn, all)).toBe('93');
 	});
 
 	it('keeps the variant shown', () => {

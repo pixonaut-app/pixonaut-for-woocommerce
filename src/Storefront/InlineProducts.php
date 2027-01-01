@@ -16,10 +16,10 @@ use Pixonaut\WooCommerce\Cart\CartEdit;
 use Pixonaut\WooCommerce\Cart\CommittedSide;
 use Pixonaut\WooCommerce\Catalogue\BlankOptionLinks;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
+use Pixonaut\WooCommerce\Catalogue\ProductVariant;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\Side;
 use Pixonaut\WooCommerce\Catalogue\SideValues;
-use Pixonaut\WooCommerce\Catalogue\ProductVariant;
 use Pixonaut\WooCommerce\Connection\Connection;
 use Pixonaut\WooCommerce\DesignerLanguage;
 use Pixonaut\WooCommerce\FormLayout;
@@ -255,7 +255,8 @@ final class InlineProducts {
 			$variant      = $entry['config'];
 			$variant_mode = ApprovalMode::resolve( $variant->approval_mode, $this->settings );
 			$switches->add_mounts( $entry['mounts'], $variant );
-			$switches->add_personalised( $variation_id, $entry['attributes'], $entry['mounts'], $variant_mode, $refs[ $variation_id ], self::pages_sold( $entry['variation'], $variant ), $variant );
+			$shown = ProductVariant::stored_on( $entry['variation'] )?->shown ?? false;
+			$switches->add_personalised( $variation_id, $entry['attributes'], $entry['mounts'], $variant_mode, $refs[ $variation_id ], self::pages_sold( $entry['variation'], $variant ), $variant, true === $shown );
 			if ( ApprovalMode::CHECKBOX === $variant_mode ) {
 				$mode = ApprovalMode::CHECKBOX;
 			}

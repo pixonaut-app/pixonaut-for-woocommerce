@@ -23,8 +23,9 @@ export type Drawn = {
  * one: a personalised variation `usable` allows that has every value the
  * form holds, and for the attributes not chosen yet keeps what is drawn.
  * The one that keeps most attribute values of the variation drawn comes
- * first, then the one that changes least of what the sides show, then the
- * variations' own order. Undefined while the form holds no value, once it
+ * first, then one its blank's photos show (a garment opens at the size they
+ * show while its size is open), then the one that changes least of what the
+ * sides show, then the variations' own order. Undefined while the form holds no value, once it
  * holds one for every attribute (the form then says which variation that
  * is, or that it sells none), and when no such variation has its values.
  */
@@ -34,7 +35,10 @@ export function variationDrawnFor(
 	drawn: Drawn,
 	usable: (id: string) => boolean,
 ): string | undefined {
-	const kept = new Map<string, [attributes: number, shown: number]>();
+	const kept = new Map<
+		string,
+		[attributes: number, photographed: number, shown: number]
+	>();
 	// Each field is read once, however many variations name it.
 	const values = new Map<string, string>();
 	const chosenOf = (name: string): string => {
@@ -71,12 +75,14 @@ export function variationDrawnFor(
 			held.filter(
 				([name, value, chosen]) => chosen === '' && before[name] === value,
 			).length,
+			variation.shown === true ? 1 : 0,
 			shownAlike(variation, drawn),
 		]);
 	}
 	// Sorting is stable, so a tie keeps the variations' order.
 	return [...kept.entries()].sort(
-		([, first], [, second]) => second[0] - first[0] || second[1] - first[1],
+		([, first], [, second]) =>
+			second[0] - first[0] || second[1] - first[1] || second[2] - first[2],
 	)[0]?.[0];
 }
 

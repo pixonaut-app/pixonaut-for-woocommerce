@@ -133,8 +133,9 @@ final class VariationSwitches {
 	 * @param string|null                         $variant       The ref of the blank variant it sells; null for none.
 	 * @param int|null                            $page_count    The pages an item of it has, on a book; null for none.
 	 * @param ProductConfig|null                  $config        Its configuration, whose sides' names its tabs take; null to keep the tabs' names.
+	 * @param bool                                $shown         Whether its blank's photos show it (`ProductVariant::$shown`): the script draws it while a garment's size is open.
 	 */
-	public function add_personalised( int $variation_id, array $attributes, array $mounts, string $approval_mode, ?string $variant = null, ?int $page_count = null, ?ProductConfig $config = null ): void {
+	public function add_personalised( int $variation_id, array $attributes, array $mounts, string $approval_mode, ?string $variant = null, ?int $page_count = null, ?ProductConfig $config = null, bool $shown = false ): void {
 		$labels = array();
 		if ( null !== $config ) {
 			self::name_sides( $labels, $config );
@@ -187,7 +188,7 @@ final class VariationSwitches {
 			'attributes'   => (object) $attributes,
 			'approvalMode' => $approval_mode,
 			'sides'        => (object) $sides,
-		) + ( null === $variant ? array() : array( 'variant' => $variant ) ) + ( null === $page_count ? array() : array( 'pageCount' => $page_count ) );
+		) + ( null === $variant ? array() : array( 'variant' => $variant ) ) + ( null === $page_count ? array() : array( 'pageCount' => $page_count ) ) + ( $shown ? array( 'shown' => true ) : array() );
 	}
 
 	/**

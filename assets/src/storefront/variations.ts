@@ -51,6 +51,9 @@ export type Variation = { priceHtml?: string } & (
 			approvalMode: string;
 			/** The variant ref it is sold as; absent when it has none. */
 			variant?: string;
+			/** Whether its blank's photos show it: a garment's reference
+			 *  size in its colour; absent when they do not. */
+			shown?: true;
 			/** The pages an item of it has, on a book; absent for none. */
 			pageCount?: number;
 			sides: Record<string, VariationSide>;
