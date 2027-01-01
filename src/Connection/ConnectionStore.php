@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Connection;
 
+use Pixonaut\WooCommerce\OptionLock;
 use Closure;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Credentials\Credential;
@@ -66,6 +67,13 @@ final class ConnectionStore implements CredentialProvider {
 	 * @var array{0: string, 1: StoredConnection|null}|null
 	 */
 	private ?array $opened = null;
+
+	/**
+	 * What the lock holds while this request has it, for `unlock()`.
+	 *
+	 * @var string|null
+	 */
+	private ?string $held = null;
 
 	private readonly Closure $site_url;
 
@@ -198,25 +206,24 @@ final class ConnectionStore implements CredentialProvider {
 
 	/**
 	 * Takes the lock that lets one request at a time connect or disconnect.
-	 * The add_option() call inserts only when the option is absent, which
-	 * the options table's unique name makes atomic.
+	 * It is a row of the options table (`OptionLock`), so a shared object
+	 * cache another process left stale never hides it.
 	 *
 	 * @return bool Whether it took it; false while another request holds it.
 	 */
 	public function lock(): bool {
-		if ( add_option( self::LOCK_OPTION, time(), '', false ) ) {
-			return true;
-		}
-		$held_since = (int) get_option( self::LOCK_OPTION, 0 );
-		if ( time() - $held_since < self::LOCK_TTL_SECONDS ) {
-			return false;
-		}
-		delete_option( self::LOCK_OPTION );
-		return add_option( self::LOCK_OPTION, time(), '', false );
+		$this->held = OptionLock::take( self::LOCK_OPTION, self::LOCK_TTL_SECONDS, time() );
+		return null !== $this->held;
 	}
 
+	/**
+	 * Gives the lock up, unless another request took it over meanwhile.
+	 */
 	public function unlock(): void {
-		delete_option( self::LOCK_OPTION );
+		if ( null !== $this->held ) {
+			OptionLock::release( self::LOCK_OPTION, $this->held );
+			$this->held = null;
+		}
 	}
 
 	/**

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\OptionRows;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Schema;
 use WC_Product;
@@ -460,10 +461,14 @@ final class FilterIndex {
 	}
 
 	/**
-	 * Drops every kept read, by raising the generation each one carries.
+	 * Drops every kept read, by raising the generation each one carries. It
+	 * is counted on in the table (`OptionRows`): from a number a shared
+	 * object cache held, two requests dropping at once would raise it once.
+	 * Nothing fires the option's write hooks, so the archive indexes are told here.
 	 */
 	public static function drop_all(): void {
-		update_option( Schema::FILTER_INDEX_GENERATION_OPTION, (int) get_option( Schema::FILTER_INDEX_GENERATION_OPTION, 0 ) + 1, true );
+		OptionRows::increment( Schema::FILTER_INDEX_GENERATION_OPTION );
+		ArchiveIndexes::changed();
 	}
 
 	/**
@@ -516,7 +521,8 @@ final class FilterIndex {
 		return (string) wp_json_encode(
 			array(
 				Plugin::VERSION,
-				get_option( Schema::FILTER_INDEX_GENERATION_OPTION, 0 ),
+				// From the table: a shared object cache may hold an older generation, whose kept reads were dropped.
+				(int) OptionRows::read( Schema::FILTER_INDEX_GENERATION_OPTION ),
 				get_option( Schema::SPLIT_ATTRIBUTES_OPTION ),
 				get_option( Schema::SPLIT_FILTERED_ATTRIBUTES_OPTION ),
 				get_option( 'woocommerce_hide_out_of_stock_items' ),
