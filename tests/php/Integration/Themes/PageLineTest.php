@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Tests\Integration\Themes;
 
 use Pixonaut\WooCommerce\Api\Answers\Design;
+use Pixonaut\WooCommerce\ApprovalMode;
 use Pixonaut\WooCommerce\Cart\CartCleanup;
 use Pixonaut\WooCommerce\Cart\CartEditRoute;
 use Pixonaut\WooCommerce\Cart\CartLine;
@@ -18,6 +19,7 @@ use Pixonaut\WooCommerce\Fulfilment\LineState;
 use Pixonaut\WooCommerce\Labels;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Refs;
+use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Tests\Integration\Cart\PersonalisedCartTestCase;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\DesignFixture;
@@ -148,8 +150,6 @@ final class PageLineTest extends PersonalisedCartTestCase {
 		$names = new LineNames();
 
 		$this->assertSame( '<a href="https://shop.example/tee">Havet – Personalised tee</a>', $names->classic_name( '<a href="https://shop.example/tee">Personalised tee</a>', $item ) );
-		$this->assertSame( 'Personalised tee', $names->title( 'Personalised tee', $item['data'] ), 'a product object no line was read with' );
-		$names->tag( $item );
 		$this->assertSame( 'Havet – Personalised tee', $item['data']->get_title(), 'the Store API names a line by its product\'s title' );
 		$this->assertSame( 'Personalised tee', $this->product()->get_title(), 'another object of the same product' );
 		$this->assertStringNotContainsString( 'Havet', wc_get_formatted_cart_item_data( $item, true ), 'no row names the theme' );
@@ -213,21 +213,18 @@ final class PageLineTest extends PersonalisedCartTestCase {
 		}
 	}
 
-	public function test_an_order_email_names_the_theme(): void {
+	public function test_a_store_email_and_a_packing_slip_name_the_theme_and_a_customers_documents_do_not(): void {
 		$item = new WC_Order_Item_Product();
 		$item->add_meta_data( PageCheck::SOLD_THEME_NAME_META, 'Havet' );
 		$display = new LineDisplay( $this->plugin->labels(), $this->plugin->settings(), $this->plugin->templates() );
 		$display->register();
 
-		do_action( 'woocommerce_email_before_order_table' );
-		$in_email = $display->add_rows( array(), $item );
-		do_action( 'woocommerce_email_after_order_table' );
-		do_action( 'wpo_wcpdf_before_html' );
-		$on_slip = $display->add_rows( array(), $item );
-		do_action( 'wpo_wcpdf_after_html' );
+		$order = wc_create_order();
 
-		$this->assertArrayHasKey( LineDisplay::THEME_ROW, $in_email );
-		$this->assertArrayHasKey( LineDisplay::THEME_ROW, $on_slip );
+		$this->assertArrayHasKey( LineDisplay::THEME_ROW, self::rows_in( $display, $item, 'woocommerce_email_before_order_table', 'woocommerce_email_after_order_table', $order, true ), 'a store email' );
+		$this->assertSame( array(), self::rows_in( $display, $item, 'woocommerce_email_before_order_table', 'woocommerce_email_after_order_table', $order, false ), 'a customer email' );
+		$this->assertArrayHasKey( LineDisplay::THEME_ROW, self::rows_in( $display, $item, 'wpo_wcpdf_before_html', 'wpo_wcpdf_after_html', 'packing-slip' ), 'a packing slip' );
+		$this->assertSame( array(), self::rows_in( $display, $item, 'wpo_wcpdf_before_html', 'wpo_wcpdf_after_html', 'invoice' ), 'an invoice' );
 		$this->assertSame( array(), $display->add_rows( array(), $item ) );
 	}
 
@@ -284,6 +281,46 @@ final class PageLineTest extends PersonalisedCartTestCase {
 		$this->assertSame( PageAvailability::DESIGN_DIFFERS, $check->look_mismatch( $this->product(), $made( self::look( 'skog', self::RETIRED_LAYOUT ) ) ), 'no copy of the retired look' );
 	}
 
+	public function test_a_side_without_themes_goes_with_the_lines_page_and_its_layout_with_the_other_sides(): void {
+		$record = $this->record();
+		$sides  = $record->sides + array(
+			$this->product_id . ':back' => array(
+				'template' => 'plain-back@1',
+				'themes'   => array(),
+				'layouts'  => array(),
+			),
+		);
+		( new ProductThemes( $record->excluded_themes, $record->excluded_layouts, $sides, $record->themes, $record->layouts, $record->configs ) )->save_to( $this->product() );
+		$check = $this->plugin->page_check();
+		$made  = static fn ( array $front, array $back ): array => array(
+			array(
+				'side'   => 'front',
+				'design' => Design::from_answer( DesignFixture::design( $front ) ),
+			),
+			array(
+				'side'   => 'back',
+				'design' => Design::from_answer( DesignFixture::design( $back ) ),
+			),
+		);
+		$plain = array(
+			'layout' => null,
+			'theme'  => null,
+		);
+
+		$_REQUEST[ PageCheck::FIELD ] = 'hav';
+		$this->assertTrue( $check->validate( true, $this->product_id ) );
+		$this->assertNull( $check->look_mismatch( $this->product(), $made( self::look( 'hav' ), $plain ) ) );
+		$this->assertTrue( $check->validate( true, $this->product_id ) );
+		$this->assertSame( PageAvailability::DESIGN_DIFFERS, $check->look_mismatch( $this->product(), $made( self::look( 'hav' ), array( 'theme' => null ) + self::look( 'hav', self::RETIRED_LAYOUT ) ) ), 'two layouts in one line' );
+		$this->assertTrue( $check->validate( true, $this->product_id ) );
+		$this->assertSame( PageAvailability::DESIGN_DIFFERS, $check->look_mismatch( $this->product(), $made( self::look( 'hav' ), self::look( 'hav' ) ) ), 'a theme on a side without themes' );
+		unset( $_REQUEST[ PageCheck::FIELD ] );
+
+		$item = $this->personalised_item( $this->ordered_in( 'skog', self::RETIRED_LAYOUT ) );
+		$this->assertTrue( $check->validate( true, $this->product_id, 1, 0, array(), array( OrderAgain::ITEM_KEY => $item->get_id() ) ) );
+		$this->assertNull( $check->look_mismatch( $this->product(), $made( self::look( 'skog', self::RETIRED_LAYOUT ), $plain ) ), 'an exact copy in a retired theme, its plain side with it' );
+	}
+
 	public function test_a_line_in_a_theme_no_longer_sold_is_not_corrected_in_it(): void {
 		$key = $this->line_in( 'hav' );
 		$this->retire( 'hav' );
@@ -311,7 +348,38 @@ final class PageLineTest extends PersonalisedCartTestCase {
 		$this->assertSame( $quantity, $item['quantity'] );
 		$this->assertSame( self::OTHER_DESIGN_ID, CartLine::of( $item )?->sides[0]->design_id );
 		$this->assertSame( $line->to_array(), $item[ CartLine::KEY ] );
+		$this->assertSame( 'Arktis – Personalised tee', $item['data']->get_title(), 'the line reads as its new page' );
 		$this->assertSame( 1, count( ActionSchedulerRunner::pending( CartCleanup::ACTION ) ), 'the design it held is deleted' );
+	}
+
+	public function test_a_change_of_theme_asks_approval_in_the_products_mode_now(): void {
+		$key = $this->line_in( 'hav' );
+		$this->plugin->settings()->set( Settings::DEFAULT_APPROVAL_MODE, ApprovalMode::CHECKBOX );
+
+		try {
+			$this->plugin->cart_edit()->remake( $key, 'arktis', array( 'front' => self::OTHER_TOKEN ), false );
+			$this->fail( 'A line was made again without the approval its product asks now.' );
+		} catch ( EditRefused $refused ) {
+			$this->assertSame( EditRefused::APPROVAL_REQUIRED, $refused->reason );
+		}
+		$this->assertSame( array(), array_slice( $this->recorder->requests, 2 ), 'Pixonaut was not asked' );
+	}
+
+	public function test_a_change_of_theme_with_the_lines_own_tokens_keeps_its_designs(): void {
+		$key    = $this->line_in( 'hav' );
+		$before = WC()->cart->get_cart()[ $key ][ CartLine::KEY ];
+		$this->script_commit_of( DesignFixture::ID, self::TOKEN, self::look( 'hav' ) );
+
+		try {
+			$this->plugin->cart_edit()->remake( $key, 'arktis', array( 'front' => self::TOKEN ), false );
+			$this->fail( 'The line\'s own designs made it again.' );
+		} catch ( EditRefused $refused ) {
+			$this->assertSame( EditRefused::DESIGNS_REFUSED, $refused->reason );
+		}
+
+		$this->assertSame( $before, WC()->cart->get_cart()[ $key ][ CartLine::KEY ] );
+		$this->assertNotContains( 'DELETE', array_column( $this->recorder->requests, 'method' ) );
+		$this->assertSame( array(), ActionSchedulerRunner::pending( CartCleanup::ACTION ) );
 	}
 
 	public function test_a_change_of_theme_refused_leaves_the_line_as_it_was(): void {
@@ -366,6 +434,24 @@ final class PageLineTest extends PersonalisedCartTestCase {
 		$data = (array) $refused->get_data();
 		$this->assertSame( EditRefused::PAGE_NOT_SOLD, $data['code'] ?? null );
 		$this->assertSame( $this->plugin->labels()->get( Labels::EDIT_PAGE_NOT_SOLD ), $data['message'] ?? null );
+	}
+
+	/**
+	 * The rows a document shows for an order item, between the hooks that
+	 * open and close it.
+	 *
+	 * @param LineDisplay           $display The display.
+	 * @param WC_Order_Item_Product $item    The order item.
+	 * @param non-empty-string      $start   The hook opening the document.
+	 * @param non-empty-string      $end     The hook closing it.
+	 * @param mixed                 ...$args The hooks' arguments.
+	 * @return array<mixed>
+	 */
+	private static function rows_in( LineDisplay $display, WC_Order_Item_Product $item, string $start, string $end, mixed ...$args ): array {
+		do_action( $start, ...$args );
+		$rows = $display->add_rows( array(), $item );
+		do_action( $end, ...$args );
+		return $rows;
 	}
 
 	/**

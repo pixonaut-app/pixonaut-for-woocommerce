@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-01T23:25:48+00:00\n"
+"POT-Creation-Date: 2027-01-01T23:42:00+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -7239,7 +7239,7 @@ msgid "Proof by email after payment"
 msgstr "Épreuve par courriel après paiement"
 
 #. translators: 1: product name, 2: Pixonaut's refusal code
-#: src/Cart/AddToCart.php:897
+#: src/Cart/AddToCart.php:906
 #, php-format
 msgid ""
 "Customers cannot add \"%1$s\" to the cart: Pixonaut will not route its "
@@ -10103,13 +10103,13 @@ msgstr "État"
 msgid "Tracking"
 msgstr "Suivi"
 
-#. translators: Heading of the theme an order item was bought in, such as Havet, shown in order emails, on packing slips and on the admin order screen.
+#. translators: Heading of the theme an order item was bought in, such as Havet, shown in the store's order emails, on packing slips and on the admin order screen.
 #: src/Labels.php:510
 msgctxt "heading: the theme an order item was bought in"
 msgid "Theme"
 msgstr "Thème"
 
-#. translators: Heading of the layout of the template an order item's design was made in, such as With photo, shown in order emails, on packing slips and on the admin order screen.
+#. translators: Heading of the layout of the template an order item's design was made in, such as With photo, shown in the store's order emails, on packing slips and on the admin order screen.
 #: src/Labels.php:515
 msgctxt "heading: the layout an order item was made in"
 msgid "Style"
@@ -10253,7 +10253,9 @@ msgstr "Cette création a été modifiée ailleurs. Veuillez recharger la page."
 msgid ""
 "This theme is not sold any more, so the design cannot be changed in it. "
 "Choose another theme."
-msgstr "Ce thème n’est plus vendu, la création ne peut donc pas y être modifiée. Choisissez un autre thème."
+msgstr ""
+"Ce thème n’est plus vendu, la création ne peut donc pas y être modifiée. "
+"Choisissez un autre thème."
 
 #: src/Labels.php:610
 msgid "This design can no longer be changed."

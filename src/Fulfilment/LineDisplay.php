@@ -56,6 +56,15 @@ final class LineDisplay {
 	private const SLIP_END   = 'wpo_wcpdf_after_html';
 
 	/**
+	 * The PDF Invoices & Packing Slips document the store packs by; its
+	 * invoice goes to the customer.
+	 */
+	private const PACKING_SLIP = 'packing-slip';
+
+	/** `woocommerce_email_before_order_table` passes the order, then whether the email goes to the store. */
+	private const EMAIL_TABLE_ARGS = 2;
+
+	/**
 	 * Around an order email's item table, as late and as early as possible,
 	 * so the flag holds for whatever else prints inside it.
 	 */
@@ -117,14 +126,36 @@ final class LineDisplay {
 		add_action( 'woocommerce_before_order_itemmeta', array( $this, 'enter_admin_item' ) );
 		add_action( 'woocommerce_after_order_itemmeta', array( $this, 'admin_rows' ), 10, self::ITEMMETA_ARGS );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( $this, 'hide_meta' ) );
-		add_action( 'woocommerce_email_before_order_table', array( $this, 'enter_store_document' ), self::EMAIL_TABLE_START_PRIORITY );
+		add_action( 'woocommerce_email_before_order_table', array( $this, 'enter_email' ), self::EMAIL_TABLE_START_PRIORITY, self::EMAIL_TABLE_ARGS );
 		add_action( 'woocommerce_email_after_order_table', array( $this, 'leave_store_document' ), self::EMAIL_TABLE_END_PRIORITY );
-		add_action( self::SLIP_START, array( $this, 'enter_store_document' ) );
+		add_action( self::SLIP_START, array( $this, 'enter_slip' ) );
 		add_action( self::SLIP_END, array( $this, 'leave_store_document' ) );
 	}
 
 	public function enter_store_document(): void {
 		$this->for_store = true;
+	}
+
+	/**
+	 * An order email's table: the store's own emails show the look rows, the
+	 * customer's do not.
+	 *
+	 * @param mixed $order         The order.
+	 * @param mixed $sent_to_admin Whether the email goes to the store.
+	 */
+	public function enter_email( mixed $order = null, mixed $sent_to_admin = false ): void {
+		unset( $order );
+		$this->for_store = true === $sent_to_admin;
+	}
+
+	/**
+	 * A PDF Invoices & Packing Slips document: its packing slip shows the
+	 * look rows, its invoice, which goes to the customer, does not.
+	 *
+	 * @param mixed $document_type The document's type.
+	 */
+	public function enter_slip( mixed $document_type = null ): void {
+		$this->for_store = self::PACKING_SLIP === $document_type;
 	}
 
 	public function leave_store_document(): void {
@@ -262,8 +293,8 @@ final class LineDisplay {
 		 * all but the line's state, in My Account, on the order received page
 		 * and in every order email. A line bought in a page of a theme starts
 		 * with the theme and the layout it was sold in (indexes
-		 * `pixonaut_theme` and `pixonaut_layout`), in order emails, on packing
-		 * slips and on the admin order screen only.
+		 * `pixonaut_theme` and `pixonaut_layout`), in the store's order
+		 * emails, on packing slips and on the admin order screen only.
 		 *
 		 * @since 0.1.0
 		 *

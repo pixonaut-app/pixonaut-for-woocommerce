@@ -43,7 +43,7 @@ JavaScript (see [hooks](../hooks/)). An unknown key reads as the key itself.
 | `field_image` | Image | In a personalised item's details, as `field_text`: names a picture field, and stands for the picture the customer chose |
 | `line_state` | Status | Under a personalised item on the admin order screen: names the item's state |
 | `tracking` | Tracking | Under a shipped personalised item in My Account, on the order received page and in order emails: names its tracking |
-| `line_theme` | Theme | Under an item bought in a theme, in order emails, on packing slips and on the admin order screen: names the theme; not in the cart, the checkout, My Account or on the order received page |
+| `line_theme` | Theme | Under an item bought in a theme, in the store's order emails, on packing slips and on the admin order screen: names the theme; not in the cart, the checkout, My Account, on the order received page or in the customer's emails |
 | `line_layout` | Style | Under an item whose design was made in one of its template's layouts, where `line_theme` shows: names the layout |
 | `part_shipped_intro` | Part of your order is on its way. The rest follows as soon as it ships. | The email a customer gets when a parcel of personalised items ships and the rest of the order follows |
 | `tracking_changed_intro` | There is new tracking for your order. Follow your parcel with the details below. | The email a customer gets when tracking is added to, or corrected for, a personalised item that has shipped |

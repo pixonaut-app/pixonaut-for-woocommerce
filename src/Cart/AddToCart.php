@@ -307,9 +307,18 @@ final class AddToCart {
 	 */
 	public function commit_again( WC_Product $product, array $tokens, array $fields ): CartLine {
 		$config = ProductConfig::config_for( $product );
-		$line   = $this->commit( $product, $config, ApprovalMode::resolve( $config->approval_mode, $this->settings ), $tokens, $fields );
+		$line   = $this->commit( $product, $config, $this->approval_mode( $product ), $tokens, $fields );
 		$this->committed( $line, $product );
 		return $line;
+	}
+
+	/**
+	 * The approval mode a line of the product is added in now.
+	 *
+	 * @param WC_Product $product The product or variation.
+	 */
+	public function approval_mode( WC_Product $product ): string {
+		return ApprovalMode::resolve( ProductConfig::config_for( $product )->approval_mode, $this->settings );
 	}
 
 	/**

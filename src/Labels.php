@@ -506,12 +506,12 @@ final class Labels {
 				'shown' => 'Under a shipped personalised item in My Account, on the order received page and in order emails: names its tracking',
 			),
 			self::LINE_THEME                  => array(
-				/* translators: Heading of the theme an order item was bought in, such as Havet, shown in order emails, on packing slips and on the admin order screen. */
+				/* translators: Heading of the theme an order item was bought in, such as Havet, shown in the store's order emails, on packing slips and on the admin order screen. */
 				'text'  => _x( 'Theme', 'heading: the theme an order item was bought in', 'pixonaut-for-woocommerce' ),
-				'shown' => 'Under an item bought in a theme, in order emails, on packing slips and on the admin order screen: names the theme; not in the cart, the checkout, My Account or on the order received page',
+				'shown' => 'Under an item bought in a theme, in the store\'s order emails, on packing slips and on the admin order screen: names the theme; not in the cart, the checkout, My Account, on the order received page or in the customer\'s emails',
 			),
 			self::LINE_LAYOUT                 => array(
-				/* translators: Heading of the layout of the template an order item's design was made in, such as With photo, shown in order emails, on packing slips and on the admin order screen. */
+				/* translators: Heading of the layout of the template an order item's design was made in, such as With photo, shown in the store's order emails, on packing slips and on the admin order screen. */
 				'text'  => _x( 'Style', 'heading: the layout an order item was made in', 'pixonaut-for-woocommerce' ),
 				'shown' => 'Under an item whose design was made in one of its template\'s layouts, where `line_theme` shows: names the layout',
 			),

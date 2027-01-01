@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Themes;
 
 use WC_Product;
-use WeakMap;
 
 /**
  * A cart line bought in a page reads as the page: "Havet – Personlig
@@ -24,8 +23,8 @@ use WeakMap;
  * - The Store API (the Cart, Checkout and Mini-Cart blocks) prints the
  *   product's `get_title()` and lists the attributes apart, with no cart
  *   filter. Each cart line holds a product object of its own, so the title
- *   is named for that object alone, and two pages of one variation read
- *   apart.
+ *   is named for the cart line holding that object, as its page is now,
+ *   and two pages of one variation read apart.
  *
  * The order item is named at checkout (`PageCheck::order_line()`).
  */
@@ -41,21 +40,8 @@ final class LineNames {
 	 */
 	private const NAME_ARGS = 2;
 
-	/**
-	 * The page each cart line's product object stands for, by theme key.
-	 *
-	 * @var WeakMap<WC_Product, string>
-	 */
-	private WeakMap $pages;
-
-	public function __construct() {
-		$this->pages = new WeakMap();
-	}
-
 	public function register(): void {
 		add_filter( 'woocommerce_cart_item_name', array( $this, 'classic_name' ), self::CLASSIC_PRIORITY, self::NAME_ARGS );
-		add_filter( 'woocommerce_add_cart_item', array( $this, 'tag' ) );
-		add_filter( 'woocommerce_get_cart_item_from_session', array( $this, 'tag' ) );
 		add_filter( 'woocommerce_product_title', array( $this, 'title' ), 10, self::NAME_ARGS );
 	}
 
@@ -76,29 +62,37 @@ final class LineNames {
 	}
 
 	/**
-	 * Remembers the page a cart line's product object stands for.
-	 *
-	 * @param mixed $cart_item The cart line, as added or read from the session.
-	 * @return mixed `$cart_item`, unchanged.
-	 */
-	public function tag( mixed $cart_item ): mixed {
-		$page    = is_array( $cart_item ) ? ( $cart_item[ PageCheck::CART_KEY ] ?? null ) : null;
-		$product = is_array( $cart_item ) ? ( $cart_item['data'] ?? null ) : null;
-		if ( is_string( $page ) && '' !== $page && $product instanceof WC_Product ) {
-			$this->pages[ $product ] = $page;
-		}
-		return $cart_item;
-	}
-
-	/**
 	 * @param mixed $title   The product's title.
 	 * @param mixed $product The product object.
 	 * @return mixed The page's name for a cart line's product; `$title` for any other.
 	 */
 	public function title( mixed $title, mixed $product ): mixed {
-		$page  = $product instanceof WC_Product ? ( $this->pages[ $product ] ?? null ) : null;
-		$theme = null === $page || ! is_string( $title ) ? null : PageName::theme_name( $product, $page );
+		$page  = $product instanceof WC_Product && is_string( $title ) ? self::page_of( $product ) : null;
+		$theme = null === $page ? null : PageName::theme_name( $product, $page );
 		return null === $theme ? $title : PageName::of( $theme, $title );
+	}
+
+	/**
+	 * The page of the cart line holding a product object, if one does.
+	 *
+	 * Reads the cart as it stands, never loading it: a title read before the
+	 * cart is loaded is no cart line's.
+	 *
+	 * @param WC_Product $product The product object.
+	 */
+	private static function page_of( WC_Product $product ): ?string {
+		$cart = function_exists( 'WC' ) ? WC()->cart : null;
+		// Null until WooCommerce loads the cart (cron, some REST requests).
+		if ( null === $cart ) {
+			return null;
+		}
+		foreach ( $cart->cart_contents as $item ) {
+			if ( ( $item['data'] ?? null ) === $product ) {
+				$page = $item[ PageCheck::CART_KEY ] ?? null;
+				return is_string( $page ) && '' !== $page ? $page : null;
+			}
+		}
+		return null;
 	}
 
 	/**

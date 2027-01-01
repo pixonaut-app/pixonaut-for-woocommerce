@@ -293,7 +293,8 @@ final class CartEdit {
 		if ( null === $this->add_to_cart || null === $this->pages ) {
 			throw new EditRefused( EditRefused::UNAVAILABLE );
 		}
-		if ( ApprovalMode::CHECKBOX === $edited->line->approval_mode && ! $approved ) {
+		// The new designs are added in the product's approval mode now, not the line's.
+		if ( ApprovalMode::CHECKBOX === $this->add_to_cart->approval_mode( $product ) && ! $approved ) {
 			throw new EditRefused( EditRefused::APPROVAL_REQUIRED );
 		}
 		if ( ! $this->pages->remake( $product, $page ) ) {

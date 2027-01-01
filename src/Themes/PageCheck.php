@@ -281,7 +281,9 @@ final class PageCheck {
 	 * Each design on a side whose template has themes must be in the page's
 	 * theme, and one on a side without themes in none; a design made in the
 	 * template's own look on a page of a theme would print without it. Its
-	 * layout must be one the product sells. An order again copies its
+	 * layout must be one the product sells, and the same as every other
+	 * design's with a layout: a look applies one layout to every side whose
+	 * template has it. An order again copies its
 	 * designs exactly: they may be in a theme or layout retired since, but
 	 * must be the ones the order item was sold in.
 	 *
@@ -304,30 +306,33 @@ final class PageCheck {
 		$config    = PageAvailability::config_of( $product, $variation );
 		$reorder   = array_key_exists( $id, $this->reordered );
 		$sold      = $this->reordered[ $id ] ?? null;
+		$line      = $sold['layout'] ?? null;
 		foreach ( $designs as $made ) {
 			$design = $made['design'];
 			$theme  = $design->theme?->key;
 			$layout = $design->layout?->handle;
 			$themed = array() !== ( $record->sides[ $config . ':' . $made['side'] ]['themes'] ?? array() );
 			$wanted = $themed ? $page : null;
-			if ( $wanted !== $theme || ( null !== $sold && null !== $sold['layout'] && $sold['layout'] !== $layout ) ) {
+			if ( $wanted !== $theme || ( null !== $layout && null !== $line && $line !== $layout ) ) {
 				return PageAvailability::DESIGN_DIFFERS;
 			}
+			$line ??= $layout;
 			$answer = PageAvailability::of(
 				$product,
 				$page,
 				$variation,
 				array(
-					'theme'  => $theme,
+					// A side without themes is in the line's page as its other sides are: its own theme was checked above.
+					'theme'  => $page,
 					'layout' => $layout,
 				)
 			);
 			if ( ! ( PageAvailability::SOLD === $answer->state || ( $reorder && PageAvailability::REORDER_ONLY === $answer->state ) ) ) {
 				return $answer->reason ?? PageAvailability::PAGE_RETIRED;
 			}
-			if ( null !== $layout ) {
-				$this->layouts[ $id ] ??= $layout;
-			}
+		}
+		if ( null !== $line ) {
+			$this->layouts[ $id ] = $line;
 		}
 		return null;
 	}
