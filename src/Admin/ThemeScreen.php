@@ -41,6 +41,11 @@ final class ThemeScreen {
 	public const PRODUCTS_SHOWN = 100;
 
 	/**
+	 * Arguments of `wp_update_term_data` read.
+	 */
+	private const TERM_DATA_ARGS = 3;
+
+	/**
 	 * The size the picture is previewed at.
 	 */
 	private const PREVIEW_SIZE = 'thumbnail';
@@ -61,6 +66,28 @@ final class ThemeScreen {
 		add_action( 'created_' . ThemeAttribute::TAXONOMY, array( $this, 'save' ) );
 		add_action( 'edited_' . ThemeAttribute::TAXONOMY, array( $this, 'save' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_filter( 'wp_update_term_data', array( self::class, 'keep_key' ), 10, self::TERM_DATA_ARGS );
+	}
+
+	/**
+	 * Keeps the slug of a theme the plugin made, however the term is
+	 * edited (its screen, Quick Edit, the REST API): the slug is the theme's
+	 * key, which products and the theme's addresses are found by.
+	 *
+	 * @param mixed $data     The term's fields about to be stored.
+	 * @param mixed $term_id  The term.
+	 * @param mixed $taxonomy Its taxonomy.
+	 * @return mixed `$data`, with the slug it had.
+	 */
+	public static function keep_key( mixed $data, mixed $term_id, mixed $taxonomy ): mixed {
+		if ( ! is_array( $data ) || ThemeAttribute::TAXONOMY !== $taxonomy || '' === get_term_meta( (int) $term_id, ThemeAttribute::WRITTEN_NAME_META, true ) ) {
+			return $data;
+		}
+		$term = get_term( (int) $term_id, ThemeAttribute::TAXONOMY );
+		if ( $term instanceof WP_Term ) {
+			$data['slug'] = $term->slug;
+		}
+		return $data;
 	}
 
 	public function render_add(): void {

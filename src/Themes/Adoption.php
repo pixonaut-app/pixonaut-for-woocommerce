@@ -46,6 +46,7 @@ final class Adoption {
 	 * @param ProductConfig $stored  Its configuration as stored.
 	 * @param ProductConfig $checked Its configuration as the check moved it.
 	 * @return array{template: string, missing: list<array{kind: string, key: string, name: string}>}|null
+	 * @throws ApiException When Pixonaut could not give a newer version's looks: nothing may move until they are read.
 	 */
 	public function held( WC_Product $product, ProductConfig $stored, ProductConfig $checked ): ?array {
 		$record = ProductThemes::of( $product );
@@ -66,13 +67,8 @@ final class Adoption {
 				continue;
 			}
 			$moved_to = (string) new TemplateId( $side->template_base_id, $side->template_version );
-			try {
-				$looks = $this->projection->looks( $moved_to );
-			} catch ( ApiException $e ) {
-				// Judged on the next re-check; the check itself read the version, so this is rare.
-				continue;
-			}
-			$missing = array();
+			$looks    = $this->projection->looks( $moved_to );
+			$missing  = array();
 			foreach ( array_intersect( $themes, $kept['themes'] ) as $key ) {
 				if ( null === $looks->theme( $key ) ) {
 					$missing[] = array(

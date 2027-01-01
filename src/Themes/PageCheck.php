@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Themes;
 
 use Pixonaut\WooCommerce\Cart\OrderAgain;
+use WC_Order_Item_Product;
 use WC_Product;
 use WP_REST_Request;
 
@@ -20,7 +21,9 @@ use WP_REST_Request;
  * any design, with the page the path names: the form's `pixonaut_page`
  * field, the Store API request's `pixonaut_page`, or, on order again, the
  * theme the order item was sold in, whose design is copied exactly. A path
- * that names none buys the product's default page.
+ * that names none buys the product's default page. The page bought goes on
+ * the cart line and, at checkout, on the order item, where order again
+ * reads it.
  */
 final class PageCheck {
 
@@ -55,15 +58,101 @@ final class PageCheck {
 	private const STORE_API_ARGS = 2;
 
 	/**
-	 * The page each Store API request in this process named, by product id.
+	 * The cart line's key holding the page bought, by theme key.
+	 */
+	public const CART_KEY = 'pixonaut_page';
+
+	/**
+	 * Arguments of `woocommerce_add_cart_item_data` and `woocommerce_order_again_cart_item_data` read.
+	 */
+	private const CART_DATA_ARGS = 2;
+
+	/**
+	 * Arguments of `woocommerce_checkout_create_order_line_item` read.
+	 */
+	private const ORDER_LINE_ARGS = 3;
+
+	/**
+	 * After `OrderAgain`, at 10, names the order item copied.
+	 */
+	private const ORDER_AGAIN_PRIORITY = 20;
+
+	/**
+	 * The page the Store API add being made named, by the product's id;
+	 * taken by its validation.
 	 *
 	 * @var array<int, string>
 	 */
 	private array $requested = array();
 
+	/**
+	 * The page each add validated buys, by the product's id; taken when the
+	 * add makes its cart line. Null for the product's default page.
+	 *
+	 * @var array<int, string|null>
+	 */
+	private array $bought = array();
+
 	public function register(): void {
 		add_filter( 'woocommerce_store_api_add_to_cart_data', array( $this, 'store_api_page' ), 10, self::STORE_API_ARGS );
 		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'validate' ), self::PRIORITY, self::VALIDATION_ARGS );
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'cart_item_data' ), 10, self::CART_DATA_ARGS );
+		add_filter( 'woocommerce_order_again_cart_item_data', array( $this, 'order_again_data' ), self::ORDER_AGAIN_PRIORITY, self::CART_DATA_ARGS );
+		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'order_line' ), 10, self::ORDER_LINE_ARGS );
+	}
+
+	/**
+	 * Puts the page the add bought on its cart line, so a line per page.
+	 *
+	 * @param mixed $data       The line's data.
+	 * @param mixed $product_id The product.
+	 * @return mixed `$data`, with the page.
+	 */
+	public function cart_item_data( mixed $data, mixed $product_id ): mixed {
+		$product_id = (int) $product_id;
+		if ( ! is_array( $data ) || ! array_key_exists( $product_id, $this->bought ) ) {
+			return $data;
+		}
+		$page = $this->bought[ $product_id ];
+		unset( $this->bought[ $product_id ] );
+		if ( null !== $page ) {
+			$data[ self::CART_KEY ] = $page;
+		}
+		return $data;
+	}
+
+	/**
+	 * Puts the page an order item was sold in on the line order again makes,
+	 * which skips `woocommerce_add_cart_item_data`.
+	 *
+	 * @param mixed $data The line's data.
+	 * @param mixed $item The order item copied.
+	 * @return mixed `$data`, with the page.
+	 */
+	public function order_again_data( mixed $data, mixed $item ): mixed {
+		if ( ! is_array( $data ) || ! $item instanceof WC_Order_Item_Product ) {
+			return $data;
+		}
+		$theme = $item->get_meta( self::SOLD_THEME_META );
+		if ( is_string( $theme ) && '' !== $theme ) {
+			$data[ self::CART_KEY ] = $theme;
+		}
+		return $data;
+	}
+
+	/**
+	 * Records the page a line bought on its order item, for order again.
+	 *
+	 * @param mixed $item   The order item made.
+	 * @param mixed $key    The cart line's key.
+	 * @param mixed $values The cart line.
+	 */
+	public function order_line( mixed $item, mixed $key, mixed $values ): void {
+		unset( $key );
+		$page = is_array( $values ) ? ( $values[ self::CART_KEY ] ?? null ) : null;
+		if ( $item instanceof WC_Order_Item_Product && is_string( $page ) && '' !== $page ) {
+			$item->update_meta_data( self::SOLD_THEME_META, $page );
+		}
 	}
 
 	/**
@@ -75,9 +164,13 @@ final class PageCheck {
 	 */
 	public function store_api_page( mixed $add, mixed $request ): mixed {
 		if ( is_array( $add ) && $request instanceof WP_REST_Request ) {
-			$page = $request->get_param( self::FIELD );
-			if ( is_string( $page ) && '' !== $page ) {
-				$this->requested[ (int) ( $add['id'] ?? 0 ) ] = sanitize_key( $page );
+			$page  = $request->get_param( self::FIELD );
+			$added = wc_get_product( (int) ( $add['id'] ?? 0 ) );
+			// The add may name a variation; validation is asked about its product.
+			$id = $added instanceof WC_Product ? ProductThemes::product_id( $added ) : 0;
+			unset( $this->requested[ $id ] );
+			if ( $id > 0 && is_string( $page ) && '' !== $page ) {
+				$this->requested[ $id ] = sanitize_key( $page );
 			}
 		}
 		return $add;
@@ -104,7 +197,9 @@ final class PageCheck {
 		$chosen = (int) $variation_id > 0 ? wc_get_product( (int) $variation_id ) : null;
 		$asked  = $this->asked( $product, is_array( $cart_item_data ) ? $cart_item_data : array() );
 		$answer = PageAvailability::of( $product, $asked['page'], $chosen instanceof WC_Product ? $chosen : null, $asked['design'] );
+		unset( $this->requested[ $product->get_id() ] );
 		if ( $answer->buyable() ) {
+			$this->bought[ $product->get_id() ] = $answer->page;
 			return true;
 		}
 		wc_add_notice( $answer->message( $product->get_name() ), 'error' );

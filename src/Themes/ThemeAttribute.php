@@ -122,7 +122,8 @@ final class ThemeAttribute {
 	/**
 	 * Sets a product's row of the attribute to the themes it sells, or
 	 * takes the row away when it sells none. Saves the product only when
-	 * the row changed.
+	 * the row changed. A row used for variations is the shop's own and is
+	 * left as it is.
 	 *
 	 * @param WC_Product            $product A product, not a variation.
 	 * @param array<string, string> $sold    The themes sold, names by key, in order.
@@ -131,6 +132,10 @@ final class ThemeAttribute {
 	public static function apply( WC_Product $product, array $sold ): bool {
 		$attributes = $product->get_attributes();
 		$current    = $attributes[ self::TAXONOMY ] ?? null;
+		if ( $current instanceof WC_Product_Attribute && $current->get_variation() ) {
+			// The shop's own attribute of the same name, used for its variations: not the plugin's to change.
+			return false;
+		}
 		if ( array() === $sold ) {
 			if ( ! $current instanceof WC_Product_Attribute ) {
 				return false;

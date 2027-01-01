@@ -10,6 +10,7 @@ namespace Pixonaut\WooCommerce\Tests\Integration\Themes;
 use Pixonaut\WooCommerce\Cart\OrderAgain;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
+use Pixonaut\WooCommerce\Migrations\ProjectProductThemes;
 use Pixonaut\WooCommerce\Tests\Integration\Cart\PersonalisedCartTestCase;
 use Pixonaut\WooCommerce\Tests\Support\BlankFixture;
 use Pixonaut\WooCommerce\Tests\Support\DesignFixture;
@@ -446,6 +447,146 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 		$this->assertFalse( ( new PageCheck() )->validate( true, $this->product_id ), 'not as a new design' );
 	}
 
+	public function test_a_newer_version_whose_looks_cannot_be_read_is_not_taken(): void {
+		$this->project(
+			array(
+				'hav'    => self::READY,
+				'arktis' => self::READY,
+			)
+		);
+		$this->script_recheck( array(), array(), false );
+
+		$this->plugin->product_recheck()->recheck( array( $this->product_id ) );
+
+		$this->assertSame( DesignFixture::LIVE_VERSION, ProductConfig::stored_on( $this->product() )->sides[0]->template_version, 'checked again once its looks are read' );
+	}
+
+	public function test_a_store_api_page_is_asked_of_its_own_add_only(): void {
+		$this->project(
+			array(
+				'hav'  => self::READY,
+				'skog' => self::RETIRED,
+			)
+		);
+		$check   = new PageCheck();
+		$request = new WP_REST_Request( 'POST', '/wc/store/v1/cart/add-item' );
+		$request->set_param( PageCheck::FIELD, 'skog' );
+		$check->store_api_page(
+			array(
+				'id'       => $this->product_id,
+				'quantity' => 1,
+			),
+			$request
+		);
+		$this->assertFalse( $check->validate( true, $this->product_id ) );
+		wc_clear_notices();
+
+		$this->assertTrue( $check->validate( true, $this->product_id ), 'the next add names no page' );
+	}
+
+	public function test_order_again_reorders_the_page_an_order_bought_once_it_is_retired(): void {
+		$this->project(
+			array(
+				'hav'  => self::READY,
+				'skog' => self::READY,
+			)
+		);
+		$check                        = new PageCheck();
+		$_REQUEST[ PageCheck::FIELD ] = 'skog';
+		$this->assertTrue( $check->validate( true, $this->product_id ) );
+		$line = $check->cart_item_data( array(), $this->product_id );
+		$this->assertSame( array( PageCheck::CART_KEY => 'skog' ), $line );
+		$order = wc_create_order();
+		$this->assertInstanceOf( \WC_Order::class, $order );
+		$item = new WC_Order_Item_Product();
+		$item->set_product( $this->product() );
+		$check->order_line( $item, 'line', $line );
+		$order->add_item( $item );
+		$order->save();
+		unset( $_REQUEST[ PageCheck::FIELD ] );
+		$this->project(
+			array(
+				'hav'  => self::READY,
+				'skog' => self::RETIRED,
+			)
+		);
+
+		$this->assertSame( 'skog', $item->get_meta( PageCheck::SOLD_THEME_META ) );
+		$this->assertTrue( $check->validate( true, $this->product_id, 1, 0, array(), array( OrderAgain::ITEM_KEY => $item->get_id() ) ) );
+		$this->assertSame( array( PageCheck::CART_KEY => 'skog' ), $check->order_again_data( array(), $item ) );
+	}
+
+	public function test_a_theme_attribute_the_shop_uses_for_variations_is_left_as_it_is(): void {
+		ThemeAttribute::ensure();
+		$term = wp_insert_term( 'Röd', ThemeAttribute::TAXONOMY, array( 'slug' => 'rod' ) );
+		$this->assertIsArray( $term );
+		$own = new \WC_Product_Attribute();
+		$own->set_id( wc_attribute_taxonomy_id_by_name( ThemeAttribute::TAXONOMY ) );
+		$own->set_name( ThemeAttribute::TAXONOMY );
+		$own->set_options( array( (int) $term['term_id'] ) );
+		$own->set_variation( true );
+		$product = $this->product();
+		$product->set_attributes( array( $own ) );
+		$product->save();
+
+		$this->project( array( 'hav' => self::READY ) );
+
+		$this->assertSame( array( 'rod' ), $this->theme_slugs() );
+	}
+
+	public function test_a_theme_keeps_its_key_when_its_term_is_edited(): void {
+		$this->project( array( 'hav' => self::READY ) );
+		$term = get_term_by( 'slug', 'hav', ThemeAttribute::TAXONOMY );
+		$this->assertInstanceOf( \WP_Term::class, $term );
+
+		wp_update_term( $term->term_id, ThemeAttribute::TAXONOMY, array( 'slug' => 'ocean' ) );
+
+		$this->assertSame( array( 'hav' ), $this->theme_slugs() );
+	}
+
+	public function test_a_report_pixonaut_could_not_take_is_sent_again_later(): void {
+		$this->project( array( 'hav' => self::READY ) );
+		as_unschedule_all_actions( UsageReport::ACTION );
+		$this->recorder->json(
+			500,
+			array(
+				'error'   => 'internal_error',
+				'message' => 'Try again later.',
+			)
+		);
+
+		$this->plugin->usage_report()->send();
+
+		$this->assertSame( array( $this->product_id ), UsageReport::pending() );
+		$this->assertNotFalse( as_next_scheduled_action( UsageReport::ACTION ) );
+	}
+
+	public function test_a_refusal_naming_a_version_no_product_sells_is_not_sent_again_and_again(): void {
+		$this->project( array( 'hav' => self::READY ) );
+		$this->recorder->json(
+			422,
+			array(
+				'error'      => 'template_not_found',
+				'message'    => 'No such template version.',
+				'templateId' => 'tpl_other@1',
+			)
+		);
+
+		$this->plugin->usage_report()->send();
+
+		$this->assertCount( 1, array_filter( $this->recorder->requests, static fn ( array $request ): bool => str_ends_with( $request['url'], '/v1/connect/template-usage' ) ) );
+		$this->assertSame( array( $this->product_id ), UsageReport::pending() );
+	}
+
+	public function test_products_set_up_before_the_update_have_their_themes_worked_out(): void {
+		as_unschedule_all_actions( Projection::ACTION );
+
+		( new ProjectProductThemes() )->up();
+		do_action( Projection::BACKFILL_ACTION, 0 );
+
+		$this->assertNotFalse( as_next_scheduled_action( Projection::ACTION ) );
+	}
+
 	/**
 	 * Works the product's themes out, Pixonaut reading its template version with the looks given.
 	 *
@@ -464,8 +605,9 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 	 *
 	 * @param array<string, string> $themes  Theme statuses by key, on the newer version.
 	 * @param array<string, string> $layouts Layout statuses by handle, on the newer version.
+	 * @param bool                  $readable Whether Pixonaut answers the read of its looks.
 	 */
-	private function script_recheck( array $themes, array $layouts = array( self::LAYOUT => self::READY ) ): void {
+	private function script_recheck( array $themes, array $layouts = array( self::LAYOUT => self::READY ), bool $readable = true ): void {
 		$this->plugin->catalogue_cache()->flush();
 		$this->recorder->json(
 			200,
@@ -494,6 +636,16 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 		);
 		$this->recorder->json( 200, BlankFixture::answer() );
 		$this->recorder->json( 200, array( 'verdicts' => array( VerdictAnswers::LEGAL ) ) );
+		if ( ! $readable ) {
+			$this->recorder->json(
+				500,
+				array(
+					'error'   => 'internal_error',
+					'message' => 'Try again later.',
+				)
+			);
+			return;
+		}
 		$this->script_looks( $themes, $layouts );
 	}
 

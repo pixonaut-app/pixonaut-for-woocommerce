@@ -59,6 +59,17 @@ final class Projection {
 	public const RETRY_BASE_SECONDS = 60;
 
 	/**
+	 * Action Scheduler hook working out, after the update, the themes of
+	 * every product set up before it, a page at a time from the id given.
+	 */
+	public const BACKFILL_ACTION = 'pixonaut_wc_themes_backfill';
+
+	/**
+	 * Products and variations with a configuration one backfill page queues.
+	 */
+	public const BACKFILL_PAGE = 100;
+
+	/**
 	 * Arguments of `woocommerce_update_product` and `woocommerce_new_product`.
 	 */
 	private const SAVE_ARGS = 2;
@@ -89,6 +100,7 @@ final class Projection {
 
 	public function register(): void {
 		add_action( self::ACTION, array( $this, 'run' ), 10, 2 );
+		add_action( self::BACKFILL_ACTION, array( $this, 'backfill' ) );
 		add_action( 'woocommerce_update_product', array( $this, 'saved' ), 10, self::SAVE_ARGS );
 		add_action( 'woocommerce_new_product', array( $this, 'saved' ), 10, self::SAVE_ARGS );
 		add_action( 'woocommerce_update_product_variation', array( $this, 'saved' ), 10, self::SAVE_ARGS );
@@ -96,6 +108,46 @@ final class Projection {
 		add_action( 'wp_trash_post', array( $this, 'trashed' ) );
 		add_action( 'before_delete_post', array( $this, 'trashed' ) );
 		add_action( 'untrashed_post', array( $this, 'untrashed' ) );
+	}
+
+	/**
+	 * Queues the backfill from its first page, unless it waits already.
+	 */
+	public static function queue_backfill(): void {
+		$args = array( 'after' => 0 );
+		if ( function_exists( 'as_enqueue_async_action' ) && ! WaitingJob::exists( self::BACKFILL_ACTION, $args, self::GROUP ) ) {
+			as_enqueue_async_action( self::BACKFILL_ACTION, $args, self::GROUP, false, self::PRIORITY );
+		}
+	}
+
+	/**
+	 * One backfill page: queues the projection of each product set up, by
+	 * itself or through a variation, after the id given, and the next page.
+	 *
+	 * @param int|string $after The last product or variation id done.
+	 */
+	public function backfill( int|string $after = 0 ): void {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- paged by id, which no product query can do; read once after an update.
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT post.ID FROM {$wpdb->posts} post INNER JOIN {$wpdb->postmeta} config ON config.post_id = post.ID AND config.meta_key = %s WHERE post.post_type IN ('product', 'product_variation') AND post.ID > %d ORDER BY post.ID LIMIT %d",
+				Schema::PRODUCT_CONFIG_META,
+				(int) $after,
+				self::BACKFILL_PAGE
+			)
+		);
+		// phpcs:enable
+		$ids = array_values( array_map( 'intval', $ids ) );
+		foreach ( $ids as $id ) {
+			$product = wc_get_product( $id );
+			if ( $product instanceof WC_Product ) {
+				$this->queue( $product );
+			}
+		}
+		if ( self::BACKFILL_PAGE === count( $ids ) ) {
+			as_enqueue_async_action( self::BACKFILL_ACTION, array( 'after' => (int) end( $ids ) ), self::GROUP, false, self::PRIORITY );
+		}
 	}
 
 	/**
@@ -206,15 +258,18 @@ final class Projection {
 	 * @throws ApiException When Pixonaut could not give a template's looks; nothing is written.
 	 */
 	public function project( WC_Product $product ): ProductThemes {
-		$parent           = $this->product_of( $product );
-		$before           = ProductThemes::of( $parent );
-		$now              = TrashedProducts::in_trash( $parent ) ? $before->projected( array() ) : $before->projected( $this->configs( $parent ) );
-		$changed          = $now->save_to( $parent );
-		self::$projecting = true;
-		try {
-			$changed = ThemeAttribute::apply( $parent, $now->sold_themes() ) || $changed;
-		} finally {
-			self::$projecting = false;
+		$parent  = $this->product_of( $product );
+		$before  = ProductThemes::of( $parent );
+		$now     = TrashedProducts::in_trash( $parent ) ? $before->projected( array() ) : $before->projected( $this->configs( $parent ) );
+		$changed = $now->save_to( $parent );
+		if ( $before->has_themes() || $now->has_themes() ) {
+			// A product whose templates never had themes keeps whatever Theme row the shop gave it.
+			self::$projecting = true;
+			try {
+				$changed = ThemeAttribute::apply( $parent, $now->sold_themes() ) || $changed;
+			} finally {
+				self::$projecting = false;
+			}
 		}
 		if ( $changed || ! $now->is_empty() ) {
 			// Each report replaces the product's last one, so one sent again changes nothing.

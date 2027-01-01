@@ -11,6 +11,7 @@ namespace Pixonaut\WooCommerce\Themes;
 
 use Pixonaut\WooCommerce\Admin\TrashedProducts;
 use Pixonaut\WooCommerce\Connection\ConnectionStore;
+use Pixonaut\WooCommerce\Catalogue\WaitingJob;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
@@ -73,6 +74,16 @@ final class UsageReport {
 	 */
 	public const MAX_LOOKS = 200;
 
+	/**
+	 * How long a report Pixonaut could not take now waits to be sent again.
+	 */
+	public const RETRY_SECONDS = 600; // Ten minutes.
+
+	/**
+	 * How long a report waits for a Pixonaut that has no route for it yet.
+	 */
+	public const NOT_TAKEN_RETRY_SECONDS = 86400; // A day.
+
 	private const OPERATION = 'connectedStore.reportTemplateUsage';
 
 	/**
@@ -113,7 +124,8 @@ final class UsageReport {
 			$pending[] = $product_id;
 			update_option( self::PENDING_OPTION, $pending, false );
 		}
-		if ( function_exists( 'as_has_scheduled_action' ) && ! as_has_scheduled_action( self::ACTION, array(), self::GROUP ) ) {
+		// A report being sent does not count: it may have read the product before this change.
+		if ( function_exists( 'as_schedule_single_action' ) && ! WaitingJob::exists( self::ACTION, array(), self::GROUP ) ) {
 			as_schedule_single_action( time() + self::DELAY_SECONDS, self::ACTION, array(), self::GROUP );
 		}
 	}
@@ -137,8 +149,10 @@ final class UsageReport {
 		if ( null === $this->store->load() ) {
 			return;
 		}
-		$sent = array();
-		foreach ( array_chunk( self::pending(), self::MAX_PRODUCTS ) as $batch ) {
+		$batches = array_chunk( self::pending(), self::MAX_PRODUCTS );
+		foreach ( $batches as $i => $batch ) {
+			// Out of the queue before it is read, so a product changed while its report is sent is queued again.
+			$this->forget_sent( $batch );
 			$products = array_map( array( self::class, 'product' ), $batch );
 			while ( array() !== $products ) {
 				try {
@@ -146,18 +160,28 @@ final class UsageReport {
 					break;
 				} catch ( ApiException $e ) {
 					$unknown = self::TEMPLATE_NOT_FOUND === $e->errorCode ? $this->unknown_template( $e ) : null;
-					if ( null !== $unknown ) {
-						$products = array_values( array_filter( $products, fn ( array $product ): bool => $this->keeps( $product, $unknown ) ) );
+					$kept    = null === $unknown ? $products : array_values( array_filter( $products, fn ( array $product ): bool => $this->keeps( $product, $unknown ) ) );
+					if ( count( $kept ) < count( $products ) ) {
+						$products = $kept;
 						continue;
 					}
-					$this->forget_sent( $sent );
+					// Not sent: this batch and the ones after it wait for the next try.
+					$this->requeue( array_merge( $batch, ...array_slice( $batches, $i + 1 ) ) );
 					$this->later( $e );
 					return;
 				}
 			}
-			$sent = array_merge( $sent, $batch );
 		}
-		$this->forget_sent( $sent );
+	}
+
+	/**
+	 * Puts products back in the queue, with those queued meanwhile.
+	 *
+	 * @param int[] $product_ids Products not reported.
+	 * @phpstan-param list<int> $product_ids
+	 */
+	private function requeue( array $product_ids ): void {
+		update_option( self::PENDING_OPTION, array_values( array_unique( array_merge( $product_ids, self::pending() ) ) ), false );
 	}
 
 	/**
@@ -237,11 +261,12 @@ final class UsageReport {
 	 */
 	private function later( ApiException $e ): void {
 		if ( ErrorCode::RATE_LIMITED === $e->errorCode ) {
-			as_schedule_single_action( time() + max( 1, $e->retryAfter ?? self::DELAY_SECONDS ), self::ACTION, array(), self::GROUP );
+			$this->again( max( 1, $e->retryAfter ?? self::DELAY_SECONDS ) );
 			return;
 		}
 		if ( self::NOT_TAKEN === $e->status ) {
 			$this->logger->info( 'Pixonaut does not take the report of the templates the shop sells yet; it is sent again later.', array( 'status' => $e->status ) );
+			$this->again( self::NOT_TAKEN_RETRY_SECONDS );
 			return;
 		}
 		$this->logger->warning(
@@ -251,6 +276,21 @@ final class UsageReport {
 				'code'   => $e->errorCode,
 			)
 		);
+		if ( $e->retryable ) {
+			$this->again( self::RETRY_SECONDS );
+		}
+	}
+
+	/**
+	 * Schedules the report, unless one waits already.
+	 *
+	 * @param int $seconds How long from now.
+	 */
+	private function again( int $seconds ): void {
+		// The job running now does not count: it is the one giving up.
+		if ( ! WaitingJob::exists( self::ACTION, array(), self::GROUP ) ) {
+			as_schedule_single_action( time() + $seconds, self::ACTION, array(), self::GROUP );
+		}
 	}
 
 	/**

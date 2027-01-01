@@ -776,7 +776,16 @@ final class ProductRecheck {
 			$this->note_failed( $product, $document, $stored, $checked );
 			return ErrorCode::RATE_LIMITED === $checked->invalid_detail?->code ? self::SLOWED_DOWN : self::NOT_ASKED;
 		}
-		$held = $this->adoption?->held( $product, $stored, $checked );
+		try {
+			$held = $this->adoption?->held( $product, $stored, $checked );
+		} catch ( ApiException $e ) {
+			// Nothing moves until the newer versions' looks are read: checked again later.
+			if ( ErrorCode::RATE_LIMITED !== $e->errorCode ) {
+				return self::NOT_ASKED;
+			}
+			$this->retry_after = $e->retryAfter;
+			return self::SLOWED_DOWN;
+		}
 		$this->adoption?->note( $product, $held );
 		if ( null !== $held ) {
 			// None of its sides moves; what is missing is on the product's record.
