@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.52.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.52.0...v1.52.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **catalogue:** a job's changes queue their pictures when the job ends ([#599](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/599)) ([92be139](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/92be139ce9dfd9da4b69d3577c7d5400ab6783b5)), refs [#598](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/598)
+* **storefront:** a garment's designer opens at the size its photos show ([#597](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/597)) ([612fbe7](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/612fbe766aa9593455253cdcda7d746bf1a4026d))
+
 ## [1.52.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.51.1...v1.52.0) (2027-01-01)
 
 
