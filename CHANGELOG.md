@@ -7,6 +7,7 @@
 
 * a product's picture is drawn at the size its blank's photos show ([#589](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/589)) ([edca4f4](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/edca4f4bdb4fbf98918e3ad959d7b04876f65b00))
 * **contracts:** pin Pixonaut API 21.0.0, pixonaut-php 46 and SDK 0.68.1 ([#593](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/593)) ([ba80d2e](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ba80d2ed69fcbc76f88fbecb7ae7358e9f5fc34b))
+* **contracts:** needs API 21.0.0 on the server: pixonaut-php 46 refuses a blank's variants read without `shownOnPhotos`, which a server before 21.0.0 does not send ([#593](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/593))
 
 
 ### Bug Fixes
