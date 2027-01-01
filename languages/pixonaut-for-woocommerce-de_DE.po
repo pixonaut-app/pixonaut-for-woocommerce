@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2026-12-31T17:19:24+00:00\n"
+"POT-Creation-Date: 2027-01-01T21:35:39+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -47,7 +47,7 @@ msgstr ""
 #. translators: The plugin's item in the admin menu, shown to the merchant; the product name, keep it as it is.
 #. translators: Heading of the Pixonaut fields on a variation of a variable product, shown to the merchant; the product name, keep it as it is.
 #: pixonaut-for-woocommerce.php:15 src/Abilities/Abilities.php:63
-#: src/Admin/OrderBox.php:118 src/Admin/ProductPanel.php:228
+#: src/Admin/OrderBox.php:118 src/Admin/ProductPanel.php:230
 #: src/Settings/SettingsPage.php:278 templates/admin/product-variation.php:42
 msgid "Pixonaut"
 msgstr "Pixonaut"
@@ -611,11 +611,11 @@ msgstr ""
 "ist oder Pixonaut nicht erreichbar war."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/GenerateProductVariations.php:48
+#: src/Abilities/GenerateProductVariations.php:49
 msgid "Generate a product's variations from its blank options"
 msgstr "Die Varianten eines Produkts aus den Optionen des Rohlings erstellen"
 
-#: src/Abilities/GenerateProductVariations.php:49
+#: src/Abilities/GenerateProductVariations.php:50
 msgid ""
 "Makes a variable product's variations from its plan: one for every "
 "combination of the values its variation attributes offer, each on its blank, "
@@ -658,7 +658,7 @@ msgstr ""
 "und die Attribute mit `get-product-variation-plan` lesen; angebotene Werte "
 "in den Attributen des Produkts hinzufügen oder entfernen."
 
-#: src/Abilities/GenerateProductVariations.php:59
+#: src/Abilities/GenerateProductVariations.php:60
 msgid ""
 "The blanks the variations are printed on, one entry each; replaces the "
 "product's plan."
@@ -666,7 +666,7 @@ msgstr ""
 "Die Rohlinge, auf die die Varianten gedruckt werden, je ein Eintrag; ersetzt "
 "den Plan des Produkts."
 
-#: src/Abilities/GenerateProductVariations.php:67
+#: src/Abilities/GenerateProductVariations.php:68
 msgid ""
 "True, the default, to list what would change without changing anything; "
 "false to generate."
@@ -674,19 +674,19 @@ msgstr ""
 "True, die Standardeinstellung, listet auf, was sich ändern würde, ohne etwas "
 "zu ändern; false erstellt die Varianten."
 
-#: src/Abilities/GenerateProductVariations.php:84
+#: src/Abilities/GenerateProductVariations.php:85
 msgid "Variations left to make by another run."
 msgstr "Varianten, die ein weiterer Durchlauf noch erstellen muss."
 
-#: src/Abilities/GenerateProductVariations.php:88
+#: src/Abilities/GenerateProductVariations.php:89
 msgid "The variations made, by id; empty on a dry run."
 msgstr "Die erstellten Varianten, nach ID; leer bei einem Probelauf."
 
-#: src/Abilities/GenerateProductVariations.php:93
+#: src/Abilities/GenerateProductVariations.php:94
 msgid "How many prices the rule set."
 msgstr "Wie viele Preise die Regel festgelegt hat."
 
-#: src/Abilities/GenerateProductVariations.php:97
+#: src/Abilities/GenerateProductVariations.php:98
 msgid ""
 "False when Pixonaut could not be asked for the costs: price them later with "
 "`price-product`."
@@ -694,7 +694,7 @@ msgstr ""
 "False, wenn Pixonaut nicht nach den Kosten gefragt werden konnte: Die Preise "
 "später mit `price-product` festlegen."
 
-#: src/Abilities/GenerateProductVariations.php:101
+#: src/Abilities/GenerateProductVariations.php:102
 msgid ""
 "Variations made or changed that have no price, so customers cannot buy them "
 "yet: no price rule is set, or no cost is known."
@@ -703,11 +703,11 @@ msgstr ""
 "kaufen können: Es ist keine Preisregel festgelegt oder keine Kosten sind "
 "bekannt."
 
-#: src/Abilities/GenerateProductVariations.php:130
+#: src/Abilities/GenerateProductVariations.php:131
 msgid "The product has no variation plan: give its `entries`."
 msgstr "Das Produkt hat keinen Variantenplan: Gib seine `entries` an."
 
-#: src/Abilities/GenerateProductVariations.php:148
+#: src/Abilities/GenerateProductVariations.php:149
 msgid ""
 "The product's variations are being generated already. Try again once that "
 "run is done."
@@ -715,7 +715,7 @@ msgstr ""
 "Die Varianten des Produkts werden bereits erstellt. Versuche es erneut, wenn "
 "dieser Durchlauf abgeschlossen ist."
 
-#: src/Abilities/GenerateProductVariations.php:191
+#: src/Abilities/GenerateProductVariations.php:192
 #: src/Abilities/SetVariationVariants.php:270
 msgid "Pixonaut could not be reached to read the blank's variants."
 msgstr "Pixonaut war nicht erreichbar, um die Varianten des Rohlings zu lesen."
@@ -1307,6 +1307,25 @@ msgstr ""
 "Die Begriffs-IDs der Werte der Karte: je ein Wert von jedem Attribut, nach "
 "dem das Produkt aufgeführt wird und das für die Karte gilt, in der "
 "Reihenfolge der Attribute des Produkts."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/GetProductThemes.php:33
+msgid "Read the themes a product sells"
+msgstr "Die Themen lesen, die ein Produkt verkauft"
+
+#: src/Abilities/GetProductThemes.php:34
+msgid ""
+"Reads the themes (such as Havet) and layouts a product's Pixonaut templates "
+"are drawn in, by theme key and layout handle. Each theme sold is a page of "
+"the product, listed under its Theme attribute (`pa_tema`). `state` is "
+"`sold`; `excluded`, which the product does not sell by the store's choice; "
+"or `unavailable`, with `reason`: `retired` in Pixonaut (only reorders of "
+"designs made in it), `not_ready`, or `not_on_every_side` (a printed side has "
+"no such theme). `default_theme` is the page a link naming none opens on. "
+"`held` says why the product stays on its templates' previous versions: the "
+"newer version lacks a theme or layout it sells; null when it does not. "
+"Change what it sells with `set-product-themes`."
+msgstr "Liest die Themen (etwa Havet) und Layouts, in denen die Pixonaut-Vorlagen eines Produkts gestaltet sind, nach Themenschlüssel und Layout-Kennung. Jedes verkaufte Thema ist eine Seite des Produkts und unter seinem Attribut Thema (`pa_tema`) aufgeführt. `state` ist `sold`; `excluded`, das der Shop für das Produkt abgewählt hat; oder `unavailable`, mit `reason`: `retired` in Pixonaut (nur Nachbestellungen von Designs, die darin gemacht wurden), `not_ready` oder `not_on_every_side` (einer bedruckten Seite fehlt das Thema). `default_theme` ist die Seite, die ein Link ohne Thema öffnet. `held` sagt, warum das Produkt bei den vorherigen Versionen seiner Vorlagen bleibt: Der neueren Version fehlt ein Thema oder Layout, das es verkauft; null, wenn nicht. Was es verkauft, änderst du mit `set-product-themes`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetProductVariationPlan.php:30
@@ -3848,6 +3867,31 @@ msgid "The image of card %s is not a public URL."
 msgstr "Das Bild von Karte %s ist keine öffentliche URL."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/SetProductThemes.php:55
+msgid "Set the themes a product does not sell"
+msgstr "Die Themen festlegen, die ein Produkt nicht verkauft"
+
+#: src/Abilities/SetProductThemes.php:56
+msgid ""
+"Sets the themes, by theme key, and layouts, by handle, a product does not "
+"sell, as `get-product-themes` lists them: `excluded_themes` and "
+"`excluded_layouts` replace the product's lists; one left out keeps its list. "
+"Every theme and layout of its templates not excluded is sold once Pixonaut "
+"has it ready on every printed side. The product's Theme attribute follows "
+"within a minute. Excluding a theme or layout a newer template version lacks "
+"(`held`) lets the product move to that version at its next check, which is "
+"queued. The answer is what the product has now, as `get-product-themes` "
+"gives it; its states follow the change once the product's themes are worked "
+"out again."
+msgstr "Legt die Themen (nach Themenschlüssel) und Layouts (nach Kennung) fest, die ein Produkt nicht verkauft, wie `get-product-themes` sie aufführt: `excluded_themes` und `excluded_layouts` ersetzen die Listen des Produkts; eine weggelassene behält ihre Liste. Jedes nicht abgewählte Thema und Layout seiner Vorlagen wird verkauft, sobald Pixonaut es auf jeder bedruckten Seite bereit hat. Das Attribut Thema des Produkts folgt innerhalb einer Minute. Ein Thema oder Layout abzuwählen, das einer neueren Vorlagenversion fehlt (`held`), lässt das Produkt bei seiner nächsten Prüfung, die eingeplant wird, zu dieser Version wechseln. Die Antwort ist, was das Produkt jetzt hat, wie `get-product-themes` es liefert; die Zustände folgen der Änderung, sobald die Themen des Produkts neu ermittelt sind."
+
+#: src/Abilities/SetProductThemes.php:91
+msgid ""
+"Themes are sold by the product, not by one of its variations: give the "
+"product's id."
+msgstr "Themen verkauft das Produkt, nicht eine seiner Varianten: Gib die ID des Produkts an."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/SetProductValues.php:75
 msgid "Set a product's own values for its template"
 msgstr "Die eigenen Werte eines Produkts für seine Vorlage festlegen"
@@ -5904,17 +5948,17 @@ msgstr ""
 
 #. translators: Shown to the merchant on the product edit page as the printshop of a blank: the default printshop of the Pixonaut workspace.
 #. translators: Choice of the printshop dropdown on the product edit page: send the product's orders to the default printshop of the Pixonaut workspace.
-#: src/Admin/LinkedBlank.php:343 src/Admin/ProductPanel.php:868
+#: src/Admin/LinkedBlank.php:343 src/Admin/ProductPanel.php:871
 msgid "Workspace default"
 msgstr "Standard des Arbeitsbereichs"
 
 #. translators: %s: the workspace's default printshop.
-#: src/Admin/LinkedBlank.php:345 src/Admin/ProductPanel.php:871
+#: src/Admin/LinkedBlank.php:345 src/Admin/ProductPanel.php:874
 #, php-format
 msgid "Workspace default (%s)"
 msgstr "Standard des Arbeitsbereichs (%s)"
 
-#: src/Admin/LinkedBlank.php:348 src/Admin/ProductPanel.php:883
+#: src/Admin/LinkedBlank.php:348 src/Admin/ProductPanel.php:886
 msgid "A printshop no longer connected to the workspace"
 msgstr "Eine Druckerei, die nicht mehr mit dem Arbeitsbereich verbunden ist"
 
@@ -6459,60 +6503,81 @@ msgstr ""
 msgid "%s %%"
 msgstr "%s %%"
 
-#: src/Admin/ProductPanel.php:448
+#: src/Admin/ProductPanel.php:451
 msgid ""
 "This variation cannot be bought until its Pixonaut configuration is fixed:"
 msgstr ""
 "Diese Variante kann erst gekauft werden, wenn ihre Pixonaut-Konfiguration "
 "korrigiert ist:"
 
-#: src/Admin/ProductPanel.php:449
+#: src/Admin/ProductPanel.php:452
 msgid ""
 "This product cannot be bought until its Pixonaut configuration is fixed:"
 msgstr ""
 "Dieses Produkt kann erst gekauft werden, wenn seine Pixonaut-Konfiguration "
 "korrigiert ist:"
 
-#: src/Admin/ProductPanel.php:454
+#: src/Admin/ProductPanel.php:457
 msgid "Customers design this variation with a Pixonaut template."
 msgstr "Kunden gestalten diese Variante mit einer Pixonaut-Vorlage."
 
-#: src/Admin/ProductPanel.php:455
+#: src/Admin/ProductPanel.php:458
 msgid "Customers design this product with a Pixonaut template."
 msgstr "Kunden gestalten dieses Produkt mit einer Pixonaut-Vorlage."
 
 #. translators: Option of a product side's Canvas shape dropdown: the side draws its canvas as the product's Canvas shape setting says. Admin product page.
 #. translators: Option of a variation's Layout dropdown: the variation uses the layout of its product. Admin product page.
-#: src/Admin/ProductPanel.php:496 src/Admin/ProductPanel.php:784
+#: src/Admin/ProductPanel.php:499 src/Admin/ProductPanel.php:787
 msgid "As the product says"
 msgstr "Wie das Produkt es vorgibt"
 
 #. translators: Option of the product's Canvas shape dropdown: the designer draws the canvas as the template's own setting says. Admin product page.
-#: src/Admin/ProductPanel.php:498
+#: src/Admin/ProductPanel.php:501
 msgid "As the template says"
 msgstr "Wie die Vorlage es vorgibt"
 
 #. translators: %s: the store's default choice, e.g. a layout or an approval mode.
-#: src/Admin/ProductPanel.php:801
+#: src/Admin/ProductPanel.php:804
 #, php-format
 msgid "Store setting: %s"
 msgstr "Shop-Einstellung: %s"
 
 #. translators: %s: the workspace's default printshop, such as Gelato, that prints only on a blank. Choice of the printshop dropdown of a product without a blank. Admin product page.
-#: src/Admin/ProductPanel.php:875
+#: src/Admin/ProductPanel.php:878
 #, php-format
 msgid "Workspace default (%s): prints only on a blank"
 msgstr "Standard des Arbeitsbereichs (%s): druckt nur auf einen Rohling"
 
-#: src/Admin/ProductPanel.php:880
+#: src/Admin/ProductPanel.php:883
 msgid "The printshop chosen before"
 msgstr "Die zuvor gewählte Druckerei"
 
 #. translators: %s: a printshop, such as Gelato, that prints only on a blank. Choice of the printshop dropdown of a product without a blank, kept because it was chosen before. Admin product page.
-#: src/Admin/ProductPanel.php:882
+#: src/Admin/ProductPanel.php:885
 #, php-format
 msgid "%s (prints only on a blank)"
 msgstr "%s (druckt nur auf einen Rohling)"
+
+#. translators: %s: a theme's name, such as Havet. Part of the notice on a product held on an older template version: "the new version has no theme Havet".
+#: src/Admin/ProductThemesField.php:135
+#, php-format
+msgid "theme %s"
+msgstr "Thema %s"
+
+#
+#. translators: %s: a layout's name, such as Stående. Part of the notice on a product held on an older template version: "the new version has no layout Stående".
+#: src/Admin/ProductThemesField.php:137
+#, php-format
+msgid "layout %s"
+msgstr "Layout %s"
+
+#. translators: 1: the template's name, such as Födelsetavla. 2: what the new version lacks, such as "theme Havet". 3: the names of the missing themes or layouts, such as Havet. Notice in the product's Pixonaut tab.
+#: src/Admin/ProductThemesField.php:141
+#, php-format
+msgid ""
+"Still on the previous version of %1$s: the new version has no %2$s. Stop "
+"selling %3$s here, or restore it in Pixonaut."
+msgstr "Noch auf der vorherigen Version von %1$s: Die neue Version hat kein %2$s. Verkaufe %3$s hier nicht mehr oder stelle es in Pixonaut wieder her."
 
 #: src/Admin/RegenerateNow.php:195 src/Admin/RegeneratePictures.php:463
 msgid "This product shows no Pixonaut picture."
@@ -7999,7 +8064,7 @@ msgstr ""
 msgid "Adding a picture to the media library is not allowed for this member."
 msgstr "Dieses Mitglied darf der Mediathek keine Bilder hinzufügen."
 
-#: src/Catalogue/TermPictures.php:251
+#: src/Catalogue/TermPictures.php:271
 msgid ""
 "Give the picture's public address as pixonaut_picture.src, or {} to take it "
 "off."
@@ -8008,18 +8073,18 @@ msgstr ""
 "um es zu entfernen."
 
 #
-#: src/Catalogue/TermPictures.php:319
+#: src/Catalogue/TermPictures.php:339
 msgid "The picture could not be downloaded."
 msgstr "Das Bild konnte nicht heruntergeladen werden."
 
 #. translators: %s: the largest picture the store downloads, e.g. "10 MB".
-#: src/Catalogue/TermPictures.php:324
+#: src/Catalogue/TermPictures.php:344
 #, php-format
 msgid "The picture is larger than %s."
 msgstr "Das Bild ist größer als %s."
 
 #
-#: src/Catalogue/TermPictures.php:329
+#: src/Catalogue/TermPictures.php:349
 msgid "The address does not answer with a picture."
 msgstr "Die Adresse antwortet nicht mit einem Bild."
 
@@ -10028,7 +10093,7 @@ msgstr ""
 
 #. translators: Accessible name of the tabs that switch between a product's sides, such as front and back, on the product page, read by screen readers.
 #. translators: Heading of a group of fields in the Pixonaut tab of the product edit page, shown to the merchant: the product's sides, such as front and back, each with its template.
-#: src/Labels.php:522 templates/admin/product-fields.php:174
+#: src/Labels.php:522 templates/admin/product-fields.php:175
 msgid "Sides"
 msgstr "Seiten"
 
@@ -10584,7 +10649,7 @@ msgstr ""
 
 #. translators: Title of a setting on the settings page, shown to the merchant.
 #. translators: Label of the dropdown choosing how the product page designer lays out its form. Admin product page.
-#: src/Settings/Settings.php:203 templates/admin/product-fields.php:239
+#: src/Settings/Settings.php:203 templates/admin/product-fields.php:242
 msgid "Form layout"
 msgstr "Formular-Layout"
 
@@ -10632,7 +10697,7 @@ msgstr ""
 
 #. translators: Title of a setting on the settings page, shown to the merchant: whether the designer's form numbers its groups.
 #. translators: Label of the dropdown choosing whether the designer's form numbers its groups. Admin product page.
-#: src/Settings/Settings.php:241 templates/admin/product-fields.php:244
+#: src/Settings/Settings.php:241 templates/admin/product-fields.php:247
 msgid "Group numbers"
 msgstr "Gruppennummern"
 
@@ -11394,7 +11459,7 @@ msgstr ""
 
 #. translators: Heading of a group of settings on the Pixonaut settings page, shown to the merchant: how customers approve their design before it is printed.
 #. translators: Label of the dropdown choosing how customers approve their design (proof) before printing. Admin product page.
-#: src/Settings/SettingsPage.php:725 templates/admin/product-fields.php:249
+#: src/Settings/SettingsPage.php:725 templates/admin/product-fields.php:252
 msgid "Approval"
 msgstr "Freigabe"
 
@@ -11731,6 +11796,23 @@ msgstr ""
 "Pixonaut hat die Druckposition nicht mehr, auf die die Seite %2$s von „%1$s“ "
 "druckt, daher können Kunden es nicht personalisieren. Verknüpfe das Produkt "
 "erneut mit einer Druckposition."
+
+#. translators: %s: the product's name. Notice in the cart or on the product page when none of the product's themes, such as Havet, can be bought now.
+#: src/Themes/PageAvailability.php:141
+#, php-format
+msgid "%s cannot be bought right now."
+msgstr "%s kann gerade nicht gekauft werden."
+
+#. translators: %s: the product's name. Notice in the cart or on the product page when the theme chosen, such as Havet, is not sold any more.
+#: src/Themes/PageAvailability.php:144
+#, php-format
+msgid "%s is not sold in this theme. Choose another theme."
+msgstr "%s wird in diesem Thema nicht verkauft. Wähle ein anderes Thema."
+
+#. translators: Name of the product attribute the plugin makes for the themes products are sold in, such as Havet or Arktis. Shoppers read it in the shop's filters and on product pages.
+#: src/Themes/ThemeAttribute.php:56
+msgid "Theme"
+msgstr "Thema"
 
 #. translators: Title of the update channel setting on the settings page, shown to the merchant.
 #: src/Updates/UpdateChannel.php:77
@@ -13187,7 +13269,7 @@ msgstr ""
 "änderst."
 
 #. translators: Label of the printshop that makes the product's orders. Admin product page.
-#: templates/admin/product-blank.php:25 templates/admin/product-fields.php:144
+#: templates/admin/product-blank.php:25 templates/admin/product-fields.php:145
 msgid "Printshop"
 msgstr "Druckerei"
 
@@ -13232,33 +13314,33 @@ msgstr "Rohling-Variante"
 msgid "Each variation has its own, under Variations."
 msgstr "Jede Variante hat ihre eigene, unter Varianten."
 
-#: templates/admin/product-fields.php:95
+#: templates/admin/product-fields.php:96
 msgctxt "checkbox on the product: customers personalise it"
 msgid "Personalise"
 msgstr "Personalisieren"
 
 #. translators: Heading of a group of fields in the Pixonaut tab of the product edit page, shown to the merchant: what the product is printed on, and where.
-#: templates/admin/product-fields.php:108
+#: templates/admin/product-fields.php:109
 msgid "Printing"
 msgstr "Druck"
 
 #. translators: Label of the field choosing where the Printed on picker searches: a printshop's catalogue, or the blanks in Pixonaut. Admin product page.
-#: templates/admin/product-fields.php:111
+#: templates/admin/product-fields.php:112
 msgid "Choose from"
 msgstr "Auswählen aus"
 
 #. translators: %s: a printshop, such as Gelato. Choice of where the Printed on picker of the product edit page searches: the products the printshop sells.
-#: templates/admin/product-fields.php:116
+#: templates/admin/product-fields.php:117
 #, php-format
 msgid "%s’s catalogue"
 msgstr "%s-Katalog"
 
 #. translators: Choice of where the Printed on picker of the product edit page searches: the blanks the workspace has in Pixonaut.
-#: templates/admin/product-fields.php:118
+#: templates/admin/product-fields.php:119
 msgid "Your blanks in Pixonaut"
 msgstr "Deine Rohlinge in Pixonaut"
 
-#: templates/admin/product-fields.php:121
+#: templates/admin/product-fields.php:122
 msgid ""
 "Pick the product as the printshop sells it: Pixonaut imports it as a blank, "
 "or uses the one already imported."
@@ -13267,26 +13349,26 @@ msgstr ""
 "als Rohling oder verwendet den bereits importierten."
 
 #. translators: Label of the blank picker: what the product is printed on, a blank such as a T-shirt, or nothing. Admin product page.
-#: templates/admin/product-fields.php:125
+#: templates/admin/product-fields.php:126
 msgid "Printed on"
 msgstr "Gedruckt auf"
 
 #. translators: Placeholder of the blank picker: the product has no blank, only the design is printed. Admin product page.
-#: templates/admin/product-fields.php:127
+#: templates/admin/product-fields.php:128
 msgid "No blank: the design alone"
 msgstr "Kein Rohling: nur das Design"
 
-#: templates/admin/product-fields.php:134
+#: templates/admin/product-fields.php:135
 msgid ""
 "Without a blank, the design is printed by itself, such as a poster or a card."
 msgstr "Ohne Rohling wird nur das Design gedruckt, etwa als Poster oder Karte."
 
-#: templates/admin/product-fields.php:140
+#: templates/admin/product-fields.php:141
 msgid "Reading the blank from Pixonaut…"
 msgstr "Rohling wird aus Pixonaut geladen…"
 
 #. translators: Shown in the Pixonaut tab of the product edit page when a blank just picked could not be read; updating the product saves the blank and reads it again.
-#: templates/admin/product-fields.php:141
+#: templates/admin/product-fields.php:142
 msgid ""
 "Pixonaut could not be reached to read this blank. Update the product to try "
 "again."
@@ -13294,37 +13376,37 @@ msgstr ""
 "Pixonaut war nicht erreichbar, um diesen Rohling zu lesen. Aktualisiere das "
 "Produkt, um es erneut zu versuchen."
 
-#: templates/admin/product-fields.php:156
+#: templates/admin/product-fields.php:157
 msgid "Only printshops that print without a blank are listed."
 msgstr "Nur Druckereien, die ohne Rohling drucken, werden angezeigt."
 
-#: templates/admin/product-fields.php:159
+#: templates/admin/product-fields.php:160
 msgid "No printshop in your workspace prints without a blank."
 msgstr "Keine Druckerei in deinem Arbeitsbereich druckt ohne Rohling."
 
 #. translators: Link to the printshops of the Pixonaut studio, where the merchant adds one. Admin product page.
-#: templates/admin/product-fields.php:161
+#: templates/admin/product-fields.php:162
 msgid "Add one in Pixonaut"
 msgstr "In Pixonaut hinzufügen"
 
 #. translators: Heading of the group of fields in the Pixonaut tab of the product edit page holding a product's only side: its template and the print sizes customers choose.
-#: templates/admin/product-fields.php:173
+#: templates/admin/product-fields.php:174
 msgid "Template and print sizes"
 msgstr "Vorlage und Druckgrößen"
 
 #. translators: Button that adds a product side. Admin product page.
-#: templates/admin/product-fields.php:185
+#: templates/admin/product-fields.php:186
 msgid "Add side"
 msgstr "Seite hinzufügen"
 
 #. translators: %d: most sides a product can have.
-#: templates/admin/product-fields.php:191
+#: templates/admin/product-fields.php:192
 #, php-format
 msgid "Another print position, such as the back. Up to %d sides."
 msgstr "Eine weitere Druckposition, etwa die Rückseite. Bis zu %d Seiten."
 
 #. translators: %d: most sides Pixonaut's designer is built for.
-#: templates/admin/product-fields.php:202
+#: templates/admin/product-fields.php:203
 #, php-format
 msgid ""
 "Pixonaut recommends at most %d sides. Each side is one more step in the "
@@ -13334,41 +13416,41 @@ msgstr ""
 "im Designer und verlangsamt ihn auf dem Gerät des Kunden."
 
 #. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the Pixonaut settings page's choices, changed for this product alone.
-#: templates/admin/product-fields.php:222
+#: templates/admin/product-fields.php:225
 msgid "Store settings for this product"
 msgstr "Shop-Einstellungen für dieses Produkt"
 
 #. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the Pixonaut settings page's choices, changed for this product alone.
-#: templates/admin/product-fields.php:223
-#: templates/admin/product-fields.php:227
+#: templates/admin/product-fields.php:226
+#: templates/admin/product-fields.php:230
 msgid "Follows the store’s settings"
 msgstr "Folgt den Shop-Einstellungen"
 
 #. translators: %d: how many of the store's settings this product changes. Admin product page.
-#: templates/admin/product-fields.php:223
-#: templates/admin/product-fields.php:229
+#: templates/admin/product-fields.php:226
+#: templates/admin/product-fields.php:232
 #, php-format
 msgid "%d changed for this product"
 msgid_plural "%d changed for this product"
 msgstr[0] "%d für dieses Produkt geändert"
 msgstr[1] "%d für dieses Produkt geändert"
 
-#: templates/admin/product-fields.php:234
+#: templates/admin/product-fields.php:237
 msgid "Each follows the Pixonaut settings page until you change it here."
 msgstr "Jede folgt den Pixonaut-Einstellungen, bis du sie hier änderst."
 
 #. translators: Label of the dropdown choosing how customers open the designer on the product page. Admin product page.
-#: templates/admin/product-fields.php:237
+#: templates/admin/product-fields.php:240
 msgid "Layout"
 msgstr "Layout"
 
 #. translators: Label of the dropdown choosing where the product's options, such as Size or Colour, stand in the designer's form. Admin product page.
-#: templates/admin/product-fields.php:242
+#: templates/admin/product-fields.php:245
 msgid "Options in the form"
 msgstr "Optionen im Formular"
 
 #. translators: Label of the dropdown choosing whether the designer's canvas keeps the template's proportions or takes the chosen print size's, asked as a question. Admin product page.
-#: templates/admin/product-fields.php:247 templates/admin/product-side.php:368
+#: templates/admin/product-fields.php:250 templates/admin/product-side.php:368
 msgid "When a print size has other proportions"
 msgstr "Wenn eine Druckgröße andere Proportionen hat"
 
@@ -14142,6 +14224,47 @@ msgstr ""
 msgid "As the product’s store settings say"
 msgstr "Wie in den Shop-Einstellungen des Produkts festgelegt"
 
+#. translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab.
+#: templates/admin/product-themes.php:25
+msgid "Retired in Pixonaut: only reorders of designs made in it"
+msgstr "In Pixonaut eingestellt: nur Nachbestellungen von Designs, die darin gemacht wurden"
+
+#. translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab.
+#: templates/admin/product-themes.php:27
+msgid "Not ready in Pixonaut yet"
+msgstr "In Pixonaut noch nicht fertig"
+
+#. translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab.
+#: templates/admin/product-themes.php:29
+msgid "Not on every printed side"
+msgstr "Nicht auf jeder bedruckten Seite"
+
+#. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the themes, such as Havet, the product's templates are drawn in.
+#: templates/admin/product-themes.php:57
+msgctxt "product section"
+msgid "Themes"
+msgstr "Themen"
+
+#. translators: %d: how many themes the product sells. Summary of the Themes section of the product edit page.
+#: templates/admin/product-themes.php:61
+#, php-format
+msgid "%d theme sold"
+msgid_plural "%d themes sold"
+msgstr[0] "%d Thema verkauft"
+msgstr[1] "%d Themen verkauft"
+
+#: templates/admin/product-themes.php:68
+msgid ""
+"Each theme the product’s templates are drawn in is a page of the product, "
+"listed under the product’s Theme attribute. Untick one to stop selling it "
+"here; it stays in Pixonaut."
+msgstr "Jedes Thema, in dem die Vorlagen des Produkts gestaltet sind, ist eine Seite des Produkts und unter seinem Attribut Thema aufgeführt. Entferne das Häkchen bei einem, um es hier nicht mehr zu verkaufen; in Pixonaut bleibt es."
+
+#. translators: Heading of the layouts, such as Stående, in the Themes section of the product edit page.
+#: templates/admin/product-themes.php:73
+msgid "Layouts"
+msgstr "Layouts"
+
 #. translators: Label of the table pairing each variation with a variant of the blank. Admin product page.
 #: templates/admin/product-variant-pairing.php:26
 msgid "Variants"
@@ -14758,6 +14881,74 @@ msgstr ""
 "Produkten. Ein leeres Feld folgt der Regel des Shops, die in Grau angezeigt "
 "wird. Ein Produkt oder eine Variante, die einen Teil selbst festlegt, hat "
 "Vorrang vor dem Wert."
+
+#. translators: Label of the picture field on the screen that adds or edits a theme, such as Havet, a value of the Theme product attribute.
+#: templates/admin/theme-screen.php:27
+msgid "Picture"
+msgstr "Bild"
+
+#. translators: Help under the picture field on the screen that adds or edits a theme, such as Havet.
+#: templates/admin/theme-screen.php:29
+msgid ""
+"Shown beside the theme’s “About the theme” text (the description) on the "
+"theme’s page in the shop."
+msgstr "Wird neben dem Text „Über das Thema“ (der Beschreibung) auf der Seite des Themas im Shop gezeigt."
+
+#. translators: Title of the media library window choosing a theme's picture.
+#: templates/admin/theme-screen.php:36
+msgid "Choose the theme’s picture"
+msgstr "Bild des Themas wählen"
+
+#. translators: Button of the media library window choosing a theme's picture.
+#: templates/admin/theme-screen.php:36
+msgid "Use this picture"
+msgstr "Dieses Bild verwenden"
+
+#. translators: Button opening the media library to choose a theme's picture.
+#: templates/admin/theme-screen.php:36
+msgid "Choose picture"
+msgstr "Bild wählen"
+
+#. translators: Button taking a theme's picture off.
+#: templates/admin/theme-screen.php:37
+msgid "Remove picture"
+msgstr "Bild entfernen"
+
+#. translators: Label of a theme's key, such as hav, on the screen that edits the theme: the workspace's name for the look, which never changes.
+#: templates/admin/theme-screen.php:45
+msgid "Theme key"
+msgstr "Themenschlüssel"
+
+#: templates/admin/theme-screen.php:48
+msgid ""
+"The theme’s key in Pixonaut, shared by every template drawn in it. It is the "
+"value’s slug and never changes, so the theme’s addresses stay. Its name and "
+"text are yours to change."
+msgstr "Der Schlüssel des Themas in Pixonaut, gemeinsam für alle Vorlagen, die darin gestaltet sind. Er ist die Titelform des Werts und ändert sich nie, so bleiben die Adressen des Themas bestehen. Name und Text kannst du ändern."
+
+#. translators: Heading of the list of products sold in a theme, such as Havet, on the screen that edits the theme.
+#: templates/admin/theme-screen.php:60
+msgid "Products in this theme"
+msgstr "Produkte in diesem Thema"
+
+#: templates/admin/theme-screen.php:63
+msgid ""
+"No product is sold in this theme yet. A product whose template has the theme "
+"sells it by itself, unless the product excludes it."
+msgstr "In diesem Thema wird noch kein Produkt verkauft. Ein Produkt, dessen Vorlage das Thema hat, verkauft es von selbst, außer das Produkt wählt es ab."
+
+#. translators: %d: how many more products are sold in the theme than the list shows. On the screen that edits a theme.
+#: templates/admin/theme-screen.php:74
+#, php-format
+msgid "And %d more."
+msgid_plural "And %d more."
+msgstr[0] "Und %d weiteres."
+msgstr[1] "Und %d weitere."
+
+#. translators: Link to the page of the shop that lists every product in a theme, such as Havet.
+#: templates/admin/theme-screen.php:80
+msgid "View the theme’s page in the shop"
+msgstr "Seite des Themas im Shop ansehen"
 
 #. translators: Label of the choices of what a variation's Pixonaut image is drawn on. Admin product page, variation options.
 #: templates/admin/variation-picture-view.php:20

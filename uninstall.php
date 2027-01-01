@@ -44,6 +44,7 @@ if ( ! function_exists( 'pixonaut_wc_uninstall_site' ) ) {
 		delete_option( \Pixonaut\WooCommerce\Schema::API_DEPRECATIONS_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::SETTINGS_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::PICTURE_REPORT_SENT_OPTION );
+		delete_option( \Pixonaut\WooCommerce\Schema::TEMPLATE_USAGE_PENDING_OPTION );
 		delete_transient( \Pixonaut\WooCommerce\Schema::PICTURE_AVERAGE_TRANSIENT );
 		delete_option( \Pixonaut\WooCommerce\Schema::NOTICES_OPTION );
 		delete_option( \Pixonaut\WooCommerce\Schema::CONNECTION_OPTION );
@@ -128,6 +129,9 @@ if ( ! function_exists( 'pixonaut_wc_uninstall_site' ) ) {
 		$GLOBALS['wpdb']->query( 'DROP TABLE IF EXISTS ' . $GLOBALS['wpdb']->prefix . \Pixonaut\WooCommerce\Schema::WEBHOOK_EVENTS_TABLE ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table; the name is a constant.
 		// Order item meta stays: it is part of each order's history.
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_CONFIG_META );
+		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_THEMES_META );
+		// The themes' `pa_tema` terms are the shop's own attribute values: they stay, without the plugin's meta.
+		delete_metadata( 'term', 0, \Pixonaut\WooCommerce\Schema::THEME_TERM_NAME_META, '', true );
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_TEMPLATE_INDEX_META );
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_BLANK_INDEX_META );
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_VARIANT_META );

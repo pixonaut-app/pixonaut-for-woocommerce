@@ -18,6 +18,7 @@ use Pixonaut\WooCommerce\Api\Catalogue;
 use Pixonaut\WooCommerce\Api\CheckSlowdown;
 use Pixonaut\WooCommerce\Api\WcLogger;
 use Pixonaut\WooCommerce\Schema;
+use Pixonaut\WooCommerce\Themes\Adoption;
 use Pixonaut\WooCommerce\Storefront\KeptDesignerLinks;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
@@ -231,6 +232,7 @@ final class ProductRecheck {
 	 * @param KeptDesignerLinks    $links   Forgets the designer links Pixonaut no longer lists.
 	 * @param Closure|null         $rechecked `fn( WC_Product ): void`, told each product or variation checked again; null tells nobody.
 	 * @param LayoutValueSets|null $layout_sets Makes the page layouts' sets a save left pending; null makes none.
+	 * @param Adoption|null        $adoption Keeps a product's sides on their versions when a newer one lacks a look it sells; null lets them move.
 	 * @phpstan-param (Closure(WC_Product): void)|null $rechecked
 	 */
 	/**
@@ -267,6 +269,7 @@ final class ProductRecheck {
 		private readonly KeptDesignerLinks $links,
 		private readonly ?Closure $rechecked = null,
 		private readonly ?LayoutValueSets $layout_sets = null,
+		private readonly ?Adoption $adoption = null,
 	) {
 	}
 
@@ -772,6 +775,12 @@ final class ProductRecheck {
 		if ( InvalidReason::CHECK_FAILED === $checked->invalid_reason ) {
 			$this->note_failed( $product, $document, $stored, $checked );
 			return ErrorCode::RATE_LIMITED === $checked->invalid_detail?->code ? self::SLOWED_DOWN : self::NOT_ASKED;
+		}
+		$held = $this->adoption?->held( $product, $stored, $checked );
+		$this->adoption?->note( $product, $held );
+		if ( null !== $held ) {
+			// None of its sides moves; what is missing is on the product's record.
+			return $this->refresh_variants( $product );
 		}
 		if ( ! StoredShape::same( $checked->to_array(), $stored->to_array() ) ) {
 			try {

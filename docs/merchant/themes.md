@@ -1,0 +1,66 @@
+---
+title: Themes
+description: How the themes your Pixonaut templates are drawn in become pages of your products, and what happens when a template changes.
+sidebar:
+  order: 4
+---
+
+A Pixonaut template can be drawn in several themes, such as **Havet** or
+**Arktis**. Each theme has a key, shared by every template of your
+workspace, so a poster and a mug drawn in **Havet** are one look. A product
+sells each theme its templates have as a page of the product.
+
+## The Theme attribute
+
+The plugin makes a global product attribute, **Theme** (`pa_tema`), with
+archives. Each theme your products sell is one of its values: the value's
+slug is the theme's key and never changes, so its address stays. A product
+lists the themes it sells under the attribute, never as variations: a theme
+is a page of the product, not something made.
+
+- `/tema/hav/` lists every product sold in **Havet**, a poster and a mug
+  alike, and the shop's attribute filter can offer the themes.
+- The plugin writes a product's **Theme** row every time it works out what
+  the product sells: after a save, after a template is published, and after
+  you exclude a theme. A change made to the row by hand does not last.
+- A value's name is the theme's name in Pixonaut, and follows it when it is
+  renamed there, until you rename the value yourself: then yours stays.
+
+Edit a theme under **Products > Attributes > Theme > Configure terms**: its
+name, its **Description** (the "About the theme" text of the theme's page),
+its **Picture**, and the products sold in it. Its **Theme key** is shown but
+cannot be changed.
+
+## What a product sells
+
+A product sells a theme when every printed side with themes has it ready in
+Pixonaut. The **Themes** section of the product's Pixonaut tab lists each
+theme and layout of its templates:
+
+- **Sold**, with its box ticked.
+- Unticked: you stopped selling it here. It stays in Pixonaut.
+- **Retired in Pixonaut**: not sold to a new design; a customer may still
+  reorder a design made in it.
+- **Not ready in Pixonaut yet**: a draft, or not checked yet.
+- **Not on every printed side**: one side's template has no such theme.
+
+A link that names no theme, such as `?add-to-cart=<id>`, buys the product's
+first theme sold, in the order their names read.
+
+## When a template changes
+
+A product's sides move to a newly published template version together, or
+not at all. When the new version no longer has a theme or layout the product
+sells (it was removed, not retired), the product stays on the version it
+sold, and its Themes section says so:
+
+> Still on the previous version of Födelsetavla: the new version has no theme
+> Havet. Stop selling Havet here, or restore it in Pixonaut.
+
+Untick the theme, or restore it in Pixonaut, and the product moves on at its
+next check. A theme retired in the new version does not hold the product:
+it moves, and stops selling the theme to new designs.
+
+Pixonaut is told which template version each product sells, and the themes
+and layouts it sells and excludes, so your workspace sees where a template
+is sold before changing, retiring or deleting it.

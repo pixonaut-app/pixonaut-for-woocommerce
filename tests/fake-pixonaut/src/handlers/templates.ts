@@ -2,6 +2,7 @@
 // constraints a store and the SDK read for a template on a placement.
 import { reaches } from '../auth';
 import { fieldKeysOf, offersProperties } from '../field-keys';
+import { looksRead } from '../looks';
 import { isHostedLocale, type TemplateVersion } from '../state';
 import { designTemplateId, findDesign } from './designs-store';
 import { imageUrl } from './images';
@@ -132,6 +133,8 @@ export function templateRead(
 		workspaceLanguage: tenant.workspace.defaultLanguage,
 		// The fake holds no translated templates: every language reads the original.
 		language: isHostedLocale(lang) ? lang : tenant.workspace.defaultLanguage,
+		// Read in the default layout and the version's own look.
+		...looksRead(template, templatePreviewUrl(context, template)),
 	};
 }
 

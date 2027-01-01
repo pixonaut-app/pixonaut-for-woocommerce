@@ -35,6 +35,8 @@ client signs in as, and checks that user's capability itself.
 | `pixonaut-for-woocommerce/get-product-split-listing` | Whether each global attribute of a product lists its values as their own products, each value's card's own title and image, and the cards it is listed as now, combinations included | `edit_product` on that product |
 | `pixonaut-for-woocommerce/set-product-split-listing` | Sets a product's "Cards in the shop" choice per global attribute, and each value's or combination's card's own title and image | `edit_product` on that product |
 | `pixonaut-for-woocommerce/set-attribute-split-listing` | Sets a global attribute's "Cards in the shop" setting, which the products on Auto follow | `manage_product_terms` |
+| `pixonaut-for-woocommerce/get-product-themes` | The themes and layouts a product's templates have, whether it sells each, its default page, and what holds it on a previous template version | `edit_product` on that product |
+| `pixonaut-for-woocommerce/set-product-themes` | Sets the themes and layouts a product does not sell | `edit_product` on that product |
 | `pixonaut-for-woocommerce/get-attribute-query-names` | The name each global attribute goes by in the shop's addresses (`?size=50x70-cm`) | `manage_product_terms` |
 | `pixonaut-for-woocommerce/set-attribute-query-name` | Sets a global attribute's "Name in addresses", refusing one WordPress or WooCommerce reads or another attribute goes by | `manage_product_terms` |
 | `pixonaut-for-woocommerce/get-attribute-choice-prices` | The price each global attribute's options show: none, what an add-on adds, a base choice's lowest price, or its price with the other choices | `manage_product_terms` |
@@ -569,6 +571,19 @@ and is not among them.
 `set-attribute-split-listing` sets a global attribute's own setting by its
 `attribute_id` and `mode` (`on`, `filtered` or `off`), as its edit screen
 does, and answers the attribute's `attribute_id`, `name` and `mode`.
+
+`get-product-themes` reads the product's Themes section (see
+[Themes](../../merchant/themes/)): `themes` and `layouts`, each with its
+`key` (theme key or layout handle), `name`, `state` (`sold`, `excluded`, or
+`unavailable` with a `reason`: `retired`, `not_ready` or
+`not_on_every_side`); `default_theme`, the page a link naming none buys; and
+`held`, null unless a newer template version lacks a theme or layout the
+product sells, with the `template`'s name, each `missing` look (`kind`,
+`key`, `name`) and the `message` the tab shows.
+`set-product-themes` takes `excluded_themes` and `excluded_layouts`, each
+replacing the product's list when given, and answers as `get-product-themes`.
+The product's **Theme** attribute and its report to Pixonaut follow within a
+minute, as a job; excluding a look that holds the product queues its check.
 
 `get-attribute-query-names` answers `attributes`, one per global attribute in
 the store's order: its `attribute_id`, `name`, `query_name` (the name the

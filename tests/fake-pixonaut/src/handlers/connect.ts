@@ -56,6 +56,7 @@ export function revoke(state: State, store: Store): void {
 	store.storeAccess = null;
 	store.storeAccessRequest = null;
 	store.pictureStorage = undefined;
+	store.templateUsage.clear();
 	store.webhook.active = false;
 	store.publishableKey = '';
 	store.allowedOrigins = [];
@@ -117,6 +118,7 @@ export const exchangeConnectCode: Handler = (context) => {
 			existing?.tenantId === tenant.id ? existing.printFileTextTolerance : null,
 		storeAccess: null,
 		storeAccessRequest: null,
+		templateUsage: new Map(),
 		webhook: {
 			id: randomUUID(),
 			url:

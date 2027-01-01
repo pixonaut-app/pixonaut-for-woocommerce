@@ -31,6 +31,7 @@ use Pixonaut\WooCommerce\Abilities\GetProductForm;
 use Pixonaut\WooCommerce\Abilities\GetProductPictureViews;
 use Pixonaut\WooCommerce\Abilities\GetProductPrices;
 use Pixonaut\WooCommerce\Abilities\GetProductSplitListing;
+use Pixonaut\WooCommerce\Abilities\GetProductThemes;
 use Pixonaut\WooCommerce\Abilities\LinkProduct;
 use Pixonaut\WooCommerce\Abilities\ListProducts;
 use Pixonaut\WooCommerce\Abilities\LineView;
@@ -66,6 +67,7 @@ use Pixonaut\WooCommerce\Abilities\SetProductPictureView;
 use Pixonaut\WooCommerce\Abilities\SetProductPriceChanges;
 use Pixonaut\WooCommerce\Abilities\SetProductShowcase;
 use Pixonaut\WooCommerce\Abilities\SetProductSplitListing;
+use Pixonaut\WooCommerce\Abilities\SetProductThemes;
 use Pixonaut\WooCommerce\Abilities\SetVariationPrintSize;
 use Pixonaut\WooCommerce\Abilities\SetVariationVariants;
 use Pixonaut\WooCommerce\Abilities\SetupFields;
@@ -293,6 +295,12 @@ use Pixonaut\WooCommerce\Updates\Updates;
 use Pixonaut\WooCommerce\Updates\UpgradeNotice;
 use Pixonaut\WooCommerce\Webhooks\Endpoint;
 use Pixonaut\WooCommerce\Webhooks\EventsPull;
+use Pixonaut\WooCommerce\Themes\Adoption;
+use Pixonaut\WooCommerce\Themes\PageCheck;
+use Pixonaut\WooCommerce\Themes\Projection;
+use Pixonaut\WooCommerce\Themes\UsageReport;
+use Pixonaut\WooCommerce\Admin\ProductThemesField;
+use Pixonaut\WooCommerce\Admin\ThemeScreen;
 use Pixonaut\WooCommerce\Webhooks\EventStore;
 use Pixonaut\WooCommerce\Webhooks\Intake;
 use Pixonaut\WooCommerce\Webhooks\Processor;
@@ -367,6 +375,12 @@ final class Plugin {
 
 
 	private ?ProductRecheck $product_recheck = null;
+
+	private ?Projection $theme_projection = null;
+
+	private ?UsageReport $usage_report = null;
+
+	private ?ProductThemesField $product_themes_field = null;
 
 	private ?ProductPricing $product_pricing = null;
 
@@ -542,7 +556,7 @@ final class Plugin {
 		( new InvalidProductNotice( $this->notices() ) )->register();
 		$this->connection()->register();
 		$this->store_access()->register();
-		( new ShopToolRoute( $this->store_access(), new ShopTools( fn (): ProductLinks => $this->product_links(), fn (): ProductVariants => $this->product_variants(), fn (): ShowcaseField => $this->showcase_field(), fn (): GetProductPictureViews => $this->picture_views(), fn (): SetVariationPrintSize => $this->variation_print_size(), fn (): array => $this->setup_abilities(), fn (): array => $this->pricing_abilities(), fn (): array => $this->settings_abilities(), fn (): array => $this->form_abilities(), fn (): array => $this->variation_abilities(), fn (): RegenerateProductPictures => new RegenerateProductPictures( $this->regenerate_pictures() ) ), new WcLogger() ) )->register();
+		( new ShopToolRoute( $this->store_access(), new ShopTools( fn (): ProductLinks => $this->product_links(), fn (): ProductVariants => $this->product_variants(), fn (): ShowcaseField => $this->showcase_field(), fn (): GetProductPictureViews => $this->picture_views(), fn (): SetVariationPrintSize => $this->variation_print_size(), fn (): array => $this->setup_abilities(), fn (): array => $this->pricing_abilities(), fn (): array => $this->settings_abilities(), fn (): array => $this->form_abilities(), fn (): array => $this->variation_abilities(), fn (): RegenerateProductPictures => new RegenerateProductPictures( $this->regenerate_pictures() ), fn (): array => $this->theme_abilities() ), new WcLogger() ) )->register();
 		$this->workspace_settings()->register();
 		$this->webhook_processor()->register();
 		( new Receiver( $this->connection(), $this->intake(), new WcLogger() ) )->register();
@@ -619,6 +633,11 @@ final class Plugin {
 		( new StoppedPictureJobs( $this->product_pictures() ) )->register();
 		$this->picture_queue()->register();
 		$this->picture_report()->register();
+		$this->theme_projection()->register();
+		$this->usage_report()->register();
+		( new PageCheck() )->register();
+		( new ThemeScreen( $this->templates(), $this->file ) )->register();
+		$this->product_themes_field()->register();
 		// The runners' admin-ajax action is registered once Action Scheduler, which ships the request class, is loaded.
 		add_action(
 			'action_scheduler_init',
@@ -723,6 +742,7 @@ final class Plugin {
 					new GetProductSplitListing(),
 					new SetProductSplitListing(),
 					new SetAttributeSplitListing(),
+					...$this->theme_abilities(),
 					new GetAttributeQueryNames(),
 					new SetAttributeQueryName(),
 					new GetAttributeChoicePrices(),
@@ -839,6 +859,15 @@ final class Plugin {
 	private function setup_abilities(): array {
 		$one = new SetProductSetup( $this->product_links(), $this->setup_fields() );
 		return array( $one, new SetVariationsSetup( $one, $this->catalogue() ) );
+	}
+
+	/**
+	 * The abilities that read and set the themes a product sells.
+	 *
+	 * @return list<Ability>
+	 */
+	private function theme_abilities(): array {
+		return array( new GetProductThemes(), new SetProductThemes( fn (): ProductThemesField => $this->product_themes_field() ) );
 	}
 
 	private function variation_print_size(): SetVariationPrintSize {
@@ -1017,7 +1046,20 @@ final class Plugin {
 	 * Re-checks products when their templates or blanks change.
 	 */
 	public function product_recheck(): ProductRecheck {
-		$this->product_recheck ??= new ProductRecheck( new ProductLinker( $this->catalogue(), new Designs( $this->sdk() ), $this->sdk(), new WcLogger() ), $this->catalogue(), new InvalidProductNotice( $this->notices() ), new WcLogger(), $this->product_variants(), $this->designer_links(), fn ( WC_Product $product ) => $this->cost_refresh()->rechecked( $product ), new LayoutValueSets( new PixonautValueSets( $this->pixonaut() ), new WcLogger() ) );
+		$this->product_recheck ??= new ProductRecheck(
+			new ProductLinker( $this->catalogue(), new Designs( $this->sdk() ), $this->sdk(), new WcLogger() ),
+			$this->catalogue(),
+			new InvalidProductNotice( $this->notices() ),
+			new WcLogger(),
+			$this->product_variants(),
+			$this->designer_links(),
+			function ( WC_Product $product ): void {
+				$this->cost_refresh()->rechecked( $product );
+				$this->theme_projection()->queue( $product );
+			},
+			new LayoutValueSets( new PixonautValueSets( $this->pixonaut() ), new WcLogger() ),
+			new Adoption( $this->theme_projection(), new WcLogger() )
+		);
 		return $this->product_recheck;
 	}
 
@@ -1086,7 +1128,7 @@ final class Plugin {
 	}
 
 	public function product_panel(): ProductPanel {
-		return new ProductPanel( new ProductLinker( $this->catalogue(), new Designs( $this->sdk() ), $this->sdk(), new WcLogger() ), new LinkedBlank( $this->catalogue(), $this->catalogue_cache() ), $this->notices(), $this->templates(), $this->settings(), $this->file, $this->variant_field(), $this->showcase_field(), $this->regenerate_pictures(), $this->proof_urls(), $this->connection(), new VariantPairing( $this->product_variants(), new LinkedBlank( $this->catalogue(), $this->catalogue_cache() ), $this->variant_field(), $this->templates() ), $this->pricing_panel(), $this->sold_rows(), $this->variation_pictures_field(), new LayoutValueSets( new PixonautValueSets( $this->pixonaut() ), new WcLogger() ) );
+		return new ProductPanel( new ProductLinker( $this->catalogue(), new Designs( $this->sdk() ), $this->sdk(), new WcLogger() ), new LinkedBlank( $this->catalogue(), $this->catalogue_cache() ), $this->notices(), $this->templates(), $this->settings(), $this->file, $this->variant_field(), $this->showcase_field(), $this->regenerate_pictures(), $this->proof_urls(), $this->connection(), new VariantPairing( $this->product_variants(), new LinkedBlank( $this->catalogue(), $this->catalogue_cache() ), $this->variant_field(), $this->templates() ), $this->pricing_panel(), $this->sold_rows(), $this->variation_pictures_field(), new LayoutValueSets( new PixonautValueSets( $this->pixonaut() ), new WcLogger() ), $this->product_themes_field() );
 	}
 
 	/**
@@ -1116,6 +1158,30 @@ final class Plugin {
 	 */
 	public function variation_pictures_field(): VariationPicturesField {
 		return new VariationPicturesField( $this->templates(), $this->settings(), $this->variation_picture_cost() );
+	}
+
+	/**
+	 * Works out what each product sells of its templates' themes and layouts.
+	 */
+	public function theme_projection(): Projection {
+		$this->theme_projection ??= new Projection( $this->catalogue(), $this->usage_report(), new WcLogger() );
+		return $this->theme_projection;
+	}
+
+	/**
+	 * Tells Pixonaut which templates, layouts and themes each product sells.
+	 */
+	public function usage_report(): UsageReport {
+		$this->usage_report ??= new UsageReport( $this->connection_store(), $this->sdk(), new WcLogger() );
+		return $this->usage_report;
+	}
+
+	/**
+	 * The Themes section of a product's Pixonaut tab.
+	 */
+	public function product_themes_field(): ProductThemesField {
+		$this->product_themes_field ??= new ProductThemesField( $this->templates(), $this->theme_projection() );
+		return $this->product_themes_field;
 	}
 
 	/**

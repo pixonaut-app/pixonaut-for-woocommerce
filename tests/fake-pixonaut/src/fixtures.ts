@@ -393,6 +393,7 @@ function defaultSet({
 			printFileTextTolerance: null,
 			storeAccess: null,
 			storeAccessRequest: null,
+			templateUsage: new Map(),
 			webhook: {
 				...s.webhook,
 				url: defaultWebhookUrl(url),

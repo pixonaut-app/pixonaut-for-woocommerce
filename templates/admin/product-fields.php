@@ -7,7 +7,7 @@
  * Field names, classes and the `data-` attributes are what the plugin reads; keep them.
  *
  * @package Pixonaut\WooCommerce
- * @version 1.15.0
+ * @version 1.53.0
  *
  * @var array{personalise: string, blank: string, layout: string, form_layout: string, approval_mode: string, views: string, printshop: string, canvas_ratio: string, option_groups: string, group_numbers: string} $names Each field's posted name.
  * @var array{personalise: string, blank: string, layout: string, form_layout: string, approval_mode: string, initial_view: string, printshop: string, canvas_ratio: string, option_groups: string, group_numbers: string} $ids Each field's id.
@@ -47,6 +47,7 @@
  * @var string                                  $variation_pictures_html The Picture for every variation choice, rendered from `admin/product-variation-pictures.php`; empty for a variation, a product that is not variable, or one that shows no Pixonaut picture.
  * @var string                                  $regenerate_html The Regenerate product image button, rendered from `admin/product-regenerate.php`; empty for a variation, or a product that shows no Pixonaut picture.
  * @var string                                  $pricing_html   The Prices section, rendered from `admin/product-prices.php`; empty for a variation, or a product without a blank.
+ * @var string                                  $themes_html    The Themes section, rendered from `admin/product-themes.php`; empty for a variation, or a product whose templates have no themes or layouts.
  * @var array<string, string>                   $approval_modes Approval mode names by mode; the empty mode is the store's default.
  */
 
@@ -216,6 +217,8 @@ $pixonaut_setting = static function ( string $key, string $label, array $choices
 </div>
 
 <?php echo $pricing_html ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in admin/product-prices.php. ?>
+
+<?php echo $themes_html ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in admin/product-themes.php. ?>
 
 <details class="pixonaut-group pixonaut-disclosure pixonaut-store-settings" data-disclosure="store" <?php echo $pixonaut_store_changed > 0 || in_array( 'store', $open, true ) ? 'open' : ''; ?>>
 	<summary>

@@ -17,6 +17,7 @@ import {
 	refused,
 	storeOf,
 } from '../control';
+import { publishedLooks, readLooksBody } from '../looks';
 import {
 	type Blank,
 	type State,
@@ -170,14 +171,22 @@ export function registerCatalogueEvents(app: Hono, fake: Fake): void {
 		`${TEMPLATES_CONTROL}/publish`,
 		'template',
 		findTemplate,
-		(versions) => {
+		(versions, body) => {
 			const latest = versions.at(-1);
 			if (latest === undefined) {
 				return refused('the template has no version');
 			}
+			const looks = readLooksBody(body);
+			if (!looks.ok) {
+				return looks;
+			}
 			// The next version is the latest one again, as a member who
-			// republishes without changes makes it.
-			const next: TemplateVersion = structuredClone(latest);
+			// republishes without changes makes it, with the layouts and
+			// themes the body gives it.
+			const next: TemplateVersion = {
+				...structuredClone(latest),
+				...looks.value,
+			};
 			next.version = latest.version + 1;
 			const id = templateId(next.baseId, next.version);
 			fake.state.templates.set(id, next);
@@ -185,7 +194,11 @@ export function registerCatalogueEvents(app: Hono, fake: Fake): void {
 				ok: true,
 				value: {
 					type: 'template.published',
-					payload: { templateId: id, version: next.version },
+					payload: {
+						templateId: id,
+						version: next.version,
+						...publishedLooks(latest, next),
+					},
 				},
 			};
 		},

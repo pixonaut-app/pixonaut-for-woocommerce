@@ -15,6 +15,7 @@ use Pixonaut\WooCommerce\Api\Answers\PrintSizeVerdict;
 use Pixonaut\WooCommerce\Api\Answers\PrintSizeVerdicts;
 use Pixonaut\WooCommerce\Api\Answers\Read;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
+use Pixonaut\WooCommerce\Themes\TemplateLooks;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\Model\TemplatesPrintSizeValidateRequestOption2;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\Model\TemplatesPrintSizeValidateRequestOption2SizesItem;
@@ -282,6 +283,19 @@ final class Catalogue {
 			'showcases'   => $showcases,
 			'preview_url' => self::link( $template['previewUrl'] ?? null ),
 		);
+	}
+
+	/**
+	 * `GET /v1/templates/{id}`: the version's layouts, themes and which of
+	 * their pairs a new design may be made in. A Pixonaut that predates
+	 * them answers none: the template has its own look alone.
+	 *
+	 * @param string $template_id `<baseId>@<version>`.
+	 *
+	 * @throws ApiException When Pixonaut refused (`404` for an unknown template), could not be reached, or answered with something else than a JSON object.
+	 */
+	public function template_looks( string $template_id ): TemplateLooks {
+		return TemplateLooks::from_read( $this->read( 'templates.get', array( 'id' => $template_id ) ) );
 	}
 
 	/**

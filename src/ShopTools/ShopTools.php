@@ -77,7 +77,9 @@ final class ShopTools {
 	 * @phpstan-param Closure(): list<Ability> $settings
 	 * @phpstan-param Closure(): list<Ability> $form
 	 * @phpstan-param Closure(): list<Ability> $variations
+	 * @param Closure $themes     Makes the abilities that read and set the themes a product sells, once a call needs them; null for none.
 	 * @phpstan-param Closure(): RegenerateProductPictures $pictures
+	 * @phpstan-param (Closure(): list<Ability>)|null $themes
 	 */
 	public function __construct(
 		private readonly Closure $links,
@@ -91,6 +93,7 @@ final class ShopTools {
 		private readonly Closure $form,
 		private readonly Closure $variations,
 		private readonly Closure $pictures,
+		private readonly ?Closure $themes = null,
 	) {
 	}
 
@@ -109,7 +112,7 @@ final class ShopTools {
 		}
 		$links = ( $this->links )();
 		$views = ( $this->views )();
-		foreach ( array( new LinkProduct( $links ), new SetVariationVariants( $links, ( $this->variants )() ), new SetProductShowcase( $links, ( $this->showcases )(), $views ), $views, new SetProductPictureView( $views ), ( $this->print_size )(), ...( $this->setup )(), new GetProductSplitListing(), new SetProductSplitListing(), new SetAttributeSplitListing(), new GetAttributeQueryNames(), new SetAttributeQueryName(), new GetAttributeChoicePrices(), new SetAttributeChoicePrice(), new GetShipping(), new SetShippingMethod(), ...( $this->pricing )(), ...( $this->settings )(), ...( $this->form )(), ...( $this->variations )(), ( $this->pictures )() ) as $tool ) {
+		foreach ( array( new LinkProduct( $links ), new SetVariationVariants( $links, ( $this->variants )() ), new SetProductShowcase( $links, ( $this->showcases )(), $views ), $views, new SetProductPictureView( $views ), ( $this->print_size )(), ...( $this->setup )(), new GetProductSplitListing(), new SetProductSplitListing(), new SetAttributeSplitListing(), new GetAttributeQueryNames(), new SetAttributeQueryName(), new GetAttributeChoicePrices(), new SetAttributeChoicePrice(), new GetShipping(), new SetShippingMethod(), ...( $this->pricing )(), ...( $this->settings )(), ...( $this->form )(), ...( $this->variations )(), ( $this->pictures )(), ...( null === $this->themes ? array() : ( $this->themes )() ) ) as $tool ) {
 			$tools[ $tool->name() ] = $tool;
 		}
 		return $tools;
