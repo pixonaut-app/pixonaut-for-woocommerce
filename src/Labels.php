@@ -124,6 +124,22 @@ final class Labels {
 
 	public const TRACKING = 'tracking';
 
+	/**
+	 * Names the theme an order line was sold in (Havet), for the store.
+	 */
+	public const LINE_THEME = 'line_theme';
+
+	/**
+	 * Names the layout of its template an order line's design was made in
+	 * (Med bild), for the store.
+	 */
+	public const LINE_LAYOUT = 'line_layout';
+
+	/**
+	 * A cart line's design edited while its theme is sold no more.
+	 */
+	public const EDIT_PAGE_NOT_SOLD = 'edit_page_not_sold';
+
 	public const PART_SHIPPED_INTRO = 'part_shipped_intro';
 
 	public const TRACKING_CHANGED_INTRO = 'tracking_changed_intro';
@@ -489,6 +505,16 @@ final class Labels {
 				'text'  => __( 'Tracking', 'pixonaut-for-woocommerce' ),
 				'shown' => 'Under a shipped personalised item in My Account, on the order received page and in order emails: names its tracking',
 			),
+			self::LINE_THEME                  => array(
+				/* translators: Heading of the theme an order item was bought in, such as Havet, shown in order emails, on packing slips and on the admin order screen. */
+				'text'  => _x( 'Theme', 'heading: the theme an order item was bought in', 'pixonaut-for-woocommerce' ),
+				'shown' => 'Under an item bought in a theme, in order emails, on packing slips and on the admin order screen: names the theme; not in the cart, the checkout, My Account or on the order received page',
+			),
+			self::LINE_LAYOUT                 => array(
+				/* translators: Heading of the layout of the template an order item's design was made in, such as With photo, shown in order emails, on packing slips and on the admin order screen. */
+				'text'  => _x( 'Style', 'heading: the layout an order item was made in', 'pixonaut-for-woocommerce' ),
+				'shown' => 'Under an item whose design was made in one of its template\'s layouts, where `line_theme` shows: names the layout',
+			),
 			self::PART_SHIPPED_INTRO          => array(
 				'text'  => __( 'Part of your order is on its way. The rest follows as soon as it ships.', 'pixonaut-for-woocommerce' ),
 				'shown' => 'The email a customer gets when a parcel of personalised items ships and the rest of the order follows',
@@ -574,6 +600,10 @@ final class Labels {
 			),
 			self::DESIGN_CHANGED_ELSEWHERE    => array(
 				'text'  => __( 'This design was changed elsewhere. Please reload the page.', 'pixonaut-for-woocommerce' ),
+				'shown' => $edit_refused,
+			),
+			self::EDIT_PAGE_NOT_SOLD          => array(
+				'text'  => __( 'This theme is not sold any more, so the design cannot be changed in it. Choose another theme.', 'pixonaut-for-woocommerce' ),
 				'shown' => $edit_refused,
 			),
 			self::DESIGN_NOT_EDITABLE         => array(

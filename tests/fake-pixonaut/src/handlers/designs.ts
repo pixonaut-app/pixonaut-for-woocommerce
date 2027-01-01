@@ -98,6 +98,9 @@ function designBody(
 		pageCount: proof.page?.pageCount ?? null,
 		// The value set its proof's template was read with.
 		valueSetId: proof.valueSetId ?? null,
+		// The fake's designer proofs in the template's own look: no layout, no theme.
+		layout: null,
+		theme: null,
 		// Only a standing design names its row; the fake sizes no other by one.
 		variantRow: design.variantRow ?? null,
 		rejectionReason: design.rejectionReason,

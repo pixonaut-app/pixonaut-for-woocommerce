@@ -23,6 +23,7 @@ use Pixonaut\WooCommerce\Fulfilment\LineState;
 use Pixonaut\WooCommerce\Labels;
 use Pixonaut\WooCommerce\Milliseconds;
 use Pixonaut\WooCommerce\Refs;
+use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\Model\DesignsExternalRefUpdateRequest;
@@ -71,12 +72,14 @@ final class OrderAgain {
 	 * @param CartCleanup     $cleanup Deletes the copies made for a line that does not join the cart.
 	 * @param LoggerInterface $logger  Logs copies that could not be made or were refused.
 	 * @param Closure|null    $clock   `fn(): int` Unix time; `time()` when null.
+	 * @param PageCheck|null  $pages   Whether the copies are in the look the order item was sold in; null asks nothing.
 	 */
 	public function __construct(
 		private readonly Sdk $pixonaut,
 		private readonly CartCleanup $cleanup,
 		private readonly LoggerInterface $logger,
 		?Closure $clock = null,
+		private readonly ?PageCheck $pages = null,
 	) {
 		$this->clock = $clock ?? static fn (): int => time();
 	}
@@ -163,13 +166,19 @@ final class OrderAgain {
 
 		$book   = DesignCheck::book_count( $sold, $held );
 		$copies = array();
+		$made   = array();
 		$sides  = array();
 		try {
 			foreach ( $sources as $slot => list( $side, $source, $page ) ) {
 				$copy            = $this->copy( $product, $source );
 				$copies[ $slot ] = $copy;
 				$design          = Design::get( $this->pixonaut, $copy );
-				$mismatch        = DesignCheck::mismatch( $design, $side, $config->blank_id, SideValues::set_of( $product, $side ), SideValues::sets_of( $product, $side ), SideValues::pending_of( $product, $side ) )
+				$made[]          = array(
+					'side'   => $side->key,
+					'design' => $design,
+				);
+				// An exact copy prints at its own version, whatever the side is on now.
+				$mismatch = DesignCheck::mismatch( $design, $side, $config->blank_id, SideValues::set_of( $product, $side ), SideValues::sets_of( $product, $side ), SideValues::pending_of( $product, $side ), true )
 					?? ( DesignCheck::pages_match( $design, $page, $held[ $side->key ], $book ) ? null : DesignCheck::PAGES );
 				if ( null !== $mismatch ) {
 					$this->logger->warning(
@@ -195,6 +204,11 @@ final class OrderAgain {
 					$state->side_fields( $slot ),
 					$page
 				);
+			}
+			$look = $this->pages?->look_mismatch( $product, $made );
+			if ( null !== $look ) {
+				$this->logger->warning( sprintf( 'Refused to order product %d again: its designs are not in the look its order item was sold in (%s).', $product->get_id(), $look ), array( 'order_item_id' => $item->get_id() ) );
+				throw new AddRefused( Labels::DESIGN_MISMATCH );
 			}
 			$line_key = Refs::line_key( $copies, $owner );
 			$ref      = Refs::cart_ref( $connection->site, $line_key );

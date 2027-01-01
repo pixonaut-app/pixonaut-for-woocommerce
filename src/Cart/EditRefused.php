@@ -69,6 +69,12 @@ final class EditRefused extends RuntimeException {
 	public const NOT_SAVED = 'design_not_saved';
 
 	/**
+	 * The line's theme is not sold any more: a line ordered again in a
+	 * retired theme is bought as it was, and changed only in a theme sold.
+	 */
+	public const PAGE_NOT_SOLD = 'page_not_sold';
+
+	/**
 	 * Status and label key of each reason.
 	 */
 	private const ANSWERS = array(
@@ -81,6 +87,8 @@ final class EditRefused extends RuntimeException {
 		self::PROOF_CHANGED     => array( 409, Labels::PROOF_CHANGED ),
 		self::EDIT_CLOSED       => array( 409, Labels::EDIT_CLOSED ),
 		self::NOT_SAVED         => array( 502, Labels::DESIGN_NOT_SAVED ),
+		self::PAGE_NOT_SOLD     => array( 409, Labels::EDIT_PAGE_NOT_SOLD ),
+		self::DESIGNS_REFUSED   => array( 422, Labels::DESIGN_MISMATCH ),
 	);
 
 	/**
@@ -91,7 +99,17 @@ final class EditRefused extends RuntimeException {
 	/**
 	 * @param string $reason One of the reason constants.
 	 */
-	public function __construct( public readonly string $reason ) {
+	/**
+	 * The designs a line was to be made again with were refused as an add
+	 * refuses them; the refusal's own label says why.
+	 */
+	public const DESIGNS_REFUSED = 'designs_refused';
+
+	/**
+	 * @param string      $reason One of the class constants.
+	 * @param string|null $label  The `Labels` key saying why, for `DESIGNS_REFUSED`; the reason's own when null.
+	 */
+	public function __construct( public readonly string $reason, private readonly ?string $label = null ) {
 		parent::__construct( sprintf( 'Design update refused: %s', $reason ) );
 	}
 
@@ -115,6 +133,6 @@ final class EditRefused extends RuntimeException {
 	 * The key from `Labels` of the message the customer sees.
 	 */
 	public function label(): string {
-		return self::ANSWERS[ $this->reason ][1] ?? Labels::DESIGN_NOT_SAVED;
+		return $this->label ?? self::ANSWERS[ $this->reason ][1] ?? Labels::DESIGN_NOT_SAVED;
 	}
 }

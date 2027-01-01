@@ -10,6 +10,7 @@ namespace Pixonaut\WooCommerce\Tests\Unit\Api\Answers;
 use Pixonaut\WooCommerce\Api\Answers\ConnectedStore;
 use Pixonaut\WooCommerce\Api\Answers\ConnectedStoreExchange;
 use Pixonaut\WooCommerce\Api\Answers\Design;
+use Pixonaut\WooCommerce\Api\Answers\DesignLook;
 use Pixonaut\WooCommerce\Api\Answers\DesignerLink;
 use Pixonaut\WooCommerce\Api\Answers\EventsPage;
 use Pixonaut\WooCommerce\Api\Answers\LowResolutionImage;
@@ -106,6 +107,8 @@ final class AnswerModelsMatchSdkTest extends TestCase {
 	 * @var array<class-string, list<string>>
 	 */
 	private const NOT_FIELDS = array(
+		// Read from the spec overlay's designs.get fields until the SDK has them (pixonaut-app/pixonaut#5191).
+		Design::class       => array( 'layout', 'theme' ),
 		// Stored as Pixonaut sent them, to be read later as the SDK's webhook event; the SDK types the list as a union of every event.
 		EventsPage::class   => array( 'events' ),
 		// The order as Pixonaut sent it, which the public line actions filter hands on.
@@ -135,7 +138,11 @@ final class AnswerModelsMatchSdkTest extends TestCase {
 	 *
 	 * @var list<class-string>
 	 */
-	private const NOT_MODELS = array( Read::class );
+	private const NOT_MODELS = array(
+		Read::class,
+		// Design's `layout` and `theme`, which the SDK has no model of yet (pixonaut-app/pixonaut#5191).
+		DesignLook::class,
+	);
 
 	/**
 	 * Answer models matched so far, nested ones included.

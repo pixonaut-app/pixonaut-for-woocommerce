@@ -7,7 +7,6 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Tests\Integration\Themes;
 
-use Pixonaut\WooCommerce\Cart\OrderAgain;
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
 use Pixonaut\WooCommerce\Migrations\ProjectProductThemes;
@@ -427,26 +426,6 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 		$this->assertTrue( ( new PageCheck() )->validate( true, $this->product_id ) );
 	}
 
-	public function test_order_again_reorders_a_design_made_in_a_retired_theme(): void {
-		$this->project(
-			array(
-				'hav'  => self::READY,
-				'skog' => self::RETIRED,
-			)
-		);
-		$order = wc_create_order();
-		$this->assertInstanceOf( \WC_Order::class, $order );
-		$item = new WC_Order_Item_Product();
-		$item->set_product( $this->product() );
-		$item->add_meta_data( PageCheck::SOLD_THEME_META, 'skog' );
-		$order->add_item( $item );
-		$order->save();
-
-		$this->assertTrue( ( new PageCheck() )->validate( true, $this->product_id, 1, 0, array(), array( OrderAgain::ITEM_KEY => $item->get_id() ) ) );
-		$_REQUEST[ PageCheck::FIELD ] = 'skog';
-		$this->assertFalse( ( new PageCheck() )->validate( true, $this->product_id ), 'not as a new design' );
-	}
-
 	public function test_a_newer_version_whose_looks_cannot_be_read_is_not_taken(): void {
 		$this->project(
 			array(
@@ -500,7 +479,7 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 		$this->assertInstanceOf( \WC_Order::class, $order );
 		$item = new WC_Order_Item_Product();
 		$item->set_product( $this->product() );
-		$check->order_line( $item, 'line', $line );
+		$check->order_line( $item, 'line', $line + array( 'data' => $this->product() ) );
 		$order->add_item( $item );
 		$order->save();
 		unset( $_REQUEST[ PageCheck::FIELD ] );
@@ -511,8 +490,8 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 			)
 		);
 
+		// Order again of a design copied exactly in it: `PageLineTest`.
 		$this->assertSame( 'skog', $item->get_meta( PageCheck::SOLD_THEME_META ) );
-		$this->assertTrue( $check->validate( true, $this->product_id, 1, 0, array(), array( OrderAgain::ITEM_KEY => $item->get_id() ) ) );
 		$this->assertSame( array( PageCheck::CART_KEY => 'skog' ), $check->order_again_data( array(), $item ) );
 	}
 

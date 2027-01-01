@@ -23,9 +23,11 @@ use WP_REST_Server;
  * Pixonaut as the design's next revision, and the line takes it.
  * `POST /pixonaut/v1/cart/design-link` mints a side's correction link
  * again, with its mount options, for a page whose link lapsed (`401` from
- * `approve()`).
+ * `approve()`). `POST /pixonaut/v1/cart/design-page` makes the line again
+ * in another page of its product, a change of theme: new designs by their
+ * proof tokens, as the add-to-cart form posts them, replace the line's.
  *
- * Both act on the caller's own cart only, by its line's key, so they take
+ * They act on the caller's own cart only, by its line's key, so they take
  * the customer's session as WooCommerce's cart does; a signed-in customer's
  * request carries the REST nonce so it is made as them.
  */
@@ -34,6 +36,13 @@ final class CartEditRoute {
 	public const UPDATE_ROUTE = '/cart/design';
 
 	public const LINK_ROUTE = '/cart/design-link';
+
+	public const PAGE_ROUTE = '/cart/design-page';
+
+	/**
+	 * A page's theme key, as `sanitize_key()` leaves it.
+	 */
+	private const PAGE_PATTERN = '^[a-z0-9_-]+$';
 
 	/**
 	 * Longest side key a product configuration holds.
@@ -102,6 +111,65 @@ final class CartEditRoute {
 				),
 			)
 		);
+		$this->register_page_route( $key );
+	}
+
+	/**
+	 * Registers the route making a line again in another page.
+	 *
+	 * @param array<string, mixed> $key The line key's argument.
+	 */
+	private function register_page_route( array $key ): void {
+		register_rest_route(
+			Plugin::REST_NAMESPACE,
+			self::PAGE_ROUTE,
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'permission_callback' => '__return_true',
+				'callback'            => array( $this, 'page' ),
+				'args'                => array(
+					'key'      => $key,
+					'page'     => array(
+						'type'     => 'string',
+						'required' => true,
+						'pattern'  => self::PAGE_PATTERN,
+					),
+					'designs'  => array(
+						'type'     => 'object',
+						'required' => true,
+					),
+					'approved' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'fields'   => array(
+						'type'    => 'object',
+						'default' => array(),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * @param WP_REST_Request $request The line, the new page, its designs' proof tokens and the approval.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	public function page( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		self::load_cart();
+		$tokens = ProofTokens::stored( map_deep( $request['designs'], static fn ( mixed $token ): mixed => is_string( $token ) ? sanitize_text_field( $token ) : null ) );
+		$fields = array();
+		foreach ( is_array( $request['fields'] ) ? $request['fields'] : array() as $side => $list ) {
+			if ( is_string( $side ) ) {
+				$fields[ $side ] = FieldValue::list_from( $list );
+			}
+		}
+		try {
+			$this->edit->remake( (string) $request['key'], (string) $request['page'], $tokens, (bool) $request['approved'], $fields );
+		} catch ( EditRefused $refused ) {
+			return $this->refusal( $refused );
+		}
+		return new WP_REST_Response( array( 'redirectUrl' => wc_get_cart_url() ) );
 	}
 
 	/**

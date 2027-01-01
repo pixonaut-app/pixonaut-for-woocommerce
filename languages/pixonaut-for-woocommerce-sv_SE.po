@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-01T21:35:39+00:00\n"
+"POT-Creation-Date: 2027-01-01T23:25:48+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: sv_SE\n"
@@ -1273,7 +1273,18 @@ msgid ""
 "`held` says why the product stays on its templates' previous versions: the "
 "newer version lacks a theme or layout it sells; null when it does not. "
 "Change what it sells with `set-product-themes`."
-msgstr "Läser de teman (till exempel Havet) och layouter som en produkts Pixonaut-mallar är ritade i, per temanyckel och layouthandtag. Varje tema som säljs är en sida av produkten, listad under dess attribut Tema (`pa_tema`). `state` är `sold`; `excluded`, som produkten inte säljer för att butiken valt bort det; eller `unavailable`, med `reason`: `retired` i Pixonaut (bara nybeställningar av designer som gjorts i det), `not_ready` eller `not_on_every_side` (en tryckt sida saknar temat). `default_theme` är sidan som en länk utan tema öppnar. `held` säger varför produkten stannar på mallarnas tidigare versioner: den nyare versionen saknar ett tema eller en layout som produkten säljer; null när den inte gör det. Ändra vad den säljer med `set-product-themes`."
+msgstr ""
+"Läser de teman (till exempel Havet) och layouter som en produkts Pixonaut-"
+"mallar är ritade i, per temanyckel och layouthandtag. Varje tema som säljs "
+"är en sida av produkten, listad under dess attribut Tema (`pa_tema`). "
+"`state` är `sold`; `excluded`, som produkten inte säljer för att butiken "
+"valt bort det; eller `unavailable`, med `reason`: `retired` i Pixonaut (bara "
+"nybeställningar av designer som gjorts i det), `not_ready` eller "
+"`not_on_every_side` (en tryckt sida saknar temat). `default_theme` är sidan "
+"som en länk utan tema öppnar. `held` säger varför produkten stannar på "
+"mallarnas tidigare versioner: den nyare versionen saknar ett tema eller en "
+"layout som produkten säljer; null när den inte gör det. Ändra vad den säljer "
+"med `set-product-themes`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetProductVariationPlan.php:30
@@ -3739,13 +3750,24 @@ msgid ""
 "queued. The answer is what the product has now, as `get-product-themes` "
 "gives it; its states follow the change once the product's themes are worked "
 "out again."
-msgstr "Anger de teman, per temanyckel, och layouter, per handtag, som en produkt inte säljer, så som `get-product-themes` listar dem: `excluded_themes` och `excluded_layouts` ersätter produktens listor; en som utelämnas behåller sin lista. Varje tema och layout i mallarna som inte är bortvalt säljs så snart Pixonaut har det klart på varje tryckt sida. Produktens attribut Tema följer efter inom en minut. Att välja bort ett tema eller en layout som en nyare mallversion saknar (`held`) låter produkten gå över till den versionen vid nästa kontroll, som läggs i kö. Svaret är vad produkten har nu, så som `get-product-themes` ger det; tillstånden följer ändringen när produktens teman har räknats fram igen."
+msgstr ""
+"Anger de teman, per temanyckel, och layouter, per handtag, som en produkt "
+"inte säljer, så som `get-product-themes` listar dem: `excluded_themes` och "
+"`excluded_layouts` ersätter produktens listor; en som utelämnas behåller sin "
+"lista. Varje tema och layout i mallarna som inte är bortvalt säljs så snart "
+"Pixonaut har det klart på varje tryckt sida. Produktens attribut Tema följer "
+"efter inom en minut. Att välja bort ett tema eller en layout som en nyare "
+"mallversion saknar (`held`) låter produkten gå över till den versionen vid "
+"nästa kontroll, som läggs i kö. Svaret är vad produkten har nu, så som `get-"
+"product-themes` ger det; tillstånden följer ändringen när produktens teman "
+"har räknats fram igen."
 
 #: src/Abilities/SetProductThemes.php:91
 msgid ""
 "Themes are sold by the product, not by one of its variations: give the "
 "product's id."
-msgstr "Teman säljs av produkten, inte av en av dess varianter: ange produktens id."
+msgstr ""
+"Teman säljs av produkten, inte av en av dess varianter: ange produktens id."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/SetProductValues.php:75
@@ -5890,7 +5912,7 @@ msgstr "Hos tryckeriet"
 
 #. translators: Status of an order line in the order box on the order screen, shown to the merchant: the printshop has shipped it.
 #. translators: Status of an order line on the admin order screen: the item has shipped.
-#: src/Admin/OrderBox.php:299 src/Labels.php:683
+#: src/Admin/OrderBox.php:299 src/Labels.php:713
 msgid "Shipped"
 msgstr "Skickad"
 
@@ -5901,7 +5923,7 @@ msgstr "Misslyckad"
 
 #. translators: Status of an order line in the order box on the order screen, shown to the merchant: the item is cancelled.
 #. translators: Status of an order line on the admin order screen: the item is cancelled.
-#: src/Admin/OrderBox.php:303 src/Labels.php:687
+#: src/Admin/OrderBox.php:303 src/Labels.php:717
 msgid "Cancelled"
 msgstr "Avbruten"
 
@@ -6365,7 +6387,9 @@ msgstr "layout %s"
 msgid ""
 "Still on the previous version of %1$s: the new version has no %2$s. Stop "
 "selling %3$s here, or restore it in Pixonaut."
-msgstr "Fortfarande på den tidigare versionen av %1$s: den nya versionen har inget %2$s. Sluta sälja %3$s här, eller återställ det i Pixonaut."
+msgstr ""
+"Fortfarande på den tidigare versionen av %1$s: den nya versionen har inget "
+"%2$s. Sluta sälja %3$s här, eller återställ det i Pixonaut."
 
 #: src/Admin/RegenerateNow.php:195 src/Admin/RegeneratePictures.php:463
 msgid "This product shows no Pixonaut picture."
@@ -6969,7 +6993,7 @@ msgid "Proof by email after payment"
 msgstr "Korrektur via e-post efter betalning"
 
 #. translators: 1: product name, 2: Pixonaut's refusal code
-#: src/Cart/AddToCart.php:854
+#: src/Cart/AddToCart.php:897
 #, php-format
 msgid ""
 "Customers cannot add \"%1$s\" to the cart: Pixonaut will not route its "
@@ -9597,36 +9621,36 @@ msgctxt "group numbers"
 msgid "Off"
 msgstr "Av"
 
-#: src/Labels.php:353
+#: src/Labels.php:369
 msgid "Personalisation is unavailable right now. Please try again later."
 msgstr "Personalisering är inte tillgänglig just nu. Försök igen senare."
 
 #. translators: On the page of a personalised product the shop cannot sell for now, in place of the add-to-cart button.
-#: src/Labels.php:358
+#: src/Labels.php:374
 msgid "This product is not available right now."
 msgstr "Den här produkten är inte tillgänglig just nu."
 
-#: src/Labels.php:362
+#: src/Labels.php:378
 msgid "Please personalise this product before adding it to your cart."
 msgstr "Personalisera den här produkten innan du lägger den i varukorgen."
 
-#: src/Labels.php:366
+#: src/Labels.php:382
 msgid "We could not save your design. Please try again."
 msgstr "Vi kunde inte spara din design. Försök igen."
 
-#: src/Labels.php:370
+#: src/Labels.php:386
 msgid "Your design does not match this product. Please personalise it again."
 msgstr "Din design passar inte den här produkten. Personalisera den igen."
 
-#: src/Labels.php:374
+#: src/Labels.php:390
 msgid "This product was just updated, please reload."
 msgstr "Den här produkten har just uppdaterats. Ladda om sidan."
 
-#: src/Labels.php:378
+#: src/Labels.php:394
 msgid "Your design preview expired. Please approve it again."
 msgstr "Förhandsvisningen av din design har gått ut. Godkänn den igen."
 
-#: src/Labels.php:382
+#: src/Labels.php:398
 msgid ""
 "This design is already in a cart or an order. Please personalise the product "
 "again."
@@ -9634,12 +9658,12 @@ msgstr ""
 "Den här designen finns redan i en varukorg eller en beställning. "
 "Personalisera produkten igen."
 
-#: src/Labels.php:386
+#: src/Labels.php:402
 msgid "Your design could not be prepared. Please check it and try again."
 msgstr "Din design kunde inte förberedas. Kontrollera den och försök igen."
 
 #. translators: %s: the name of the personalised product in the shopper's cart.
-#: src/Labels.php:391
+#: src/Labels.php:407
 #, php-format
 msgid ""
 "The design for \"%s\" is no longer available. Please remove it from your "
@@ -9649,19 +9673,19 @@ msgstr ""
 "personalisera den igen."
 
 #. translators: %s: the names of the product options the shopper has not chosen yet, as a list such as "Colour and Size". Notice on the product page after pressing the Personalise button.
-#: src/Labels.php:396
+#: src/Labels.php:412
 #, php-format
 msgid "Please choose a value for %s before personalising this product."
 msgstr "Välj ett värde för %s innan du personaliserar den här produkten."
 
 #. translators: %s: the labels of the design's fields the shopper must change, as a list such as "Photo, Name and Class".
-#: src/Labels.php:401
+#: src/Labels.php:417
 #, php-format
 msgid "Please change these fields: %s"
 msgstr "Ändra de här fälten: %s"
 
 #. translators: Notice on the product page, shown to the shopper, when the design was refused because the product cannot be printed at the chosen print size.
-#: src/Labels.php:406
+#: src/Labels.php:422
 msgid ""
 "This product cannot be printed at this size. Please choose another size, or "
 "contact the store."
@@ -9670,17 +9694,17 @@ msgstr ""
 "storlek eller kontakta butiken."
 
 #. translators: Label of the checkbox next to the preview on the product page, shown to the shopper; ticking it approves the design. %1$s and %2$s go around the word for the preview, which becomes a link that opens the design's proof.
-#: src/Labels.php:411
+#: src/Labels.php:427
 #, php-format
 msgid "I approve the %1$spreview%2$s"
 msgstr "Jag godkänner %1$sförhandsvisningen%2$s"
 
 #. translators: Button in the cart and on the order received page, shown to the shopper; opens the proof of the design.
-#: src/Labels.php:416
+#: src/Labels.php:432
 msgid "Open proof"
 msgstr "Öppna korrektur"
 
-#: src/Labels.php:420
+#: src/Labels.php:436
 msgid ""
 "Please tick \"I approve the preview\" before adding this product to your "
 "cart."
@@ -9689,82 +9713,94 @@ msgstr ""
 "varukorgen."
 
 #. translators: Short note under the live preview on the product page, shown to the shopper.
-#: src/Labels.php:425
+#: src/Labels.php:441
 msgid "The preview updates as you type"
 msgstr "Förhandsvisningen uppdateras medan du skriver"
 
-#: src/Labels.php:429
+#: src/Labels.php:445
 msgid "Loading the designer"
 msgstr "Designverktyget laddas"
 
 #. translators: Alternative text of the design preview image in the cart and order, shown to the shopper.
-#: src/Labels.php:434
+#: src/Labels.php:450
 msgid "Your design"
 msgstr "Din design"
 
 #. translators: Shown to the shopper in the window over the product page while their design's proof is made.
-#: src/Labels.php:439
+#: src/Labels.php:455
 msgid "Preparing your proof"
 msgstr "Din korrektur förbereds"
 
 #. translators: Button that closes the window showing the design's proof on the product page; here Close is a verb.
-#: src/Labels.php:444
+#: src/Labels.php:460
 msgctxt "proof window"
 msgid "Close"
 msgstr "Stäng"
 
 #. translators: Heading above a cart or order item's design details, shown to the shopper.
-#: src/Labels.php:449
+#: src/Labels.php:465
 msgid "Personalisation"
 msgstr "Personalisering"
 
 #. translators: Shown to the shopper in place of a design's field values once the shop has removed them after its retention period.
-#: src/Labels.php:454
+#: src/Labels.php:470
 msgid "Removed after the shop's retention period"
 msgstr "Borttaget efter butikens bevarandetid"
 
 #. translators: Name of a design field type, a free-text field, shown to the shopper in the cart line details.
-#: src/Labels.php:459
+#: src/Labels.php:475
 msgid "Text"
 msgstr "Text"
 
 #. translators: Name of a design field type, a pick from a list of options, shown to the shopper in the cart line details.
-#: src/Labels.php:464
+#: src/Labels.php:480
 msgid "Choice"
 msgstr "Val"
 
 #. translators: Name of a design field type, a numeric value, shown to the shopper in the cart line details.
-#: src/Labels.php:469
+#: src/Labels.php:485
 msgid "Number"
 msgstr "Tal"
 
 #. translators: Name of a design field type, a picked colour, shown to the shopper in the cart line details.
-#: src/Labels.php:474
+#: src/Labels.php:490
 msgid "Colour"
 msgstr "Färg"
 
 #. translators: Name of a design field type, an uploaded image, shown to the shopper in the cart line details.
-#: src/Labels.php:479
+#: src/Labels.php:495
 msgid "Image"
 msgstr "Bild"
 
 #. translators: Heading of the status of an order line on the admin order screen.
-#: src/Labels.php:484
+#: src/Labels.php:500
 msgctxt "heading: status of an order line"
 msgid "Status"
 msgstr "Status"
 
 #. translators: Heading of the shipment tracking links in the order details and shipping emails, shown to the shopper.
-#: src/Labels.php:489
+#: src/Labels.php:505
 msgid "Tracking"
 msgstr "Spårning"
 
-#: src/Labels.php:493
+#. translators: Heading of the theme an order item was bought in, such as Havet, shown in order emails, on packing slips and on the admin order screen.
+#: src/Labels.php:510
+msgctxt "heading: the theme an order item was bought in"
+msgid "Theme"
+msgstr "Tema"
+
+#. translators: Heading of the layout of the template an order item's design was made in, such as With photo, shown in order emails, on packing slips and on the admin order screen.
+#: src/Labels.php:515
+msgctxt "heading: the layout an order item was made in"
+msgid "Style"
+msgstr "Utförande"
+
+#: src/Labels.php:519
 msgid "Part of your order is on its way. The rest follows as soon as it ships."
 msgstr ""
 "En del av din beställning är på väg. Resten kommer så snart den har skickats."
 
-#: src/Labels.php:497
+#: src/Labels.php:523
 msgid ""
 "There is new tracking for your order. Follow your parcel with the details "
 "below."
@@ -9773,13 +9809,13 @@ msgstr ""
 "nedan."
 
 #. translators: Under an item in the customer's email about a parcel that holds only some of the item's copies. 1: copies in this parcel, 2: copies ordered.
-#: src/Labels.php:502
+#: src/Labels.php:528
 #, php-format
 msgid "%1$d of %2$d in this parcel. The rest come in a separate parcel."
 msgstr "%1$d av %2$d i det här paketet. Resten kommer i ett separat paket."
 
 #. translators: Under an item in the customer's email about a parcel that holds some of the item's copies, when the printshop did not say how many.
-#: src/Labels.php:507
+#: src/Labels.php:533
 msgid ""
 "Part of this item is in this parcel. The rest come in a separate parcel."
 msgstr ""
@@ -9787,13 +9823,13 @@ msgstr ""
 "separat paket."
 
 #. translators: Under an item in the customer's email about the parcel that holds the last of the item's copies, the others having shipped before. 1: copies in this parcel, 2: copies ordered.
-#: src/Labels.php:512
+#: src/Labels.php:538
 #, php-format
 msgid "%1$d of %2$d in this parcel. The rest were sent in a separate parcel."
 msgstr "%1$d av %2$d i det här paketet. Resten skickades i ett separat paket."
 
 #. translators: Under an item in the customer's email about the parcel that holds the last of the item's copies, when the printshop did not say how many.
-#: src/Labels.php:517
+#: src/Labels.php:543
 msgid ""
 "Part of this item is in this parcel. The rest were sent in a separate parcel."
 msgstr ""
@@ -9802,11 +9838,11 @@ msgstr ""
 
 #. translators: Accessible name of the tabs that switch between a product's sides, such as front and back, on the product page, read by screen readers.
 #. translators: Heading of a group of fields in the Pixonaut tab of the product edit page, shown to the merchant: the product's sides, such as front and back, each with its template.
-#: src/Labels.php:522 templates/admin/product-fields.php:175
+#: src/Labels.php:548 templates/admin/product-fields.php:175
 msgid "Sides"
 msgstr "Sidor"
 
-#: src/Labels.php:526
+#: src/Labels.php:552
 msgid ""
 "Your order is paid. Before we print it, please check the proof of your "
 "design and approve it. Nothing is printed until you do."
@@ -9816,15 +9852,15 @@ msgstr ""
 "det."
 
 #. translators: Link in the proof email to the shopper, and under the order item on the order received page and in My Account; opens the proof page where the design is approved.
-#: src/Labels.php:531
+#: src/Labels.php:557
 msgid "Review and approve your design"
 msgstr "Granska och godkänn din design"
 
-#: src/Labels.php:535
+#: src/Labels.php:561
 msgid "Thank you for approving your design. It is now on its way to print."
 msgstr "Tack för att du godkände din design. Den är nu på väg till tryck."
 
-#: src/Labels.php:539
+#: src/Labels.php:565
 msgid ""
 "We are still waiting for your approval. Please check the proof of your "
 "design and approve it, or tell us what to change. Nothing is printed until "
@@ -9835,7 +9871,7 @@ msgstr ""
 "du har gjort det."
 
 #. translators: %s: date of the approval deadline.
-#: src/Labels.php:544
+#: src/Labels.php:570
 #, php-format
 msgid ""
 "If we have not heard from you by %s, we will print your design as the proof "
@@ -9845,13 +9881,13 @@ msgstr ""
 "visar den."
 
 #. translators: %s: date of the approval deadline.
-#: src/Labels.php:549
+#: src/Labels.php:575
 #, php-format
 msgid "If we have not heard from you by %s, we will cancel this item."
 msgstr "Om vi inte har hört av dig senast %s avbryter vi den här artikeln."
 
 #. translators: %s: date of the approval deadline.
-#: src/Labels.php:554
+#: src/Labels.php:580
 #, php-format
 msgid ""
 "If we have not heard from you by %s, we will cancel this item and refund it."
@@ -9860,7 +9896,7 @@ msgstr ""
 "återbetalar den."
 
 #. translators: %s: date of the approval deadline.
-#: src/Labels.php:559
+#: src/Labels.php:585
 #, php-format
 msgid ""
 "If we have not heard from you by %s, we will not print your design and will "
@@ -9869,7 +9905,7 @@ msgstr ""
 "Om vi inte har hört av dig senast %s trycker vi inte din design och hör av "
 "oss om den här artikeln."
 
-#: src/Labels.php:563
+#: src/Labels.php:589
 msgid ""
 "You did not approve your design by the deadline, so we have cancelled this "
 "item. Nothing was printed."
@@ -9877,34 +9913,40 @@ msgstr ""
 "Du godkände inte din design inom tidsfristen, så vi har avbrutit den här "
 "artikeln. Inget trycktes."
 
-#: src/Labels.php:567
+#: src/Labels.php:593
 msgid "Its price is being refunded to you."
 msgstr "Priset för den återbetalas till dig."
 
 #. translators: Button on the product page opened to edit a cart item, shown to the shopper; saves the changed design.
-#: src/Labels.php:572
+#: src/Labels.php:598
 msgid "Update design"
 msgstr "Uppdatera design"
 
-#: src/Labels.php:576
+#: src/Labels.php:602
 msgid "This design was changed elsewhere. Please reload the page."
 msgstr "Den här designen har ändrats någon annanstans. Ladda om sidan."
 
-#: src/Labels.php:580
+#: src/Labels.php:606
+msgid ""
+"This theme is not sold any more, so the design cannot be changed in it. "
+"Choose another theme."
+msgstr "Det här temat säljs inte längre, så designen kan inte ändras i det. Välj ett annat tema."
+
+#: src/Labels.php:610
 msgid "This design can no longer be changed."
 msgstr "Den här designen kan inte längre ändras."
 
-#: src/Labels.php:584
+#: src/Labels.php:614
 msgid "This item is no longer in your cart."
 msgstr "Den här artikeln finns inte längre i din varukorg."
 
 #. translators: Button on the product page, shown to the shopper; opens the Pixonaut designer to personalise the product.
-#: src/Labels.php:589
+#: src/Labels.php:619
 msgctxt "verb: button that opens the designer"
 msgid "Personalise"
 msgstr "Personalisera"
 
-#: src/Labels.php:593
+#: src/Labels.php:623
 msgid ""
 "We could not match your design to this visit. Please personalise the product "
 "again."
@@ -9912,55 +9954,55 @@ msgstr ""
 "Vi kunde inte koppla din design till det här besöket. Personalisera "
 "produkten igen."
 
-#: src/Labels.php:597
+#: src/Labels.php:627
 msgid "Your design is ready. Use it with the button below."
 msgstr "Din design är klar. Använd den med knappen nedan."
 
 #. translators: Button on the product page, shown to the shopper after returning from the Pixonaut designer when their design could not be kept yet, or when they came back in a browser that did not open the designer; keeps the design.
-#: src/Labels.php:602
+#: src/Labels.php:632
 msgid "Use my design"
 msgstr "Använd min design"
 
 #. translators: Soft note above the add-to-cart row on a product page showing the design the shopper made in the Pixonaut designer.
-#: src/Labels.php:607
+#: src/Labels.php:637
 msgid "This is your design."
 msgstr "Det här är din design."
 
 #. translators: Button beside the note that this is the shopper's design; reopens it in the Pixonaut designer.
-#: src/Labels.php:612
+#: src/Labels.php:642
 msgctxt "personalised product button"
 msgid "Change"
 msgstr "Ändra"
 
 #. translators: %s: the name of a printed side, such as Front. Button beside the note that this is the shopper's design; reopens that side's design in the Pixonaut designer.
-#: src/Labels.php:617
+#: src/Labels.php:647
 #, php-format
 msgid "Change %s"
 msgstr "Ändra %s"
 
 #. translators: Start of the line on a product page saying the design it shows is already in the shopper's cart, followed by its size and quantity.
-#: src/Labels.php:622
+#: src/Labels.php:652
 msgid "In your cart"
 msgstr "I din varukorg"
 
 #. translators: Button on the product page of an item already in the shopper's cart; reopens its design in the Pixonaut designer.
-#: src/Labels.php:627
+#: src/Labels.php:657
 msgctxt "item in the cart button"
 msgid "Change design"
 msgstr "Ändra design"
 
 #. translators: The main button on the product page of an item already in the shopper's cart; goes to the cart.
-#: src/Labels.php:632
+#: src/Labels.php:662
 msgctxt "item in the cart button"
 msgid "View cart"
 msgstr "Visa varukorg"
 
 #. translators: Link on the product page of an item already in the shopper's cart; opens the plain product page, to start another design from scratch.
-#: src/Labels.php:637
+#: src/Labels.php:667
 msgid "Make another with a new design"
 msgstr "Gör en till med en ny design"
 
-#: src/Labels.php:641
+#: src/Labels.php:671
 msgid ""
 "This proof has changed since this link was sent. Please use the link in our "
 "latest email."
@@ -9968,16 +10010,16 @@ msgstr ""
 "Det här korrekturet har ändrats sedan länken skickades. Använd länken i vårt "
 "senaste e-postmeddelande."
 
-#: src/Labels.php:645
+#: src/Labels.php:675
 msgid "This design is approved and can no longer be changed."
 msgstr "Den här designen är godkänd och kan inte längre ändras."
 
 #. translators: Button on the page opened from a proof email, shown to the shopper; saves the changes and approves the design.
-#: src/Labels.php:650
+#: src/Labels.php:680
 msgid "Save and approve design"
 msgstr "Spara och godkänn designen"
 
-#: src/Labels.php:654
+#: src/Labels.php:684
 msgid ""
 "We received your request to change your design. If you did not finish your "
 "changes, you can open the design again here. Nothing is printed until you "
@@ -9988,11 +10030,11 @@ msgstr ""
 "godkänner den."
 
 #. translators: Button in the email to the shopper after a change request; reopens the design.
-#: src/Labels.php:659
+#: src/Labels.php:689
 msgid "Edit your design"
 msgstr "Redigera din design"
 
-#: src/Labels.php:663
+#: src/Labels.php:693
 msgid ""
 "We could not match your changes to this visit. Please change your design "
 "again from its product page."
@@ -10000,42 +10042,42 @@ msgstr ""
 "Vi kunde inte koppla dina ändringar till det här besöket. Ändra din design "
 "igen från produktsidan."
 
-#: src/Labels.php:667
+#: src/Labels.php:697
 msgid "Your design has been updated."
 msgstr "Din design har uppdaterats."
 
 #. translators: Status of an order line on the admin order screen: the design is saved, payment is pending.
-#: src/Labels.php:673
+#: src/Labels.php:703
 msgid "Design saved"
 msgstr "Design sparad"
 
 #. translators: Status of an order line on the admin order screen: the shopper has to approve the proof.
-#: src/Labels.php:675
+#: src/Labels.php:705
 msgid "Awaiting your approval"
 msgstr "Inväntar ditt godkännande"
 
 #. translators: Status of an order line on the admin order screen: the design is approved.
-#: src/Labels.php:677
+#: src/Labels.php:707
 msgid "Design approved"
 msgstr "Design godkänd"
 
 #. translators: Status of an order line on the admin order screen: the print file is made.
-#: src/Labels.php:679
+#: src/Labels.php:709
 msgid "Print file ready"
 msgstr "Tryckfil klar"
 
 #. translators: Status of an order line on the admin order screen: the printshop is making it.
-#: src/Labels.php:681
+#: src/Labels.php:711
 msgid "In production"
 msgstr "Tillverkas"
 
 #. translators: Status of an order line on the admin order screen: the printshop could not make it.
-#: src/Labels.php:685
+#: src/Labels.php:715
 msgid "Could not be produced"
 msgstr "Kunde inte tillverkas"
 
 #. translators: Status of an order line on the admin order screen: the store is looking into the item.
-#: src/Labels.php:689
+#: src/Labels.php:719
 msgid "Being reviewed by the store"
 msgstr "Granskas av butiken"
 
@@ -11479,6 +11521,13 @@ msgstr "%s kan inte köpas just nu."
 #, php-format
 msgid "%s is not sold in this theme. Choose another theme."
 msgstr "%s säljs inte i det här temat. Välj ett annat tema."
+
+#. translators: 1: a theme's name, such as Havet. 2: a product's name, such as Personal birth poster. The name of the product's page in that theme, in the cart and on orders.
+#: src/Themes/PageName.php:35
+#, php-format
+msgctxt "page name: theme – product"
+msgid "%1$s – %2$s"
+msgstr "%1$s – %2$s"
 
 #. translators: Name of the product attribute the plugin makes for the themes products are sold in, such as Havet or Arktis. Shoppers read it in the shop's filters and on product pages.
 #: src/Themes/ThemeAttribute.php:56
@@ -13895,7 +13944,10 @@ msgid ""
 "Each theme the product’s templates are drawn in is a page of the product, "
 "listed under the product’s Theme attribute. Untick one to stop selling it "
 "here; it stays in Pixonaut."
-msgstr "Varje tema som produktens mallar är ritade i är en sida av produkten, listad under produktens attribut Tema. Avmarkera ett för att sluta sälja det här; det finns kvar i Pixonaut."
+msgstr ""
+"Varje tema som produktens mallar är ritade i är en sida av produkten, listad "
+"under produktens attribut Tema. Avmarkera ett för att sluta sälja det här; "
+"det finns kvar i Pixonaut."
 
 #. translators: Heading of the layouts, such as Stående, in the Themes section of the product edit page.
 #: templates/admin/product-themes.php:73
@@ -14509,7 +14561,9 @@ msgstr "Bild"
 msgid ""
 "Shown beside the theme’s “About the theme” text (the description) on the "
 "theme’s page in the shop."
-msgstr "Visas bredvid temats text ”Om temat” (beskrivningen) på temats sida i butiken."
+msgstr ""
+"Visas bredvid temats text ”Om temat” (beskrivningen) på temats sida i "
+"butiken."
 
 #. translators: Title of the media library window choosing a theme's picture.
 #: templates/admin/theme-screen.php:36
@@ -14541,7 +14595,10 @@ msgid ""
 "The theme’s key in Pixonaut, shared by every template drawn in it. It is the "
 "value’s slug and never changes, so the theme’s addresses stay. Its name and "
 "text are yours to change."
-msgstr "Temats nyckel i Pixonaut, gemensam för alla mallar som är ritade i det. Den är värdets slug och ändras aldrig, så temats adresser består. Namnet och texten kan du ändra."
+msgstr ""
+"Temats nyckel i Pixonaut, gemensam för alla mallar som är ritade i det. Den "
+"är värdets slug och ändras aldrig, så temats adresser består. Namnet och "
+"texten kan du ändra."
 
 #. translators: Heading of the list of products sold in a theme, such as Havet, on the screen that edits the theme.
 #: templates/admin/theme-screen.php:60
@@ -14552,7 +14609,9 @@ msgstr "Produkter i det här temat"
 msgid ""
 "No product is sold in this theme yet. A product whose template has the theme "
 "sells it by itself, unless the product excludes it."
-msgstr "Ingen produkt säljs i det här temat än. En produkt vars mall har temat säljer det av sig själv, om inte produkten har valt bort det."
+msgstr ""
+"Ingen produkt säljs i det här temat än. En produkt vars mall har temat "
+"säljer det av sig själv, om inte produkten har valt bort det."
 
 #. translators: %d: how many more products are sold in the theme than the list shows. On the screen that edits a theme.
 #: templates/admin/theme-screen.php:74

@@ -106,6 +106,29 @@ final class DesignCheckTest extends TestCase {
 		$this->assertNull( DesignCheck::mismatch( $own, $side, DesignFixture::BLANK_ID, self::VALUE_SET, array(), array( 'two-photos' ) ), 'a page on the side\'s own template is not on the pending layout' );
 	}
 
+	public function test_an_exact_copy_ordered_again_is_accepted_at_its_own_version_and_values_and_still_checked_for_what_it_prints_on(): void {
+		$reorder = static fn ( array $overrides ): ?string => DesignCheck::mismatch( Design::from_answer( DesignFixture::design( $overrides ) ), self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, array(), array(), true );
+
+		$this->assertNull( $reorder( array( 'templateVersion' => self::PREVIOUS_VERSION - 1 ) ), 'a version older than the one before the live one' );
+		$this->assertNull( $reorder( array( 'valueSetId' => self::OTHER_VALUE_SET ) ), 'values the side no longer sells' );
+		$this->assertSame( DesignCheck::TEMPLATE_OUTDATED, $reorder( array( 'templateVersion' => null ) ) );
+		$this->assertSame( DesignCheck::TEMPLATE, $reorder( array( 'templateBaseId' => 'other-tee' ) ) );
+		$this->assertSame( DesignCheck::BLANK, $reorder( array( 'blankId' => 'blank_mug' ) ) );
+		$this->assertSame( DesignCheck::PLACEMENT, $reorder( array( 'placementId' => 'back' ) ) );
+		$this->assertSame(
+			DesignCheck::PRINT_SIZE,
+			$reorder(
+				array(
+					'printSize' => array(
+						'widthMm'  => 100.0,
+						'heightMm' => 100.0,
+					),
+				)
+			)
+		);
+		$this->assertSame( DesignCheck::TEMPLATE_OUTDATED, self::mismatch( array( 'templateVersion' => self::PREVIOUS_VERSION - 1 ) ), 'a new design is held to the live version and the one before' );
+	}
+
 	public function test_accepts_a_design_made_with_the_sides_value_set(): void {
 		$this->assertNull( self::mismatch( array( 'valueSetId' => self::VALUE_SET ), null, self::VALUE_SET ) );
 		$this->assertNull( self::mismatch( array( 'valueSetId' => null ) ) );

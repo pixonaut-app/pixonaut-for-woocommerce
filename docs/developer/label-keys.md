@@ -43,6 +43,8 @@ JavaScript (see [hooks](../hooks/)). An unknown key reads as the key itself.
 | `field_image` | Image | In a personalised item's details, as `field_text`: names a picture field, and stands for the picture the customer chose |
 | `line_state` | Status | Under a personalised item on the admin order screen: names the item's state |
 | `tracking` | Tracking | Under a shipped personalised item in My Account, on the order received page and in order emails: names its tracking |
+| `line_theme` | Theme | Under an item bought in a theme, in order emails, on packing slips and on the admin order screen: names the theme; not in the cart, the checkout, My Account or on the order received page |
+| `line_layout` | Style | Under an item whose design was made in one of its template's layouts, where `line_theme` shows: names the layout |
 | `part_shipped_intro` | Part of your order is on its way. The rest follows as soon as it ships. | The email a customer gets when a parcel of personalised items ships and the rest of the order follows |
 | `tracking_changed_intro` | There is new tracking for your order. Follow your parcel with the details below. | The email a customer gets when tracking is added to, or corrected for, a personalised item that has shipped |
 | `parcel_split` | %1$d of %2$d in this parcel. The rest come in a separate parcel. | Under an item in the part shipped and tracking updated emails, when the parcel holds only some of its copies. Keep %1$d, the copies in the parcel, and %2$d, the copies ordered |
@@ -62,6 +64,7 @@ JavaScript (see [hooks](../hooks/)). An unknown key reads as the key itself.
 | `proof_expired_refunded` | Its price is being refunded to you. | In the "cancelled after deadline" email, when the item was refunded |
 | `update_design` | Update design | The add-to-cart button's text on a product page opened to edit a cart line's design |
 | `design_changed_elsewhere` | This design was changed elsewhere. Please reload the page. | On a product page opened to edit a cart line's design, or in the cart after editing it in Pixonaut, when the update is refused |
+| `edit_page_not_sold` | This theme is not sold any more, so the design cannot be changed in it. Choose another theme. | On a product page opened to edit a cart line's design, or in the cart after editing it in Pixonaut, when the update is refused |
 | `design_not_editable` | This design can no longer be changed. | On a product page opened to edit a cart line's design, or in the cart after editing it in Pixonaut, when the update is refused |
 | `edit_line_gone` | This item is no longer in your cart. | On a product page opened to edit a cart line's design, or in the cart after editing it in Pixonaut, when the update is refused |
 | `personalise` | Personalise | The button that opens the Pixonaut designer, on a product whose layout is the personalise button |

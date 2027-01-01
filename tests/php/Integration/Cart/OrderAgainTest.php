@@ -169,6 +169,37 @@ final class OrderAgainTest extends PersonalisedCartTestCase {
 		$this->assertSame( DesignFixture::ID, LineState::of( self::personalised_item( $this->order ) )->side_ref( 'front', LineState::SIDE_DESIGN_ID ) );
 	}
 
+	public function test_an_exact_copy_is_ordered_again_at_its_own_version_with_the_values_it_was_made_with(): void {
+		$this->recorder
+			->json( 201, array( 'designId' => self::COPY_ID ) )
+			->json(
+				200,
+				DesignFixture::design(
+					array(
+						'id'              => self::COPY_ID,
+						'duplicatedFrom'  => DesignFixture::ID,
+						// Older than the two versions a new design may be made at.
+						'templateVersion' => self::PREVIOUS_VERSION - 1,
+						'valueSetId'      => 'vs_0a1b2c3d4e5f6a7b8c9d0e1f',
+					)
+				)
+			)
+			->json(
+				200,
+				array(
+					'designId'    => self::COPY_ID,
+					'externalRef' => Refs::cart_ref( self::SITE, Refs::line_key( array( 'front' => self::COPY_ID ), (string) WC()->session->get_customer_id() ) ),
+				)
+			);
+
+		$cart = $this->order_again();
+
+		$this->assertSame( array(), self::errors() );
+		$lines = array_values( array_filter( array_map( static fn ( array $item ): ?CartLine => CartLine::of( $item ), $cart ) ) );
+		$this->assertCount( 1, $lines );
+		$this->assertSame( self::PREVIOUS_VERSION - 1, $lines[0]->sides[0]->template_version );
+	}
+
 	public function test_a_line_whose_design_is_gone_is_left_out_and_the_plain_items_come_back(): void {
 		$this->recorder->json( 404, array( 'error' => 'not_found' ) );
 

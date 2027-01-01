@@ -30,6 +30,7 @@ use Pixonaut\WooCommerce\Milliseconds;
 use Pixonaut\WooCommerce\Refs;
 use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Storefront\PersonalisedDesigns;
+use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\Model\DesignsExternalRefUpdateRequest;
@@ -162,6 +163,7 @@ final class AddToCart {
 	 * @param Closure|null             $clock       `fn(): int` Unix time; `time()` when null.
 	 * @param CommitFailures|null      $failures    Tells the merchant when commits keep failing; null tells nobody.
 	 * @param PersonalisedDesigns|null $personalised The designs waiting on product pages; null for none.
+	 * @param PageCheck|null           $pages       Whether the designs are in the look of the page bought; null asks nothing.
 	 */
 	public function __construct(
 		private readonly Connection $connection,
@@ -175,6 +177,7 @@ final class AddToCart {
 		?Closure $clock = null,
 		private readonly ?CommitFailures $failures = null,
 		private readonly ?PersonalisedDesigns $personalised = null,
+		private readonly ?PageCheck $pages = null,
 	) {
 		$this->clock = $clock ?? static fn (): int => time();
 	}
@@ -286,6 +289,25 @@ final class AddToCart {
 			$this->refuse( $refused->label, $product );
 			return null;
 		}
+		$this->committed( $line, $product );
+		return $line;
+	}
+
+	/**
+	 * Commits the designs a cart line is made again with, in another page of
+	 * its product, as a cart edit that changes the theme makes them: checked
+	 * as an add's are, the page's look included (`PageCheck::remake()`).
+	 *
+	 * @param WC_Product                               $product The product or variation of the line.
+	 * @param array<string, string|array<int, string>> $tokens  Proof token by side key; a side printed as pages has its pages' by page.
+	 * @param array<string, array>                     $fields  Field values by side key.
+	 * @phpstan-param array<string, list<FieldValue>> $fields
+	 *
+	 * @throws AddRefused When the designs cannot make the line; notices say nothing.
+	 */
+	public function commit_again( WC_Product $product, array $tokens, array $fields ): CartLine {
+		$config = ProductConfig::config_for( $product );
+		$line   = $this->commit( $product, $config, ApprovalMode::resolve( $config->approval_mode, $this->settings ), $tokens, $fields );
 		$this->committed( $line, $product );
 		return $line;
 	}
@@ -403,14 +425,25 @@ final class AddToCart {
 		}
 		$pages  = DesignCheck::book_count( BlankOptionLinks::page_count( $product ), array_map( static fn ( Side $side ): int => $line->page_count( $side->key ), $sides ) );
 		$by_key = array_combine( array_map( static fn ( Side $side ): string => $side->key, $sides ), $sides );
+		$made   = array();
 		foreach ( $line->sides as $held ) {
 			$design   = $this->read( $held->design_id );
+			$made[]   = array(
+				'side'   => $held->key,
+				'design' => $design,
+			);
 			$mismatch = DesignCheck::mismatch( $design, $by_key[ $held->key ], $config->blank_id, SideValues::set_of( $product, $by_key[ $held->key ] ), SideValues::sets_of( $product, $by_key[ $held->key ] ), SideValues::pending_of( $product, $by_key[ $held->key ] ) )
 				?? ( DesignCheck::pages_match( $design, $held->page, $line->page_count( $held->key ), $pages ) ? null : DesignCheck::PAGES );
 			if ( null !== $mismatch ) {
 				$this->personalised?->forget( $key );
 				throw new AddRefused( DesignCheck::TEMPLATE_OUTDATED === $mismatch ? Labels::DESIGN_OUTDATED : Labels::DESIGN_MISMATCH );
 			}
+		}
+		$look = $this->pages?->look_mismatch( $product, $made );
+		if ( null !== $look ) {
+			$this->logger->warning( sprintf( 'Refused a kept design for product %d: %s.', $product->get_id(), $look ), array( 'mismatch' => $look ) );
+			$this->personalised?->forget( $key );
+			throw new AddRefused( Labels::DESIGN_MISMATCH );
 		}
 		$own = $line;
 		if ( null !== PersonalisedDesigns::cart_key_of( $line ) ) {
@@ -679,6 +712,7 @@ final class AddToCart {
 		$line_key = Refs::line_key( ProofTokens::by_slot( $ordered ), self::cart_owner() );
 		$ref      = Refs::cart_ref( $site, $line_key );
 		$ours     = array();
+		$made     = array();
 		$sides    = array();
 		// The customer waits on every page's commit: they share one wait for Pixonaut's commit budget.
 		$budget = new RateLimitBudget();
@@ -696,6 +730,10 @@ final class AddToCart {
 						throw new AddRefused( Labels::DESIGN_ALREADY_USED );
 					}
 					$ours[]   = $design_id;
+					$made[]   = array(
+						'side'   => $side->key,
+						'design' => $design,
+					);
 					$mismatch = DesignCheck::mismatch( $design, $side, $config->blank_id, SideValues::set_of( $product, $side ), SideValues::sets_of( $product, $side ), SideValues::pending_of( $product, $side ) )
 						?? ( DesignCheck::pages_match( $design, $page, $paged ? count( $ordered[ $side->key ] ) : 0, $book ) ? null : DesignCheck::PAGES );
 					if ( null !== $mismatch ) {
@@ -721,6 +759,11 @@ final class AddToCart {
 						$page
 					);
 				}
+			}
+			$look = $this->pages?->look_mismatch( $product, $made );
+			if ( null !== $look ) {
+				$this->logger->warning( sprintf( 'Refused the designs for product %d: they are not in the look of the page bought (%s).', $product->get_id(), $look ), array( 'mismatch' => $look ) );
+				throw new AddRefused( Labels::DESIGN_MISMATCH, true );
 			}
 		} catch ( AddRefused $refused ) {
 			// Only a mismatch condemns the line; after any other refusal the
