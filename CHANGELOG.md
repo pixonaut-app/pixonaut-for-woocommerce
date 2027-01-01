@@ -6,7 +6,6 @@
 ### Bug Fixes
 
 * **catalogue:** a long picture drain frees its cURL handles, and a lost claim is no cut-off ([#604](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/604)) ([9cfcca1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/9cfcca18a3761c887de49479961c3a21aee7400f)), refs [#601](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/601) [#602](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/602)
-* the connect, variation generation and filter generation writes hold under a persistent object cache ([1dad483](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/1dad483191da343588c5cbab62009494bcd8cd36))
 * the connect, variation generation and filter generation writes hold under a persistent object cache ([#603](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/603)) ([1dad483](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/1dad483191da343588c5cbab62009494bcd8cd36))
 
 ## [1.52.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.52.0...v1.52.1) (2027-01-01)
