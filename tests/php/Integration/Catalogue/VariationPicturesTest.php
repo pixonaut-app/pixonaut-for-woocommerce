@@ -61,6 +61,11 @@ final class VariationPicturesTest extends WP_UnitTestCase {
 	 */
 	private const PRICE = '20';
 
+	/**
+	 * Another price a variation is sold at.
+	 */
+	private const OTHER_PRICE = '25';
+
 	public function set_up(): void {
 		parent::set_up();
 		$this->set_up_pictures();
@@ -139,6 +144,44 @@ final class VariationPicturesTest extends WP_UnitTestCase {
 		$picture = (int) $this->reload( $product )->get_image_id();
 		$this->assertNotSame( $before, $picture );
 		$this->assertSame( (int) $this->reload( $red )->get_image_id(), $picture );
+	}
+
+	public function test_a_variation_changed_by_a_job_queues_its_products_picture_when_the_job_ends(): void {
+		$product = $this->tee();
+		$red     = $this->variation( $product, 'Red', 'v_red', '' );
+		$this->recorder->json( 200, BlankFixture::mockups( Hosts::server_api() ) );
+		$this->answer_pictures( 2 );
+		ActionSchedulerRunner::run_pending( ProductPictures::ACTION );
+
+		// As a re-check run by a long `wp pixonaut pictures drain`: the process does not end after it.
+		$this->in_a_job( fn () => $this->price( $red, self::PRICE ) );
+
+		$this->assertTrue( as_has_scheduled_action( ProductPictures::ACTION, array( $product->get_id() ), ProductPictures::GROUP ) );
+	}
+
+	public function test_a_product_drawn_by_another_runner_is_queued_again_when_a_later_job_changes_it(): void {
+		$product = $this->tee();
+		$red     = $this->variation( $product, 'Red', 'v_red', '' );
+		$this->recorder->json( 200, BlankFixture::mockups( Hosts::server_api() ) );
+		$this->answer_pictures( 2 );
+		ActionSchedulerRunner::run_pending( ProductPictures::ACTION );
+		$this->in_a_job( fn () => $this->price( $red, self::PRICE ) );
+		// Another runner takes the drawing: this process never runs it.
+		foreach ( as_get_scheduled_actions(
+			array(
+				'hook'   => ProductPictures::ACTION,
+				'args'   => array( $product->get_id() ),
+				'status' => \ActionScheduler_Store::STATUS_PENDING,
+			),
+			'ids'
+		) as $taken ) {
+			\ActionScheduler::store()->mark_complete( (int) $taken );
+		}
+
+		// Still sold, so still drawn otherwise than the picture saved.
+		$this->in_a_job( fn () => $this->price( $red, self::OTHER_PRICE ) );
+
+		$this->assertTrue( as_has_scheduled_action( ProductPictures::ACTION, array( $product->get_id() ), ProductPictures::GROUP ) );
 	}
 
 	public function test_a_variation_on_another_template_shows_that_templates_set_of_the_same_name(): void {
@@ -497,6 +540,32 @@ final class VariationPicturesTest extends WP_UnitTestCase {
 	 *
 	 * @param int $pictures How many.
 	 */
+	/**
+	 * Runs `$change` as an Action Scheduler job of this process, as the
+	 * drain runs the re-checks, and leaves the process running.
+	 *
+	 * @param callable $change What the job does.
+	 */
+	private function in_a_job( callable $change ): void {
+		$hook = 'pixonaut_wc_test_job';
+		add_action( $hook, $change );
+		as_enqueue_async_action( $hook, array(), ProductPictures::GROUP );
+		ActionSchedulerRunner::run_pending( $hook );
+		remove_action( $hook, $change );
+	}
+
+	/**
+	 * Sets the variation's price.
+	 *
+	 * @param WC_Product $variation The variation.
+	 * @param string     $price     Its price; empty for none.
+	 */
+	private function price( WC_Product $variation, string $price ): void {
+		$variation = $this->reload( $variation );
+		$variation->set_regular_price( $price );
+		$variation->save();
+	}
+
 	private function answer_pictures( int $pictures ): void {
 		for ( $picture = 0; $picture < $pictures; ++$picture ) {
 			$this->recorder->raw( 200, self::png(), 'image/png' );

@@ -114,7 +114,8 @@ final class PictureQueue {
 	private const BEFORE_JOB_PRIORITY = 1;
 
 	/**
-	 * Products queued and not drawn since, in this request, by id.
+	 * Products queued and not drawn since, in this request or, in a process
+	 * that runs jobs, this job, by id.
 	 *
 	 * @var array<int, true>
 	 */
@@ -156,6 +157,9 @@ final class PictureQueue {
 		// A direct write, as `ProductConfig::replace_on()`, clears the post's cache.
 		add_action( 'clean_post_cache', array( $this, 'changed' ) );
 		add_action( 'shutdown', array( $this, 'parents_changed' ) );
+		// A long process, such as `wp pixonaut pictures drain`, runs many jobs before its shutdown.
+		add_action( 'action_scheduler_after_execute', array( $this, 'job_ended' ) );
+		add_action( 'action_scheduler_failed_execution', array( $this, 'job_ended' ) );
 		add_action( 'update_option_' . Settings::OPTION, array( $this, 'settings_changed' ), 10, self::OPTION_ARGS );
 		add_action( 'add_option_' . Settings::OPTION, array( $this, 'settings_added' ), 10, self::OPTION_ARGS );
 		add_action( 'action_scheduler_init', array( $this, 'queue_backfill' ) );
@@ -212,6 +216,18 @@ final class PictureQueue {
 		if ( $product->is_type( 'variable' ) && null !== ProductConfig::document_on( $product ) && did_action( 'action_scheduler_init' ) && ! self::waiting( self::VARIATIONS_ACTION, $post_id ) ) {
 			as_enqueue_async_action( self::VARIATIONS_ACTION, array( $post_id ), ProductPictures::GROUP, false, ProductPictures::PRIORITY );
 		}
+	}
+
+	/**
+	 * After each Action Scheduler job: queues the products whose variations
+	 * the job changed, as the end of a request does, and forgets which
+	 * products this process queued. Another runner may have drawn one since,
+	 * and a later change must queue it again: `schedule()` still queues a
+	 * product only once while its drawing waits.
+	 */
+	public function job_ended(): void {
+		$this->parents_changed();
+		$this->queued = array();
 	}
 
 	/**
