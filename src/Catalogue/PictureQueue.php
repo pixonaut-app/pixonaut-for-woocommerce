@@ -228,6 +228,10 @@ final class PictureQueue {
 	public function job_ended(): void {
 		$this->parents_changed();
 		$this->queued = array();
+		// What the job left in reference cycles is freed now, not when PHP's collector next runs: the HTTP
+		// layer keeps each request's cURL handle, and its file, in one, so a process running job after job
+		// would run out of files to open sockets with.
+		gc_collect_cycles();
 	}
 
 	/**

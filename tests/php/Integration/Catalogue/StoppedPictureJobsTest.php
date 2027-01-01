@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Tests\Integration\Catalogue;
 
 use ActionScheduler;
+use ActionScheduler_QueueRunner;
 use Pixonaut\WooCommerce\Admin\RegeneratePictures;
 use Pixonaut\WooCommerce\Catalogue\PictureQueue;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
@@ -147,6 +148,54 @@ final class StoppedPictureJobsTest extends WP_UnitTestCase {
 		delete_option( ProductPictures::LOCK_OPTION_PREFIX . $product->get_id() );
 	}
 
+	public function test_a_job_another_runner_claimed_first_leaves_the_product_to_that_runners_drawing(): void {
+		$product = $this->product( self::config() );
+		$job     = $this->queued_job( $product );
+		// The other runner is drawing it.
+		add_option( ProductPictures::LOCK_OPTION_PREFIX . $product->get_id(), (string) time(), '', false );
+
+		$this->run_unclaimed( $job );
+
+		$stored = ProductPictures::stored( $this->reload( $product ) );
+		$this->assertSame( 0, $stored['cut_offs'] );
+		$this->assertNull( $stored['failed_at'] );
+		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::RETRY_ACTION ) );
+		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
+		delete_option( ProductPictures::LOCK_OPTION_PREFIX . $product->get_id() );
+	}
+
+	public function test_a_job_that_could_not_be_claimed_while_no_drawing_runs_is_queued_again_at_once(): void {
+		$product = $this->product( self::config() );
+		$job     = $this->queued_job( $product );
+
+		$this->run_unclaimed( $job );
+
+		$stored = ProductPictures::stored( $this->reload( $product ) );
+		$this->assertSame( 0, $stored['cut_offs'] );
+		$this->assertNull( $stored['failed_at'] );
+		$this->assertSame( array(), ActionSchedulerRunner::pending( ProductPictures::RETRY_ACTION ) );
+		$this->assertCount( 1, ActionSchedulerRunner::pending( ProductPictures::ACTION ) );
+		$this->drawn( $product );
+	}
+
+	public function test_a_job_that_throws_once_claimed_is_still_a_cut_off(): void {
+		$product = $this->product( self::config() );
+		$job     = $this->queued_job( $product );
+		$throws  = static function (): void {
+			throw new \RuntimeException( 'Stopped while drawing.' );
+		};
+		add_action( ProductPictures::ACTION, $throws, 1 );
+
+		try {
+			ActionScheduler_QueueRunner::instance()->process_action( $job );
+		} finally {
+			remove_action( ProductPictures::ACTION, $throws, 1 );
+		}
+
+		$this->assertSame( 1, ProductPictures::stored( $this->reload( $product ) )['cut_offs'] );
+		$this->assertCount( 1, ActionSchedulerRunner::pending( ProductPictures::RETRY_ACTION ) );
+	}
+
 	public function test_another_failed_job_records_nothing(): void {
 		$product = $this->product( self::config() );
 		$other   = as_enqueue_async_action( PictureQueue::VARIATIONS_ACTION, array( $product->get_id() ), ProductPictures::GROUP );
@@ -186,6 +235,37 @@ final class StoppedPictureJobsTest extends WP_UnitTestCase {
 		$this->plugin->picture_queue()->running( $product->get_id() );
 		ActionScheduler::store()->mark_failure( $job );
 		return $job;
+	}
+
+	/**
+	 * The product's drawing job, queued and nothing else queued for it.
+	 *
+	 * @param WC_Product $product A product or variation.
+	 *
+	 * @return int The job.
+	 */
+	private function queued_job( WC_Product $product ): int {
+		as_unschedule_all_actions( ProductPictures::ACTION );
+		return as_enqueue_async_action( ProductPictures::ACTION, array( $product->get_id() ), ProductPictures::GROUP );
+	}
+
+	/**
+	 * Runs the job as a runner does that another runner beat to it: Action
+	 * Scheduler cannot mark it in progress, so it marks it failed without
+	 * running it.
+	 *
+	 * @param int $job The job.
+	 */
+	private function run_unclaimed( int $job ): void {
+		global $wpdb;
+		$unclaimed = static fn ( string $query ): string => str_starts_with( $query, "UPDATE {$wpdb->actionscheduler_actions} SET attempts = attempts+1" ) ? $query . ' AND 1 = 0' : $query;
+		add_filter( 'query', $unclaimed );
+		try {
+			ActionScheduler_QueueRunner::instance()->process_action( $job );
+		} finally {
+			remove_filter( 'query', $unclaimed );
+		}
+		$this->assertSame( array( $job ), ActionSchedulerRunner::failed( ProductPictures::ACTION ), 'Action Scheduler marked it failed' );
 	}
 
 	/**
