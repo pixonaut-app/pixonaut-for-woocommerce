@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Tests\Integration\Pages;
 
+use Pixonaut\WooCommerce\Labels;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Themes\ReviewLine;
@@ -148,7 +149,8 @@ final class ReviewThemesTest extends PagesTestCase {
 		$plain     = $this->review( null, self::CUSTOMER_EMAIL, '2026-12-01 10:00:00' );
 		$of_arktis = $this->review( ReviewLine::token( $arktis, $order ), self::CUSTOMER_EMAIL, '2026-12-02 10:00:00' );
 		$of_hav    = $this->review( ReviewLine::token( $hav, $order ), self::CUSTOMER_EMAIL, '2026-12-03 10:00:00' );
-		$older_hav = $this->review( ReviewLine::token( $hav, $order ), self::CUSTOMER_EMAIL, '2026-11-30 10:00:00' );
+		$again     = $this->ordered( array( 'hav' ) );
+		$older_hav = $this->review( ReviewLine::token( $this->first_item( $again ), $again ), self::CUSTOMER_EMAIL, '2026-11-30 10:00:00' );
 		$ids       = static fn ( WP_Comment ...$reviews ): array => array_map( static fn ( WP_Comment $review ): int => (int) $review->comment_ID, $reviews );
 		$listed    = fn (): array => array_map(
 			'intval',
@@ -170,8 +172,45 @@ final class ReviewThemesTest extends PagesTestCase {
 		$this->assertNull( $this->open( home_url( '/produkt/arktis-personlig-fodelsetavla/' ) ) );
 		$this->assertSame( $ids( $of_arktis, $older_hav, $plain, $of_hav ), $listed(), 'the same query, cached, on another page' );
 
+		update_option( 'comment_order', 'desc' );
+		$this->assertNull( $this->open( home_url( '/produkt/havet-personlig-fodelsetavla/' ) ) );
+		$this->assertSame( $ids( $plain, $of_arktis, $older_hav, $of_hav ), $listed(), 'newer first: the review list reverses the query, so Havet goes last in it' );
+		delete_option( 'comment_order' );
+
 		PageRequest::forget();
 		$this->assertSame( $ids( $older_hav, $plain, $of_arktis, $of_hav ), $listed(), 'no page: the pool as it is' );
+	}
+
+	public function test_a_line_makes_one_verified_review_until_that_review_is_trashed(): void {
+		$order = $this->ordered( array( 'hav' ) );
+		$item  = $this->first_item( $order );
+		$token = ReviewLine::token( $item, $order );
+		$first = $this->review( $token, 'another@example.com' );
+
+		$second = $this->review( $token, 'third@example.com' );
+		$this->assertSame( '', get_comment_meta( $second->comment_ID, ReviewThemes::THEME_META, true ), 'the link made its review' );
+		$this->assertSame( '0', get_comment_meta( $second->comment_ID, 'verified', true ) );
+		$this->assertContains( ReviewLine::REVIEW_META, apply_filters( 'woocommerce_hidden_order_itemmeta', array() ), 'the order screen does not list it' );
+
+		wp_trash_comment( (int) $first->comment_ID );
+		$this->assertSame( 'hav', get_comment_meta( $this->review( $token, 'third@example.com' )->comment_ID, ReviewThemes::THEME_META, true ), 'a trashed review frees the line' );
+	}
+
+	public function test_a_page_opened_with_a_line_is_kept_out_of_page_caches(): void {
+		$order = $this->ordered( array( 'hav' ) );
+		$page  = home_url( '/produkt/havet-personlig-fodelsetavla/' );
+
+		$reviews = new ReviewThemes( new Labels() );
+		$this->open( $page );
+		$reviews->private_page();
+		$this->assertFalse( defined( 'DONOTCACHEPAGE' ), 'without a line' );
+
+		// Page caches read the constant; the headers sent with it cannot be seen once PHPUnit has printed.
+		$token                         = ReviewLine::token( $this->first_item( $order ), $order );
+		$_REQUEST[ ReviewLine::FIELD ] = $token;
+		$this->open( add_query_arg( ReviewLine::FIELD, rawurlencode( $token ), $page ) );
+		$reviews->private_page();
+		$this->assertSame( true, constant( 'DONOTCACHEPAGE' ) );
 	}
 
 	/**

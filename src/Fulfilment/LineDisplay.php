@@ -13,6 +13,7 @@ use Pixonaut\WooCommerce\Labels;
 use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Templates;
 use Pixonaut\WooCommerce\Themes\PageCheck;
+use Pixonaut\WooCommerce\Themes\ReviewLine;
 use stdClass;
 use WC_Order_Item;
 use WC_Order_Item_Product;
@@ -107,6 +108,7 @@ final class LineDisplay {
 		LineState::ORDER_ID_META_KEY,
 		LineState::DESIGN_ID_META_KEY,
 		...PageCheck::SOLD_META,
+		ReviewLine::REVIEW_META,
 	);
 
 	/**

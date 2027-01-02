@@ -38,7 +38,8 @@ use WP_Comment_Query;
  * A page lists its own theme's reviews first, then the rest, each in
  * WordPress's order, on the classic review template and the Product
  * Reviews block alike. With reviews split into pages, the order holds
- * within each.
+ * within each. One line makes one verified review, and a page opened with
+ * a line is kept out of page caches, its form carrying the line.
  */
 final class ReviewThemes {
 
@@ -107,6 +108,7 @@ final class ReviewThemes {
 		add_action( 'woocommerce_email_after_order_table', array( $this, 'leave_email' ), self::EMAIL_TABLE_END_PRIORITY );
 		add_action( 'woocommerce_order_item_meta_end', array( $this, 'email_link' ), 10, self::ITEM_META_ARGS );
 		add_filter( 'woocommerce_pre_customer_bought_product', array( $this, 'bought' ), 10, self::BOUGHT_ARGS );
+		add_action( 'template_redirect', array( $this, 'private_page' ) );
 		add_action( 'comment_form', array( $this, 'form_field' ) );
 		add_action( 'comment_post', array( $this, 'remember' ), self::COMMENT_POST_PRIORITY );
 		add_filter( 'comment_text', array( $this, 'label' ), 10, self::TEXT_ARGS );
@@ -215,6 +217,23 @@ final class ReviewThemes {
 		$name  = $item->get_meta( PageCheck::SOLD_THEME_NAME_META );
 		update_comment_meta( (int) $comment->comment_ID, self::THEME_META, $theme );
 		update_comment_meta( (int) $comment->comment_ID, self::THEME_NAME_META, is_string( $name ) && '' !== $name ? $name : $theme );
+		ReviewLine::reviewed( $item, (int) $comment->comment_ID );
+	}
+
+	/**
+	 * Keeps a page opened with a line out of page caches: its review form
+	 * carries the line, which must reach no other visitor.
+	 */
+	public function private_page(): void {
+		$product = is_singular( 'product' ) ? get_queried_object_id() : 0;
+		if ( $product <= 0 || null === ReviewLine::requested( $product ) ) {
+			return;
+		}
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The constant page-caching plugins read to skip a page.
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
 	}
 
 	/**
@@ -262,7 +281,8 @@ final class ReviewThemes {
 				$other[] = $comment;
 			}
 		}
-		return array_merge( $own, $other );
+		// The classic review list and the Product Reviews block both reverse the list while newer comments show first.
+		return 'desc' === get_option( 'comment_order' ) ? array_merge( $other, $own ) : array_merge( $own, $other );
 	}
 
 	/**
