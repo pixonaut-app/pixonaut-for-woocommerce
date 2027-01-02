@@ -225,9 +225,11 @@ export const NO_SPEC = [
 	'src/Admin/VariationPriceRuleField.php',
 	'templates/admin/term-price-rule.php',
 	'templates/admin/variation-price-rule.php',
-	// Themes: a product's pa_tema row, its adoption of template versions, its pages' availability, the usage report and the theme screen: the PHP suites.
+	// Themes: a product's pa_tema row, its adoption of template versions, its pages' availability, the usage report, the sold by theme report and the theme screen: the PHP suites.
 	'src/Themes/',
 	'src/Admin/ThemeScreen.php',
+	'src/Admin/ThemeSalesPage.php',
+	'templates/admin/theme-sales.php',
 	'src/Admin/ProductThemesField.php',
 	'templates/admin/theme-screen.php',
 	'templates/admin/product-themes.php',
