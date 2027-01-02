@@ -296,6 +296,7 @@ use Pixonaut\WooCommerce\Updates\UpgradeNotice;
 use Pixonaut\WooCommerce\Webhooks\Endpoint;
 use Pixonaut\WooCommerce\Webhooks\EventsPull;
 use Pixonaut\WooCommerce\Themes\Adoption;
+use Pixonaut\WooCommerce\Themes\LineNames;
 use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Themes\Projection;
 use Pixonaut\WooCommerce\Themes\UsageReport;
@@ -425,6 +426,8 @@ final class Plugin {
 	private ?AddToCart $add_to_cart = null;
 
 	private ?OrderAgain $order_again = null;
+
+	private ?PageCheck $page_check = null;
 
 	private ?CartCleanup $cart_cleanup = null;
 
@@ -635,7 +638,8 @@ final class Plugin {
 		$this->picture_report()->register();
 		$this->theme_projection()->register();
 		$this->usage_report()->register();
-		( new PageCheck() )->register();
+		$this->page_check()->register();
+		( new LineNames() )->register();
 		( new ThemeScreen( $this->templates(), $this->file ) )->register();
 		$this->product_themes_field()->register();
 		// The runners' admin-ajax action is registered once Action Scheduler, which ships the request class, is loaded.
@@ -1383,7 +1387,7 @@ final class Plugin {
 	 * Edits a cart line's design on its product page.
 	 */
 	public function cart_edit(): CartEdit {
-		$this->cart_edit ??= new CartEdit( $this->connection(), $this->sdk(), $this->settings(), $this->labels(), new WcLogger() );
+		$this->cart_edit ??= new CartEdit( $this->connection(), $this->sdk(), $this->settings(), $this->labels(), new WcLogger(), null, $this->add_to_cart(), $this->page_check(), $this->cart_cleanup() );
 		return $this->cart_edit;
 	}
 
@@ -1493,7 +1497,7 @@ final class Plugin {
 	 * The guard on every add of a personalised product to the cart.
 	 */
 	public function add_to_cart(): AddToCart {
-		$this->add_to_cart ??= new AddToCart( $this->connection(), new Designs( $this->sdk() ), $this->sdk(), $this->settings(), $this->labels(), $this->notices(), new WcLogger(), $this->order_again(), null, new CommitFailures( $this->notices(), new WcLogger() ), $this->personalised_designs() );
+		$this->add_to_cart ??= new AddToCart( $this->connection(), new Designs( $this->sdk() ), $this->sdk(), $this->settings(), $this->labels(), $this->notices(), new WcLogger(), $this->order_again(), null, new CommitFailures( $this->notices(), new WcLogger() ), $this->personalised_designs(), $this->page_check() );
 		return $this->add_to_cart;
 	}
 
@@ -1509,8 +1513,16 @@ final class Plugin {
 	 * Copies an order line's designs when the customer orders it again.
 	 */
 	public function order_again(): OrderAgain {
-		$this->order_again ??= new OrderAgain( $this->sdk(), $this->cart_cleanup(), new WcLogger() );
+		$this->order_again ??= new OrderAgain( $this->sdk(), $this->cart_cleanup(), new WcLogger(), null, $this->page_check() );
 		return $this->order_again;
+	}
+
+	/**
+	 * Whether a page of a product can be bought, on every path into the cart.
+	 */
+	public function page_check(): PageCheck {
+		$this->page_check ??= new PageCheck();
+		return $this->page_check;
 	}
 
 	public function personalise_button(): PersonaliseButton {

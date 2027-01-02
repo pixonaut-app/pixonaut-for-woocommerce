@@ -33,6 +33,8 @@ final class Design {
 	 * @param string|null          $external_ref            `externalRef`, the store's reference for it.
 	 * @param float|null           $personal_data_erased_at `personalDataErasedAt`, epoch milliseconds; null while not erased.
 	 * @param string|null          $value_set_id            `valueSetId`, the template's value set it was made with; null for none, and when the answer leaves it out.
+	 * @param DesignLook|null      $layout                  `layout`, the template's layout it was made in; null for a template without layouts, and when the answer leaves it out.
+	 * @param DesignLook|null      $theme                   `theme`, the template's theme it was made in; null for the template's own look, and when the answer leaves it out.
 	 */
 	public function __construct(
 		public readonly string $id,
@@ -49,6 +51,8 @@ final class Design {
 		public readonly ?string $external_ref,
 		public readonly ?float $personal_data_erased_at,
 		public readonly ?string $value_set_id,
+		public readonly ?DesignLook $layout = null,
+		public readonly ?DesignLook $theme = null,
 	) {
 	}
 
@@ -87,6 +91,9 @@ final class Design {
 			personal_data_erased_at: Read::nullable_float( $data, 'personalDataErasedAt', $path ),
 			// Absent from a Pixonaut from before value sets, and from a design read before them: none.
 			value_set_id: array_key_exists( 'valueSetId', $data ) ? Read::nullable_string( $data, 'valueSetId', $path ) : null,
+			// Absent from a Pixonaut from before layouts and themes: the template's own look.
+			layout: array_key_exists( 'layout', $data ) ? Read::nullable_object( $data, 'layout', $path, DesignLook::layout_from_answer( ... ) ) : null,
+			theme: array_key_exists( 'theme', $data ) ? Read::nullable_object( $data, 'theme', $path, DesignLook::theme_from_answer( ... ) ) : null,
 		);
 	}
 }

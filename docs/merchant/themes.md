@@ -47,6 +47,26 @@ theme and layout of its templates:
 A link that names no theme, such as `?add-to-cart=<id>`, buys the product's
 first theme sold, in the order their names read.
 
+## Carts and orders
+
+A product's theme page is `?pixonaut_page=<key>` on the product, and its add
+to cart buys that page. The designs added must be made in the page's theme
+and in a layout the product sells, or the add is refused and the designs are
+deleted. The cart line and the order item are named as the page, such as
+**Havet – Personal birth poster**.
+
+Each order item keeps the theme and the layout it was sold in. Order emails
+to you, packing slips and the order screen show them as **Theme** and
+**Style**; the customer's own pages and emails show only the name.
+
+- **Order again** copies the customer's design exactly: in its theme and
+  layout, at its template version and with its values, even once the theme
+  is retired or the template has moved on. A copy in another look than the
+  order item was sold in is refused.
+- **Change in cart** corrects a design only while its theme is still sold.
+  Once it is retired, the customer chooses another theme, and the line is
+  made again in that page with new designs.
+
 ## When a template changes
 
 A product's sides move to a newly published template version together, or

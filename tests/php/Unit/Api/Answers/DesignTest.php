@@ -49,6 +49,41 @@ final class DesignTest extends TestCase {
 		$this->assertStringEndsWith( '/v1/designs/' . DesignFixture::ID, $this->transport->sent[0]['url'] );
 	}
 
+	public function test_reads_the_layout_and_theme_the_design_was_made_in(): void {
+		$this->transport->json(
+			200,
+			DesignFixture::design(
+				array(
+					'layout' => array(
+						'id'     => 'lay_med',
+						'handle' => 'med-bild',
+						'name'   => 'Med bild',
+					),
+					'theme'  => array(
+						'id'     => 'thm_hav',
+						'key'    => 'hav',
+						'handle' => 'havet',
+						'name'   => 'Havet',
+					),
+				)
+			)
+		);
+
+		$design = Design::get( $this->sdk, DesignFixture::ID );
+
+		$this->assertSame( array( 'lay_med', 'med-bild', 'Med bild', null ), array( $design->layout?->id, $design->layout?->handle, $design->layout?->name, $design->layout?->key ) );
+		$this->assertSame( array( 'thm_hav', 'havet', 'Havet', 'hav' ), array( $design->theme?->id, $design->theme?->handle, $design->theme?->name, $design->theme?->key ) );
+	}
+
+	public function test_a_design_answered_without_a_look_is_in_its_templates_own(): void {
+		$this->transport->json( 200, DesignFixture::design() );
+
+		$design = Design::get( $this->sdk, DesignFixture::ID );
+
+		$this->assertNull( $design->layout );
+		$this->assertNull( $design->theme );
+	}
+
 	public function test_reads_an_answer_without_a_field_the_store_does_not_use(): void {
 		$answer = DesignFixture::design();
 		unset( $answer['garmentTone'], $answer['canDecide'] );

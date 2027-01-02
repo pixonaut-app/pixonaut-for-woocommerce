@@ -21,6 +21,8 @@ use Pixonaut\WooCommerce\Milliseconds;
 use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Storefront\CorrectionMount;
 use Pixonaut\WooCommerce\Storefront\PersonaliseButton;
+use Pixonaut\WooCommerce\Themes\PageAvailability;
+use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\Model\DesignsUpdateRequestOption1;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Pixonaut as Sdk;
@@ -41,7 +43,10 @@ use WC_Product_Variation;
  * each mounted side opens on its committed design through a
  * correction link minted for it, the variation and print size stay those
  * of the line, and the customer's update is saved as the design's next
- * revision (`update()`).
+ * revision (`update()`). A correction stays in its design's theme, so a line
+ * bought in a theme no longer sold, as one ordered again may be, is not
+ * corrected. A change of theme makes new designs on the same line instead,
+ * whose page follows them (`remake()`).
  */
 final class CartEdit {
 
@@ -69,12 +74,15 @@ final class CartEdit {
 	private ?string $added = null;
 
 	/**
-	 * @param Connection      $connection The store's connection.
-	 * @param Sdk             $pixonaut   Pixonaut's designs.
-	 * @param Settings        $settings   The default layout and the designer's language.
-	 * @param Labels          $labels     Customer-facing text.
-	 * @param LoggerInterface $logger     Logs links and updates Pixonaut refused.
-	 * @param Closure|null    $clock      `fn(): int` Unix time; `time()` when null.
+	 * @param Connection       $connection  The store's connection.
+	 * @param Sdk              $pixonaut    Pixonaut's designs.
+	 * @param Settings         $settings    The default layout and the designer's language.
+	 * @param Labels           $labels      Customer-facing text.
+	 * @param LoggerInterface  $logger      Logs links and updates Pixonaut refused.
+	 * @param Closure|null     $clock       `fn(): int` Unix time; `time()` when null.
+	 * @param AddToCart|null   $add_to_cart Commits the designs a line is made again with; null makes none.
+	 * @param PageCheck|null   $pages       Whether the page a line is made again in is sold, and its look.
+	 * @param CartCleanup|null $cleanup     Deletes the designs a line made again no longer holds.
 	 */
 	public function __construct(
 		Connection $connection,
@@ -83,6 +91,9 @@ final class CartEdit {
 		private readonly Labels $labels,
 		private readonly LoggerInterface $logger,
 		?Closure $clock = null,
+		private readonly ?AddToCart $add_to_cart = null,
+		private readonly ?PageCheck $pages = null,
+		private readonly ?CartCleanup $cleanup = null,
 	) {
 		$this->clock      = $clock ?? static fn (): int => time();
 		$this->correction = new CorrectionMount( $connection, $pixonaut, $logger, $settings );
@@ -257,6 +268,73 @@ final class CartEdit {
 	}
 
 	/**
+	 * Makes a line again in another page of its product, as a change of
+	 * theme in the cart makes it: a correction stays in its design's theme,
+	 * so the line takes new designs, committed and checked as an add's are,
+	 * in the new page's look. The line keeps its cart key and quantity, takes
+	 * the new page, and its former designs are deleted. Refused, it is left
+	 * as it was.
+	 *
+	 * @param string                                   $key      The cart item's key.
+	 * @param string                                   $page     The new page's theme key.
+	 * @param array<string, string|array<int, string>> $tokens   Proof token by side key, of new designs; a side printed as pages has its pages' by page.
+	 * @param bool                                     $approved Whether the approval box was ticked, for the checkbox approval mode.
+	 * @param array<string, array>                     $fields   Field values by side key.
+	 * @phpstan-param array<string, list<FieldValue>> $fields
+	 *
+	 * @throws EditRefused When the line cannot be made again.
+	 */
+	public function remake( string $key, string $page, array $tokens, bool $approved, array $fields = array() ): CartLine {
+		$edited  = self::line( $key );
+		$product = null === $edited ? null : wc_get_product( $edited->variation_id > 0 ? $edited->variation_id : $edited->product_id );
+		if ( null === $edited || ! $product instanceof WC_Product || array() === $edited->line->sides ) {
+			throw new EditRefused( EditRefused::LINE_GONE );
+		}
+		if ( null === $this->add_to_cart || null === $this->pages ) {
+			throw new EditRefused( EditRefused::UNAVAILABLE );
+		}
+		// The new designs are added in the product's approval mode now, not the line's.
+		if ( ApprovalMode::CHECKBOX === $this->add_to_cart->approval_mode( $product ) && ! $approved ) {
+			throw new EditRefused( EditRefused::APPROVAL_REQUIRED );
+		}
+		if ( ! $this->pages->remake( $product, $page ) ) {
+			throw new EditRefused( EditRefused::PAGE_NOT_SOLD );
+		}
+		try {
+			$line = $this->add_to_cart->commit_again( $product, $tokens, $fields );
+		} catch ( AddRefused $refused ) {
+			throw new EditRefused( EditRefused::DESIGNS_REFUSED, $refused->label );
+		}
+		$cart = WC()->cart;
+		$item = $cart->cart_contents[ $key ];
+		unset( $item[ PageCheck::CART_KEY ], $item[ PageCheck::CART_LAYOUT_KEY ] );
+		$item                        = $this->pages->cart_item_data( $item, $edited->product_id );
+		$item[ CartLine::KEY ]       = AddToCart::line_data( $line, $edited->product_id, $edited->variation_id );
+		$cart->cart_contents[ $key ] = $item;
+		$cart->set_session();
+		foreach ( $edited->line->sides as $side ) {
+			$this->cleanup?->discard( $side->design_id, $edited->line->tenant_id );
+		}
+		return $line;
+	}
+
+	/**
+	 * Whether the page a line was bought in may be bought as a new design:
+	 * sold, not only reordered. True for a line bought in no page.
+	 *
+	 * @param EditedLine $edited The line.
+	 */
+	private static function page_sold( EditedLine $edited ): bool {
+		$item    = WC()->cart->get_cart()[ $edited->key ] ?? array();
+		$page    = $item[ PageCheck::CART_KEY ] ?? null;
+		$product = wc_get_product( $edited->variation_id > 0 ? $edited->variation_id : $edited->product_id );
+		if ( ! is_string( $page ) || '' === $page || ! $product instanceof WC_Product ) {
+			return true;
+		}
+		return PageAvailability::SOLD === PageAvailability::of( $product, $page, $product->is_type( 'variation' ) ? $product : null )->state;
+	}
+
+	/**
 	 * Saves a side's corrected design on the line: Pixonaut makes the
 	 * correction's proof the design's next revision, and the line takes that
 	 * revision, its proof and the consent the update gave.
@@ -278,6 +356,9 @@ final class CartEdit {
 		}
 		if ( ApprovalMode::CHECKBOX === $edited->line->approval_mode && ! $approved ) {
 			throw new EditRefused( EditRefused::APPROVAL_REQUIRED );
+		}
+		if ( ! self::page_sold( $edited ) ) {
+			throw new EditRefused( EditRefused::PAGE_NOT_SOLD );
 		}
 		$line = $this->corrected( $edited->line, $side, $proof_token, $fields );
 		$cart = WC()->cart;

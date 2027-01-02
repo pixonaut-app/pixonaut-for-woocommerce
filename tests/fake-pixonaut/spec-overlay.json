@@ -552,6 +552,56 @@
 			}
 		},
 		{
+			"pointer": "/paths/~1v1~1designs~1{id}/get/responses/200/content/application~1json/schema/properties/layout",
+			"awaits": "pixonaut-app/pixonaut#5191",
+			"value": {
+				"description": "The layout of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `layout`, else the template's default layout. Null for a template without layouts. A correction stays in it; a change of layout is a new design.",
+				"properties": {
+					"handle": {
+						"description": "The layout's handle, its word in a URL or a store's settings.",
+						"type": "string"
+					},
+					"id": {
+						"description": "The layout's id in the template.",
+						"type": "string"
+					},
+					"name": {
+						"description": "The layout's name.",
+						"type": "string"
+					}
+				},
+				"required": ["id", "handle", "name"],
+				"type": ["object", "null"]
+			}
+		},
+		{
+			"pointer": "/paths/~1v1~1designs~1{id}/get/responses/200/content/application~1json/schema/properties/theme",
+			"awaits": "pixonaut-app/pixonaut#5191",
+			"value": {
+				"description": "The theme of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `theme`. Null for the template's own look. A correction stays in it; a change of theme is a new design.",
+				"properties": {
+					"handle": {
+						"description": "The theme's handle, its word in a URL or a store's settings.",
+						"type": "string"
+					},
+					"id": {
+						"description": "The theme's id in the template.",
+						"type": "string"
+					},
+					"key": {
+						"description": "The workspace theme key the theme names (`hav`), shared across templates.",
+						"type": "string"
+					},
+					"name": {
+						"description": "The theme's name.",
+						"type": "string"
+					}
+				},
+				"required": ["id", "key", "handle", "name"],
+				"type": ["object", "null"]
+			}
+		},
+		{
 			"pointer": "/paths/~1v1~1templates~1{id}/get/responses/200/content/application~1json/schema/properties/layout",
 			"awaits": "pixonaut-app/pixonaut#5186",
 			"value": {

@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Fulfilment;
 use Pixonaut\WooCommerce\Labels;
 use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Templates;
+use Pixonaut\WooCommerce\Themes\PageCheck;
 use stdClass;
 use WC_Order_Item;
 use WC_Order_Item_Product;
@@ -29,8 +30,12 @@ use WC_Order_Item_Product;
  * save them as meta of the line. That table hides the meta the plugin keeps
  * for itself. The customer is not shown the line's state, which names a step
  * of the store's fulfilment. A line whose design's personal data was erased
- * says its personalisation was removed, and lists no values. Each text comes
- * from a label key.
+ * says its personalisation was removed, and lists no values. A line bought
+ * in a page of a theme names its theme, and its layout where its design was
+ * made in one, for the store alone: on the admin order screen, in order
+ * emails (the customer's too) and on packing slips, never in the cart or
+ * My Account, where the line's name already carries the theme. Each text
+ * comes from a label key.
  */
 final class LineDisplay {
 
@@ -40,6 +45,39 @@ final class LineDisplay {
 	public const STATE_ROW    = 'pixonaut_line_state';
 	public const TRACKING_ROW = 'pixonaut_tracking';
 	public const REMOVED_ROW  = 'pixonaut_personalisation_removed';
+	public const THEME_ROW    = 'pixonaut_theme';
+	public const LAYOUT_ROW   = 'pixonaut_layout';
+
+	/**
+	 * Where a packing-slip or invoice document of PDF Invoices & Packing
+	 * Slips for WooCommerce starts and ends printing, with the line's meta.
+	 */
+	private const SLIP_START = 'wpo_wcpdf_before_html';
+	private const SLIP_END   = 'wpo_wcpdf_after_html';
+
+	/**
+	 * The PDF Invoices & Packing Slips document the store packs by; its
+	 * invoice goes to the customer.
+	 */
+	private const PACKING_SLIP = 'packing-slip';
+
+	/** `woocommerce_email_before_order_table` passes the order, then whether the email goes to the store. */
+	private const EMAIL_TABLE_ARGS = 2;
+
+	/**
+	 * Around an order email's item table, as late and as early as possible,
+	 * so the flag holds for whatever else prints inside it.
+	 */
+	private const EMAIL_TABLE_START_PRIORITY = 1;
+	private const EMAIL_TABLE_END_PRIORITY   = 99;
+
+	/**
+	 * Whether what prints now is for the store: an order email or a packing
+	 * slip, where the line's theme is named.
+	 *
+	 * @var bool
+	 */
+	private bool $for_store = false;
 
 	/**
 	 * Starts the index of a field's row, followed by the side's key and the
@@ -68,6 +106,7 @@ final class LineDisplay {
 		LineState::META_KEY,
 		LineState::ORDER_ID_META_KEY,
 		LineState::DESIGN_ID_META_KEY,
+		...PageCheck::SOLD_META,
 	);
 
 	/**
@@ -87,6 +126,40 @@ final class LineDisplay {
 		add_action( 'woocommerce_before_order_itemmeta', array( $this, 'enter_admin_item' ) );
 		add_action( 'woocommerce_after_order_itemmeta', array( $this, 'admin_rows' ), 10, self::ITEMMETA_ARGS );
 		add_filter( 'woocommerce_hidden_order_itemmeta', array( $this, 'hide_meta' ) );
+		add_action( 'woocommerce_email_before_order_table', array( $this, 'enter_email' ), self::EMAIL_TABLE_START_PRIORITY, self::EMAIL_TABLE_ARGS );
+		add_action( 'woocommerce_email_after_order_table', array( $this, 'leave_store_document' ), self::EMAIL_TABLE_END_PRIORITY );
+		add_action( self::SLIP_START, array( $this, 'enter_slip' ) );
+		add_action( self::SLIP_END, array( $this, 'leave_store_document' ) );
+	}
+
+	public function enter_store_document(): void {
+		$this->for_store = true;
+	}
+
+	/**
+	 * An order email's table: the store's own emails show the look rows, the
+	 * customer's do not.
+	 *
+	 * @param mixed $order         The order.
+	 * @param mixed $sent_to_admin Whether the email goes to the store.
+	 */
+	public function enter_email( mixed $order = null, mixed $sent_to_admin = false ): void {
+		unset( $order );
+		$this->for_store = true === $sent_to_admin;
+	}
+
+	/**
+	 * A PDF Invoices & Packing Slips document: its packing slip shows the
+	 * look rows, its invoice, which goes to the customer, does not.
+	 *
+	 * @param mixed $document_type The document's type.
+	 */
+	public function enter_slip( mixed $document_type = null ): void {
+		$this->for_store = self::PACKING_SLIP === $document_type;
+	}
+
+	public function leave_store_document(): void {
+		$this->for_store = false;
 	}
 
 	/**
@@ -110,10 +183,10 @@ final class LineDisplay {
 	 */
 	public function admin_rows( mixed $item_id, mixed $item ): void {
 		$this->in_admin_item = false;
-		if ( ! $item instanceof WC_Order_Item_Product || ! LineState::is_tracked( $item ) ) {
+		if ( ! $item instanceof WC_Order_Item_Product ) {
 			return;
 		}
-		$rows = $this->rows( array(), $item, true, true );
+		$rows = LineState::is_tracked( $item ) ? $this->rows( array(), $item, true, true ) : $this->look_rows( array(), $item );
 		if ( array() !== $rows ) {
 			$this->templates->render( 'admin/order-item-details.php', array( 'rows' => $rows ) );
 		}
@@ -125,10 +198,35 @@ final class LineDisplay {
 	 * @return array<string|int, stdClass>
 	 */
 	public function add_rows( array $rows, WC_Order_Item $item ): array {
-		if ( $this->in_admin_item || ! $item instanceof WC_Order_Item_Product || ! LineState::is_tracked( $item ) ) {
+		if ( $this->in_admin_item || ! $item instanceof WC_Order_Item_Product ) {
 			return $rows;
 		}
+		if ( ! LineState::is_tracked( $item ) ) {
+			return $this->for_store ? $this->look_rows( $rows, $item ) : $rows;
+		}
 		return $this->rows( $rows, $item, true === $this->settings->get( Settings::SHOW_FIELD_VALUES ), false );
+	}
+
+	/**
+	 * The rows naming the theme a line was sold in and the layout its design
+	 * was made in, as the line recorded their names when it was sold.
+	 *
+	 * @param array<string|int, stdClass> $rows The rows before them.
+	 * @param WC_Order_Item_Product       $item The line.
+	 * @return array<string|int, stdClass>
+	 */
+	private function look_rows( array $rows, WC_Order_Item_Product $item ): array {
+		$context = array( 'item_id' => $item->get_id() );
+		foreach ( array(
+			self::THEME_ROW  => array( PageCheck::SOLD_THEME_NAME_META, Labels::LINE_THEME ),
+			self::LAYOUT_ROW => array( PageCheck::SOLD_LAYOUT_NAME_META, Labels::LINE_LAYOUT ),
+		) as $row => list( $meta, $label ) ) {
+			$name = $item->get_meta( $meta );
+			if ( is_string( $name ) && '' !== $name ) {
+				$rows[ $row ] = self::row( $this->labels->get( $label, $context ), $name, esc_html( $name ) );
+			}
+		}
+		return $rows;
 	}
 
 	/**
@@ -143,6 +241,9 @@ final class LineDisplay {
 	private function rows( array $rows, WC_Order_Item_Product $item, bool $listed, bool $admin ): array {
 		$line    = LineState::of( $item );
 		$context = array( 'item_id' => $item->get_id() );
+		if ( $admin || $this->for_store ) {
+			$rows = $this->look_rows( $rows, $item );
+		}
 
 		foreach ( $line->sides() as $side ) {
 			if ( $line->is_side_erased( $side ) ) {
@@ -190,7 +291,10 @@ final class LineDisplay {
 		 * (indexes `pixonaut_line_state`, `pixonaut_tracking` and
 		 * `pixonaut_personalisation_removed`). WooCommerce shows these rows,
 		 * all but the line's state, in My Account, on the order received page
-		 * and in every order email.
+		 * and in every order email. A line bought in a page of a theme starts
+		 * with the theme and the layout it was sold in (indexes
+		 * `pixonaut_theme` and `pixonaut_layout`), in the store's order
+		 * emails, on packing slips and on the admin order screen only.
 		 *
 		 * @since 0.1.0
 		 *

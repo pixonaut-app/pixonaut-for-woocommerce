@@ -166,12 +166,13 @@ final class PageAvailability {
 	}
 
 	/**
-	 * Which configuration a purchase is made on: a variation's own setup, or the product's.
+	 * Which configuration a purchase is made on: a variation's own setup, or
+	 * the product's; `ProductThemes::$configs` and `$sides` are keyed by it.
 	 *
 	 * @param WC_Product      $product   A product or variation.
 	 * @param WC_Product|null $variation The variation bought.
 	 */
-	private static function config_of( WC_Product $product, ?WC_Product $variation ): int {
+	public static function config_of( WC_Product $product, ?WC_Product $variation ): int {
 		$variation ??= $product->is_type( 'variation' ) ? $product : null;
 		if ( null !== $variation && null !== ProductConfig::document_on( $variation ) && ProductConfig::stored_on( $variation )->override ) {
 			return $variation->get_id();

@@ -72,23 +72,27 @@ final class DesignCheck {
 	 * @param string[]              $layouts_pending The base ids of the side's page layouts whose set could not be made
 	 *                                               yet (`SideValues::pending_of()`): a page on one is refused, as it
 	 *                                               was made without the side's values.
+	 * @param bool                  $reorder         Whether the design is an exact copy of one an order holds, ordered
+	 *                                               again: Pixonaut prints its frozen document at its own version, so
+	 *                                               any version of the side's template is accepted, and the values it
+	 *                                               was read with are not asked; blank, placement and size still are.
 	 *
 	 * @phpstan-param list<string> $layouts_pending
 	 *
 	 * @return string|null One of the class constants, or null.
 	 */
-	public static function mismatch( Design $design, Side $side, ?string $blank_id, ?string $value_set_id, array $layout_sets = array(), array $layouts_pending = array() ): ?string {
+	public static function mismatch( Design $design, Side $side, ?string $blank_id, ?string $value_set_id, array $layout_sets = array(), array $layouts_pending = array(), bool $reorder = false ): ?string {
 		// Pixonaut moves a design to its template's new id; the side may hold the old one until `template.renamed` is handled.
 		$own    = TemplateRenames::same( $design->template_base_id, $side->template_base_id );
 		$layout = $own || null === $design->page ? null : $side->page_template( $design->template_base_id );
 		if ( ! $own && null === $layout ) {
 			return self::TEMPLATE;
 		}
-		$accepted = null === $layout ? self::version_accepted( $design->template_version ?? 0, $side ) : in_array( $design->template_version, $layout->accepted_versions(), true );
+		$accepted = $reorder || ( null === $layout ? self::version_accepted( $design->template_version ?? 0, $side ) : in_array( $design->template_version, $layout->accepted_versions(), true ) );
 		if ( null === $design->template_version || ! $accepted ) {
 			return self::TEMPLATE_OUTDATED;
 		}
-		if ( null !== $layout ) {
+		if ( null !== $layout && ! $reorder ) {
 			foreach ( $layouts_pending as $pending ) {
 				if ( TemplateRenames::same( $pending, $layout->base_id ) ) {
 					return self::VALUES;
@@ -106,7 +110,7 @@ final class DesignCheck {
 			return self::PRINT_SIZE;
 		}
 		// A fixed value the product sells is printed from the set the design was read with.
-		if ( $design->value_set_id !== $value_set_id ) {
+		if ( ! $reorder && $design->value_set_id !== $value_set_id ) {
 			return self::VALUES;
 		}
 		return null;
