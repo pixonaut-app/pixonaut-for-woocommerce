@@ -173,7 +173,5 @@
 		"PUT /v1/connect/template-usage": "integrationKey",
 		"PUT /v1/designs/{id}/external-ref": "integrationKey"
 	},
-	"pending": [
-		{ "op": "PUT /v1/connect/template-usage", "requirement": "pixonaut-app/pixonaut-for-woocommerce#544" }
-	]
+	"pending": []
 }

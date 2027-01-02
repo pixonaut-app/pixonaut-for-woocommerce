@@ -194,7 +194,7 @@ export interface paths {
         };
         /**
          * Render a template on a product photo
-         * @description The published template `id` (`baseId@version`) drawn into the print area a blank placement's mockup photo marks, as a PNG a storefront shows. A draft, an unknown blank, placement or mockup, and a mockup whose photo is gone are all 404, so the route says nothing about which of them is missing; a placement none of whose views holds a photo is 422 `no_photos`, as there is nothing to draw on. `size` caps the long edge in pixels. `showcase` draws one of the template's showcases in place of its defaults, cached as the defaults are; an id the template holds no showcase under is 404 `showcase_not_found`. Naming neither `mockupId` nor `viewId` draws on the placement's first view, or with a `variant` its first view showing that variant: on a blank shown in a setting, the variant's own picture there. A studio member reads it with their session, in the workspace the `x-tenant-id` header names, holding `templates:read`.
+         * @description The published template `id` (`baseId@version`) drawn into the print area a blank placement's mockup photo marks, as a PNG a storefront shows. A draft, an unknown blank, placement or mockup, and a mockup whose photo is gone are all 404, so the route says nothing about which of them is missing; a placement none of whose views holds a photo is 422 `no_photos`, as there is nothing to draw on. `size` caps the long edge in pixels. `showcase` draws one of the template's showcases in place of its defaults, cached as the defaults are; an id the template holds no showcase under is 404 `showcase_not_found`. `layout` and `theme` draw one of the version's layouts and themes, by id or by a layout's handle and a theme's key, retired or not yet ready alike; one it has none by is 404 `layout_not_found` or `theme_not_found`. Naming neither `mockupId` nor `viewId` draws on the placement's first view, or with a `variant` its first view showing that variant: on a blank shown in a setting, the variant's own picture there. A studio member reads it with their session, in the workspace the `x-tenant-id` header names, holding `templates:read`.
          */
         get: operations["templates.mockup.get"];
         put?: never;
@@ -214,7 +214,7 @@ export interface paths {
         };
         /**
          * Render a template's preview image
-         * @description The published template drawn with its own default values and clipped to its die-cut shape, as a PNG a storefront shows as a thumbnail. `id` is `baseId@version`. Every answer carries an ETag, and a matching `if-none-match` answers 304. An image read with a key is served `no-cache`: its URL names no workspace, and a text naming dynamic values, such as `{date.year}`, draws anew as days pass. A studio thumbnail of a published version never changes and is served `immutable`. `size` caps the long edge in pixels; `bleed=1` draws the unclipped full-bleed reference instead; its extent is the tenant's default bleed, which can change, so it is served `no-cache` and revalidated with its ETag. A key reads published versions only: any other id is 404. `showcase` draws one of the template's showcases in place of its defaults, cached and revalidated as the defaults are; an id the template holds no showcase under is 404 `showcase_not_found`. The image carries no "Powered by Pixonaut" mark on any plan: a shop shows it as its own product image.
+         * @description The published template drawn with its own default values and clipped to its die-cut shape, as a PNG a storefront shows as a thumbnail. `id` is `baseId@version`. Every answer carries an ETag, and a matching `if-none-match` answers 304. An image read with a key is served `no-cache`: its URL names no workspace, and a text naming dynamic values, such as `{date.year}`, draws anew as days pass. A studio thumbnail of a published version never changes and is served `immutable`. `size` caps the long edge in pixels; `bleed=1` draws the unclipped full-bleed reference instead; its extent is the tenant's default bleed, which can change, so it is served `no-cache` and revalidated with its ETag. A key reads published versions only: any other id is 404. `showcase` draws one of the template's showcases in place of its defaults, cached and revalidated as the defaults are; an id the template holds no showcase under is 404 `showcase_not_found`. `layout` and `theme` draw one of the version's layouts and themes, by id or by a layout's handle and a theme's key, retired or not yet ready alike, as a design made in it is shown; one the version has none by is 404 `layout_not_found` or `theme_not_found`. A version is immutable, so each reading's picture is too. The image carries no "Powered by Pixonaut" mark on any plan: a shop shows it as its own product image.
          */
         get: operations["templates.preview.get"];
         put?: never;
@@ -1249,7 +1249,7 @@ export interface paths {
         };
         /**
          * Render a view of a blank with its prints
-         * @description The view's photo with a published template drawn in each of its regions, as a PNG a storefront shows: a sweater's front and both sleeves on one photo, a roll's window of its print. A region with no template shows its placement's fill colour, or the photo alone. A variant's colour with no photo of its own on the view is drawn on the view's main photo, and the answer says which colour it shows (`x-pixonaut-shown-colour`, with `x-pixonaut-photo-stand-in: 1`). An unknown blank, view or template, and a photo that is gone, are 404.
+         * @description The view's photo with a published template drawn in each of its regions, as a PNG a storefront shows: a sweater's front and both sleeves on one photo, a roll's window of its print. A region with no template shows its placement's fill colour, or the photo alone. A variant's colour with no photo of its own on the view is drawn on the view's main photo, and the answer says which colour it shows (`x-pixonaut-shown-colour`, with `x-pixonaut-photo-stand-in: 1`). An unknown blank, view or template, and a photo that is gone, are 404. `layout` and `theme` draw every print in one look, as a store's page sells it.
          */
         get: operations["blanks.views.mockup.get"];
         put?: never;
@@ -1347,6 +1347,26 @@ export interface paths {
          * @description Called with the store's own integration key, when "Allow Pixel to make changes to your store" turns off in WordPress. Deletes any credential held, and the studio can no longer turn it on until the store hands over another. Holding none, it deletes nothing and answers the same.
          */
         delete: operations["connectedStore.cutAccess"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connect/template-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Report the templates this store's products sell
+         * @description Called with the store's own integration key whenever a product's templates change: when it adopts a template version, and when the product, a theme or a page text is saved. For each product listed, names the template version each side sells, as `baseId@version`, and the layouts (by handle) and theme keys (by slug) it sells and excludes. Each listed product's report replaces the one before it; a product listed with no sides sells no template any more, and its report is dropped; a product not listed keeps its own. A template's usage, `GET /v1/templates/{id}/usage`, reads what was kept. A side naming a template version the workspace never published is `422 template_not_found`, naming it, and nothing is kept. Disconnecting drops every report of the store. A field this route does not know is ignored, so a newer store may send more.
+         */
+        put: operations["connectedStore.reportTemplateUsage"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2782,7 +2802,7 @@ export interface paths {
         };
         /**
          * List the tenant's templates
-         * @description A key is answered a page of the tenant's live templates by name (`items`, `total`, `page`, `pageSize`): each one's template id, base id, name, latest version, the ratio and tolerance a print size is judged against, the field keys its offered fields carry, `backgroundSeeThrough`, whether what stands behind it shows through its background, and `previewUrl`, a link to its preview that opens with no key for an hour or two. `q` keeps the templates whose name holds it, case aside; a key may ask for `status=live` alone. With `ids`, any caller is answered those of the templates named that are live, in one page; a publishable key may read nothing else here, and is refused `secret_key_required` without them.
+         * @description A key is answered a page of the tenant's live templates by name (`items`, `total`, `page`, `pageSize`): each one's template id, base id, name, latest version, the ratio and tolerance a print size is judged against, the field keys its offered fields carry, `backgroundSeeThrough`, whether what stands behind it shows through its background, and `previewUrl`, a link to its preview that opens with no key for an hour or two. `q` keeps the templates whose name holds it, case aside, and `themeKey` those a theme of which names that theme key; a key may ask for `status=live` alone. With `ids`, any caller is answered those of the templates named that are live, in one page; a publishable key may read nothing else here, and is refused `secret_key_required` without them.
          */
         get: operations["templates.list"];
         put?: never;
@@ -2806,7 +2826,7 @@ export interface paths {
         };
         /**
          * Read a published template
-         * @description The whole published document, which the designer validates and lays out against, and the form generated from it. Every field of `formSchema` has a `label` a customer can read, never a prop name: the author's, in `lang`, or the form's own word for what the field sets, in `lang`, else in the workspace's default language, with `labelIsDefault` true, so a server prints what the designer draws. `optionLabels` holds the tenant's own words for the options the template offers, when it has named any: each shape's, die's or picture's name for `lang`, else for the workspace's default language, else its own name; `dieShapeId` names the die-cut the author chose, `layerShapeIds` the shape each customer-editable shape layer starts on, by layer id, and `offeredShapes` holds the outline of every shape a customer may pick, for the die-cut or a shape layer. `printMargins` is the reading tenant's default bleed and safe area, which artwork with no blank prints with, and `printFloorDpi` the minimum print resolution its pictures are judged against when a design is made: the template's own, else the tenant's. `fieldKeys` names the field keys its offered fields carry, and `previewUrl` links to its preview, opening with no key for an hour or two. `status` is the template's state now, whichever version is read: `live`, or `paused` once a member has paused it, when customers cannot design on it although its versions are still served. A pause and a resume are each delivered as `template.live_changed`; after a missed delivery, `status` is the state to trust. `poweredBy` is whether the designer shows "Powered by Pixonaut" for the workspace: decided by its plan, then its own setting. `pixel` is whether the designer offers the customer Pixel: the template has Pixel for customers on, and the workspace has not turned it off. A text naming dynamic values, such as `Class of {date.year}`, is answered with them written for today in `tz`, else in the workspace's timezone. The values are `{date.year}`, the current year, `2026`; `{date.nextYear}`, next year, `2027`; `{date.month}`, the month's name, `October`; `{date.academicYear}`, the academic year, starting on 1 August: `2026/27` from August 2026 to July 2027; `{date.dayMonth}`, the day and month, `October 21`; `{date.monthYear}`, the month and year, `October 2026`; `{date.long}`, the full date, `October 21, 2026`; `{date.short}`, the date in digits, `10/21/2026`; `{date.iso}`, the date as ISO 8601 writes it, `2026-10-21`; `{date.custom(<pattern>)}`, the date in a pattern of your own, Unicode's date-pattern letters `y`, `M`, `L`, `d` and `E` with text in single quotes: `{date.custom(d.M.yyyy)}` writes `21.10.2026`, `{date.custom(MMM ''yy)}` writes `Oct '26`. They are written in `lang`, else in the workspace's default language, else English; a value whose name carries a language after a colon, `{date.long:sv}`, is written in it whatever `lang` says. `workspaceLanguage` is the template's workspace's default language, one of the customer-facing languages' codes (English until it chooses one): what the SDK designer is shown in when its mount names no `locale`. `showcases` lists the template's showcases by id and name, the sets of example values its preview and mockup images are drawn with when their `showcase` names one, each with `previewUrl`, a link to its preview that opens with no key as the template's own does. `backgroundSeeThrough` is whether what stands behind the template shows through its background. An SDK names its release in `x-pixonaut-sdk-version`; a release whose renderer cannot draw the template is refused `sdk_outdated`, naming the first release that can.
+         * @description The whole published document, which the designer validates and lays out against, and the form generated from it. Every field of `formSchema` has a `label` a customer can read, never a prop name: the author's, in `lang`, or the form's own word for what the field sets, in `lang`, else in the workspace's default language, with `labelIsDefault` true, so a server prints what the designer draws. `optionLabels` holds the tenant's own words for the options the template offers, when it has named any: each shape's, die's or picture's name for `lang`, else for the workspace's default language, else its own name; `dieShapeId` names the die-cut the author chose, `layerShapeIds` the shape each customer-editable shape layer starts on, by layer id, and `offeredShapes` holds the outline of every shape a customer may pick, for the die-cut or a shape layer. `printMargins` is the reading tenant's default bleed and safe area, which artwork with no blank prints with, and `printFloorDpi` the minimum print resolution its pictures are judged against when a design is made: the template's own, else the tenant's. `fieldKeys` names the field keys its offered fields carry, and `previewUrl` links to its preview, opening with no key for an hour or two. `status` is the template's state now, whichever version is read: `live`, or `paused` once a member has paused it, when customers cannot design on it although its versions are still served. A pause and a resume are each delivered as `template.live_changed`; after a missed delivery, `status` is the state to trust. `poweredBy` is whether the designer shows "Powered by Pixonaut" for the workspace: decided by its plan, then its own setting. `pixel` is whether the designer offers the customer Pixel: the template has Pixel for customers on, and the workspace has not turned it off. A text naming dynamic values, such as `Class of {date.year}`, is answered with them written for today in `tz`, else in the workspace's timezone. The values are `{date.year}`, the current year, `2026`; `{date.nextYear}`, next year, `2027`; `{date.month}`, the month's name, `October`; `{date.academicYear}`, the academic year, starting on 1 August: `2026/27` from August 2026 to July 2027; `{date.dayMonth}`, the day and month, `October 21`; `{date.monthYear}`, the month and year, `October 2026`; `{date.long}`, the full date, `October 21, 2026`; `{date.short}`, the date in digits, `10/21/2026`; `{date.iso}`, the date as ISO 8601 writes it, `2026-10-21`; `{date.custom(<pattern>)}`, the date in a pattern of your own, Unicode's date-pattern letters `y`, `M`, `L`, `d` and `E` with text in single quotes: `{date.custom(d.M.yyyy)}` writes `21.10.2026`, `{date.custom(MMM ''yy)}` writes `Oct '26`. They are written in `lang`, else in the workspace's default language, else English; a value whose name carries a language after a colon, `{date.long:sv}`, is written in it whatever `lang` says. `workspaceLanguage` is the template's workspace's default language, one of the customer-facing languages' codes (English until it chooses one): what the SDK designer is shown in when its mount names no `locale`. `showcases` lists the template's showcases by id and name, the sets of example values its preview and mockup images are drawn with when their `showcase` names one, each with `previewUrl`, a link to its preview that opens with no key as the template's own does. `backgroundSeeThrough` is whether what stands behind the template shows through its background. `layout` and `theme` read the template in one of its layouts and themes, by the ids `layouts` and `themes` list: absent, its default layout (its first ready one) in its own look. `pairs` lists every layout in every theme, whether a new design may be made in it, and a link to its picture. A layout or theme the version has none by is refused `layout_not_found` or `theme_not_found`; a retired one `layout_retired` or `theme_retired`; a pair whose layout or theme is a draft, or whose fitting is not checked, `cell_not_ready`. An SDK names its release in `x-pixonaut-sdk-version`; a release whose renderer cannot draw the template is refused `sdk_outdated`, naming the first release that can.
          */
         get: operations["templates.get"];
         put?: never;
@@ -2877,6 +2897,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/templates/{id}/looks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a published template in many looks
+         * @description The published template read in each look `looks` names, at most 24, in one language and with one value set, as a designer's tiles of looks read them. Each look is answered on its own, in the order asked: the key of its reading, or why it is refused, as `GET /v1/templates/{id}` refuses it. Looks that compose to the same document share one reading, answered once in `readings` with its form. A version and a value set read alike every time, so an answer may be kept for them, short of a text naming dynamic values.
+         */
+        get: operations["templates.looks.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/templates/{id}/print-size": {
         parameters: {
             query?: never;
@@ -2908,7 +2948,7 @@ export interface paths {
         put?: never;
         /**
          * Make a value set
-         * @description Makes a set of values a store product sells the template with, judged against the version `id` names (`baseId@version`): each value is written into the template as its layer's own value, and the template must still pass every rule a publish holds it to. A layer or prop the template does not have, a value of another kind than the prop holds, a value a layer's rules refuse, or a picture the workspace may not publish is refused with `value_set_invalid`, naming each. The same values for the same template answer the same set (200); new ones are 201. A read of any version of the template names the set as `valueSet`: an offered prop starts at its value, which the customer may change, and a fixed one holds it. An integration key needs `designs:update`, the grant committing a design asks.
+         * @description Makes a set of values a store product sells the template with, judged against the version `id` names (`baseId@version`): each value is written into the template as its layer's own value, and the template must still pass every rule a publish holds it to, in each layout the store's products sell it in as the store last reported them (every ready one when it reported none). A set holds the product's own values, never a look: on a template with themes, a box or a prop a theme sets is refused (`box_themed`, `masks_theme`). A layer or prop the template does not have, a value of another kind than the prop holds, a value a layer's rules refuse, or a picture the workspace may not publish is refused with `value_set_invalid`, naming each. The same values for the same template answer the same set (200); new ones are 201. A read of any version of the template names the set as `valueSet`: an offered prop starts at its value, which the customer may change, and a fixed one holds it. An integration key needs `designs:update`, the grant committing a design asks.
          */
         post: operations["templates.valueSets.create"];
         delete?: never;
@@ -6204,6 +6244,52 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "template.value_set_skipped": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * template.value_set_skipped
+         * @description A version was published that skips values of a value set the version before it took: a theme of the version now sets the prop, or the version defines it otherwise. Sent once per set and version, after the publish, naming every value of the set the version skips. A product naming the set is read with the version's own values in their place; to keep its values, make the set again against the version and name the new one. `GET /v1/templates/{id}/value-sets/{valueSetId}` names the same, with or without this delivery.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description When this attempt was sent, in Unix seconds. */
+                    "x-pixonaut-timestamp": string;
+                    /** @description `v1=` followed by the hex HMAC-SHA256, keyed with the endpoint's signing secret, of the `x-pixonaut-timestamp` value, a `.`, and the raw request body. */
+                    "x-pixonaut-signature": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["TemplateValueSetSkippedEvent"];
+                };
+            };
+            responses: {
+                /** @description Any 2xx acknowledges the delivery. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "text_messages.low": {
         parameters: {
             query?: never;
@@ -6761,6 +6847,15 @@ export interface components {
             payload: {
                 apiKeyId: string | null;
                 designId: string;
+                /** @description The layout of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `layout`, else the template's default layout. Null for a template without layouts. A correction stays in it; a change of layout is a new design. */
+                layout?: {
+                    /** @description The layout's handle, its word in a URL or a store's settings. */
+                    handle: string;
+                    /** @description The layout's id in the template. */
+                    id: string;
+                    /** @description The layout's name. */
+                    name: string;
+                } | null;
                 /** @description Where the design came from: the door it was committed through. A duplicate's is whoever duplicated it. */
                 origin?: {
                     /** @description The designer link's id, the key's id, or the connected store's site address. Null for `studio`, and for a key set in the deployment's configuration rather than made in the workspace. */
@@ -6770,6 +6865,17 @@ export interface components {
                 };
                 shareLinkId?: string | null;
                 templateId: string;
+                /** @description The theme of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `theme`. Null for the template's own look. A correction stays in it; a change of theme is a new design. */
+                theme?: {
+                    /** @description The theme's handle, its word in a URL or a store's settings. */
+                    handle: string;
+                    /** @description The theme's id in the template. */
+                    id: string;
+                    /** @description The workspace theme key the theme names (`hav`), shared across templates. */
+                    key: string;
+                    /** @description The theme's name. */
+                    name: string;
+                } | null;
             };
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -16659,6 +16765,70 @@ export interface components {
                     value: number;
                 };
             };
+            /** @description The boxes and looks of a layout in a theme, where they differ. */
+            cells?: {
+                background?: unknown;
+                /** @description What a ready cell was checked against, by language (`original` for the original): the geometry of the layers it boxes and the background. A change under it reads the cell unchecked until it is marked ready again, which writes them anew. */
+                fingerprints?: {
+                    [key: string]: string;
+                };
+                /** @description Its layers' boxes and looks, by layer id. */
+                layers?: {
+                    [key: string]: {
+                        /**
+                         * @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's.
+                         * @enum {string}
+                         */
+                        anchor?: "top-left" | "top-center" | "top-right" | "center-left" | "center" | "center-right" | "bottom-left" | "bottom-center" | "bottom-right";
+                        /** @description Another layer's id, to place and size this one against that layer's box instead of the plate. A missing layer falls back to the plate. */
+                        anchorTo?: string;
+                        /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                        hFrac?: number;
+                        /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                        offsetFrac?: {
+                            /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                            x: number;
+                            /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                            y: number;
+                        };
+                        /** @description Its props' values in this cell, by name. */
+                        props?: {
+                            [key: string]: {
+                                value?: unknown;
+                            };
+                        };
+                        /** @description The text layer's text box in this cell. */
+                        textBox?: unknown;
+                        /** @description Its rotation, scale and flip in this cell. */
+                        transform?: {
+                            /** @description The layer's rotation, scale and flip. */
+                            value?: {
+                                /** @description Whether the layer is mirrored left to right, about its centre and before its rotation. */
+                                flipX?: boolean;
+                                /** @description Whether the layer is mirrored top to bottom, about its centre and before its rotation. */
+                                flipY?: boolean;
+                                /** @description Rotation about the layer's anchor, in degrees, clockwise. */
+                                rotationDeg: number;
+                                /** @description Scale of the layer; 1 is as authored. */
+                                scale: number;
+                            };
+                        };
+                        /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                        wFrac?: number;
+                        /** @description Paint depth, lowest painted first. A multiple of 10 follows the layer's place in the list; any other value pins it. */
+                        z?: number;
+                    };
+                };
+                /** @description The layout's id; `default` without layouts. */
+                layout: string;
+                /**
+                 * @description ready: checked by the author; unchecked: not.
+                 * @enum {string}
+                 */
+                status: "ready" | "unchecked";
+                /** @description The theme's id. */
+                theme: string;
+            }[];
             /**
              * @description Which of nine points, top-left to bottom-right, the artwork is held at in a print box of another shape: what a cover crop keeps, or where a contained artwork sits with the spare space opposite it. Not read under fill. Absent is center.
              * @enum {string}
@@ -25014,6 +25184,300 @@ export interface components {
                 /** @description Paint depth, lowest painted first. A multiple of 10 follows the layer's place in the list; any other value pins it. */
                 z: number;
             })[];
+            /** @description Its layouts: what the customer is asked and where it sits. Absent, the one implicit `default` layout, the base as authored. */
+            layouts?: {
+                /** @description The base's layers not in this layout, by id. */
+                absent?: string[];
+                description?: string;
+                /** @description Its form steps, in place of the base's. */
+                groups?: {
+                    id: string;
+                    label: string;
+                    layerIds: string[];
+                    order: number;
+                }[];
+                /** @description Its word in a URL or a store's settings, unique in the template. */
+                handle: string;
+                /** @description Its id: what cells and designs name it by. */
+                id: string;
+                /** @description Its layers' changes, by layer id. */
+                layers?: {
+                    [key: string]: {
+                        /**
+                         * @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's.
+                         * @enum {string}
+                         */
+                        anchor?: "top-left" | "top-center" | "top-right" | "center-left" | "center" | "center-right" | "bottom-left" | "bottom-center" | "bottom-right";
+                        /** @description Another layer's id, to place and size this one against that layer's box instead of the plate. A missing layer falls back to the plate. */
+                        anchorTo?: string;
+                        /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                        hFrac?: number;
+                        /** @description The layer's mat in this language. */
+                        mat?: unknown;
+                        /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                        offsetFrac?: {
+                            /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                            x: number;
+                            /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                            y: number;
+                        };
+                        /** @description A prop as it reads in this language: any of its value, label, description and constraints. Whether a customer may change it, and its field key, stay the original's. */
+                        opacity?: {
+                            constraints?: unknown;
+                            description?: unknown;
+                            label?: string;
+                            value?: unknown;
+                        };
+                        /** @description Its props in this layout, by name. */
+                        props?: {
+                            [key: string]: {
+                                constraints?: unknown;
+                                description?: unknown;
+                                /**
+                                 * @description `false` turns the field off in this layout.
+                                 * @enum {boolean}
+                                 */
+                                editable?: false;
+                                label?: string;
+                                value?: unknown;
+                            };
+                        };
+                        /** @description The text layer's text box in this language. */
+                        textBox?: unknown;
+                        /** @description The layer's transform in this language: its rotation, scale and flip, and for each axis its bounds, limits and words. Whether a customer may change an axis stays the original's. */
+                        transform?: {
+                            /** @description The words of the layer's flip control, in this language. */
+                            flip?: {
+                                /** @description A hint shown to the customer under the control. */
+                                description?: string;
+                                /** @description What a customer reads the control as. */
+                                label?: string;
+                            };
+                            /** @description Within what a customer may resize the layer, in this language. */
+                            resize?: {
+                                /** @description A hint shown to the customer under the control. */
+                                description?: string;
+                                /** @description What a customer reads the control as. */
+                                label?: string;
+                                /** @description The most height, in millimetres. */
+                                maxHMm?: number;
+                                /** @description The most width, in millimetres. */
+                                maxWMm?: number;
+                                /** @description The least height, in millimetres. */
+                                minHMm?: number;
+                                /** @description The least width, in millimetres. */
+                                minWMm?: number;
+                            };
+                            /** @description How far a customer may rotate the layer, in this language. */
+                            rotate?: {
+                                /** @description A hint shown to the customer under the control. */
+                                description?: string;
+                                /** @description What a customer reads the control as. */
+                                label?: string;
+                                /** @description The most rotation, in degrees. */
+                                max?: number;
+                                /** @description The least rotation, in degrees. */
+                                min?: number;
+                                /** @description The angle rotation snaps to, in degrees, e.g. 15. */
+                                snapDeg?: number;
+                            };
+                            /** @description How far a customer may scale the layer, in this language. */
+                            scale?: {
+                                /** @description A hint shown to the customer under the control. */
+                                description?: string;
+                                /** @description What a customer reads the control as. */
+                                label?: string;
+                                /** @description The most scale; 1 is as authored. */
+                                max?: number;
+                                /** @description The least scale; 1 is as authored. */
+                                min?: number;
+                                /** @description The step between the scales a customer may choose. */
+                                step?: number;
+                            };
+                            /** @description Within what a customer may move the layer, in this language. */
+                            translate?: {
+                                /**
+                                 * @description Where a customer's move must keep the layer: inside the safe area (the default), the print box, or anywhere.
+                                 * @enum {string}
+                                 */
+                                bounds?: "safeArea" | "printBox" | "none";
+                                /** @description A hint shown to the customer under the control. */
+                                description?: string;
+                                /** @description What a customer reads the control as. */
+                                label?: string;
+                                /** @description What a move snaps to: centre, thirds, safeEdges, layers. */
+                                snapTo?: ("centre" | "thirds" | "safeEdges" | "layers")[];
+                            };
+                            /** @description The layer's rotation, scale and flip. */
+                            value?: {
+                                /** @description Whether the layer is mirrored left to right, about its centre and before its rotation. */
+                                flipX?: boolean;
+                                /** @description Whether the layer is mirrored top to bottom, about its centre and before its rotation. */
+                                flipY?: boolean;
+                                /** @description Rotation about the layer's anchor, in degrees, clockwise. */
+                                rotationDeg: number;
+                                /** @description Scale of the layer; 1 is as authored. */
+                                scale: number;
+                            };
+                        };
+                        /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                        wFrac?: number;
+                        /** @description Paint depth, lowest painted first. A multiple of 10 follows the layer's place in the list; any other value pins it. */
+                        z?: number;
+                    };
+                };
+                /** @description Its changes as they read in other languages, over each language's own. */
+                localized?: {
+                    [key: string]: {
+                        /** @description Its groups' labels in this language, by group id. */
+                        groups?: {
+                            [key: string]: {
+                                label: string;
+                            };
+                        };
+                        /** @description Its layers as they read in this language, by layer id. */
+                        layers?: {
+                            [key: string]: {
+                                /**
+                                 * @description The point of the reference the layer is placed against, and the layer's own matching point: top-left puts the layer's top-left corner on the reference's.
+                                 * @enum {string}
+                                 */
+                                anchor?: "top-left" | "top-center" | "top-right" | "center-left" | "center" | "center-right" | "bottom-left" | "bottom-center" | "bottom-right";
+                                /** @description Another layer's id, to place and size this one against that layer's box instead of the plate. A missing layer falls back to the plate. */
+                                anchorTo?: string;
+                                /** @description The layer's height as a fraction of the reference's height. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                hFrac?: number;
+                                /** @description The layer's mat in this language. */
+                                mat?: unknown;
+                                /** @description What the author reads the layer as. Not unique; absent, the layer reads as its id. */
+                                name?: string;
+                                /** @description How far the layer sits from its anchor, as fractions of the reference, always toward the reference's centre: { x: 0.05, y: 0.05 } nudges it 5 % in from any corner. Ignored on a centred axis. */
+                                offsetFrac?: {
+                                    /** @description Across, as a fraction of the reference's width: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                    x: number;
+                                    /** @description Down or up, as a fraction of the reference's height: 0.05 is 5 %. Toward the centre; negative pushes outward. Uncapped. */
+                                    y: number;
+                                };
+                                /** @description A prop as it reads in this language: any of its value, label, description and constraints. Whether a customer may change it, and its field key, stay the original's. */
+                                opacity?: {
+                                    constraints?: unknown;
+                                    description?: unknown;
+                                    label?: string;
+                                    value?: unknown;
+                                };
+                                /**
+                                 * @description false makes it a guide layer: laid out and drawn on the author's canvas, never printed or shown to a customer. Absent prints.
+                                 * @enum {boolean}
+                                 */
+                                print?: false;
+                                /** @description Its props as they read in this language, by name. */
+                                props?: {
+                                    [key: string]: {
+                                        constraints?: unknown;
+                                        description?: unknown;
+                                        label?: string;
+                                        value?: unknown;
+                                    };
+                                };
+                                /** @description The text layer's text box in this language. */
+                                textBox?: unknown;
+                                /** @description The layer's transform in this language: its rotation, scale and flip, and for each axis its bounds, limits and words. Whether a customer may change an axis stays the original's. */
+                                transform?: {
+                                    /** @description The words of the layer's flip control, in this language. */
+                                    flip?: {
+                                        /** @description A hint shown to the customer under the control. */
+                                        description?: string;
+                                        /** @description What a customer reads the control as. */
+                                        label?: string;
+                                    };
+                                    /** @description Within what a customer may resize the layer, in this language. */
+                                    resize?: {
+                                        /** @description A hint shown to the customer under the control. */
+                                        description?: string;
+                                        /** @description What a customer reads the control as. */
+                                        label?: string;
+                                        /** @description The most height, in millimetres. */
+                                        maxHMm?: number;
+                                        /** @description The most width, in millimetres. */
+                                        maxWMm?: number;
+                                        /** @description The least height, in millimetres. */
+                                        minHMm?: number;
+                                        /** @description The least width, in millimetres. */
+                                        minWMm?: number;
+                                    };
+                                    /** @description How far a customer may rotate the layer, in this language. */
+                                    rotate?: {
+                                        /** @description A hint shown to the customer under the control. */
+                                        description?: string;
+                                        /** @description What a customer reads the control as. */
+                                        label?: string;
+                                        /** @description The most rotation, in degrees. */
+                                        max?: number;
+                                        /** @description The least rotation, in degrees. */
+                                        min?: number;
+                                        /** @description The angle rotation snaps to, in degrees, e.g. 15. */
+                                        snapDeg?: number;
+                                    };
+                                    /** @description How far a customer may scale the layer, in this language. */
+                                    scale?: {
+                                        /** @description A hint shown to the customer under the control. */
+                                        description?: string;
+                                        /** @description What a customer reads the control as. */
+                                        label?: string;
+                                        /** @description The most scale; 1 is as authored. */
+                                        max?: number;
+                                        /** @description The least scale; 1 is as authored. */
+                                        min?: number;
+                                        /** @description The step between the scales a customer may choose. */
+                                        step?: number;
+                                    };
+                                    /** @description Within what a customer may move the layer, in this language. */
+                                    translate?: {
+                                        /**
+                                         * @description Where a customer's move must keep the layer: inside the safe area (the default), the print box, or anywhere.
+                                         * @enum {string}
+                                         */
+                                        bounds?: "safeArea" | "printBox" | "none";
+                                        /** @description A hint shown to the customer under the control. */
+                                        description?: string;
+                                        /** @description What a customer reads the control as. */
+                                        label?: string;
+                                        /** @description What a move snaps to: centre, thirds, safeEdges, layers. */
+                                        snapTo?: ("centre" | "thirds" | "safeEdges" | "layers")[];
+                                    };
+                                    /** @description The layer's rotation, scale and flip. */
+                                    value?: {
+                                        /** @description Whether the layer is mirrored left to right, about its centre and before its rotation. */
+                                        flipX?: boolean;
+                                        /** @description Whether the layer is mirrored top to bottom, about its centre and before its rotation. */
+                                        flipY?: boolean;
+                                        /** @description Rotation about the layer's anchor, in degrees, clockwise. */
+                                        rotationDeg: number;
+                                        /** @description Scale of the layer; 1 is as authored. */
+                                        scale: number;
+                                    };
+                                };
+                                /**
+                                 * @description true lays spot varnish exactly where the layer is, on a machine that varnishes; it still prints in colour.
+                                 * @enum {boolean}
+                                 */
+                                varnish?: true;
+                                /** @description The layer's width as a fraction of the reference's width. Positive; uncapped, so above 1 hangs over the edge and is clipped. */
+                                wFrac?: number;
+                                /** @description Paint depth, lowest painted first. A multiple of 10 follows the layer's place in the list; any other value pins it. */
+                                z?: number;
+                            };
+                        };
+                    };
+                };
+                /** @description What the author and a reader call it. */
+                name: string;
+                /**
+                 * @description ready: offered; draft: being made; retired: offered no more to a new design.
+                 * @enum {string}
+                 */
+                status: "ready" | "draft" | "retired";
+            }[];
             /** @description The template as it reads in other languages: for each customer-facing language, what differs from the original, by layer and group id. A reader naming a language gets the original with that language's overrides merged in; what a language does not override reads as the original. A language cannot add or remove layers, and a customer's own values are never overridden. */
             localized?: {
                 [key: string]: {
@@ -25296,6 +25760,63 @@ export interface components {
                 targets?: ("centre" | "thirds" | "safeEdges" | "layers")[];
             };
             tenantId?: string;
+            /** @description Its themes: looks, each naming a workspace theme key. */
+            themes?: {
+                /** @description The background in this theme, in place of the base's. */
+                background?: unknown;
+                description?: string;
+                /** @description Its word in a URL or a store's settings, unique in the template. */
+                handle: string;
+                /** @description Its id: what cells and designs name it by. */
+                id: string;
+                /** @description The workspace's theme key it is (`hav`), by slug; two themes of a template never share one. */
+                key: string;
+                /** @description Its layers' looks, by layer id. */
+                layers?: {
+                    [key: string]: {
+                        /** @description The prop's value. Its offer, words and constraints stay the base's. */
+                        opacity?: {
+                            value?: unknown;
+                        };
+                        /** @description Whether the layer prints in this theme: only on a layer that offers the customer nothing. */
+                        print?: boolean;
+                        /** @description Its props' values in this theme, by name. */
+                        props?: {
+                            [key: string]: {
+                                value?: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Its looks as they read in other languages. */
+                localized?: {
+                    [key: string]: {
+                        layers?: {
+                            [key: string]: {
+                                /** @description The prop's value. Its offer, words and constraints stay the base's. */
+                                opacity?: {
+                                    value?: unknown;
+                                };
+                                /** @description Whether the layer prints in this theme: only on a layer that offers the customer nothing. */
+                                print?: boolean;
+                                /** @description Its props' values in this theme, by name. */
+                                props?: {
+                                    [key: string]: {
+                                        value?: unknown;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description What the author and a reader call it. */
+                name: string;
+                /**
+                 * @description ready: offered; draft: being made; retired: offered no more to a new design.
+                 * @enum {string}
+                 */
+                status: "ready" | "draft" | "retired";
+            }[];
             uploads?: {
                 /** @description The file formats a customer may upload, each once: png, jpeg, webp, heic. Absent, all of them. */
                 formats?: ("png" | "jpeg" | "webp" | "heic")[];
@@ -25383,7 +25904,67 @@ export interface components {
             /** @description The event's id. A retry or a redelivery carries the same id, so a receiver can drop one it has already handled. */
             id: string;
             payload: {
+                /**
+                 * @default {
+                 *       "added": [],
+                 *       "retired": [],
+                 *       "unready": []
+                 *     }
+                 */
+                layouts: {
+                    /** @description Layouts, by handle, a new design may now be made in that it could not before. */
+                    added: string[];
+                    /** @description Layouts, by handle, retired or removed by this version. */
+                    retired: string[];
+                    /** @description Layouts, by handle, ready before and no longer ready: a draft again, or a pair whose cell is unchecked. */
+                    unready: string[];
+                };
+                /**
+                 * @default {
+                 *       "added": [],
+                 *       "retired": [],
+                 *       "unready": []
+                 *     }
+                 */
+                pairs: {
+                    /** @description Pairs of a layout and a theme a new design may now be made in that it could not before. */
+                    added: {
+                        /** @description The layout's handle; `default` when the template has no layouts. */
+                        layout: string;
+                        /** @description The theme key; null when the template has no themes. */
+                        theme: string | null;
+                    }[];
+                    /** @description Pairs of a layout and a theme retired or removed by this version. */
+                    retired: {
+                        /** @description The layout's handle; `default` when the template has no layouts. */
+                        layout: string;
+                        /** @description The theme key; null when the template has no themes. */
+                        theme: string | null;
+                    }[];
+                    /** @description Pairs of a layout and a theme ready before and no longer ready: a draft again, or a pair whose cell is unchecked. */
+                    unready: {
+                        /** @description The layout's handle; `default` when the template has no layouts. */
+                        layout: string;
+                        /** @description The theme key; null when the template has no themes. */
+                        theme: string | null;
+                    }[];
+                };
                 templateId: string;
+                /**
+                 * @default {
+                 *       "added": [],
+                 *       "retired": [],
+                 *       "unready": []
+                 *     }
+                 */
+                themes: {
+                    /** @description Themes, by theme key, a new design may now be made in that it could not before. */
+                    added: string[];
+                    /** @description Themes, by theme key, retired or removed by this version. */
+                    retired: string[];
+                    /** @description Themes, by theme key, ready before and no longer ready: a draft again, or a pair whose cell is unchecked. */
+                    unready: string[];
+                };
                 version: number;
             };
             /**
@@ -25424,6 +26005,37 @@ export interface components {
              * @enum {string}
              */
             via?: "automation";
+        };
+        TemplateValueSetSkippedEvent: {
+            /** @description The automation that caused the event, beside `via`. */
+            automation?: {
+                /** @description The automation's id. */
+                id: string;
+                /** @description What the automation was called when it acted. */
+                name: string;
+            };
+            /** @description When the event happened, in milliseconds since the Unix epoch. */
+            createdAt: number;
+            /** @description The event's id. A retry or a redelivery carries the same id, so a receiver can drop one it has already handled. */
+            id: string;
+            payload: {
+                skipped: {
+                    /** @description The layer, or `$artwork` for the template's background. */
+                    layerId: string;
+                    /** @description The layout, by id, that skips the value when only that one of the layouts the set was made in does; absent when the version skips it in every reading. */
+                    layout?: string;
+                    /** @description The prop, or empty for the whole layer. */
+                    prop: string;
+                    /** @description Why: `unknown_layer`, `unknown_prop`, `value_kind` (another kind of value than the prop holds now), `prop_changed` (the prop, or the layer's anchoring for a box, is defined otherwise than in the version the set was made against), `box_offered` (a box the customer may now move or resize), `outside_artwork` (the set's boxes would carry a layer off this version's artwork), `masks_theme` (a theme of this version sets the prop: a set holds the product's own values, never a look), or `box_themed` (this version has themes, whose cells fit its boxes). */
+                    reason: string;
+                }[];
+                templateId: string;
+                valueSetId: string;
+            };
+            /** @enum {string} */
+            type: "template.value_set_skipped";
+            /** @description `automation` when one of your automations caused the event; absent otherwise. */
+            via?: string;
         };
         TextMessagesLowEvent: {
             /** @description The automation that caused the event, beside `via`. */
@@ -25713,7 +26325,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The token does not verify or has expired, or the image it names is gone (plain text), or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names */
+            /** @description The token does not verify or has expired, or the image it names is gone (plain text), or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names, or `layout_not_found` or `theme_not_found`: the version has no layout or theme by the id `layout` or `theme` names */
             404: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -25843,7 +26455,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The token does not verify or has expired, or the image it names is gone (plain text), or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names */
+            /** @description The token does not verify or has expired, or the image it names is gone (plain text), or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names, or `layout_not_found` or `theme_not_found`: the version has no layout or theme by the id `layout` or `theme` names */
             404: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -26231,6 +26843,10 @@ export interface operations {
                 showcase?: string;
                 /** @description A value set of the template, by the id `POST /v1/templates/{id}/value-sets` answered: the template is read with its values written in as its layers' own, so an offered layer starts at the set's value and a fixed one holds it. A store product names its own. One the template holds no set by is `value_set_not_found`. */
                 valueSet?: string;
+                /** @description One of the template's layouts, by the id or the handle its read lists in `layouts`: the template is read in it. Absent, its default layout: the first ready one. One the version has none by is `layout_not_found`. */
+                layout?: string;
+                /** @description One of the template's themes, by the id its read lists in `themes` or by its theme key (`hav`), which names the same look on every template that has it: the template is read in its look. Absent, the template's own look. One the version has none by is `theme_not_found`. */
+                theme?: string;
             };
             header?: never;
             path: {
@@ -26301,7 +26917,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No published template, blank, placement or mockup answers to these ids, or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names */
+            /** @description No published template, blank, placement or mockup answers to these ids, or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names, or `layout_not_found` or `theme_not_found`: the version has no layout or theme by the id `layout` or `theme` names */
             404: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -26410,6 +27026,10 @@ export interface operations {
                 showcase?: string;
                 /** @description A value set of the template, by the id `POST /v1/templates/{id}/value-sets` answered: the template is read with its values written in as its layers' own, so an offered layer starts at the set's value and a fixed one holds it. A store product names its own. One the template holds no set by is `value_set_not_found`. */
                 valueSet?: string;
+                /** @description One of the template's layouts, by the id or the handle its read lists in `layouts`: the template is read in it. Absent, its default layout: the first ready one. One the version has none by is `layout_not_found`. */
+                layout?: string;
+                /** @description One of the template's themes, by the id its read lists in `themes` or by its theme key (`hav`), which names the same look on every template that has it: the template is read in its look. Absent, the template's own look. One the version has none by is `theme_not_found`. */
+                theme?: string;
             };
             header?: never;
             path: {
@@ -26465,7 +27085,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description No published template has this id, or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names */
+            /** @description No published template has this id, or `showcase_not_found`: the template holds no showcase with the id `showcase` names, or `value_set_not_found`: it holds no value set by the id `valueSet` names, or `layout_not_found` or `theme_not_found`: the version has no layout or theme by the id `layout` or `theme` names */
             404: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -38146,6 +38766,10 @@ export interface operations {
                 prints?: string;
                 /** @description The long edge in pixels, clamped to the sizes the api renders. */
                 size?: string;
+                /** @description The layout every print is drawn in, by its handle (or its id): a print whose template has no such layout is drawn in its default layout. */
+                layout?: string;
+                /** @description The theme every print is drawn in, by its theme key (`hav`, or its id): a print whose template has no such theme is drawn in its own look. */
+                theme?: string;
             };
             header?: never;
             path: {
@@ -39193,6 +39817,135 @@ export interface operations {
             };
         };
     };
+    "connectedStore.reportTemplateUsage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The products whose usage changed, at most 500. Each replaces what the store reported for it before; products not listed keep theirs. */
+                    products: {
+                        /** @description The layouts the product sells and excludes, by handle. */
+                        layouts: {
+                            excluded: string[];
+                            sold: string[];
+                        };
+                        /** @description The product's name in the shop's admin. */
+                        name: string;
+                        /** @description Each side of the product and the template version it sells. Empty when the product sells no template any more: its usage is dropped. */
+                        sides: {
+                            /** @description The side's name in the product, unique in it: `front`. */
+                            side: string;
+                            /** @description The template version the side sells, `baseId@version`. */
+                            templateId: string;
+                        }[];
+                        /** @description The product's id in the shop, unique in the report. */
+                        storeProductId: string;
+                        /** @description The theme keys the product sells and excludes, by slug. */
+                        themes: {
+                            excluded: string[];
+                            sold: string[];
+                        };
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description The report is kept */
+            204: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused: invalid_input */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: unauthorized */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: origin_forbidden, forbidden, feature_disabled */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description The feature the tenant does not have. Always sent with `feature_disabled`. */
+                        feature?: string;
+                    };
+                };
+            };
+            /** @description Refused: not_found */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: template_not_found, payload_too_large */
+            422: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Sent with `payload_too_large`. */
+                        bytes?: number;
+                        error: string;
+                        /** @description Always sent with `payload_too_large`. */
+                        maxBytes?: number;
+                        /** @description Always sent with `template_not_found`. */
+                        templateId?: string;
+                    };
+                };
+            };
+            /** @description Refused: db_error. A request that failed unexpectedly answers as text instead. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "text/plain": "Internal Server Error";
+                };
+            };
+        };
+    };
     "connectedStore.exchangeCode": {
         parameters: {
             query?: never;
@@ -39507,6 +40260,10 @@ export interface operations {
                 tz?: string;
                 /** @description The language the template's dynamic values are written in when their name names none, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`. Absent, the workspace's default language. A value whose name carries a language, `{date.long:sv}`, keeps it. */
                 lang?: "en" | "sv" | "de" | "fr" | "es" | "nl" | "da" | "nb" | "fi";
+                /** @description The template's layout the design is made in, by id, as the template's read lists its layouts. Absent, its default layout. One the version lacks is `layout_not_found`, one retired is `layout_retired`. The proof and the design record it. */
+                layout?: string;
+                /** @description The template's theme the design is made in, by id, as the template's read lists its themes. Absent, the template's own look. One the version lacks is `theme_not_found`, one retired is `theme_retired`, and a layout and theme not ready together (either a draft, or their cell unchecked) is `cell_not_ready`. The proof and the design record it. */
+                theme?: string;
             };
             header?: {
                 /** @description Your own key for this request. A repeat with the same key and body within 24 hours is answered with what the first one made, marked `Idempotent-Replayed: true`, and makes nothing; the same key with another body is refused `idempotency_key_reused`, and a repeat while the first is still being answered `idempotency_key_in_use`. A request that is refused makes nothing, so its key may be sent again. */
@@ -39725,7 +40482,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: idempotency_key_reused, invalid_idempotency_key, invalid_doc, invalid_fulfilment_payload, payload_too_large, missing_fulfilment_keys, spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, value_set_not_found, variant_not_of_blank, variant_row_invalid, variant_required, page_on_unpaged_placement, page_required, page_count_out_of_range, asset_map_too_large */
+            /** @description Refused: idempotency_key_reused, invalid_idempotency_key, invalid_doc, invalid_fulfilment_payload, payload_too_large, missing_fulfilment_keys, spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, value_set_not_found, layout_not_found, layout_retired, theme_not_found, theme_retired, cell_not_ready, variant_not_of_blank, variant_row_invalid, variant_required, page_on_unpaged_placement, page_required, page_count_out_of_range, asset_map_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -40120,7 +40877,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, variant_required, spot_plate_required, design_not_stitchable, design_unreadable, asset_map_too_large, unknown_layout, empty_layout, invalid_doc, payload_too_large */
+            /** @description Refused: unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, variant_required, spot_plate_required, design_not_stitchable, design_unreadable, asset_map_too_large, unknown_layout, empty_layout, layout_not_found, layout_retired, theme_not_found, theme_retired, cell_not_ready, invalid_doc, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -40364,7 +41121,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, variant_required, not_a_layout_proof, layout_proof_mismatch, invalid_doc, payload_too_large */
+            /** @description Refused: spot_plate_required, design_not_stitchable, design_unreadable, unknown_printshop, printshop_disconnected, printshop_unavailable, printshop_differs_from_blank, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, variant_required, not_a_layout_proof, layout_proof_mismatch, layout_not_found, layout_retired, theme_not_found, theme_retired, cell_not_ready, invalid_doc, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -40590,6 +41347,15 @@ export interface operations {
                         id: string;
                         /** @description The language the design was made in, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`: its template was read in it, with that language's overrides, and its document and print file are that language's. */
                         language: string;
+                        /** @description The layout of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `layout`, else the template's default layout. Null for a template without layouts. A correction stays in it; a change of layout is a new design. */
+                        layout: {
+                            /** @description The layout's handle, its word in a URL or a store's settings. */
+                            handle: string;
+                            /** @description The layout's id in the template. */
+                            id: string;
+                            /** @description The layout's name. */
+                            name: string;
+                        } | null;
                         /** @description Where the design came from: the door it was committed through. A duplicate's is whoever duplicated it. */
                         origin: {
                             /** @description The designer link's id, the key's id, or the connected store's site address. Null for `studio`, and for a key set in the deployment's configuration rather than made in the workspace. */
@@ -40638,6 +41404,17 @@ export interface operations {
                         /** @description The version of the template the design was made from: `templateId` after its `@`. A design committed from a proof token was made from the proof's version, whatever the template's latest is now. */
                         templateVersion: number | null;
                         tenantId: string;
+                        /** @description The theme of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `theme`. Null for the template's own look. A correction stays in it; a change of theme is a new design. */
+                        theme: {
+                            /** @description The theme's handle, its word in a URL or a store's settings. */
+                            handle: string;
+                            /** @description The theme's id in the template. */
+                            id: string;
+                            /** @description The workspace theme key the theme names (`hav`), shared across templates. */
+                            key: string;
+                            /** @description The theme's name. */
+                            name: string;
+                        } | null;
                         /** @description The value set the design's template was read with, as the proof or commit named it in `valueSet`: the store product's values, written into its document and print file. Null when it named none. A store checks it is its product's before taking the design. */
                         valueSetId: string | null;
                         /** @description The size the design was made for, on a blank whose print areas change with its size: the blank's option values it was sized at, such as `{"Size": "XL"}`. An order of a variant of another size is refused with `variant_not_of_design_row`. Null on a blank whose print areas change with nothing, or on no blank. */
@@ -42074,6 +42851,19 @@ export interface operations {
                         layerShapeIds?: {
                             [key: string]: string;
                         };
+                        /** @description The layout `template` is read in: the one `layout` named, else the default (its first ready layout); `default` for a template without layouts. */
+                        layout: string;
+                        /** @description The template's layouts, in order: what is asked and where it sits, such as with or without a photo. Empty for a template without layouts. */
+                        layouts: {
+                            description?: string;
+                            /** @description Its word in a URL or a store's settings, unique in the template. */
+                            handle: string;
+                            /** @description Its id: what `layout` or `theme` names it by in a read. */
+                            id: string;
+                            name: string;
+                            /** @description ready: offered; draft: being made, offered to no design; retired: offered no more to a new design, while a design made in it keeps it. */
+                            status: string;
+                        }[];
                         offeredShapes?: {
                             [key: string]: unknown;
                         };
@@ -42082,6 +42872,19 @@ export interface operations {
                         optionLabels?: {
                             [key: string]: string;
                         };
+                        /** @description Every layout in every theme (in the template's own look when it has no themes), whether a new design may be made in it, and a picture of it. */
+                        pairs: {
+                            /** @description The layout's id: `default` without layouts. */
+                            layout: string;
+                            /** @description A link to its preview, drawn with the read's value set, opening with no key for an hour or two as `previewUrl` does. Drawn ahead at publish for a ready pair. */
+                            previewUrl: string;
+                            /** @description Why it is unavailable: its layout or its theme is retired, or the pair is not ready (its layout or theme is a draft, or its fitting is not checked). */
+                            reason?: string;
+                            /** @description Whether a new design may be made in it. */
+                            status: string;
+                            /** @description The theme's id, or null for the template's own look on a template without themes. */
+                            theme: string | null;
+                        }[];
                         /** @description Whether the designer offers the customer Pixel (`POST /v1/pixel/designer`): the template has Pixel for customers on and the workspace has not turned it off. A round may still be refused, as that route says. */
                         pixel: boolean;
                         /** @description The placement on `blankId` the design was fitted to; null whenever `blankId` is. */
@@ -42104,6 +42907,21 @@ export interface operations {
                         }[];
                         status: string;
                         template: components["schemas"]["ResolvedTemplate"];
+                        /** @description The theme `template` is read in, as `theme` named it, or null for the template's own look. */
+                        theme: string | null;
+                        /** @description The template's themes, in order: its looks. */
+                        themes: {
+                            description?: string;
+                            /** @description Its word in a URL or a store's settings, unique in the template. */
+                            handle: string;
+                            /** @description Its id: what `layout` or `theme` names it by in a read. */
+                            id: string;
+                            /** @description The workspace's theme key it names (`GET /v1/theme-keys`), shared across templates: `hav` on a poster and on a mug is one look. */
+                            key: string;
+                            name: string;
+                            /** @description ready: offered; draft: being made, offered to no design; retired: offered no more to a new design, while a design made in it keeps it. */
+                            status: string;
+                        }[];
                         /** @description The value set `template` was read with, as `valueSet` named it: its values are written into the document as its layers' own. Absent when the read named none. */
                         valueSetId?: string;
                         /** @description The variant of `blankId` the design's proof was drawn in, by ref, as `GET /v1/designs/{id}` answers `proofVariant`, which a designer opened on it shows unless told another; null when it named none. */
@@ -42393,6 +43211,15 @@ export interface operations {
                         id: string;
                         /** @description The language the design was made in, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`: its template was read in it, with that language's overrides, and its document and print file are that language's. */
                         language: string;
+                        /** @description The layout of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `layout`, else the template's default layout. Null for a template without layouts. A correction stays in it; a change of layout is a new design. */
+                        layout: {
+                            /** @description The layout's handle, its word in a URL or a store's settings. */
+                            handle: string;
+                            /** @description The layout's id in the template. */
+                            id: string;
+                            /** @description The layout's name. */
+                            name: string;
+                        } | null;
                         /** @description Where the design came from: the door it was committed through. A duplicate's is whoever duplicated it. */
                         origin: {
                             /** @description The designer link's id, the key's id, or the connected store's site address. Null for `studio`, and for a key set in the deployment's configuration rather than made in the workspace. */
@@ -42439,6 +43266,17 @@ export interface operations {
                         /** @description The version of the template the design was made from: `templateId` after its `@`. A design committed from a proof token was made from the proof's version, whatever the template's latest is now. */
                         templateVersion: number | null;
                         tenantId: string;
+                        /** @description The theme of its template the design was made in, as it was named in the design's version: the one its proof or commit named in `theme`. Null for the template's own look. A correction stays in it; a change of theme is a new design. */
+                        theme: {
+                            /** @description The theme's handle, its word in a URL or a store's settings. */
+                            handle: string;
+                            /** @description The theme's id in the template. */
+                            id: string;
+                            /** @description The workspace theme key the theme names (`hav`), shared across templates. */
+                            key: string;
+                            /** @description The theme's name. */
+                            name: string;
+                        } | null;
                         /** @description The value set the design's template was read with, as the proof or commit named it in `valueSet`: the store product's values, written into its document and print file. Null when it named none. A store checks it is its product's before taking the design. */
                         valueSetId: string | null;
                         /** @description The size the design was made for, on a blank whose print areas change with its size: the blank's option values it was sized at, such as `{"Size": "XL"}`. An order of a variant of another size is refused with `variant_not_of_design_row`. Null on a blank whose print areas change with nothing, or on no blank. */
@@ -57150,6 +57988,10 @@ export interface operations {
                 tz?: string;
                 /** @description The language the template's dynamic values are written in when their name names none, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`. Absent, the workspace's default language. A value whose name carries a language, `{date.long:sv}`, keeps it. */
                 lang?: "en" | "sv" | "de" | "fr" | "es" | "nl" | "da" | "nb" | "fi";
+                /** @description The template's layout the design is made in, by id, as the template's read lists its layouts. Absent, its default layout. One the version lacks is `layout_not_found`, one retired is `layout_retired`. The proof and the design record it. */
+                layout?: string;
+                /** @description The template's theme the design is made in, by id, as the template's read lists its themes. Absent, the template's own look. One the version lacks is `theme_not_found`, one retired is `theme_retired`, and a layout and theme not ready together (either a draft, or their cell unchecked) is `cell_not_ready`. The proof and the design record it. */
+                theme?: string;
             };
             header?: {
                 /** @description The designer's browser session, which the SDK sends so one visitor's uploads and proofs are told apart from another's on the same key: 6 to 64 letters, digits, `_` or `-`. Any other value is ignored. */
@@ -57303,7 +58145,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, asset_map_too_large, page_on_unpaged_placement, page_required, page_count_out_of_range, value_set_not_found, payload_too_large */
+            /** @description Refused: constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, asset_map_too_large, page_on_unpaged_placement, page_required, page_count_out_of_range, value_set_not_found, layout_not_found, layout_retired, theme_not_found, theme_retired, cell_not_ready, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -57556,7 +58398,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: empty_layout, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, asset_map_too_large, unknown_layout, value_set_not_found, payload_too_large */
+            /** @description Refused: empty_layout, constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, asset_map_too_large, unknown_layout, value_set_not_found, layout_not_found, layout_retired, theme_not_found, theme_retired, cell_not_ready, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -58548,11 +59390,14 @@ export interface operations {
                     }[];
                     /** @description The link's new name; null removes it. Unique among the workspace's working links, case aside. */
                     name?: string | null;
-                    /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                    /**
+                     * @deprecated
+                     * @description Deprecated: a side printed as pages offers its template's own page layouts. On a placement printed as pages, the other templates a page may be laid in, each at the ratio of the side's own template, none twice nor the side's own. Accepted and kept on the link.
+                     */
                     pageTemplates?: {
                         /** @description The template's base id: the page is designed on its live version. */
                         templateId: string;
-                        /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                        /** @description A value set of this template, as the side's `valueSet` is of its own. */
                         valueSet?: string;
                     }[];
                     /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
@@ -58700,11 +59545,14 @@ export interface operations {
                                 kind: "cylinder";
                             } | null;
                         }[];
-                        /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                        /**
+                         * @deprecated
+                         * @description Deprecated: a side printed as pages offers its template's own page layouts. On a placement printed as pages, the other templates a page may be laid in, each at the ratio of the side's own template, none twice nor the side's own. Accepted and kept on the link.
+                         */
                         pageTemplates?: {
                             /** @description The template's base id: the page is designed on its live version. */
                             templateId: string;
-                            /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                            /** @description A value set of this template, as the side's `valueSet` is of its own. */
                             valueSet?: string;
                         }[];
                         /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
@@ -59171,11 +60019,14 @@ export interface operations {
                         }[];
                         /** @description The workspace's name for the link. */
                         name: string | null;
-                        /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                        /**
+                         * @deprecated
+                         * @description Deprecated: a side printed as pages offers its template's own page layouts. On a placement printed as pages, the other templates a page may be laid in, each at the ratio of the side's own template, none twice nor the side's own. Accepted and kept on the link.
+                         */
                         pageTemplates?: {
                             /** @description The template's base id: the page is designed on its live version. */
                             templateId: string;
-                            /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                            /** @description A value set of this template, as the side's `valueSet` is of its own. */
                             valueSet?: string;
                         }[];
                         /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
@@ -59317,11 +60168,14 @@ export interface operations {
                                     kind: string;
                                 } | null;
                             }[];
-                            /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                            /**
+                             * @deprecated
+                             * @description Deprecated: a side printed as pages offers its template's own page layouts. On a placement printed as pages, the other templates a page may be laid in, each at the ratio of the side's own template, none twice nor the side's own. Accepted and kept on the link.
+                             */
                             pageTemplates?: {
                                 /** @description The template's base id: the page is designed on its live version. */
                                 templateId: string;
-                                /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                                /** @description A value set of this template, as the side's `valueSet` is of its own. */
                                 valueSet?: string;
                             }[];
                             /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
@@ -59802,6 +60656,8 @@ export interface operations {
                 /** @description Which templates: `all`, `draft`, `live`, `paused`. Any other value is refused `invalid_status`. */
                 status?: string;
                 q?: string;
+                /** @description Only the templates a theme of which names this theme key, by its slug (`hav`, `GET /v1/theme-keys`): for a key, those whose live version does; for a member, those whose latest version, else draft, does. */
+                themeKey?: string;
                 /** @description The templates to read, each `baseId@version`, at most 200; repeat it for several. Answers those that are live, in the order named, and leaves out the rest. The only list a publishable key may read, and taken alone: no other filter or page beside it. */
                 ids?: string | string[];
                 /** @description The page, from 1. A key's list is always paged. */
@@ -60114,7 +60970,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: ink_changed, shape_changed, palette_changed, font_changed, version_exists, base_id_deleted, showcases_changed */
+            /** @description Refused: look_in_use, ink_changed, shape_changed, palette_changed, font_changed, version_exists, base_id_deleted, showcases_changed */
             409: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -60123,6 +60979,21 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @description The layouts, by handle, removed while a store product sells them. Always sent with `look_in_use`. */
+                        layouts?: string[];
+                        /** @description The store products selling them, by name, at most 20; none for a caller who may not read which products sell a template (`templates:read`). Always sent with `look_in_use`. */
+                        products?: {
+                            /** @description The store connection's id. */
+                            connectionId: string;
+                            /** @description The product's name in the shop's admin. */
+                            name: string;
+                            storeName: string;
+                            storeProductId: string;
+                        }[];
+                        /** @description The themes, by theme key, removed while a store product sells them. Always sent with `look_in_use`. */
+                        themes?: string[];
+                        /** @description How many store products sell them. Always sent with `look_in_use`. */
+                        total?: number;
                     };
                 };
             };
@@ -60149,10 +61020,14 @@ export interface operations {
                             /** @description The language whose overrides break the rule, when only the template as it reads in that language does. Absent, the original. */
                             language?: string;
                             layerId: string;
+                            /** @description The layout whose reading breaks the rule, when the template has layouts and only that layout's reading does. Absent, the default layout. */
+                            layout?: string;
                             prop: string;
                             rule: string;
                             /** @description `error` refuses a publish; `warning` is worth the author's attention and never does. */
                             severity: string;
+                            /** @description The theme whose reading breaks the rule, when only the template as it looks in that theme does. Absent, the base's own look. */
+                            theme?: string;
                         }[];
                     };
                 };
@@ -60193,6 +61068,10 @@ export interface operations {
                 tz?: string;
                 /** @description The language the template's dynamic values are written in when their name names none, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`. Absent, the workspace's default language. A value whose name carries a language, `{date.long:sv}`, keeps it. */
                 lang?: "en" | "sv" | "de" | "fr" | "es" | "nl" | "da" | "nb" | "fi";
+                /** @description One of the template's layouts, by the id or the handle its read lists in `layouts`: the template is read in it. Absent, its default layout: the first ready one. One the version has none by is `layout_not_found`. */
+                layout?: string;
+                /** @description One of the template's themes, by the id its read lists in `themes` or by its theme key (`hav`), which names the same look on every template that has it: the template is read in its look. Absent, the template's own look. One the version has none by is `theme_not_found`. */
+                theme?: string;
             };
             header?: {
                 /** @description The SDK release making the request, which the SDK sends itself. A release that cannot draw the template is refused `sdk_outdated`; a request naming none is served. */
@@ -60278,6 +61157,19 @@ export interface operations {
                         layerShapeIds?: {
                             [key: string]: string;
                         };
+                        /** @description The layout `template` is read in: the one `layout` named, else the default (its first ready layout); `default` for a template without layouts. */
+                        layout: string;
+                        /** @description The template's layouts, in order: what is asked and where it sits, such as with or without a photo. Empty for a template without layouts. */
+                        layouts: {
+                            description?: string;
+                            /** @description Its word in a URL or a store's settings, unique in the template. */
+                            handle: string;
+                            /** @description Its id: what `layout` or `theme` names it by in a read. */
+                            id: string;
+                            name: string;
+                            /** @description ready: offered; draft: being made, offered to no design; retired: offered no more to a new design, while a design made in it keeps it. */
+                            status: string;
+                        }[];
                         offeredShapes?: {
                             [key: string]: unknown;
                         };
@@ -60286,6 +61178,19 @@ export interface operations {
                         optionLabels?: {
                             [key: string]: string;
                         };
+                        /** @description Every layout in every theme (in the template's own look when it has no themes), whether a new design may be made in it, and a picture of it. */
+                        pairs: {
+                            /** @description The layout's id: `default` without layouts. */
+                            layout: string;
+                            /** @description A link to its preview, drawn with the read's value set, opening with no key for an hour or two as `previewUrl` does. Drawn ahead at publish for a ready pair. */
+                            previewUrl: string;
+                            /** @description Why it is unavailable: its layout or its theme is retired, or the pair is not ready (its layout or theme is a draft, or its fitting is not checked). */
+                            reason?: string;
+                            /** @description Whether a new design may be made in it. */
+                            status: string;
+                            /** @description The theme's id, or null for the template's own look on a template without themes. */
+                            theme: string | null;
+                        }[];
                         /** @description Whether the designer offers the customer Pixel (`POST /v1/pixel/designer`): the template has Pixel for customers on and the workspace has not turned it off. A round may still be refused, as that route says. */
                         pixel: boolean;
                         poweredBy: boolean;
@@ -60304,6 +61209,21 @@ export interface operations {
                         }[];
                         status: string;
                         template: components["schemas"]["ResolvedTemplate"];
+                        /** @description The theme `template` is read in, as `theme` named it, or null for the template's own look. */
+                        theme: string | null;
+                        /** @description The template's themes, in order: its looks. */
+                        themes: {
+                            description?: string;
+                            /** @description Its word in a URL or a store's settings, unique in the template. */
+                            handle: string;
+                            /** @description Its id: what `layout` or `theme` names it by in a read. */
+                            id: string;
+                            /** @description The workspace's theme key it names (`GET /v1/theme-keys`), shared across templates: `hav` on a poster and on a mug is one look. */
+                            key: string;
+                            name: string;
+                            /** @description ready: offered; draft: being made, offered to no design; retired: offered no more to a new design, while a design made in it keeps it. */
+                            status: string;
+                        }[];
                         /** @description The value set `template` was read with, as `valueSet` named it: its values are written into the document as its layers' own. Absent when the read named none. */
                         valueSetId?: string;
                         /** @description The template's workspace's default language, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`: what the SDK designer is shown in when its mount names no `locale`. */
@@ -60376,7 +61296,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: value_set_not_found */
+            /** @description Refused: value_set_not_found, layout_not_found, layout_retired, theme_not_found, theme_retired, cell_not_ready */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];
@@ -60783,11 +61703,14 @@ export interface operations {
                     }[];
                     /** @description The workspace's own name for the link (`Spring market stand`), at most 80 characters, never shown on its page. Trimmed, inner spaces made one; empty is no name. Unique among the workspace's working links, case aside: one another holds is refused `share_link_name_taken` naming the holder, a longer one `share_link_name_too_long`. A withdrawn or expired link frees its name. */
                     name?: string;
-                    /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                    /**
+                     * @deprecated
+                     * @description Deprecated: a side printed as pages offers its template's own page layouts. On a placement printed as pages, the other templates a page may be laid in, each at the ratio of the side's own template, none twice nor the side's own. Accepted and kept on the link.
+                     */
                     pageTemplates?: {
                         /** @description The template's base id: the page is designed on its live version. */
                         templateId: string;
-                        /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                        /** @description A value set of this template, as the side's `valueSet` is of its own. */
                         valueSet?: string;
                     }[];
                     /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
@@ -60935,11 +61858,14 @@ export interface operations {
                                 kind: "cylinder";
                             } | null;
                         }[];
-                        /** @description On a placement printed as pages (a photo book's pages): the other templates a page may be laid in, such as two photos or four, each at the ratio of the side's own template, none twice nor the side's own. Every page starts on the side's template and the shopper picks one a page; a design made on any of them is the side's. Absent or empty, every page is laid in the side's own. */
+                        /**
+                         * @deprecated
+                         * @description Deprecated: a side printed as pages offers its template's own page layouts. On a placement printed as pages, the other templates a page may be laid in, each at the ratio of the side's own template, none twice nor the side's own. Accepted and kept on the link.
+                         */
                         pageTemplates?: {
                             /** @description The template's base id: the page is designed on its live version. */
                             templateId: string;
-                            /** @description A value set of this template, as the side's `valueSet` is of its own: a page laid in it reads it with those values, and its proofs and designs record the set. Absent, the template's own values. */
+                            /** @description A value set of this template, as the side's `valueSet` is of its own. */
                             valueSet?: string;
                         }[];
                         /** @description On a placement printed as pages, the page counts the shopper picks from, on its own steps: a narrower range, or one count. Absent, the placement's whole range. */
@@ -61405,6 +62331,210 @@ export interface operations {
             };
         };
     };
+    "templates.looks.get": {
+        parameters: {
+            query: {
+                /** @description A value set of the template, by the id `POST /v1/templates/{id}/value-sets` answered: the template is read with its values written in as its layers' own, so an offered layer starts at the set's value and a fixed one holds it. A store product names its own. One the template holds no set by is `value_set_not_found`. */
+                valueSet?: string;
+                /** @description The IANA timezone the template's dynamic values are resolved in, such as `Europe/Stockholm`: today's date there. Absent, the workspace's timezone. */
+                tz?: string;
+                /** @description The language the template's dynamic values are written in when their name names none, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`. Absent, the workspace's default language. A value whose name carries a language, `{date.long:sv}`, keeps it. */
+                lang?: "en" | "sv" | "de" | "fr" | "es" | "nl" | "da" | "nb" | "fi";
+                /** @description The looks to read, comma-separated, each `layout:theme`: a layout by its handle (or id) and a theme by its theme key (or id), either left empty for the default layout or the template's own look, as `med:hav,utan:hav,:arktis`. At most 24; more is `looks_limit`. */
+                looks: string;
+            };
+            header?: {
+                /** @description The SDK release making the request, which the SDK sends itself. A release that cannot draw the template is refused `sdk_outdated`; a request naming none is served. */
+                "x-pixonaut-sdk-version"?: string;
+            };
+            path: {
+                /** @description A template id, `baseId@version`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Each look's reading */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The language every reading is read in, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`: `lang`, else the workspace's default. */
+                        language: string;
+                        /** @description An answer per look asked, in the order asked. */
+                        looks: {
+                            /** @description Why it is refused, as the template read refuses it: a look the version has none by, a retired one, or a pair not ready. */
+                            error?: string;
+                            /** @description The layout as asked, absent when none was. */
+                            layout?: string;
+                            /** @description The id of the layout it is read in. */
+                            layoutId?: string;
+                            /** @description The key in `readings` its reading is answered under: looks composing to the same document share one. Absent when it is refused. */
+                            reading?: string;
+                            /** @description The theme as asked, absent when none was. */
+                            theme?: string;
+                            /** @description The id of the theme it is read in, null for the template's own look. */
+                            themeId?: string | null;
+                        }[];
+                        /** @description Each distinct reading, by the key the looks name it by: the document the designer lays out and validates against, and its form. */
+                        readings: {
+                            [key: string]: {
+                                /** @description Each fixed text naming a field, by layer id, as runs, as the template read answers them. Absent when no text names a field. */
+                                fieldTexts?: {
+                                    [key: string]: unknown[];
+                                };
+                                formSchema: {
+                                    layout?: string;
+                                    steps: {
+                                        deletableLayerIds: string[];
+                                        fields: {
+                                            constraints: {
+                                                [key: string]: unknown;
+                                            };
+                                            default?: unknown;
+                                            description?: string;
+                                            grid?: {
+                                                caption?: {
+                                                    constraints: {
+                                                        [key: string]: unknown;
+                                                    };
+                                                    default?: unknown;
+                                                    label: string;
+                                                };
+                                                max: number;
+                                            };
+                                            label: string;
+                                            labelIsDefault?: boolean;
+                                            layerId: string;
+                                            prop: string;
+                                            type: string;
+                                        }[];
+                                        groupId: string;
+                                        index: number | null;
+                                        label: string;
+                                        layerIds: string[];
+                                        transforms: {
+                                            layerId: string;
+                                            transform: {
+                                                [key: string]: unknown;
+                                            };
+                                        }[];
+                                    }[];
+                                };
+                                template: components["schemas"]["ResolvedTemplate"];
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Refused: sdk_version_invalid, invalid_query */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description Always sent with `invalid_query`. */
+                        reason?: string;
+                    };
+                };
+            };
+            /** @description Refused: unauthorized */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: origin_forbidden, feature_disabled, forbidden, workspace_suspended */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @description The feature the tenant does not have. Always sent with `feature_disabled`. */
+                        feature?: string;
+                    };
+                };
+            };
+            /** @description No published template has this id */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused: sdk_outdated */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /**
+                         * @description The first SDK release after the caller's that can draw the template, or null when no released SDK can yet. Always sent with `sdk_outdated`.
+                         * @example 0.15.0
+                         */
+                        minimumSdkVersion?: string | null;
+                    };
+                };
+            };
+            /** @description Refused: value_set_not_found, looks_limit */
+            422: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: rate_limited */
+            429: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description Refused: db_error. A request that failed unexpectedly answers as text instead. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                    "text/plain": "Internal Server Error";
+                };
+            };
+        };
+    };
     "templates.printSize.validate": {
         parameters: {
             query?: {
@@ -61706,7 +62836,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description Values for the template's layers, by layer id and then prop, as a design's values are: a text's `content`, an image's `src` (an asset id), a colour, a layer's `opacity`. The template's background is not a layer: its values go under `$artwork`, as the template's `background` holds them: `imageAssetId` (a library asset id) for a picture background, `color` for a colour one, and a picture's `fit`, `crop` and `tileScale` where the template's background has them, e.g. `{"$artwork": {"imageAssetId": "<asset id>"}}`. It cannot change which of the two the background is. Any prop the layer has, offered or not. A layer its customer can neither move nor resize may also be placed and sized: its `offsetFrac`, `wFrac` and `hFrac`, as the template stores them, kept on the artwork. */
+                    /** @description Values for the template's layers, by layer id and then prop, as a design's values are: a text's `content`, an image's `src` (an asset id), a colour, a layer's `opacity`. The template's background is not a layer: its values go under `$artwork`, as the template's `background` holds them: `imageAssetId` (a library asset id) for a picture background, `color` for a colour one, and a picture's `fit`, `crop` and `tileScale` where the template's background has them, e.g. `{"$artwork": {"imageAssetId": "<asset id>"}}`. It cannot change which of the two the background is. Any prop the layer has, offered or not. A layer its customer can neither move nor resize may also be placed and sized: its `offsetFrac`, `wFrac` and `hFrac`, as the template stores them, kept on the artwork, on a template without themes. A set holds the product's own values, never a look: on a template with themes it names no box and no prop a theme sets. */
                     values: {
                         [key: string]: {
                             [key: string]: unknown;
@@ -61823,9 +62953,11 @@ export interface operations {
                         issues?: {
                             /** @description The layer, or empty for the document as a whole. */
                             layerId: string;
+                            /** @description The layout, by id, the value is refused in, when not in every one. */
+                            layout?: string;
                             /** @description The prop, or empty for the whole layer. */
                             prop: string;
-                            /** @description Why: `unknown_layer`, `unknown_prop`, `value_kind` (another kind of value than the prop holds), `box_offered` (a box the customer may move or resize), `outside_artwork` (a box carrying the layer off the artwork), or the rule a publish holds the layer to. */
+                            /** @description Why: `unknown_layer`, `unknown_prop`, `value_kind` (another kind of value than the prop holds), `box_offered` (a box the customer may move or resize), `outside_artwork` (a box carrying the layer off the artwork), `masks_theme` (a theme of the template sets the prop: a set holds the product's own values, never a look), `box_themed` (a box, on a template with themes, whose cells fit its boxes), or the rule a publish holds the layer to. */
                             rule: string;
                         }[];
                         /** @description Always sent with `payload_too_large`. */
@@ -61886,9 +63018,11 @@ export interface operations {
                         skipped?: {
                             /** @description The layer, or `$artwork` for the template's background. */
                             layerId: string;
+                            /** @description The layout, by id, that skips the value when only that one of the layouts the set was made in does; absent when the version skips it in every reading. */
+                            layout?: string;
                             /** @description The prop, or empty for the whole layer. */
                             prop: string;
-                            /** @description Why: `unknown_layer`, `unknown_prop`, `value_kind` (another kind of value than the prop holds now), `prop_changed` (the prop, or the layer's anchoring for a box, is defined otherwise than in the version the set was made against), `box_offered` (a box the customer may now move or resize), or `outside_artwork` (the set's boxes would carry a layer off this version's artwork). */
+                            /** @description Why: `unknown_layer`, `unknown_prop`, `value_kind` (another kind of value than the prop holds now), `prop_changed` (the prop, or the layer's anchoring for a box, is defined otherwise than in the version the set was made against), `box_offered` (a box the customer may now move or resize), `outside_artwork` (the set's boxes would carry a layer off this version's artwork), `masks_theme` (a theme of this version sets the prop: a set holds the product's own values, never a look), or `box_themed` (this version has themes, whose cells fit its boxes). */
                             reason: string;
                         }[];
                         /** @description The template version the values were judged against. */
@@ -62133,6 +63267,10 @@ export interface operations {
                 tz?: string;
                 /** @description The language the template's dynamic values are written in when their name names none, one of `en`, `sv`, `de`, `fr`, `es`, `nl`, `da`, `nb`, `fi`. Absent, the workspace's default language. A value whose name carries a language, `{date.long:sv}`, keeps it. */
                 lang?: "en" | "sv" | "de" | "fr" | "es" | "nl" | "da" | "nb" | "fi";
+                /** @description The template's layout the design is made in, by id, as the template's read lists its layouts. Absent, its default layout. One the version lacks is `layout_not_found`, one retired is `layout_retired`. The proof and the design record it. */
+                layout?: string;
+                /** @description The template's theme the design is made in, by id, as the template's read lists its themes. Absent, the template's own look. One the version lacks is `theme_not_found`, one retired is `theme_retired`, and a layout and theme not ready together (either a draft, or their cell unchecked) is `cell_not_ready`. The proof and the design record it. */
+                theme?: string;
             };
             header?: never;
             path?: never;
@@ -62273,7 +63411,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused: constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, value_set_not_found, payload_too_large */
+            /** @description Refused: constraint_violation, unknown_placement, print_area_unsized, variant_not_of_blank, variant_row_invalid, value_set_not_found, layout_not_found, layout_retired, theme_not_found, theme_retired, cell_not_ready, payload_too_large */
             422: {
                 headers: {
                     "X-Request-Id": components["headers"]["RequestId"];

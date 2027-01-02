@@ -86,6 +86,9 @@ final class DesignFixture {
 				'personalDataErasedAt' => null,
 				'shareLinkId'          => null,
 				'language'             => 'en',
+				// Made in the template's own look: it has no layouts, no themes.
+				'layout'               => null,
+				'theme'                => null,
 				'origin'               => array(
 					'kind' => 'store',
 					'id'   => 'https://shop.example',
