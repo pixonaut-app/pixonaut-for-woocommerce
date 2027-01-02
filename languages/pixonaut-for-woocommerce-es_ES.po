@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T05:18:05+00:00\n"
+"POT-Creation-Date: 2027-01-02T08:23:06+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -8177,7 +8177,7 @@ msgstr ""
 "tallas. Elige una plantilla que encaje en todas las tallas o deja de vender "
 "esas tallas."
 
-#: src/Catalogue/PixonautRefusal.php:117
+#: src/Catalogue/PixonautRefusal.php:130
 msgid ""
 "The store is not connected to Pixonaut. Connect it on the Pixonaut settings "
 "page, then update the product."
@@ -8186,7 +8186,7 @@ msgstr ""
 "Pixonaut y luego actualiza el producto."
 
 #
-#: src/Catalogue/PixonautRefusal.php:119
+#: src/Catalogue/PixonautRefusal.php:132
 msgid ""
 "Pixonaut could not be reached to check the configuration. It is checked "
 "again in a while; if this stays, check the connection on the Pixonaut "
@@ -8196,7 +8196,7 @@ msgstr ""
 "volverá a revisar en un rato; si sigue igual, revisa la conexión en la "
 "página de ajustes de Pixonaut y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:121
+#: src/Catalogue/PixonautRefusal.php:134
 msgid ""
 "Pixonaut answered in a way this version of Pixonaut for WooCommerce does not "
 "understand. Update the plugin, then update the product."
@@ -8204,7 +8204,7 @@ msgstr ""
 "Pixonaut ha respondido de una forma que esta versión de Pixonaut for "
 "WooCommerce no entiende. Actualiza el plugin y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:123
+#: src/Catalogue/PixonautRefusal.php:136
 msgid ""
 "Pixonaut no longer accepts the store’s connection. Connect the store again "
 "on the Pixonaut settings page, then update the product."
@@ -8212,7 +8212,7 @@ msgstr ""
 "Pixonaut ya no acepta la conexión de la tienda. Vuelve a conectar la tienda "
 "en la página de ajustes de Pixonaut y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:125
+#: src/Catalogue/PixonautRefusal.php:138
 msgid ""
 "The store’s connection may not do this in Pixonaut. Check the connection’s "
 "permissions in the Pixonaut studio, then update the product."
@@ -8221,7 +8221,7 @@ msgstr ""
 "Revisa los permisos de la conexión en el estudio de Pixonaut y luego "
 "actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:127
+#: src/Catalogue/PixonautRefusal.php:140
 msgid ""
 "Pixonaut refused the store’s web address. If the store moved to another "
 "address, connect it again on the Pixonaut settings page, then update the "
@@ -8231,7 +8231,7 @@ msgstr ""
 "cambiado de dirección, vuelve a conectarla en la página de ajustes de "
 "Pixonaut y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:129
+#: src/Catalogue/PixonautRefusal.php:142
 msgid ""
 "The Pixonaut workspace does not include the API. Check its plan in the "
 "Pixonaut studio, then update the product."
@@ -8239,7 +8239,7 @@ msgstr ""
 "El espacio de trabajo de Pixonaut no incluye la API. Revisa su plan en el "
 "estudio de Pixonaut y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:131
+#: src/Catalogue/PixonautRefusal.php:144
 msgid ""
 "The Pixonaut workspace is suspended. Contact Pixonaut to lift it, then "
 "update the product."
@@ -8247,14 +8247,14 @@ msgstr ""
 "El espacio de trabajo de Pixonaut está suspendido. Contacta con Pixonaut "
 "para que levanten la suspensión y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:135
+#: src/Catalogue/PixonautRefusal.php:148
 msgid "Pixonaut had a problem of its own. Update the product again in a while."
 msgstr ""
 "Pixonaut ha tenido un problema interno. Vuelve a actualizar el producto "
 "dentro de un rato."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:139
+#: src/Catalogue/PixonautRefusal.php:152
 #, php-format
 msgid ""
 "The template, blank or print position no longer exists in Pixonaut. Choose "
@@ -8263,7 +8263,7 @@ msgstr ""
 "La plantilla, el producto base o la posición de impresión ya no existe en "
 "Pixonaut. Elige otra opción en %s."
 
-#: src/Catalogue/PixonautRefusal.php:143
+#: src/Catalogue/PixonautRefusal.php:156
 msgid ""
 "Pixonaut could not read what the store sent. Update Pixonaut for "
 "WooCommerce, then update the product."
@@ -8272,7 +8272,7 @@ msgstr ""
 "WooCommerce y luego actualiza el producto."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:147
+#: src/Catalogue/PixonautRefusal.php:160
 #, php-format
 msgid ""
 "The template’s own design breaks one of its rules at this print size. Fix "
@@ -8284,7 +8284,7 @@ msgstr ""
 "tamaño u otra plantilla en %s."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:153
+#: src/Catalogue/PixonautRefusal.php:166
 #, php-format
 msgid ""
 "The template cannot be made with the blank’s print technique, such as "
@@ -8294,7 +8294,7 @@ msgstr ""
 "base, como el bordado o las tintas planas. Elige una plantilla pensada para "
 "ella en %s."
 
-#: src/Catalogue/PixonautRefusal.php:157
+#: src/Catalogue/PixonautRefusal.php:170
 msgid ""
 "Pixonaut could not read the template’s design. Publish the template again in "
 "the Pixonaut studio, then update the product."
@@ -8302,7 +8302,7 @@ msgstr ""
 "Pixonaut no ha podido leer el diseño de la plantilla. Vuelve a publicar la "
 "plantilla en el estudio de Pixonaut y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:159
+#: src/Catalogue/PixonautRefusal.php:172
 msgid ""
 "Pixonaut could not use an earlier proof of the design. Update the product "
 "again."
@@ -8310,7 +8310,7 @@ msgstr ""
 "Pixonaut no ha podido usar una prueba anterior del diseño. Vuelve a "
 "actualizar el producto."
 
-#: src/Catalogue/PixonautRefusal.php:163
+#: src/Catalogue/PixonautRefusal.php:176
 msgid ""
 "The blank needs a variant for this print position, or the variant chosen is "
 "not one of the blank’s. Pick the variant in the variation’s Pixonaut fields."
@@ -8320,7 +8320,7 @@ msgstr ""
 "Pixonaut de la variación."
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:167
+#: src/Catalogue/PixonautRefusal.php:180
 #, php-format
 msgid ""
 "The printshop is unknown, disconnected, unavailable, or not the one the "
@@ -8331,7 +8331,7 @@ msgstr ""
 "que imprime el producto base. Elige otra imprenta en %s o vuelve a "
 "conectarla en el estudio de Pixonaut."
 
-#: src/Catalogue/PixonautRefusal.php:171
+#: src/Catalogue/PixonautRefusal.php:184
 msgid ""
 "Pixonaut does not hold the value set of the product’s own values for its "
 "template. Set the product’s values again, then update the product."
@@ -8340,7 +8340,21 @@ msgstr ""
 "producto para su plantilla. Establece de nuevo los valores del producto y "
 "luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:173
+#: src/Catalogue/PixonautRefusal.php:186
+msgid ""
+"A layout or theme of the template that the product sells no longer exists in "
+"Pixonaut, or is retired. Update the template’s layouts and themes in the "
+"Pixonaut studio, then update the product."
+msgstr "Una presentación o un tema de la plantilla en que se vende el producto ya no existe en Pixonaut o está retirado. Actualiza las presentaciones y los temas de la plantilla en el estudio de Pixonaut y luego actualiza el producto."
+
+#: src/Catalogue/PixonautRefusal.php:188
+msgid ""
+"A layout and theme of the template that the product sells are not ready "
+"together in Pixonaut yet. Check them in the Pixonaut studio, then update the "
+"product."
+msgstr "Una presentación y un tema de la plantilla en que se vende el producto aún no están listos juntos en Pixonaut. Revísalos en el estudio de Pixonaut y luego actualiza el producto."
+
+#: src/Catalogue/PixonautRefusal.php:190
 msgid ""
 "A print area of the blank has no size in Pixonaut for the size the product "
 "sells. Give the area that size on the blank in the Pixonaut studio, then "
@@ -8350,7 +8364,7 @@ msgstr ""
 "tamaño en que se vende el producto. Dale al área ese tamaño en el producto "
 "base en el estudio de Pixonaut y luego actualiza el producto."
 
-#: src/Catalogue/PixonautRefusal.php:188
+#: src/Catalogue/PixonautRefusal.php:205
 msgid ""
 "Pixonaut got more requests from the store than it takes at once. The "
 "configuration is checked again by itself in a moment; there is nothing to do."
@@ -8360,7 +8374,7 @@ msgstr ""
 "tienes que hacer nada."
 
 #. translators: %s: a time of day in the site's time format, e.g. "14:05".
-#: src/Catalogue/PixonautRefusal.php:192
+#: src/Catalogue/PixonautRefusal.php:209
 #, php-format
 msgid ""
 "Pixonaut got more requests from the store than it takes at once. The "
@@ -15475,7 +15489,10 @@ msgid ""
 "What paid orders sold in each theme, by the theme each item was bought in. "
 "Net sales are the items’ totals after discounts, without tax and shipping, "
 "less refunds."
-msgstr "Lo que vendieron los pedidos pagados en cada tema, según el tema en el que se compró cada artículo. Las ventas netas son los totales de los artículos tras los descuentos, sin impuestos ni envío, menos los reembolsos."
+msgstr ""
+"Lo que vendieron los pedidos pagados en cada tema, según el tema en el que "
+"se compró cada artículo. Las ventas netas son los totales de los artículos "
+"tras los descuentos, sin impuestos ni envío, menos los reembolsos."
 
 #: templates/admin/theme-sales.php:30
 msgctxt "first day of a report period"
@@ -15534,13 +15551,19 @@ msgid ""
 "Every page of a product with themes, one item per variation in the page’s "
 "theme, for Google Merchant Center. Add the address there as a scheduled "
 "fetch. The feed is built again after every change, and once a day."
-msgstr "Cada página de un producto con temas, un artículo por variación en el tema de la página, para Google Merchant Center. Añade allí la dirección como una obtención programada. El feed se vuelve a generar tras cada cambio y una vez al día."
+msgstr ""
+"Cada página de un producto con temas, un artículo por variación en el tema "
+"de la página, para Google Merchant Center. Añade allí la dirección como una "
+"obtención programada. El feed se vuelve a generar tras cada cambio y una vez "
+"al día."
 
 #. translators: On the report of sales per theme, in place of the addresses of the shop's product feeds before the first is built.
 #: templates/admin/theme-sales.php:73
 msgid ""
 "No feed is built yet. It is built in the background once a product has pages."
-msgstr "Todavía no hay ningún feed generado. Se genera en segundo plano en cuanto un producto tiene páginas."
+msgstr ""
+"Todavía no hay ningún feed generado. Se genera en segundo plano en cuanto un "
+"producto tiene páginas."
 
 #. translators: 1: how many items a product feed lists, 2: when it was built, a date and time.
 #: templates/admin/theme-sales.php:84

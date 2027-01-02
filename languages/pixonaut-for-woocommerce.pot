@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-02T05:18:05+00:00\n"
+"POT-Creation-Date: 2027-01-02T08:23:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pixonaut-for-woocommerce\n"
@@ -5021,96 +5021,104 @@ msgstr ""
 msgid "This template does not fit the placement at %l: it cannot be printed at those sizes. Choose a template that fits every size, or stop selling those sizes."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:117
+#: src/Catalogue/PixonautRefusal.php:130
 msgid "The store is not connected to Pixonaut. Connect it on the Pixonaut settings page, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:119
+#: src/Catalogue/PixonautRefusal.php:132
 msgid "Pixonaut could not be reached to check the configuration. It is checked again in a while; if this stays, check the connection on the Pixonaut settings page, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:121
+#: src/Catalogue/PixonautRefusal.php:134
 msgid "Pixonaut answered in a way this version of Pixonaut for WooCommerce does not understand. Update the plugin, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:123
+#: src/Catalogue/PixonautRefusal.php:136
 msgid "Pixonaut no longer accepts the store’s connection. Connect the store again on the Pixonaut settings page, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:125
+#: src/Catalogue/PixonautRefusal.php:138
 msgid "The store’s connection may not do this in Pixonaut. Check the connection’s permissions in the Pixonaut studio, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:127
+#: src/Catalogue/PixonautRefusal.php:140
 msgid "Pixonaut refused the store’s web address. If the store moved to another address, connect it again on the Pixonaut settings page, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:129
+#: src/Catalogue/PixonautRefusal.php:142
 msgid "The Pixonaut workspace does not include the API. Check its plan in the Pixonaut studio, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:131
+#: src/Catalogue/PixonautRefusal.php:144
 msgid "The Pixonaut workspace is suspended. Contact Pixonaut to lift it, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:135
+#: src/Catalogue/PixonautRefusal.php:148
 msgid "Pixonaut had a problem of its own. Update the product again in a while."
 msgstr ""
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:139
+#: src/Catalogue/PixonautRefusal.php:152
 #, php-format
 msgid "The template, blank or print position no longer exists in Pixonaut. Choose another in %s."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:143
+#: src/Catalogue/PixonautRefusal.php:156
 msgid "Pixonaut could not read what the store sent. Update Pixonaut for WooCommerce, then update the product."
 msgstr ""
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:147
+#: src/Catalogue/PixonautRefusal.php:160
 #, php-format
 msgid "The template’s own design breaks one of its rules at this print size. Fix the template in the Pixonaut studio, or choose another size or template in %s."
 msgstr ""
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:153
+#: src/Catalogue/PixonautRefusal.php:166
 #, php-format
 msgid "The template cannot be made with the blank’s print technique, such as embroidery or spot colours. Choose a template made for it in %s."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:157
+#: src/Catalogue/PixonautRefusal.php:170
 msgid "Pixonaut could not read the template’s design. Publish the template again in the Pixonaut studio, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:159
+#: src/Catalogue/PixonautRefusal.php:172
 msgid "Pixonaut could not use an earlier proof of the design. Update the product again."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:163
+#: src/Catalogue/PixonautRefusal.php:176
 msgid "The blank needs a variant for this print position, or the variant chosen is not one of the blank’s. Pick the variant in the variation’s Pixonaut fields."
 msgstr ""
 
 #. translators: %s: where the settings are, e.g. "the product's Pixonaut tab".
-#: src/Catalogue/PixonautRefusal.php:167
+#: src/Catalogue/PixonautRefusal.php:180
 #, php-format
 msgid "The printshop is unknown, disconnected, unavailable, or not the one the blank is printed at. Choose another printshop in %s, or connect it again in the Pixonaut studio."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:171
+#: src/Catalogue/PixonautRefusal.php:184
 msgid "Pixonaut does not hold the value set of the product’s own values for its template. Set the product’s values again, then update the product."
 msgstr ""
 
-#: src/Catalogue/PixonautRefusal.php:173
-msgid "A print area of the blank has no size in Pixonaut for the size the product sells. Give the area that size on the blank in the Pixonaut studio, then update the product."
+#: src/Catalogue/PixonautRefusal.php:186
+msgid "A layout or theme of the template that the product sells no longer exists in Pixonaut, or is retired. Update the template’s layouts and themes in the Pixonaut studio, then update the product."
 msgstr ""
 
 #: src/Catalogue/PixonautRefusal.php:188
+msgid "A layout and theme of the template that the product sells are not ready together in Pixonaut yet. Check them in the Pixonaut studio, then update the product."
+msgstr ""
+
+#: src/Catalogue/PixonautRefusal.php:190
+msgid "A print area of the blank has no size in Pixonaut for the size the product sells. Give the area that size on the blank in the Pixonaut studio, then update the product."
+msgstr ""
+
+#: src/Catalogue/PixonautRefusal.php:205
 msgid "Pixonaut got more requests from the store than it takes at once. The configuration is checked again by itself in a moment; there is nothing to do."
 msgstr ""
 
 #. translators: %s: a time of day in the site's time format, e.g. "14:05".
-#: src/Catalogue/PixonautRefusal.php:192
+#: src/Catalogue/PixonautRefusal.php:209
 #, php-format
 msgid "Pixonaut got more requests from the store than it takes at once. The configuration is checked again by itself at %s; there is nothing to do."
 msgstr ""
