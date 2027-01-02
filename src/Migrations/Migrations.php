@@ -45,6 +45,7 @@ final class Migrations {
 			new CreatePagesTable(),
 			new AddPageCardColumns(),
 			new DropPageTemplates(),
+			new ReleaseTrashedPageSlugs(),
 		);
 	}
 }

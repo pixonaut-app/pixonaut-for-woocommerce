@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T09:46:19+00:00\n"
+"POT-Creation-Date: 2027-01-02T19:43:46+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -281,12 +281,12 @@ msgid "Pixonaut refused it with \"%s\". Nothing was changed."
 msgstr "Pixonaut lo rechazó con “%s”. No se cambió nada."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/ApprovePageTexts.php:37
+#: src/Abilities/ApprovePageTexts.php:45
 msgid "Approve drafts of a product’s page texts"
 msgstr "Aprobar borradores de los textos de las páginas de un producto"
 
 #. translators: %d: the most pages one call approves.
-#: src/Abilities/ApprovePageTexts.php:40
+#: src/Abilities/ApprovePageTexts.php:48
 #, php-format
 msgid ""
 "Approves the drafts waiting on up to %d of a product's pages, by page `key`: "
@@ -304,15 +304,15 @@ msgstr ""
 "no (`too_short`, `too_similar` con `similar_to`, …), tal como lo lee `get-"
 "product-pages`."
 
-#: src/Abilities/ApprovePageTexts.php:94
+#: src/Abilities/ApprovePageTexts.php:102
 msgid "Give at least one page key."
 msgstr "Indica al menos una clave de página."
 
-#: src/Abilities/ApprovePageTexts.php:101
+#: src/Abilities/ApprovePageTexts.php:109
 msgid "The page has no draft waiting."
 msgstr "La página no tiene ningún borrador pendiente."
 
-#: src/Abilities/ApprovePageTexts.php:105
+#: src/Abilities/ApprovePageTexts.php:113
 msgid "You may not approve this text."
 msgstr "No puedes aprobar este texto."
 
@@ -3303,7 +3303,7 @@ msgstr ""
 "dejar de vender una página, usa `%2$s`."
 
 #: src/Abilities/SetPageSettings.php:136 src/Abilities/SetPageTexts.php:107
-#: src/Pages/PageSlugs.php:143
+#: src/Pages/PageSlugs.php:144
 msgid "The product has no such page."
 msgstr "El producto no tiene esa página."
 
@@ -10604,17 +10604,17 @@ msgstr ""
 msgid "Not in search engines"
 msgstr "No está en los buscadores"
 
-#: src/Pages/PageSlugs.php:204
+#: src/Pages/PageSlugs.php:207
 msgid "Give the page an address."
 msgstr "Dale una dirección a la página."
 
 #. translators: %s: the address asked for, such as "feed" or "2024".
-#: src/Pages/PageSlugs.php:208
+#: src/Pages/PageSlugs.php:211
 #, php-format
 msgid "WordPress uses “%s” for something else. Choose another address."
 msgstr "WordPress usa “%s” para otra cosa. Elige otra dirección."
 
-#: src/Pages/PageSlugs.php:227
+#: src/Pages/PageSlugs.php:230
 msgid "Another product or page has this address. Choose another."
 msgstr "Otro producto u otra página tiene esta dirección. Elige otra."
 
@@ -10640,9 +10640,29 @@ msgid "Edit the page’s text"
 msgstr "Editar el texto de la página"
 
 #
-#: src/Pages/PageTexts.php:332 src/Pages/PageTexts.php:368
+#: src/Pages/PageTexts.php:336 src/Pages/PageTexts.php:372
 msgid "The page’s text could not be saved."
 msgstr "No se pudo guardar el texto de la página."
+
+#. translators: %s: an old address of a page, such as "havet-personlig-fodelsetavla".
+#: src/Pages/TrashedPages.php:219
+#, php-format
+msgid "“%s” no longer leads to its page."
+msgstr "“%s” ya no lleva a su página."
+
+#. translators: 1: the address a page had, such as "havet-personlig-fodelsetavla"; 2: the one it has now, such as "havet-personlig-fodelsetavla-2".
+#: src/Pages/TrashedPages.php:221
+#, php-format
+msgid "“%1$s” is now “%2$s”."
+msgstr "“%1$s” ahora es “%2$s”."
+
+#. translators: 1: the product's name, linked to its edit screen; 2: the addresses it lost, one sentence each.
+#: src/Pages/TrashedPages.php:225
+#, php-format
+msgid ""
+"%1$s came back from the trash, but other products took some of its pages’ "
+"addresses meanwhile. %2$s"
+msgstr "%1$s se restauró desde la papelera, pero otros productos tomaron mientras tanto algunas de las direcciones de sus páginas. %2$s"
 
 #. translators: %s: product name of the order line.
 #: src/Privacy/LineErasure.php:175
@@ -16994,10 +17014,6 @@ msgstr[1] "%s vistas"
 #~ msgid_plural "%1$s: %2$d found"
 #~ msgstr[0] "%1$s: %2$d resultado"
 #~ msgstr[1] "%1$s: %2$d resultados"
-
-#, php-format
-#~ msgid "%1$s “%2$s”"
-#~ msgstr "%1$s “%2$s”"
 
 #, php-format
 #~ msgid ""

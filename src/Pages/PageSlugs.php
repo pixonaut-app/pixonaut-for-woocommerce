@@ -23,7 +23,8 @@ use WP_Error;
  *   one, as WordPress does between two products (`pre_wp_unique_post_slug`).
  *
  * A slug WordPress reads as something else (a feed, `embed`) or that is
- * all digits is refused. A nightly audit (`PageAudit`) reports any overlap
+ * all digits is refused. A product in the trash holds none of its pages'
+ * slugs (`TrashedPages`). A nightly audit (`PageAudit`) reports any overlap
  * that got past both, as one written straight to the database.
  */
 final class PageSlugs {
@@ -170,14 +171,16 @@ final class PageSlugs {
 
 	/**
 	 * Whether WordPress reads a slug as something other than a post at a
-	 * post's place: a feed, an embed, a page of an archive, or all digits.
+	 * post's place: a feed, an embed, a page of an archive, or all digits;
+	 * or it is one the table holds aside while its product is in the trash.
 	 *
 	 * @param string $slug A slug.
 	 */
 	public static function is_reserved( string $slug ): bool {
 		global $wp_rewrite;
 		$feeds = $wp_rewrite instanceof \WP_Rewrite ? $wp_rewrite->feeds : array();
-		return in_array( $slug, array_merge( self::RESERVED_SLUGS, $feeds ), true ) || 1 === preg_match( '/^\d+$/', $slug );
+		// A slug held aside for a product in the trash is the table's own (`TrashedPages`).
+		return in_array( $slug, array_merge( self::RESERVED_SLUGS, $feeds ), true ) || 1 === preg_match( '/^\d+$/', $slug ) || str_starts_with( $slug, PageTable::TRASHED_PREFIX );
 	}
 
 	/**

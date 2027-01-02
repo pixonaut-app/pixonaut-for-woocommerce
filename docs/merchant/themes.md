@@ -78,6 +78,17 @@ hold anyway, as an import writing straight to the database could leave,
 and logs it under **WooCommerce > Status > Logs**. When a page's address is
 changed, its old address stays and moves to the new one.
 
+A product in the trash holds none of its pages' addresses, just as
+WordPress frees the product's own slug there: another product, or another
+product's page, may take one meanwhile. Restored, the product takes back
+every address still free. A page whose address was taken gets the next free
+one (`…-fodelsetavla-2`) and an old address taken stops moving to its page;
+a notice on the product says which, and the log has it too. A product
+deleted from the trash keeps its free addresses, so its pages answer 410
+there. The nightly check also logs an address still held for a product in
+the trash, and one held for a deleted product where another product was
+given the next free one.
+
 ## Pictures on a page
 
 Each page shows the product's pictures in its own theme: the gallery, and

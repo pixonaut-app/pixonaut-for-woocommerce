@@ -270,6 +270,12 @@ final class Schema {
 	const PRODUCT_THEMES_META = '_pixonaut_themes';
 
 	/**
+	 * Product meta holding, while the product is in the trash, the slug
+	 * each of its page rows had, by row id (`Pages\TrashedPages`).
+	 */
+	const PRODUCT_TRASHED_PAGE_SLUGS_META = '_pixonaut_trashed_page_slugs';
+
+	/**
 	 * Product meta holding how the product's pages are listed as cards:
 	 * the cap, the sort, the manual order and the cards of a collection
 	 * (`Pages\CardSettings`); its pins are its own (`PRODUCT_PAGE_PINS_META`).

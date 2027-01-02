@@ -17,7 +17,8 @@ use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
  * second. What gets past it (a slug written straight to the database, an
  * import that skips WordPress's slug check) leaves one address for two
  * things, and the page wins it. Once a night this looks for any such
- * overlap and logs each, naming the product that lost its address.
+ * overlap and logs each, naming the product that lost its address. It
+ * also logs a slug still held for a product that is not there to use it.
  */
 final class PageAudit {
 
@@ -58,6 +59,7 @@ final class PageAudit {
 	 */
 	public function audit(): void {
 		$this->run();
+		$this->held();
 	}
 
 	/**
@@ -74,5 +76,25 @@ final class PageAudit {
 			);
 		}
 		return $shadowed;
+	}
+
+	/**
+	 * Logs each slug held for a product in the trash, which should have
+	 * freed it (`TrashedPages`), and each held for a product deleted that
+	 * another product was given a suffix for.
+	 *
+	 * @return list<array{slug: string, lang: string, product_id: int, post_id: int}> The slugs found; `post_id` the product given a suffix, 0 for none.
+	 */
+	public function held(): array {
+		$held = PageTable::held_for_removed( self::MAX_REPORTED );
+		foreach ( $held as $one ) {
+			$this->logger->warning(
+				0 === $one['post_id']
+					? sprintf( 'A page of product %1$d, which is in the trash, still holds the address “%2$s”, so no other product can have it.', $one['product_id'], $one['slug'] )
+					: sprintf( 'A page of product %1$d, which was deleted, holds the address “%2$s”, so product %3$d was given another. Give product %3$d its address back, or leave the page answering 410.', $one['product_id'], $one['slug'], $one['post_id'] ),
+				$one
+			);
+		}
+		return $held;
 	}
 }
