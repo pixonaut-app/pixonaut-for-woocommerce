@@ -104,11 +104,12 @@ final class PageGate {
 	 * @param string  $lang The language.
 	 */
 	public static function of_page( PageRow $page, string $lang = PageTable::SITE_LANG ): PageIndex {
-		$product = wc_get_product( $page->product_id );
-		if ( ! $product instanceof WC_Product || null === $page->page_key ) {
+		$product    = wc_get_product( $page->product_id );
+		$translated = wc_get_product( PageLanguages::translation( $page->product_id, $lang ) ?? $page->product_id );
+		if ( ! $product instanceof WC_Product || ! $translated instanceof WC_Product || null === $page->page_key ) {
 			return PageIndex::refused( self::NOT_SOLD );
 		}
-		return self::judge( $page->page_key, $page->state, PageTexts::of_product( $page->product_id, $lang ), PageRows::own_text( $product ), ProductThemes::of( $product ) );
+		return self::judge( $page->page_key, $page->state, PageTexts::of_product( $page->product_id, $lang ), PageRows::own_text( $translated ), ProductThemes::of( $product ) );
 	}
 
 	/**

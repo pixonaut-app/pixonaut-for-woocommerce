@@ -58,11 +58,11 @@ final class PageHeading {
 	 * @return mixed
 	 */
 	public function title( mixed $title, mixed $post_id = 0 ): mixed {
-		$page = PageRequest::current();
-		if ( null === $page || ! $page->shows() || null === $page->page_key || (int) $post_id !== $page->product_id || ! $this->in_heading() || get_queried_object_id() !== $page->product_id ) {
+		$page = PageRequest::of_post( (int) $post_id );
+		if ( null === $page || ! $page->shows() || null === $page->page_key || ! $this->in_heading() || get_queried_object_id() !== (int) $post_id ) {
 			return $title;
 		}
-		$product = wc_get_product( $page->product_id );
+		$product = wc_get_product( (int) $post_id );
 		return $product instanceof WC_Product ? esc_html( PageNames::heading( $product, $page->page_key ) ) : $title;
 	}
 

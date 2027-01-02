@@ -46,7 +46,7 @@ final class HookDocblocksTest extends TestCase {
 	/**
 	 * WPML's language filters, which the languages file fires to ask.
 	 */
-	private const LANGUAGE_HOOKS = array( 'wpml_current_language', 'wpml_default_language', 'wpml_post_language_details' );
+	private const LANGUAGE_HOOKS = array( 'wpml_current_language', 'wpml_default_language', 'wpml_post_language_details', 'wpml_active_languages', 'wpml_object_id' );
 
 	/**
 	 * @return array<string, array{Hook}>

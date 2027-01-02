@@ -301,11 +301,11 @@ final class CardPageHead {
 	 * @return array{0: WC_Product, 1: PageRow}|null
 	 */
 	private function page(): ?array {
-		$page = PageRequest::current();
-		if ( null === $page || ! $page->shows() || null === $page->page_key || did_action( 'wp' ) < 1 || ! is_product() || get_queried_object_id() !== $page->product_id || post_password_required( $page->product_id ) ) {
+		$page = PageRequest::shown();
+		if ( null === $page ) {
 			return null;
 		}
-		$product = wc_get_product( $page->product_id );
+		$product = wc_get_product( get_queried_object_id() );
 		return $product instanceof WC_Product ? array( $product, $page ) : null;
 	}
 

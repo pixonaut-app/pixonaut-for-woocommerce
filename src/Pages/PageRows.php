@@ -32,9 +32,13 @@ use WC_Product;
  * the database refuses is reported (`PageWriteFailed`) once the others
  * are written, and `Themes\Projection` runs the product again later.
  *
- * Each page's `indexable` is what `PageGate` makes of it in the site's
- * language, and `text_post_id` its approved text there; both are worked
- * out again whenever a text of the product changes (`judge()`).
+ * A product translated with WPML or Polylang (`PageLanguages`) has its
+ * pages in each language too: a row per page and language, keyed by the
+ * product in the shop's language, its slug made once from the page's
+ * name there; the translation itself makes none. Each page's
+ * `indexable` is what `PageGate` makes of it in the row's language, and
+ * `text_post_id` its approved text there; both are worked out again
+ * whenever a text of the product changes (`judge()`).
  *
  * A product in the trash keeps its pages as they are, so they come back
  * with it; one deleted leaves them gone.
@@ -80,7 +84,8 @@ final class PageRows {
 	}
 
 	/**
-	 * Makes and updates a product's pages from its record.
+	 * Makes and updates a product's pages from its record, in the shop's
+	 * language and in each language the product is translated into.
 	 *
 	 * @param WC_Product         $product A product, not a variation.
 	 * @param ProductThemes|null $record  Its record; read from it when not given.
@@ -88,52 +93,53 @@ final class PageRows {
 	 * @throws PageWriteFailed When the database refused a page's write, after writing the others; the projection is run again.
 	 */
 	public static function project( WC_Product $product, ?ProductThemes $record = null ): bool {
-		if ( TrashedProducts::in_trash( $product ) ) {
+		// A translation's pages are its original's, in its language.
+		if ( TrashedProducts::in_trash( $product ) || PageTable::SITE_LANG !== PageLanguages::of_post( $product->get_id() ) ) {
 			return false;
 		}
 		$record  = $record ?? ProductThemes::of( $product );
 		$axis    = self::axis( $record );
-		$texts   = PageTexts::of_product( $product->get_id() );
-		$own     = self::own_text( $product );
 		$changed = false;
 		$failed  = array();
-		$seen    = array();
-		$place   = 0;
-		foreach ( $axis as $page_key => $look ) {
-			$state  = self::state( $look );
-			$worked = array(
-				'state'        => $state,
-				'reason'       => $look['reason'],
-				'position'     => $place++,
-				'indexable'    => PageGate::judge( (string) $page_key, $state, $texts, $own, $record )->indexable,
-				'text_post_id' => $texts[ $page_key ]['approved']->post_id ?? 0,
-			);
-			try {
-				$page = PageTable::page( $product->get_id(), $page_key ) ?? self::make( $product, $page_key );
-				if ( null === $page ) {
-					continue;
+		$langs   = self::languages( $product );
+		$gone    = array();
+		foreach ( $langs as $lang => $translated ) {
+			$texts = PageTexts::of_product( $product->get_id(), $lang );
+			$own   = self::own_text( $translated );
+			$seen  = array();
+			$place = 0;
+			foreach ( $axis as $page_key => $look ) {
+				$state  = self::state( $look );
+				$worked = array(
+					'state'        => $state,
+					'reason'       => $look['reason'],
+					'position'     => $place++,
+					'indexable'    => PageGate::judge( (string) $page_key, $state, $texts, $own, $record )->indexable,
+					'text_post_id' => $texts[ $page_key ]['approved']->post_id ?? 0,
+				);
+				try {
+					$page = PageTable::page( $product->get_id(), $page_key, $lang ) ?? self::make( $product, $translated, $page_key, $lang );
+					if ( null === $page ) {
+						continue;
+					}
+					$seen[ $page->id ] = true;
+					$changed           = self::write( $page, $worked ) || $changed;
+				} catch ( PageWriteFailed $e ) {
+					$failed[] = $e->getMessage();
 				}
-				$seen[ $page->id ] = true;
-				$changed           = self::write( $page, $worked ) || $changed;
-			} catch ( PageWriteFailed $e ) {
-				$failed[] = $e->getMessage();
 			}
+			foreach ( PageTable::pages_of( $product->get_id(), $lang ) as $page ) {
+				$seen[ $page->id ] ??= false;
+			}
+			$gone = array_merge( $gone, array_keys( array_filter( $seen, static fn ( bool $made ): bool => ! $made ) ) );
 		}
-		foreach ( PageTable::pages_of( $product->get_id() ) as $page ) {
-			if ( isset( $seen[ $page->id ] ) ) {
+		foreach ( PageTable::rows_of( $product->get_id() ) as $page ) {
+			// A look gone, or a language the product is no longer translated into.
+			if ( ! $page->is_page() || ( ! in_array( $page->id, $gone, true ) && isset( $langs[ $page->lang ] ) ) ) {
 				continue;
 			}
 			try {
-				$changed = self::write(
-					$page,
-					array(
-						'state'        => PageRow::GONE,
-						'reason'       => null,
-						'position'     => $page->position,
-						'indexable'    => false,
-						'text_post_id' => $page->text_post_id,
-					)
-				) || $changed;
+				$changed = self::leave_gone( $page ) || $changed;
 			} catch ( PageWriteFailed $e ) {
 				$failed[] = $e->getMessage();
 			}
@@ -142,6 +148,45 @@ final class PageRows {
 			throw new PageWriteFailed( implode( ' ', $failed ) );
 		}
 		return $changed;
+	}
+
+	/**
+	 * The product in each language it has pages in: itself in the shop's
+	 * language, and its translation in each other one.
+	 *
+	 * @param WC_Product $product A product in the shop's language.
+	 * @return array<string, WC_Product>
+	 */
+	public static function languages( WC_Product $product ): array {
+		$languages = array( PageTable::SITE_LANG => $product );
+		foreach ( PageLanguages::others() as $lang ) {
+			$id         = PageLanguages::translation( $product->get_id(), $lang );
+			$translated = null === $id ? null : wc_get_product( $id );
+			if ( $translated instanceof WC_Product && ! TrashedProducts::in_trash( $translated ) ) {
+				$languages[ $lang ] = $translated;
+			}
+		}
+		return $languages;
+	}
+
+	/**
+	 * Leaves a page gone, as when its look or its language is.
+	 *
+	 * @param PageRow $page The page.
+	 * @return bool Whether it changed.
+	 * @throws PageWriteFailed When the database refused the write.
+	 */
+	private static function leave_gone( PageRow $page ): bool {
+		return self::write(
+			$page,
+			array(
+				'state'        => PageRow::GONE,
+				'reason'       => null,
+				'position'     => $page->position,
+				'indexable'    => false,
+				'text_post_id' => $page->text_post_id,
+			)
+		);
 	}
 
 	/**
@@ -186,20 +231,22 @@ final class PageRows {
 	}
 
 	/**
-	 * Makes a page, its slug from its name now.
+	 * Makes a page in a language, its slug from its name there now.
 	 *
-	 * @param WC_Product $product  The product.
-	 * @param string     $page_key The page's key.
+	 * @param WC_Product $product    The product, in the shop's language.
+	 * @param WC_Product $translated The product in the page's language.
+	 * @param string     $page_key   The page's key.
+	 * @param string     $lang       The language.
 	 * @throws PageWriteFailed When the database refused it.
 	 */
-	private static function make( WC_Product $product, string $page_key ): ?PageRow {
-		$name = PageNames::made( $product, $page_key );
-		$id   = PageTable::add_page( $product->get_id(), PageTable::SITE_LANG, $page_key, PageSlugs::generate( $name ) );
+	private static function make( WC_Product $product, WC_Product $translated, string $page_key, string $lang ): ?PageRow {
+		$name = PageNames::made_in( $product, $translated, $page_key, $lang );
+		$id   = PageTable::add_page( $product->get_id(), $lang, $page_key, PageSlugs::generate( $name, $lang ) );
 		if ( 0 === $id ) {
 			// Its slug was taken in between, or the page made by another request.
-			$id = PageTable::page( $product->get_id(), $page_key )->id ?? PageTable::add_page( $product->get_id(), PageTable::SITE_LANG, $page_key, PageSlugs::generate( $name ) );
+			$id = PageTable::page( $product->get_id(), $page_key, $lang )->id ?? PageTable::add_page( $product->get_id(), $lang, $page_key, PageSlugs::generate( $name, $lang ) );
 		}
-		return 0 === $id ? null : PageTable::page( $product->get_id(), $page_key );
+		return 0 === $id ? null : PageTable::page( $product->get_id(), $page_key, $lang );
 	}
 
 	/**

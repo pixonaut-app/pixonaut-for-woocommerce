@@ -27,7 +27,8 @@ use WP_Post;
  * the product's, and the product's default page anywhere else (related
  * products, listings, sitemaps, feeds). A cart line and an order item
  * link to the page they were bought on. A product with no page showing
- * keeps its own address.
+ * keeps its own address. A product's translation (`PageLanguages`) links
+ * to its original's pages in its own language.
  */
 final class PageUrls {
 
@@ -95,11 +96,15 @@ final class PageUrls {
 	 * @return mixed
 	 */
 	public function permalink( mixed $permalink, mixed $post, mixed $leavename = false ): mixed {
-		if ( self::$bare || $leavename || ! is_string( $permalink ) || ! $post instanceof WP_Post || 'product' !== $post->post_type || ! self::has_pages( $post->ID ) ) {
+		if ( self::$bare || $leavename || ! is_string( $permalink ) || ! $post instanceof WP_Post || 'product' !== $post->post_type ) {
 			return $permalink;
 		}
-		$current = PageRequest::current();
-		$page    = null !== $current && $current->product_id === $post->ID && $current->shows() ? $current : PageTable::default_page( $post->ID );
+		$original = PageLanguages::original( $post->ID );
+		if ( ! self::has_pages( $original ) ) {
+			return $permalink;
+		}
+		$current = PageRequest::of_post( $post->ID );
+		$page    = null !== $current && $current->shows() ? $current : PageTable::default_page( $original, PageLanguages::of_post( $post->ID ) );
 		return null === $page ? $permalink : self::swap( $permalink, $post, $page->slug );
 	}
 
@@ -140,9 +145,9 @@ final class PageUrls {
 	 */
 	public static function url( WC_Product $product, string $page_key ): ?string {
 		$product_id = ProductThemes::product_id( $product );
-		$page       = PageTable::page( $product_id, $page_key );
-		$post       = get_post( $product_id );
-		return null === $page || ! $post instanceof WP_Post ? null : self::swap( self::bare( $product_id ), $post, $page->slug );
+		$original   = PageLanguages::original( $product_id );
+		$page       = PageTable::page( $original, $page_key, PageLanguages::of_post( $product_id ) ) ?? PageTable::page( $original, $page_key );
+		return null === $page ? null : self::of_row( $page );
 	}
 
 	/**
@@ -152,8 +157,7 @@ final class PageUrls {
 	 */
 	public static function of_row( PageRow $row ): ?string {
 		$page = $row->is_page() ? $row : PageTable::by_id( $row->target_id );
-		$post = null === $page ? null : get_post( $page->product_id );
-		return null === $page || ! $post instanceof WP_Post ? null : self::swap( self::bare( $page->product_id ), $post, $page->slug );
+		return null === $page ? null : self::address( $page );
 	}
 
 	/**
@@ -163,8 +167,8 @@ final class PageUrls {
 	 * @param PageRow $row A row.
 	 */
 	public static function address( PageRow $row ): ?string {
-		$post = get_post( $row->product_id );
-		return $post instanceof WP_Post ? self::swap( self::bare( $row->product_id ), $post, $row->slug ) : null;
+		$post = get_post( PageRequest::rendered( $row ) );
+		return $post instanceof WP_Post ? self::swap( self::bare( $post->ID ), $post, $row->slug ) : null;
 	}
 
 	/**

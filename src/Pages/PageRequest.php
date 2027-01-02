@@ -35,6 +35,10 @@ use WP_Post;
  * | an old address of a page | 301 to the page |
  * | the product not public | as the product answers, redirects too: WordPress shows it only to whoever may see it |
  *
+ * A slug is looked up in the request's language (`PageLanguages`), then
+ * in the shop's; a page in another language than the shop's renders the
+ * product's translation there.
+ *
  * The product's own address answers 302 to its default page, or 301 to
  * the page its query names (`?pixonaut_page=…`, or the Theme attribute's
  * name, as links to a page were made before pages had addresses); it
@@ -72,6 +76,14 @@ final class PageRequest {
 	 */
 	private static ?PageRow $found = null;
 
+	/**
+	 * The post the request's page renders: its product, or the product's
+	 * translation into the page's language; 0 for none.
+	 *
+	 * @var int
+	 */
+	private static int $post_id = 0;
+
 	public function register(): void {
 		add_filter( 'request', array( $this, 'resolve' ) );
 		add_action( 'template_redirect', array( $this, 'redirect' ), self::REDIRECT_PRIORITY );
@@ -86,13 +98,37 @@ final class PageRequest {
 	}
 
 	/**
+	 * The request's page when it is a page of a product: of the product
+	 * itself, or of a translation of it, as the request renders; null
+	 * otherwise.
+	 *
+	 * @param int $post_id A product.
+	 */
+	public static function of_post( int $post_id ): ?PageRow {
+		$page = self::$current;
+		return null !== $page && $post_id > 0 && ( $post_id === self::$post_id || $post_id === $page->product_id ) ? $page : null;
+	}
+
+	/**
+	 * The page the request's product page shows, once the main query has
+	 * run: a page that shows, of the product queried, not behind a
+	 * password; null on any other request.
+	 */
+	public static function shown(): ?PageRow {
+		$post_id = did_action( 'wp' ) > 0 && is_singular( 'product' ) ? get_queried_object_id() : 0;
+		$page    = self::of_post( $post_id );
+		return null !== $page && $page->shows() && null !== $page->page_key && ! post_password_required( $post_id ) ? $page : null;
+	}
+
+	/**
 	 * Whether the request shows a page of a product, or of a variation's
 	 * product, that is not checked yet, and so cannot be bought here.
 	 *
 	 * @param WC_Product $product A product or variation.
 	 */
 	public static function unchecked_for( WC_Product $product ): bool {
-		return null !== self::$current && PageRow::UNCHECKED === self::$current->state && ProductThemes::product_id( $product ) === self::$current->product_id;
+		$page = self::of_post( ProductThemes::product_id( $product ) );
+		return null !== $page && PageRow::UNCHECKED === $page->state;
 	}
 
 	/**
@@ -101,6 +137,7 @@ final class PageRequest {
 	public static function forget(): void {
 		self::$current = null;
 		self::$found   = null;
+		self::$post_id = 0;
 	}
 
 	/**
@@ -115,17 +152,20 @@ final class PageRequest {
 		if ( '' === $slug || is_admin() ) {
 			return $vars;
 		}
-		$row = PageTable::by_slug( $slug );
+		$lang = PageLanguages::current();
+		// A product not translated into the request's language shows as it is in the shop's, as WPML can show it.
+		$row = PageTable::by_slug( $slug, $lang ) ?? ( PageTable::SITE_LANG === $lang ? null : PageTable::by_slug( $slug ) );
 		if ( null === $row ) {
 			return $vars;
 		}
 		self::$found = $row;
 		$page        = $row->is_page() ? $row : PageTable::by_id( $row->target_id );
-		$post        = null === $page ? null : get_post( $page->product_id );
+		$post        = null === $page ? null : get_post( self::rendered( $page ) );
 		if ( ! $post instanceof WP_Post || 'product' !== $post->post_type || ( $row->is_page() && PageRow::GONE === $row->state ) ) {
 			return array( 'error' => '404' );
 		}
 		self::$current     = $page;
+		self::$post_id     = $post->ID;
 		$vars['product']   = $post->post_name;
 		$vars['post_type'] = 'product';
 		$vars['name']      = $post->post_name;
@@ -144,15 +184,20 @@ final class PageRequest {
 			return self::page_answer( self::$found );
 		}
 		$post = is_singular( 'product' ) ? get_queried_object() : null;
-		if ( ! $post instanceof WP_Post || is_preview() || ! PageUrls::has_pages( $post->ID ) ) {
+		if ( ! $post instanceof WP_Post || is_preview() ) {
 			return null;
 		}
-		// The product's own address.
-		$named = self::named_in_query( $post->ID );
+		// The product's own address, or its translation's.
+		$original = PageLanguages::original( $post->ID );
+		$lang     = PageLanguages::of_post( $post->ID );
+		if ( ! PageUrls::has_pages( $original ) ) {
+			return null;
+		}
+		$named = self::named_in_query( $original, $lang );
 		if ( null !== $named && $named->shows() ) {
 			return self::go( self::MOVED, self::with_query( PageUrls::of_row( $named ) ) );
 		}
-		$default = PageTable::default_page( $post->ID );
+		$default = PageTable::default_page( $original, $lang );
 		return null === $default ? null : self::go( self::FOUND, self::with_query( PageUrls::of_row( $default ) ) );
 	}
 
@@ -197,7 +242,7 @@ final class PageRequest {
 		if ( null === $page ) {
 			return self::go( self::GONE, null );
 		}
-		if ( ! self::readable( $page->product_id ) ) {
+		if ( ! self::readable( self::$post_id ) ) {
 			// WordPress answers for a product the visitor may not see, so no redirect gives its page's address away.
 			return null;
 		}
@@ -210,8 +255,18 @@ final class PageRequest {
 		if ( $page->shows() ) {
 			return null;
 		}
-		$default = PageTable::default_page( $page->product_id );
-		return null === $default ? self::go( self::FOUND, self::with_query( PageUrls::bare( $page->product_id ) ) ) : self::go( self::MOVED, self::with_query( PageUrls::of_row( $default ) ) );
+		$default = PageTable::default_page( $page->product_id, $page->lang );
+		return null === $default ? self::go( self::FOUND, self::with_query( PageUrls::bare( self::$post_id ) ) ) : self::go( self::MOVED, self::with_query( PageUrls::of_row( $default ) ) );
+	}
+
+	/**
+	 * The post a page renders: its product's translation into the page's
+	 * language, else the product.
+	 *
+	 * @param PageRow $page A page.
+	 */
+	public static function rendered( PageRow $page ): int {
+		return PageLanguages::translation( $page->product_id, $page->lang ) ?? $page->product_id;
 	}
 
 	/**
@@ -227,14 +282,15 @@ final class PageRequest {
 	 * The page a product's own address names in its query: by its key, or
 	 * by its theme's key under the Theme attribute's name.
 	 *
-	 * @param int $product_id The product.
+	 * @param int    $product_id The product.
+	 * @param string $lang       The language of its address.
 	 */
-	private static function named_in_query( int $product_id ): ?PageRow {
+	private static function named_in_query( int $product_id, string $lang ): ?PageRow {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a link naming a page, which changes nothing.
 		foreach ( self::naming_fields() as $name ) {
 			$value = isset( $_GET[ $name ] ) && is_string( $_GET[ $name ] ) ? sanitize_text_field( wp_unslash( $_GET[ $name ] ) ) : '';
 			$key   = PageUrls::line_page_key( $value );
-			$page  = null === $key ? null : PageTable::page( $product_id, $key );
+			$page  = null === $key ? null : PageTable::page( $product_id, $key, $lang );
 			if ( null !== $page ) {
 				return $page;
 			}

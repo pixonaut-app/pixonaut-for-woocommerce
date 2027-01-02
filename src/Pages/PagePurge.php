@@ -120,8 +120,8 @@ final class PagePurge {
 			return array();
 		}
 		$tags  = array( self::product_tag( $post->ID ) );
-		$page  = PageRequest::current();
-		$parts = null !== $page && $page->product_id === $post->ID && null !== $page->page_key ? PageKey::parse( $page->page_key ) : null;
+		$page  = PageRequest::of_post( $post->ID );
+		$parts = null !== $page && null !== $page->page_key ? PageKey::parse( $page->page_key ) : null;
 		if ( null !== $parts && PageKey::THEME === $parts['axis'] ) {
 			$tags[] = self::theme_tag( $parts['value'] );
 		}

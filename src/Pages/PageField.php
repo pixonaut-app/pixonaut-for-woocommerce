@@ -43,8 +43,8 @@ final class PageField {
 	 * @param mixed $product The form's product.
 	 */
 	public static function theme_of( mixed $product ): ?string {
-		$page = PageRequest::current();
-		if ( null === $page || null === $page->page_key || ! $product instanceof WC_Product || $product->get_id() !== $page->product_id ) {
+		$page = $product instanceof WC_Product ? PageRequest::of_post( $product->get_id() ) : null;
+		if ( null === $page || null === $page->page_key ) {
 			return null;
 		}
 		$key = PageKey::parse( $page->page_key );
