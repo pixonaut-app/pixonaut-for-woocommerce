@@ -216,6 +216,16 @@ final class ServerReadsTest extends WP_UnitTestCase {
 		$this->assertSame( $own, $reads['front']['template'] ?? null );
 	}
 
+	public function test_a_look_pixonaut_refuses_leaves_the_read_as_it_is_and_pauses_nothing(): void {
+		$own = self::looked_template( 'syster', null );
+		$this->recorder->raw( 200, $own, self::JSON )->json( 422, array( 'error' => 'cell_not_ready' ) );
+
+		$reads = $this->reads->for_mounts( array( 'front' => array( 'templateId' => 'mini-tee@2' ) ), PageLook::named( 'bror', 'arktis' ) );
+
+		$this->assertSame( $own, $reads['front']['template'] ?? null );
+		$this->assertFalse( get_transient( ServerReads::PAUSE_TRANSIENT ) );
+	}
+
 	/**
 	 * The spec's example template read, with two layouts and two themes,
 	 * read in the layout and theme given.

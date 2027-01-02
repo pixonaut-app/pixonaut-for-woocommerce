@@ -234,7 +234,10 @@ final class ServerReads {
 	/**
 	 * A template as the designer reads it in a look, cached: read as it is
 	 * first, and again in the parts of the look the template has, when it
-	 * has any it is not read in without one.
+	 * has any it is not read in without one. A look Pixonaut refuses (a
+	 * theme retired since the product's looks were worked out, a pair not
+	 * ready) leaves the read as it is, which the designer reads again in
+	 * the look in the browser; it pauses none of the page's reads.
 	 *
 	 * @param string        $template_id `<baseId>@<version>`.
 	 * @param string|null   $language    The language to read it in; null for the workspace's default.
@@ -250,7 +253,17 @@ final class ServerReads {
 		}
 		$read  = json_decode( $own, true );
 		$parts = $look->on( TemplateLooks::from_read( is_array( $read ) ? $read : array() ) );
-		return null === $parts ? $own : $this->template( $template_id, $language, $value_set, $parts );
+		if ( null === $parts ) {
+			return $own;
+		}
+		try {
+			return $this->template( $template_id, $language, $value_set, $parts );
+		} catch ( ApiException $error ) {
+			if ( $error->retryable || 0 === $error->status ) {
+				throw $error;
+			}
+			return $own;
+		}
 	}
 
 	/**
