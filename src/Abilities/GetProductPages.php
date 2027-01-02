@@ -137,8 +137,9 @@ final class GetProductPages implements Ability {
 	 */
 	private static function page( WC_Product $product, PageRow $page, array $index, ?array $text, bool $pinned ): array {
 		$approved = $text['approved'] ?? null;
-		$draft    = $text['draft'] ?? null;
-		$settings = $approved ?? $draft;
+		$held     = $text['draft'] ?? null;
+		$draft    = PageText::waiting( $held );
+		$settings = $approved ?? $held;
 		return array(
 			'key'      => (string) $page->page_key,
 			'name'     => PageNames::name( $product, (string) $page->page_key ),

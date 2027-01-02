@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Abilities;
 use Pixonaut\WooCommerce\Pages\PageGate;
 use Pixonaut\WooCommerce\Pages\PageNames;
 use Pixonaut\WooCommerce\Pages\PageTable;
+use Pixonaut\WooCommerce\Pages\PageText;
 use Pixonaut\WooCommerce\Pages\PageTexts;
 use WC_Product;
 use WP_Error;
@@ -103,7 +104,7 @@ final class ApprovePageTexts implements Ability {
 		PageTexts::forget();
 		$outcomes = array();
 		foreach ( $keys as $key ) {
-			$draft = PageTexts::of( $product->get_id(), $key )['draft'];
+			$draft = PageText::waiting( PageTexts::of( $product->get_id(), $key )['draft'] );
 			if ( null === $draft ) {
 				$outcomes[ $key ] = __( 'The page has no draft waiting.', 'pixonaut-for-woocommerce' );
 				continue;

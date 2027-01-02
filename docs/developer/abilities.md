@@ -591,7 +591,9 @@ WPML or Polylang, a translation is edited as a post.
 `set-page-settings` takes `pins` (page keys, replacing the product's) and
 `pages`, each a `key` with a `slug`, `index` (`auto` or `noindex`) or
 `gallery` (picture keys, such as `attachment:<id>`), and answers as
-`get-product-pages` with `errors` for what it refused.
+`get-product-pages` with `errors` for what it refused. On a page with no text
+of its own yet, the settings are kept on an empty draft, which no ability
+reads or approves as a draft.
 `get-theme-pages` takes a `key` and `per_page` and `page`, and answers each
 product's page of it: `product_id`, `product`, `name`, `url`, `state` and
 `indexable`, with `more`. `rebuild-product-pages` takes `product_ids` and

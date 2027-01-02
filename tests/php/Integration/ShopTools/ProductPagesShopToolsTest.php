@@ -152,6 +152,19 @@ final class ProductPagesShopToolsTest extends PagesTestCase {
 		$this->assertSame( array( PageKey::theme( 'hav' ) ), PagePins::of( $this->product_id ) );
 		$this->assertSame( 'havet-tavla', $this->page( 'hav' )->slug );
 		$this->assertSame( array( PageKey::theme( 'skog' ) ), array_column( $changed['errors'], 'key' ), 'the page the product lacks, alone' );
+		$this->assertSame( 'none', $this->text_state( 'hav' ), 'a setting writes no text' );
+		$this->assertSame( PageText::INDEX_NEVER, array_column( $this->succeed( 'get-product-pages', array( 'product_id' => $this->product_id ) )['pages'], 'settings', 'key' )[ PageKey::theme( 'hav' ) ]['index'] );
+
+		$approved = $this->succeed(
+			'approve-page-texts',
+			array(
+				'product_id' => $this->product_id,
+				'page_keys'  => array( PageKey::theme( 'hav' ) ),
+			)
+		);
+		$this->assertFalse( $approved['results'][0]['approved'], 'nothing to approve on a page holding only its settings' );
+		$texts = $this->succeed( 'get-page-texts', array( 'product_id' => $this->product_id ) );
+		$this->assertNull( array_column( $texts['texts'], 'draft', 'key' )[ PageKey::theme( 'hav' ) ] ?? null );
 	}
 
 	public function test_a_draft_pixonaut_writes_stays_a_draft_until_pixonaut_approves_it(): void {
