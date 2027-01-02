@@ -10,6 +10,9 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Storefront;
 
 use Pixonaut\WooCommerce\Catalogue\CardPages;
+use Pixonaut\WooCommerce\Pages\PageNames;
+use Pixonaut\WooCommerce\Pages\PageRequest;
+use Pixonaut\WooCommerce\Pages\PageRow;
 use WC_Product;
 use WP_Post;
 
@@ -26,6 +29,10 @@ use WP_Post;
  * description and the Open Graph tags itself. With Yoast SEO or Rank Math
  * active, theirs are changed instead and the plugin prints none. The
  * product's own address is left as it is.
+ *
+ * A product's page (`PageRequest`) is titled by its name (`PageNames`),
+ * and a card on it by the page's name and the card's values. A page whose
+ * look is not checked yet is `noindex, follow`.
  */
 final class CardPageHead {
 
@@ -66,6 +73,9 @@ final class CardPageHead {
 		add_filter( 'get_canonical_url', array( $this, 'canonical' ), 10, 2 );
 		add_filter( 'document_title_parts', array( $this, 'title_parts' ) );
 		add_action( 'wp_head', array( $this, 'print_tags' ), self::HEAD_PRIORITY );
+		add_filter( 'wp_robots', array( $this, 'robots' ) );
+		add_filter( 'wpseo_robots', array( $this, 'robots_text' ) );
+		add_filter( 'rank_math/frontend/robots', array( $this, 'robots' ) );
 
 		add_filter( 'wpseo_canonical', array( $this, 'address' ) );
 		add_filter( 'wpseo_opengraph_url', array( $this, 'address' ) );
@@ -112,7 +122,12 @@ final class CardPageHead {
 	 */
 	public function address( mixed $url ): mixed {
 		$card = $this->card();
-		return null === $card ? $url : CardPages::url( $card[0], $card[1], $card[0]->get_permalink() );
+		if ( null !== $card ) {
+			return CardPages::url( $card[0], $card[1], $card[0]->get_permalink() );
+		}
+		$page = $this->page();
+		// The product's address is the request's page (`PageUrls`).
+		return null === $page ? $url : $page[0]->get_permalink();
 	}
 
 	/**
@@ -124,7 +139,9 @@ final class CardPageHead {
 	public function title_parts( mixed $parts ): mixed {
 		$card = $this->card();
 		if ( null !== $card && is_array( $parts ) ) {
-			$parts['title'] = CardPages::title( $card[0], $card[1] );
+			$parts['title'] = CardPages::title( $card[0], $card[1], $this->page_name() );
+		} elseif ( null !== $this->page() && is_array( $parts ) ) {
+			$parts['title'] = $this->page_name();
 		}
 		return $parts;
 	}
@@ -139,12 +156,46 @@ final class CardPageHead {
 	 */
 	public function title( mixed $title ): mixed {
 		$card = $this->card();
-		if ( null === $card || ! is_string( $title ) ) {
+		$page = $this->page();
+		if ( ( null === $card && null === $page ) || ! is_string( $title ) ) {
 			return $title;
 		}
-		$own  = CardPages::title( $card[0], $card[1] );
-		$name = $card[0]->get_name();
+		$own  = null === $card ? $this->page_name() : CardPages::title( $card[0], $card[1], $this->page_name() );
+		$name = null === $card ? $page[0]->get_name() : $card[0]->get_name();
 		return '' !== $name && str_contains( $title, $name ) ? str_replace( $name, $own, $title ) : $own;
+	}
+
+	/**
+	 * What search engines are told of the request's page: a page whose
+	 * look is not checked yet is left out, its links still followed.
+	 *
+	 * @param mixed $robots The directives, by name (WordPress's and Rank Math's).
+	 * @return mixed
+	 */
+	public function robots( mixed $robots ): mixed {
+		if ( ! is_array( $robots ) || ! $this->unchecked_page() ) {
+			return $robots;
+		}
+		// Rank Math names each directive by itself; WordPress sets it true.
+		$text = 'rank_math/frontend/robots' === current_filter();
+		unset( $robots['index'], $robots['nofollow'] );
+		$robots['noindex'] = $text ? 'noindex' : true;
+		$robots['follow']  = $text ? 'follow' : true;
+		return $robots;
+	}
+
+	/**
+	 * Yoast SEO's directives, as text.
+	 *
+	 * @param mixed $robots The directives, `index, follow`.
+	 * @return mixed
+	 */
+	public function robots_text( mixed $robots ): mixed {
+		if ( ! is_string( $robots ) || ! $this->unchecked_page() ) {
+			return $robots;
+		}
+		$kept = array_diff( array_map( 'trim', explode( ',', $robots ) ), array( 'index', 'noindex', 'follow', 'nofollow', '' ) );
+		return implode( ', ', array_merge( array( 'noindex', 'follow' ), $kept ) );
 	}
 
 	/**
@@ -238,6 +289,37 @@ final class CardPageHead {
 			'width'  => (int) $image[1],
 			'height' => (int) $image[2],
 		);
+	}
+
+	/**
+	 * The product page the request shows when it is one of the product's
+	 * pages (`PageRequest`), with the page; null on any other page.
+	 *
+	 * @return array{0: WC_Product, 1: PageRow}|null
+	 */
+	private function page(): ?array {
+		$page = PageRequest::current();
+		if ( null === $page || ! $page->shows() || null === $page->page_key || did_action( 'wp' ) < 1 || ! is_product() || get_queried_object_id() !== $page->product_id || post_password_required( $page->product_id ) ) {
+			return null;
+		}
+		$product = wc_get_product( $page->product_id );
+		return $product instanceof WC_Product ? array( $product, $page ) : null;
+	}
+
+	/**
+	 * The name of the request's page; empty when it is no page's.
+	 */
+	private function page_name(): string {
+		$page = $this->page();
+		return null === $page || null === $page[1]->page_key ? '' : PageNames::name( $page[0], $page[1]->page_key );
+	}
+
+	/**
+	 * Whether the request shows a page whose look is not checked yet.
+	 */
+	private function unchecked_page(): bool {
+		$page = $this->page();
+		return null !== $page && PageRow::UNCHECKED === $page[1]->state;
 	}
 
 	/**

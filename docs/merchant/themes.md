@@ -47,12 +47,42 @@ theme and layout of its templates:
 A link that names no theme, such as `?add-to-cart=<id>`, buys the product's
 first theme sold, in the order their names read.
 
+## Page addresses
+
+Each theme a product's templates have is a page of the product at an
+address of its own, made from its name and the product's the first time the
+theme appears: `/produkt/arktis-personlig-fodelsetavla/`. The address keeps
+every other part of your product permalinks (a base, a category), and never
+changes by itself: a theme renamed later keeps it. A product whose templates
+have no themes but several layouts has a page per layout instead.
+
+The product's own address, `/produkt/personlig-fodelsetavla/`, sends the
+shopper on to its default page, the first theme sold in the order their
+names read. Every link to the product goes to a page: listings, related
+products and sitemaps to the default page, a cart line and an order item to
+the page it was bought on.
+
+| The page's theme | The address answers |
+|---|---|
+| Sold | The product page, as any product's |
+| Not ready, or not on every printed side | The product page, which cannot be bought there and which search engines leave out |
+| Retired in Pixonaut, or unticked here | Moved to the product's default page |
+| Gone from the templates, or the product deleted | Gone (410) |
+| Of a draft or private product | As the product answers: only to whoever may see it |
+
+A page's address is kept apart from your products' slugs both ways. A new
+page skips an address a product has or had, and a product saved with an
+address a page has gets the next free one, as two products would
+(`…-fodelsetavla-2`). Once a night the plugin checks for an address both
+hold anyway, as an import writing straight to the database could leave,
+and logs it under **WooCommerce > Status > Logs**. When a page's address is
+changed, its old address stays and moves to the new one.
+
 ## Carts and orders
 
-A product's theme page is `?pixonaut_page=<key>` on the product, and its add
-to cart buys that page. The designs added must be made in the page's theme
-and in a layout the product sells, or the add is refused and the designs are
-deleted. The cart line and the order item are named as the page, such as
+The add to cart on a product's page buys that page. The designs added must
+be made in the page's theme and in a layout the product sells, or the add is
+refused and the designs are deleted. The cart line and the order item are named as the page, such as
 **Havet – Personal birth poster**.
 
 Each order item keeps the theme and the layout it was sold in. Order emails

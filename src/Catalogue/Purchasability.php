@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pricing\ProductPricing;
 use Pixonaut\WooCommerce\Storefront\ProductPageCache;
 use WC_Product;
@@ -25,6 +26,8 @@ use WC_Product;
  * gives no price for, as its cost was last read, cannot be bought either,
  * nor can a side with a page layout its values could not be given yet
  * (`SideValues::pending_of()`): a page on it would print without them.
+ * On a product's page whose look is not checked yet (`PageRequest`),
+ * nothing of the product can be bought.
  */
 final class Purchasability {
 
@@ -44,7 +47,7 @@ final class Purchasability {
 	 * @param WC_Product $product     The product or variation.
 	 */
 	public function filter( bool $purchasable, WC_Product $product ): bool {
-		if ( ! $purchasable ) {
+		if ( ! $purchasable || PageRequest::unchecked_for( $product ) ) {
 			return false;
 		}
 		if ( ! $product->is_type( 'variable' ) || array() === $product->get_children() ) {

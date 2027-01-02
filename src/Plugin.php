@@ -298,6 +298,13 @@ use Pixonaut\WooCommerce\Webhooks\EventsPull;
 use Pixonaut\WooCommerce\Themes\Adoption;
 use Pixonaut\WooCommerce\Themes\LineNames;
 use Pixonaut\WooCommerce\Themes\PageCheck;
+use Pixonaut\WooCommerce\Pages\PageAudit;
+use Pixonaut\WooCommerce\Pages\PageField;
+use Pixonaut\WooCommerce\Pages\PageHeading;
+use Pixonaut\WooCommerce\Pages\PageRequest;
+use Pixonaut\WooCommerce\Pages\PageRows;
+use Pixonaut\WooCommerce\Pages\PageSlugs;
+use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Themes\Projection;
 use Pixonaut\WooCommerce\Themes\UsageReport;
 use Pixonaut\WooCommerce\Admin\ProductThemesField;
@@ -640,6 +647,13 @@ final class Plugin {
 		$this->usage_report()->register();
 		$this->page_check()->register();
 		( new LineNames() )->register();
+		( new PageRows() )->register();
+		( new PageSlugs() )->register();
+		( new PageUrls() )->register();
+		( new PageRequest() )->register();
+		( new PageField() )->register();
+		( new PageHeading() )->register();
+		( new PageAudit( new WcLogger() ) )->register();
 		( new ThemeScreen( $this->templates(), $this->file ) )->register();
 		$this->product_themes_field()->register();
 		// The runners' admin-ajax action is registered once Action Scheduler, which ships the request class, is loaded.

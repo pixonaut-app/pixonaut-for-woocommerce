@@ -690,6 +690,14 @@ final class Schema {
 	const WEBHOOK_EVENTS_TABLE = 'pixonaut_webhook_events';
 
 	/**
+	 * Table, after the site's prefix, holding the pages of the products
+	 * that have them: each page's address, frozen once made, the addresses
+	 * it had before, and what the last projection worked out for it
+	 * (`Pages\PageTable`).
+	 */
+	const PAGES_TABLE = 'pixonaut_pages';
+
+	/**
 	 * Option holding the event stream's cursor:
 	 * `array( 'after' => ?string, 'connection' => string )`, the id of the
 	 * last event pulled, null for the stream's start, and the `connection_id`

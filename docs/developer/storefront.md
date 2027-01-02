@@ -1538,6 +1538,54 @@ archives work as they always have.
   row while the index is built, and `pixonaut_wc_archive_index_image_size`
   names the size its pictures are listed in ([hooks](../hooks/)).
 
+## Pages of a product
+
+A product whose templates have themes (or, without themes, more than one
+layout) has a page per theme (or layout), kept in the plugin's table
+`{prefix}pixonaut_pages` (`Pages\PageTable`). A page's key names its axis,
+`theme:hav` or `layout:storebror` (`Pages\PageKey`).
+
+- **Identity and address**: `product_id`, `lang`, `page_key`, `slug`,
+  `kind` (`page`, or `old` for an address the page had before, with
+  `target_id` its page), unique by `(lang, slug)` and
+  `(product_id, lang, page_key)`. A page's slug is made once, from its name
+  when it first appears ("Arktis – Personlig födelsetavla"), and then
+  changes only through `PageSlugs::rename()`, which keeps the old one as an
+  `old` row. Every slug write holds the MySQL named lock
+  `{prefix}pixonaut_pages`, so two never interleave, and a rename that
+  fails leaves the rows as they were.
+- **Projection**: `state` (`sold`, `unchecked`, `retired`, `excluded`,
+  `gone`), `reason`, `position`, `popularity`, `indexable`,
+  `text_post_id` and `source_hash`, rewritten by `PageRows::project()`
+  from the product's record whenever `Themes\Projection` works it out. A
+  write the database refuses (other than a slug or key taken meanwhile)
+  throws `Pages\PageWriteFailed` once the other pages are written; the
+  projection job logs it and runs the product again, with the same backoff
+  as when Pixonaut does not answer.
+- **Routing**: the `request` filter (`PageRequest`) finds a page's slug
+  where WordPress parsed a product's and puts the product's own slug in its
+  place, keeping the rest of the request (a `%product_cat%`, the options a
+  link chooses); `PageRequest::current()` is the page the request shows.
+  `redirect_canonical` leaves a page's address alone.
+- **Add to cart**: WooCommerce adds to the cart on `wp_loaded`, before the
+  request is read as a page, so the product form of a theme's page carries
+  a hidden `pixonaut_page` field with the theme key
+  (`woocommerce_before_add_to_cart_button`, `Pages\PageField`), and the line
+  buys that page rather than the default one.
+- **Product URL**: `post_type_link` (`PageUrls`) gives a product with pages
+  the request's page inside a page request and its default page anywhere
+  else; `woocommerce_cart_item_permalink` and
+  `woocommerce_order_item_permalink` give a line's page.
+  `PageUrls::bare()` reads the product's own address, which answers 302 to
+  the default page. A query's products have their pages read in one query
+  on `the_posts` (`PageTable::prime()`), so a listing's links make none
+  per product.
+- **Slugs** are unique among pages and products both ways
+  (`pre_wp_unique_post_slug`, `PageSlugs::refusal()`), and the nightly
+  `pixonaut_wc_pages_audit` logs any overlap.
+- **Name**: `PageNames::name()` ("Arktis – Personlig födelsetavla") is the
+  page's document title, SEO plugins' title and its heading.
+
 ## JavaScript hooks
 
 Through `@wordpress/hooks` (`wp.hooks` on the page):
