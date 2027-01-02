@@ -1697,20 +1697,26 @@ layout) has a page per theme (or layout), kept in the plugin's table
 
 ### Turning into another page
 
-On a page of a product with more than one page that shows, the product
-form carries the switch's settings (`Pages\PageSwitch`, a hidden
-`<span data-pixonaut-page-switch="…">` printed on
-`woocommerce_before_add_to_cart_button`): the contract's `version`,
-`swap` (whether the theme takes part), the `parts` a theme may mark, the
-`page` shown, the product as analytics names it (`item`: its SKU, else
-its id, and its name), and each page that shows (sold, or not checked
-yet) in its order, with its `key`, `url`, `label` (its theme's or
-layout's name), `name`, and its `theme` key or `layout` handle. The
-storefront script mounts every side with them as the SDK's looks
-(`looks`, each keyed by its page key, and `look`, the page's own), so a
-page address opens the designer in its theme; a design being edited from
-the cart keeps its own look. When a side shows another look, every other
-side takes it too, and the page turns into its page:
+On a page of a product, the product form carries the switch's settings
+(`Pages\PageSwitch`, a hidden `<span data-pixonaut-page-switch="…">`
+printed on `woocommerce_before_add_to_cart_button`): the contract's
+`version`, `swap` (whether the theme takes part), the `parts` a theme may
+mark, the `page` shown, the product as analytics names it (`item`: its
+SKU, else its id, and its name), and each page that shows (sold, or not
+checked yet) in its order, with its `key`, `url`, `label` (its theme's or
+layout's name), `name`, and the look the product sells on it
+(`Pages\PageLook::sold()`): a theme's page its `theme` key and the
+`layout` handle of the first layout the product sells (none when its
+templates have no layouts), so a layout the product excludes is never the
+one a page opens in; a layout's page its `layout` handle. The storefront
+script mounts every side with them as the SDK's looks (`looks`, each
+keyed by its page key, and `look`, the page's own; a product with one
+page offers no looks and opens in its page's), so a page address opens
+the designer in its look; a design being edited from the cart keeps its
+own look. The page reads each side's template on the server in the parts
+of that look the template has, and draws the picture the preview shows
+until the designer has drawn in it too. When a side shows another look,
+every other side takes it too, and the page turns into its page:
 
 - **In place**, under a theme that declares
   `add_theme_support( 'pixonaut-product-switch', array( 'version' => 1 ) )`

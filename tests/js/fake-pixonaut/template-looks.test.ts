@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFake } from '../../fake-pixonaut/src/app';
 import { FIXTURE } from '../../fake-pixonaut/src/fixture-ids';
+import { storefront } from './storefront-support';
 import {
 	bearer,
 	MAIN,
@@ -319,5 +320,72 @@ describe('template pictures in a look', () => {
 
 		expect((await mockup({ layout: 'default' })).status).toBe(200);
 		expect((await mockup({ theme: 'hav' })).status).toBe(NOT_FOUND);
+	});
+});
+
+describe('designs in a look', () => {
+	const id = `${BASE}@${VERSION}`;
+
+	/** A design committed from a proof the designer made with `query`. */
+	async function designIn(query: string): Promise<Record<string, unknown>> {
+		const proofed = await send(fake, `/v1/proofs${query}`, {
+			method: 'POST',
+			headers: storefront(),
+			json: { templateId: id, values: {} },
+		});
+		expect(proofed.status).toBe(201);
+		const { proofToken } = await proofed.json();
+		const committed = await send(fake, '/v1/designs', {
+			method: 'POST',
+			headers: {
+				...bearer(MAIN.integrationKey),
+				'idempotency-key': `commit:${proofToken}`,
+			},
+			json: { proofToken },
+		});
+		expect(committed.status).toBe(201);
+		const { designId } = await committed.json();
+		return (await send(fake, `/v1/designs/${designId}`, asStore)).json();
+	}
+
+	beforeEach(async () => {
+		await control(`templates/${id}/looks`, {
+			layouts: [PHOTO, PLAIN],
+			themes: [SEA, ARCTIC],
+		});
+	});
+
+	it('records the layout and theme its proof was made in', async () => {
+		const design = await designIn('?layout=utan-bild&theme=arktis');
+
+		expect(design.layout).toEqual({
+			handle: 'utan-bild',
+			id: 'utan-bild',
+			name: 'Utan bild',
+		});
+		expect(design.theme).toEqual({
+			handle: 'arktis',
+			id: 'arktis',
+			key: 'arktis',
+			name: 'Arktis',
+		});
+	});
+
+	it('records the default layout and the template’s own look when the proof named none', async () => {
+		const design = await designIn('');
+
+		expect(design.layout).toMatchObject({ handle: 'med-bild' });
+		expect(design.theme).toBeNull();
+	});
+
+	it('refuses a proof in a theme the template has none by', async () => {
+		const response = await send(fake, '/v1/proofs?theme=skog', {
+			method: 'POST',
+			headers: storefront(),
+			json: { templateId: id, values: {} },
+		});
+
+		expect(response.status).toBe(UNPROCESSABLE);
+		expect((await response.json()).error).toBe('theme_not_found');
 	});
 });

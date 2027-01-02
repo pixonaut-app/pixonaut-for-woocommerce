@@ -17,7 +17,9 @@ use Pixonaut\WooCommerce\Catalogue\CatalogueCache;
 use Pixonaut\WooCommerce\Catalogue\TemplateForm;
 use Pixonaut\WooCommerce\Connection\WorkspaceSettings;
 use Pixonaut\WooCommerce\DesignerLanguage;
+use Pixonaut\WooCommerce\Pages\PageLook;
 use Pixonaut\WooCommerce\Schema;
+use Pixonaut\WooCommerce\Themes\TemplateLooks;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Pixonaut as Sdk;
@@ -115,12 +117,15 @@ final class ServerReads {
 
 	/**
 	 * Each side's reads, by side key, for the sides that open a template by
-	 * its id; a side whose read failed is left out.
+	 * its id; a side whose read failed is left out. On a page of the product,
+	 * each template is read in the parts of the page's look it has, which
+	 * the designer opens in.
 	 *
 	 * @param array<string, array<string, mixed>> $mounts Mount options by side key.
+	 * @param PageLook|null                       $look   The look the designer opens in; null for each template's default layout and own look.
 	 * @return array<string, array<string, mixed>> `template`, and with a blank `placement` and `blank` (`mockups`, `variants`), each a JSON object's text.
 	 */
-	public function for_mounts( array $mounts ): array {
+	public function for_mounts( array $mounts, ?PageLook $look = null ): array {
 		$reads = array();
 		foreach ( $mounts as $side => $options ) {
 			if ( false !== get_transient( self::PAUSE_TRANSIENT ) ) {
@@ -133,7 +138,7 @@ final class ServerReads {
 			}
 			$value_set = ProductMount::value_set( $options );
 			try {
-				$reads[ (string) $side ] = $this->side( $template_id, $options['blankId'] ?? null, $options['placementId'] ?? null, $options['locale'] ?? null, $value_set );
+				$reads[ (string) $side ] = $this->side( $template_id, $options['blankId'] ?? null, $options['placementId'] ?? null, $options['locale'] ?? null, $value_set, $look );
 			} catch ( ApiException $error ) {
 				if ( ErrorCode::VALUE_SET_NOT_FOUND === $error->errorCode ) {
 					// Read without the set, the template would print the side's fixed values wrong: the side gets no read, as one Pixonaut could not give, and the other sides' reads go on.
@@ -215,31 +220,55 @@ final class ServerReads {
 	/**
 	 * A template as the designer reads it, cached.
 	 *
-	 * @param string      $template_id `<baseId>@<version>`.
-	 * @param string|null $language    The language to read it in; null for the workspace's default.
-	 * @param string|null $value_set   The value set to read it with, the side's own values written in; null for the template's own.
+	 * @param string        $template_id `<baseId>@<version>`.
+	 * @param string|null   $language    The language to read it in; null for the workspace's default.
+	 * @param string|null   $value_set   The value set to read it with, the side's own values written in; null for the template's own.
+	 * @param PageLook|null $look        The look to read it in, each part one the template has; null for its default layout and own look.
 	 *
 	 * @throws ApiException When Pixonaut refused or could not be reached.
 	 */
-	private function template( string $template_id, ?string $language, ?string $value_set = null ): string {
-		return $this->json( self::TEMPLATE_READ, array( 'id' => $template_id ) + ( null === $language ? array() : array( 'lang' => $language ) ) + ( null === $value_set ? array() : array( ValueSetQuery::NAME => $value_set ) ) );
+	private function template( string $template_id, ?string $language, ?string $value_set = null, ?PageLook $look = null ): string {
+		return $this->json( self::TEMPLATE_READ, array( 'id' => $template_id ) + ( null === $language ? array() : array( 'lang' => $language ) ) + ( null === $value_set ? array() : array( ValueSetQuery::NAME => $value_set ) ) + ( null === $look ? array() : $look->query() ) );
 	}
 
 	/**
-	 * @param string      $template_id  `<baseId>@<version>`.
-	 * @param mixed       $blank_id     The blank, when the side has one.
-	 * @param mixed       $placement_id Its placement.
-	 * @param mixed       $locale       The mount's `locale`, when it names one.
-	 * @param string|null $value_set    The mount's value set for the template (`valueSets`); null for none.
+	 * A template as the designer reads it in a look, cached: read as it is
+	 * first, and again in the parts of the look the template has, when it
+	 * has any it is not read in without one.
+	 *
+	 * @param string        $template_id `<baseId>@<version>`.
+	 * @param string|null   $language    The language to read it in; null for the workspace's default.
+	 * @param string|null   $value_set   The value set to read it with; null for the template's own.
+	 * @param PageLook|null $look        The look; null for none.
+	 *
+	 * @throws ApiException When Pixonaut refused or could not be reached.
+	 */
+	private function template_in( string $template_id, ?string $language, ?string $value_set, ?PageLook $look ): string {
+		$own = $this->template( $template_id, $language, $value_set );
+		if ( null === $look ) {
+			return $own;
+		}
+		$read  = json_decode( $own, true );
+		$parts = $look->on( TemplateLooks::from_read( is_array( $read ) ? $read : array() ) );
+		return null === $parts ? $own : $this->template( $template_id, $language, $value_set, $parts );
+	}
+
+	/**
+	 * @param string        $template_id  `<baseId>@<version>`.
+	 * @param mixed         $blank_id     The blank, when the side has one.
+	 * @param mixed         $placement_id Its placement.
+	 * @param mixed         $locale       The mount's `locale`, when it names one.
+	 * @param string|null   $value_set    The mount's value set for the template (`valueSets`); null for none.
+	 * @param PageLook|null $look         The look the designer opens in; null for none.
 	 * @return array<string, mixed>
 	 *
 	 * @throws ApiException When Pixonaut refused or could not be reached.
 	 */
-	private function side( string $template_id, mixed $blank_id, mixed $placement_id, mixed $locale, ?string $value_set = null ): array {
+	private function side( string $template_id, mixed $blank_id, mixed $placement_id, mixed $locale, ?string $value_set = null, ?PageLook $look = null ): array {
 		// Without a `locale` the designer speaks the workspace's default language, which the template is read in without `lang`.
 		$mount_language = self::supported( $locale );
 		// The designer starts from the read: without the side's set it would start from the template's own values.
-		$reads = array( 'template' => $this->template( $template_id, $mount_language, $value_set ) );
+		$reads = array( 'template' => $this->template_in( $template_id, $mount_language, $value_set, $look ) );
 		if ( ! is_string( $blank_id ) || ! is_string( $placement_id ) ) {
 			return $reads;
 		}
@@ -461,7 +490,7 @@ final class ServerReads {
 		$id       = $args['id'] ?? '';
 		$language = $args['lang'] ?? null;
 		return match ( $what ) {
-			self::TEMPLATE_READ         => fn (): array => array( 'json' => $this->catalogue->template_answer( $id, $language, $args[ ValueSetQuery::NAME ] ?? null ) ),
+			self::TEMPLATE_READ         => fn (): array => array( 'json' => $this->catalogue->template_answer( $id, $language, $args[ ValueSetQuery::NAME ] ?? null, PageLook::named( $args['layout'] ?? null, $args['theme'] ?? null ) ) ),
 			self::CONSTRAINTS_READ      => fn (): array => array( 'json' => $this->catalogue->constraints_answer( $id, $args['blankId'] ?? '', $args['placementId'] ?? '' ) ),
 			self::BLANK_VIEWS_READ      => fn (): array => $this->catalogue->blank_views_answers( $id, $language ),
 			self::WRITTEN_VARIANTS_READ => fn (): array => array( 'json' => $this->catalogue->blank_variants_answer( $id ) ),

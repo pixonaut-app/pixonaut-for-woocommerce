@@ -67,7 +67,8 @@ add_action(
 	'rest_api_init',
 	static function () {
 		// Works out a product's themes and pages now, as the projection job
-		// would: the page addresses, by page key.
+		// would, with the layouts `excludedLayouts` names not sold: the page
+		// addresses, by page key.
 		register_rest_route(
 			'pixonaut-e2e/v1',
 			'/products/(?P<id>\d+)/pages',
@@ -79,6 +80,11 @@ add_action(
 					if ( ! $product instanceof WC_Product ) {
 						return new WP_REST_Response( array( 'error' => 'no such product' ), 404 );
 					}
+					$excluded = $request->get_param( 'excludedLayouts' );
+					if ( is_array( $excluded ) ) {
+						$record = \Pixonaut\WooCommerce\Themes\ProductThemes::of( $product );
+						$record->with_exclusions( $record->excluded_themes, array_values( array_filter( $excluded, 'is_string' ) ) )->save_to( $product );
+					}
 					\Pixonaut\WooCommerce\Plugin::instance()->theme_projection()->project( $product );
 					$pages = array();
 					foreach ( \Pixonaut\WooCommerce\Pages\PageTable::pages_of( $product->get_id() ) as $row ) {
@@ -87,6 +93,26 @@ add_action(
 						}
 					}
 					return new WP_REST_Response( array( 'pages' => (object) $pages ), 200 );
+				},
+			)
+		);
+		// The page and layout each line of the browser's cart was bought in.
+		register_rest_route(
+			'pixonaut-e2e/v1',
+			'/cart/pages',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'callback'            => static function () {
+					wc_load_cart();
+					$lines = array();
+					foreach ( WC()->cart->get_cart() as $line ) {
+						$lines[] = array(
+							'page'   => $line[ \Pixonaut\WooCommerce\Themes\PageCheck::CART_KEY ] ?? null,
+							'layout' => $line[ \Pixonaut\WooCommerce\Themes\PageCheck::CART_LAYOUT_KEY ] ?? null,
+						);
+					}
+					return new WP_REST_Response( $lines, 200 );
 				},
 			)
 		);

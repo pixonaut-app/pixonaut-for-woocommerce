@@ -23,6 +23,7 @@ use Pixonaut\WooCommerce\Connection\ConnectionStore;
 use Pixonaut\WooCommerce\Connection\WorkspaceSettings;
 use Pixonaut\WooCommerce\DesignerLanguage;
 use Pixonaut\WooCommerce\FormLayout;
+use Pixonaut\WooCommerce\Pages\PageLook;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Storefront\ServerReads;
@@ -185,6 +186,73 @@ final class ServerReadsTest extends WP_UnitTestCase {
 		$this->reads->for_mounts( array( 'front' => $valued ) );
 
 		$this->assertSame( array( '/v1/templates/mini-tee%402' ), $this->paths(), 'the template without the set is another read; the placement, the blank and the set\'s are kept' );
+	}
+
+	public function test_on_a_page_the_template_is_read_again_in_the_parts_of_its_look_it_has(): void {
+		$own     = self::looked_template( 'syster', null );
+		$in_look = self::looked_template( 'bror', 'arktis' );
+		$this->recorder->raw( 200, $own, self::JSON )->raw( 200, $in_look, self::JSON );
+		$this->recorder->raw( 200, self::constraints_json(), self::JSON )
+			->raw( 200, self::example_json( '/v1/blanks/{id}/mockups' ), self::JSON )
+			->raw( 200, self::example_json( '/v1/blanks/{id}/variants' ), self::JSON );
+
+		$reads = $this->reads->for_mounts( array( 'front' => self::FRONT ), PageLook::named( 'bror', 'arktis' ) );
+
+		$this->assertSame( array( '/v1/templates/mini-tee%402', '/v1/templates/mini-tee%402?layout=bror&theme=arktis' ), array_slice( $this->paths(), 0, 2 ) );
+		$this->assertSame( $in_look, $reads['front']['template'] ?? null, 'the designer opens on the read in its look' );
+
+		$this->recorder->requests = array();
+		$this->reads->for_mounts( array( 'front' => self::FRONT ), PageLook::named( 'bror', 'arktis' ) );
+		$this->assertSame( array(), $this->paths(), 'both reads are kept' );
+	}
+
+	public function test_a_look_whose_parts_the_template_lacks_reads_it_once(): void {
+		$own = self::looked_template( 'syster', null );
+		$this->recorder->raw( 200, $own, self::JSON );
+
+		$reads = $this->reads->for_mounts( array( 'front' => array( 'templateId' => 'mini-tee@2' ) ), PageLook::named( 'syster', 'skog' ) );
+
+		$this->assertSame( array( '/v1/templates/mini-tee%402' ), $this->paths(), 'its default layout, and a theme it has none by' );
+		$this->assertSame( $own, $reads['front']['template'] ?? null );
+	}
+
+	/**
+	 * The spec's example template read, with two layouts and two themes,
+	 * read in the layout and theme given.
+	 *
+	 * @param string      $layout The layout it is read in, by id.
+	 * @param string|null $theme  The theme it is read in, by id; null for its own look.
+	 */
+	private static function looked_template( string $layout, ?string $theme ): string {
+		// Decoded to objects, so its empty objects stay objects.
+		$template = json_decode( self::example_json( '/v1/templates/{id}' ) );
+		$looks    = array(
+			'layouts' => array_map(
+				static fn ( string $handle ): array => array(
+					'id'     => $handle,
+					'handle' => $handle,
+					'name'   => ucfirst( $handle ),
+					'status' => 'ready',
+				),
+				array( 'syster', 'bror' )
+			),
+			'themes'  => array_map(
+				static fn ( string $key ): array => array(
+					'id'     => $key,
+					'handle' => $key,
+					'key'    => $key,
+					'name'   => ucfirst( $key ),
+					'status' => 'ready',
+				),
+				array( 'hav', 'arktis' )
+			),
+			'layout'  => $layout,
+			'theme'   => $theme,
+		);
+		foreach ( $looks as $field => $value ) {
+			$template->{$field} = $value;
+		}
+		return (string) wp_json_encode( $template );
 	}
 
 	public function test_a_side_on_a_value_set_its_template_does_not_hold_gets_no_read_and_the_other_sides_still_do(): void {

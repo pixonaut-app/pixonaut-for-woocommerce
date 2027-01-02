@@ -4,7 +4,7 @@
 // browser sent rather than what the store asked for.
 import { randomUUID } from 'node:crypto';
 import { isRecord } from '../field-keys';
-import { findProof } from '../proofs';
+import { findProof, type Proof } from '../proofs';
 import { putOwned } from '../state';
 import { tenantBlank } from './catalogue';
 import {
@@ -60,6 +60,31 @@ function ownDesign(context: HandlerContext): Design | undefined {
 	);
 }
 
+/** A design's `layout` and `theme`, as its proof named them: the default
+ *  layout (the first ready one) where it named none, null for a template
+ *  without layouts; the theme, or null for the template's own look. */
+function designLook(proof: Proof): { layout: unknown; theme: unknown } {
+	const layouts = proof.template.layouts ?? [];
+	const layout =
+		proof.look?.layout ?? layouts.find((each) => each.status === 'ready');
+	const theme = proof.look?.theme;
+	return {
+		layout:
+			layout === undefined
+				? null
+				: { handle: layout.handle, id: layout.id, name: layout.name },
+		theme:
+			theme === undefined
+				? null
+				: {
+						handle: theme.handle,
+						id: theme.id,
+						key: theme.key,
+						name: theme.name,
+					},
+	};
+}
+
 function designBody(
 	context: HandlerContext,
 	design: Design,
@@ -98,9 +123,8 @@ function designBody(
 		pageCount: proof.page?.pageCount ?? null,
 		// The value set its proof's template was read with.
 		valueSetId: proof.valueSetId ?? null,
-		// The fake's designer proofs in the template's own look: no layout, no theme.
-		layout: null,
-		theme: null,
+		// The layout and theme its proof was made in.
+		...designLook(proof),
 		// Only a standing design names its row; the fake sizes no other by one.
 		variantRow: design.variantRow ?? null,
 		rejectionReason: design.rejectionReason,

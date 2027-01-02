@@ -22,9 +22,13 @@ use Pixonaut\WooCommerce\Connection\WorkspaceSettings;
 use Pixonaut\WooCommerce\DesignerLanguage;
 use Pixonaut\WooCommerce\GroupNumbers;
 use Pixonaut\WooCommerce\Labels;
+use Pixonaut\WooCommerce\Pages\PageLook;
+use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Templates;
+use Pixonaut\WooCommerce\Themes\ProductThemes;
+use Pixonaut\WooCommerce\Themes\TemplateLooks;
 use WC_Product;
 use WP_Block;
 
@@ -516,8 +520,32 @@ final class Storefront {
 	private function posters( InlineDesigner $designer ): array {
 		$side   = array_key_first( $designer->mounts );
 		$layout = null === $side ? null : ( $this->layouts( $designer )[ (string) $side ] ?? null );
-		$poster = null === $this->posters || null === $side || null === $layout ? null : $this->posters->for_side( $designer->mounts[ $side ], $layout, $designer->shown_variant(), self::opening_size( $designer, $designer->mounts[ $side ] ) );
+		$poster = null === $this->posters || null === $side || null === $layout ? null : $this->posters->for_side( $designer->mounts[ $side ], $layout, $designer->shown_variant(), self::opening_size( $designer, $designer->mounts[ $side ] ), $this->side_look( $designer, (string) $side ) );
 		return null === $poster ? array() : array( (string) $side => $poster );
+	}
+
+	/**
+	 * The look the designer opens in on the page the request shows, when
+	 * it shows one of the designer's product.
+	 *
+	 * @param InlineDesigner $designer An available designer.
+	 */
+	private static function page_look( InlineDesigner $designer ): ?PageLook {
+		$page = PageRequest::current();
+		return null !== $page && ProductThemes::product_id( $designer->product ) === $page->product_id ? PageLook::mounted() : null;
+	}
+
+	/**
+	 * The parts of the page's look a side's template has, as its read
+	 * lists them; null for none, and without a read.
+	 *
+	 * @param InlineDesigner $designer An available designer.
+	 * @param string         $side     The side's key.
+	 */
+	private function side_look( InlineDesigner $designer, string $side ): ?PageLook {
+		$look = self::page_look( $designer );
+		$read = null === $look ? null : ( ServerReads::decoded( $this->reads( $designer )[ $side ] ?? array() )['template'] ?? null );
+		return null === $look || ! is_array( $read ) ? null : $look->on( TemplateLooks::from_read( $read ) );
 	}
 
 	/**
@@ -571,14 +599,15 @@ final class Storefront {
 	}
 
 	/**
-	 * The server's reads of the designer's sides, made once per page.
+	 * The server's reads of the designer's sides, made once per page: on a
+	 * page of the product, in the look the designer opens in there.
 	 *
 	 * @param InlineDesigner $designer An available designer.
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function reads( InlineDesigner $designer ): array {
 		$product_id                   = $designer->product->get_id();
-		$this->reads[ $product_id ] ??= $this->server->for_mounts( $designer->mounts );
+		$this->reads[ $product_id ] ??= $this->server->for_mounts( $designer->mounts, self::page_look( $designer ) );
 		return $this->reads[ $product_id ];
 	}
 

@@ -89,11 +89,54 @@ final class PageSwitchTest extends PagesTestCase {
 		$this->assertSame( 'theme:hav', $printed['page'] );
 	}
 
-	public function test_a_product_with_one_page_has_nothing_to_switch_to(): void {
+	public function test_a_product_with_one_page_names_it_for_the_look_its_designer_opens_in(): void {
 		$this->sell( array( 'hav' => self::sold() ) );
 		$this->open( home_url( self::HAV_URL ) );
 
-		$this->assertNull( PageSwitch::settings( $this->product() ) );
+		$settings = PageSwitch::settings( $this->product() );
+
+		$this->assertSame( array( 'theme:hav' ), array_column( $settings['pages'] ?? array(), 'key' ) );
+	}
+
+	public function test_each_theme_page_names_the_first_layout_the_product_sells(): void {
+		$this->sell(
+			array(
+				'hav'    => self::sold(),
+				'arktis' => self::sold(),
+			),
+			null,
+			array(
+				'syster' => array( ProductThemes::EXCLUDED ),
+				'bror'   => self::sold(),
+			)
+		);
+		$this->open( home_url( self::HAV_URL ) );
+
+		$settings = PageSwitch::settings( $this->product() );
+
+		$this->assertSame(
+			array(
+				array(
+					'key'    => 'theme:hav',
+					'layout' => 'bror',
+					'theme'  => 'hav',
+				),
+				array(
+					'key'    => 'theme:arktis',
+					'layout' => 'bror',
+					'theme'  => 'arktis',
+				),
+			),
+			array_map(
+				static fn ( array $page ): array => array(
+					'key'    => $page['key'],
+					'layout' => $page['layout'] ?? null,
+					'theme'  => $page['theme'] ?? null,
+				),
+				$settings['pages'] ?? array()
+			),
+			'the excluded first layout is never the one a page opens in'
+		);
 	}
 
 	public function test_another_products_form_on_the_page_names_none(): void {

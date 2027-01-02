@@ -16,6 +16,7 @@ use Pixonaut\WooCommerce\Api\WcLogger;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Connection\ConnectionStore;
 use Pixonaut\WooCommerce\Connection\StoredConnection;
+use Pixonaut\WooCommerce\Pages\PageLook;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Storefront\SideLayout;
 use Pixonaut\WooCommerce\Storefront\StagePosters;
@@ -192,6 +193,43 @@ final class StagePostersTest extends WP_UnitTestCase {
 
 		$this->assertStringEndsWith( '&printWidthMm=165&printHeightMm=198.13', $this->recorder->requests[0]['url'] );
 		$this->assertNotNull( $this->posters()->for_side( self::OPTIONS, self::layout(), 'v_black', new PrintSize( 165.0, 198.13, '' ) ) );
+	}
+
+	public function test_a_side_on_a_page_has_a_poster_of_its_own_drawn_in_the_pages_look(): void {
+		$this->recorder->raw( 200, PngFixture::white(), 'image/png' );
+		$this->recorder->raw( 200, PngFixture::white(), 'image/png' );
+		$this->posters->for_side( self::OPTIONS, self::layout(), 'v_black' );
+		$this->posters->draw_queued();
+		$look = PageLook::named( 'bror', 'arktis' );
+
+		$this->assertNull( $this->posters->for_side( self::OPTIONS, self::layout(), 'v_black', null, $look ), 'the poster in the template\'s own look is not this one' );
+		$this->posters->draw_queued();
+
+		$this->assertStringNotContainsString( 'theme=', $this->recorder->requests[0]['url'] );
+		$this->assertStringContainsString( 'layout=bror&theme=arktis', $this->recorder->requests[1]['url'] );
+		$this->assertNotNull( $this->posters()->for_side( self::OPTIONS, self::layout(), 'v_black', null, $look ) );
+	}
+
+	public function test_a_job_drawing_a_poster_in_a_look_draws_it_in_that_look(): void {
+		$this->recorder->raw( 200, PngFixture::white(), 'image/png' );
+		$posters = $this->posters_without_finishing();
+		$posters->register();
+		$look = PageLook::named( 'bror', 'arktis' );
+
+		$posters->for_side( self::OPTIONS + array( 'valueSets' => array( 'mini-tee' => self::VALUE_SET ) ), self::layout(), 'v_black', null, $look );
+
+		$drawn_in = array(
+			'layout' => 'bror',
+			'theme'  => 'arktis',
+		);
+		$args     = array( 'mini-tee@2', 'blank_tee', 'front', 'view_front', 'v_black', StorefrontTest::EXCHANGED['connectionId'], self::VALUE_SET, null, $drawn_in );
+		$this->assertCount( 1, as_get_scheduled_actions( self::job( $args ), 'ids' ), 'the look is the job\'s last argument' );
+		do_action( StagePosters::ACTION, ...$args );
+		$this->assertStringContainsString( 'layout=bror&theme=arktis', $this->recorder->requests[0]['url'] );
+		$this->assertStringContainsString( 'valueSet=' . self::VALUE_SET, $this->recorder->requests[0]['url'] );
+		$this->assertNotNull( $this->posters()->for_side( self::OPTIONS + array( 'valueSets' => array( 'mini-tee' => self::VALUE_SET ) ), self::layout(), 'v_black', null, $look ) );
+		remove_action( StagePosters::ACTION, array( $posters, 'draw_scheduled' ) );
+		as_unschedule_all_actions( StagePosters::ACTION, $args, StagePosters::GROUP );
 	}
 
 	public function test_without_a_variant_the_side_shows_its_first(): void {
@@ -398,8 +436,8 @@ final class StagePostersTest extends WP_UnitTestCase {
 	/**
 	 * The query for a picture's pending job.
 	 *
-	 * @param array<int, string> $args The job's arguments.
-	 * @phpstan-param list<string> $args
+	 * @param array<int, mixed> $args The job's arguments.
+	 * @phpstan-param list<mixed> $args
 	 * @return array<string, mixed>
 	 */
 	private static function job( array $args ): array {
