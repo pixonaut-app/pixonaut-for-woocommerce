@@ -389,6 +389,17 @@ final class Projection {
 	}
 
 	/**
+	 * Queues the job for a product whose pages a write left behind, as
+	 * after a text changed: the job writes them, and logs and tries again
+	 * when the database refuses.
+	 *
+	 * @param int $product_id The product.
+	 */
+	public static function again( int $product_id ): void {
+		self::enqueue( $product_id, 1, 0 );
+	}
+
+	/**
 	 * Queues the job for a product unless one waits already.
 	 *
 	 * @param int $product_id The product.

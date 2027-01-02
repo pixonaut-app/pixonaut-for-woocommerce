@@ -170,6 +170,112 @@ final class PageTextsTest extends PagesTestCase {
 		$this->assertSame( PageGate::PRODUCT_TEXT, $this->index( 'hav' )->similar_to );
 	}
 
+	public function test_a_short_text_copied_out_of_a_longer_description_is_kept_out(): void {
+		$product = $this->product();
+		$product->set_description( self::words( 'produkt', self::LONG * 4 ) );
+		$product->save();
+
+		$this->approve( 'hav', '<p>' . implode( ' ', array_map( static fn ( int $at ): string => 'produkt' . $at, range( self::LONG, self::LONG * 2 ) ) ) . '</p>' );
+
+		$this->assertSame( PageGate::TOO_SIMILAR, $this->index( 'hav' )->reason );
+	}
+
+	public function test_a_text_is_the_products_to_edit_whoever_wrote_it(): void {
+		$role = 'pixonaut_own_products_editor';
+		add_role(
+			$role,
+			'Own products',
+			array(
+				'edit_products'           => true,
+				'edit_published_products' => true,
+				'publish_products'        => true,
+				'delete_products'         => true,
+				'read'                    => true,
+			)
+		);
+		$writer = self::factory()->user->create( array( 'role' => $role ) );
+		$text   = $this->approve( 'hav', self::words( 'hav', self::LONG ) );
+		wp_update_post(
+			array(
+				'ID'          => $text->post_id,
+				'post_author' => $writer,
+			)
+		);
+
+		wp_set_current_user( $writer );
+		$this->assertFalse( current_user_can( 'edit_post', $text->post_id ), 'the product is another’s' );
+		$this->assertFalse( current_user_can( 'delete_post', $text->post_id ) );
+		$this->assertFalse( current_user_can( 'publish_post', $text->post_id ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->assertTrue( current_user_can( 'edit_post', $text->post_id ) );
+		remove_role( $role );
+	}
+
+	public function test_editing_an_approved_text_opens_a_draft_over_it_with_its_settings(): void {
+		$approved = $this->approve( 'hav', self::words( 'hav', self::LONG ) );
+		PageTexts::set_settings( $this->product_id, PageKey::theme( 'hav' ), array( 'index' => PageText::INDEX_NEVER ) );
+
+		$html = Plugin::instance()->product_pages_field()->html(
+			$this->product(),
+			array(
+				'field'  => 'pixonaut_sold_themes',
+				'listed' => 'pixonaut_listed_looks',
+			)
+		);
+		$this->assertStringContainsString( esc_url( ProductPagesField::rewrite_url( $this->product_id, PageKey::theme( 'hav' ) ) ), $html );
+		$this->assertStringNotContainsString( esc_url( (string) get_edit_post_link( $approved->post_id, 'raw' ) ), $html, 'never the live text itself' );
+
+		$draft = $this->draft( 'hav', array() );
+		$this->assertSame( $approved->post_id, $draft->rewrite_of );
+		$this->assertSame( $approved->body, $draft->body, 'made from the approved text' );
+		$this->assertSame( PageText::INDEX_NEVER, $draft->index, 'with its settings' );
+	}
+
+	public function test_a_rewrite_published_in_the_editor_takes_the_approved_texts_place_and_settings(): void {
+		$approved = $this->approve( 'hav', self::words( 'hav', self::LONG ) );
+		$draft    = $this->draft( 'hav', array( 'body' => self::words( 'ny', self::LONG ) ) );
+		PageTexts::set_settings( $this->product_id, PageKey::theme( 'hav' ), array( 'gallery' => array( 'attachment:7' ) ) );
+
+		wp_update_post(
+			array(
+				'ID'          => $draft->post_id,
+				'post_status' => 'publish',
+			)
+		);
+
+		PageTexts::forget();
+		$texts = PageTexts::of( $this->product_id, PageKey::theme( 'hav' ) );
+		$this->assertSame( $draft->post_id, $texts['approved']?->post_id );
+		$this->assertSame( array( 'attachment:7' ), $texts['approved']->gallery, 'the gallery order set while it waited' );
+		$this->assertSame( 0, $texts['approved']->rewrite_of );
+		$this->assertSame( 'trash', get_post_status( $approved->post_id ) );
+	}
+
+	public function test_a_rewrite_pointing_at_another_post_replaces_nothing(): void {
+		$other = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		$draft = $this->draft( 'hav', array( 'body' => self::words( 'hav', self::LONG ) ) );
+		update_post_meta( $draft->post_id, Schema::PAGE_TEXT_REWRITE_OF_META, $other );
+		PageTexts::forget();
+
+		$approved = PageTexts::approve( PageTexts::of( $this->product_id, PageKey::theme( 'hav' ) )['draft'] ?? $draft );
+
+		$this->assertInstanceOf( PageText::class, $approved );
+		$this->assertSame( $draft->post_id, $approved->post_id, 'the draft itself published' );
+		$this->assertSame( 'post', get_post_type( $other ) );
+		$this->assertStringNotContainsString( 'hav1 ', (string) get_post_field( 'post_content', $other ) );
+	}
+
+	public function test_a_text_deleted_for_good_takes_its_page_out_of_search_engines(): void {
+		$approved = $this->approve( 'hav', self::words( 'hav', self::LONG ) );
+		$this->assertTrue( $this->page( 'hav' )->indexable );
+
+		wp_delete_post( $approved->post_id, true );
+
+		$this->assertFalse( $this->page( 'hav' )->indexable );
+		$this->assertSame( 0, $this->page( 'hav' )->text_post_id );
+	}
+
 	public function test_a_page_shows_the_content_made_for_it_until_its_text_is_approved(): void {
 		$product = $this->product();
 		$product->set_description( '<p>Produktens egen text.</p>' );

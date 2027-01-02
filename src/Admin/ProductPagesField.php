@@ -16,6 +16,7 @@ use Pixonaut\WooCommerce\Pages\PagePins;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageSlugs;
 use Pixonaut\WooCommerce\Pages\PageTable;
+use Pixonaut\WooCommerce\Pages\PageText;
 use Pixonaut\WooCommerce\Pages\PageTexts;
 use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Templates;
@@ -55,6 +56,11 @@ final class ProductPagesField {
 	public const PAGE_ARG = 'pixonaut_page_key';
 
 	/**
+	 * The admin-post action opening a new draft over a page's approved text, and its nonce.
+	 */
+	public const REWRITE_ACTION = 'pixonaut_wc_page_rewrite';
+
+	/**
 	 * After the Themes section stores what the product sells, at 20.
 	 */
 	private const SAVE_PRIORITY = 25;
@@ -67,6 +73,46 @@ final class ProductPagesField {
 
 	public function register(): void {
 		add_action( 'woocommerce_process_product_meta', array( $this, 'save' ), self::SAVE_PRIORITY );
+		add_action( 'admin_post_' . self::REWRITE_ACTION, array( $this, 'rewrite' ) );
+	}
+
+	/**
+	 * Opens a draft over a page's approved text, made from it, so that
+	 * editing leaves the page as it is until the draft is approved.
+	 */
+	public function rewrite(): void {
+		check_admin_referer( self::REWRITE_ACTION );
+		$product_id = isset( $_GET[ self::PRODUCT_ARG ] ) ? absint( wp_unslash( $_GET[ self::PRODUCT_ARG ] ) ) : 0;
+		$page_key   = isset( $_GET[ self::PAGE_ARG ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PAGE_ARG ] ) ) : '';
+		if ( $product_id <= 0 || ! current_user_can( 'edit_post', $product_id ) || null === PageTable::page( $product_id, $page_key ) ) {
+			wp_die( esc_html__( 'You may not edit this text.', 'pixonaut-for-woocommerce' ), '', array( 'response' => 403 ) );
+		}
+		$draft = PageTexts::write_draft( $product_id, $page_key, array() );
+		if ( $draft instanceof WP_Error ) {
+			wp_die( esc_html( $draft->get_error_message() ) );
+		}
+		wp_safe_redirect( (string) get_edit_post_link( $draft->post_id, 'raw' ) );
+		exit;
+	}
+
+	/**
+	 * The address opening a draft over a page's approved text.
+	 *
+	 * @param int    $product_id The product.
+	 * @param string $page_key   The page's key.
+	 */
+	public static function rewrite_url( int $product_id, string $page_key ): string {
+		return wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'          => self::REWRITE_ACTION,
+					self::PRODUCT_ARG => $product_id,
+					self::PAGE_ARG    => rawurlencode( $page_key ),
+				),
+				admin_url( 'admin-post.php' )
+			),
+			self::REWRITE_ACTION
+		);
 	}
 
 	/**
@@ -97,7 +143,6 @@ final class ProductPagesField {
 				'approved' => null,
 				'draft'    => null,
 			);
-			$post   = $text['draft'] ?? $text['approved'];
 			$rows[] = array(
 				'key'      => $key,
 				'value'    => (string) ( $parsed['value'] ?? '' ),
@@ -111,7 +156,7 @@ final class ProductPagesField {
 				'listed'   => $judged[ $key ]->indexable,
 				'pinned'   => in_array( $key, $pins, true ),
 				'text'     => null === $text['approved'] ? ( null === $text['draft'] ? 'none' : 'draft' ) : ( null === $text['draft'] ? 'approved' : 'rewrite' ),
-				'edit_url' => null === $post ? self::new_text_url( $product->get_id(), $key ) : (string) get_edit_post_link( $post->post_id, 'raw' ),
+				'edit_url' => self::edit_url( $product->get_id(), $key, $text ),
 			);
 		}
 		return $this->templates->html(
@@ -126,6 +171,21 @@ final class ProductPagesField {
 				'pages_listed'  => self::LISTED_FIELD,
 			)
 		);
+	}
+
+	/**
+	 * Where a page's text is edited: its draft, else a new draft over its
+	 * approved text, else a new text.
+	 *
+	 * @param int                                                  $product_id The product.
+	 * @param string                                               $page_key   The page's key.
+	 * @param array{approved: PageText|null, draft: PageText|null} $text Its texts.
+	 */
+	private static function edit_url( int $product_id, string $page_key, array $text ): string {
+		if ( null !== $text['draft'] ) {
+			return (string) get_edit_post_link( $text['draft']->post_id, 'raw' );
+		}
+		return null === $text['approved'] ? self::new_text_url( $product_id, $page_key ) : self::rewrite_url( $product_id, $page_key );
 	}
 
 	/**

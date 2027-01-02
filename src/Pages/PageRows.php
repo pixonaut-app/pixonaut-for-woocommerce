@@ -13,6 +13,7 @@ namespace Pixonaut\WooCommerce\Pages;
 
 use Pixonaut\WooCommerce\Admin\TrashedProducts;
 use Pixonaut\WooCommerce\Themes\ProductThemes;
+use Pixonaut\WooCommerce\Themes\Projection;
 use WC_Product;
 
 /**
@@ -146,7 +147,7 @@ final class PageRows {
 	/**
 	 * Judges a product's pages again, as after a change to one of their
 	 * texts or to the product's own description; a write the database
-	 * refuses is left to the product's next projection.
+	 * refuses is left to a projection job, which logs it and tries again.
 	 *
 	 * @param int $product_id The product.
 	 */
@@ -158,7 +159,7 @@ final class PageRows {
 		try {
 			self::project( $product );
 		} catch ( PageWriteFailed ) {
-			return;
+			Projection::again( $product_id );
 		}
 	}
 

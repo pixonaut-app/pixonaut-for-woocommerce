@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T01:07:42+00:00\n"
+"POT-Creation-Date: 2027-01-02T01:15:25+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -6773,6 +6773,10 @@ msgstr ""
 msgid "%s %%"
 msgstr "%s %%"
 
+#: src/Admin/ProductPagesField.php:88
+msgid "You may not edit this text."
+msgstr "Du darfst diesen Text nicht bearbeiten."
+
 #: src/Admin/ProductPanel.php:451
 msgid ""
 "This variation cannot be bought until its Pixonaut configuration is fixed:"
@@ -10747,27 +10751,27 @@ msgstr ""
 
 #
 #. translators: Name of the post type holding the texts of products' pages (one page per theme, such as Havet), in the admin.
-#: src/Pages/PageTexts.php:80
+#: src/Pages/PageTexts.php:150
 msgid "Page texts"
 msgstr "Seitentexte"
 
 #. translators: Name of one text of a product's page (the page of a theme, such as Havet), in the admin's editor.
-#: src/Pages/PageTexts.php:82
+#: src/Pages/PageTexts.php:152
 msgid "Page text"
 msgstr "Seitentext"
 
 #. translators: Title of the editor writing a new text for a product's page.
-#: src/Pages/PageTexts.php:84
+#: src/Pages/PageTexts.php:154
 msgid "Write the page’s text"
 msgstr "Text der Seite schreiben"
 
 #. translators: Title of the editor changing the text of a product's page.
-#: src/Pages/PageTexts.php:86
+#: src/Pages/PageTexts.php:156
 msgid "Edit the page’s text"
 msgstr "Text der Seite bearbeiten"
 
 #
-#: src/Pages/PageTexts.php:257 src/Pages/PageTexts.php:293
+#: src/Pages/PageTexts.php:332 src/Pages/PageTexts.php:368
 msgid "The page’s text could not be saved."
 msgstr "Der Text der Seite konnte nicht gespeichert werden."
 

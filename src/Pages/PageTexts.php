@@ -52,6 +52,23 @@ final class PageTexts {
 	public const MAX_TITLE_LENGTH = 200;
 
 	/**
+	 * Arguments of `map_meta_cap`.
+	 */
+	private const MAP_META_CAP_ARGS = 4;
+
+	/**
+	 * The capabilities checked on one post that a text maps to its product.
+	 */
+	private const POST_CAPS = array( 'edit_post', 'delete_post', 'read_post', 'publish_post' );
+
+	/**
+	 * The product of each text being deleted, by post.
+	 *
+	 * @var array<int, int>
+	 */
+	private static array $deleting = array();
+
+	/**
 	 * A product's texts read this request, by product and language.
 	 *
 	 * @var array<string, array<string, array{approved: PageText|null, draft: PageText|null}>>
@@ -63,9 +80,62 @@ final class PageTexts {
 		add_filter( 'pll_get_post_types', array( $this, 'translatable' ) );
 		add_filter( 'pll_copy_post_metas', array( $this, 'copied_meta' ) );
 		add_action( 'save_post_' . self::POST_TYPE, array( $this, 'changed' ) );
-		add_action( 'before_delete_post', array( $this, 'changed' ) );
+		add_action( 'before_delete_post', array( $this, 'deleting' ) );
+		add_action( 'deleted_post', array( $this, 'deleted' ) );
 		add_action( 'trashed_post', array( $this, 'changed' ) );
 		add_action( 'untrashed_post', array( $this, 'changed' ) );
+		add_filter( 'map_meta_cap', array( $this, 'product_caps' ), 10, self::MAP_META_CAP_ARGS );
+	}
+
+	/**
+	 * Whoever may edit a text's product may read, edit, publish and delete
+	 * the text, and nobody else: in the editor, over REST and in the abilities.
+	 *
+	 * @param mixed $caps    The capabilities the check needs.
+	 * @param mixed $cap     The capability checked.
+	 * @param mixed $user_id The user.
+	 * @param mixed $args    The post, first.
+	 * @return mixed
+	 */
+	public function product_caps( mixed $caps, mixed $cap, mixed $user_id, mixed $args ): mixed {
+		if ( ! in_array( $cap, self::POST_CAPS, true ) || ! is_array( $args ) || ! isset( $args[0] ) ) {
+			return $caps;
+		}
+		$post = get_post( (int) $args[0] );
+		if ( ! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type ) {
+			return $caps;
+		}
+		$product_id = self::product_of( $post );
+		// A new text, not yet given its page, is the editor's own until saved with one.
+		return $product_id > 0 ? map_meta_cap( 'edit_post', (int) $user_id, $product_id ) : $caps;
+	}
+
+	/**
+	 * Keeps the product of a text about to be deleted, to judge its pages
+	 * once it is gone.
+	 *
+	 * @param mixed $post_id The post.
+	 */
+	public function deleting( mixed $post_id ): void {
+		$post = get_post( (int) $post_id );
+		if ( $post instanceof WP_Post && self::POST_TYPE === $post->post_type ) {
+			self::$deleting[ $post->ID ] = self::product_of( $post );
+		}
+	}
+
+	/**
+	 * Judges the pages of a deleted text's product.
+	 *
+	 * @param mixed $post_id The post.
+	 */
+	public function deleted( mixed $post_id ): void {
+		$product_id = self::$deleting[ (int) $post_id ] ?? 0;
+		unset( self::$deleting[ (int) $post_id ] );
+		self::forget();
+		if ( $product_id > 0 ) {
+			PageRows::judge( $product_id );
+			PagePurge::product( $product_id );
+		}
 	}
 
 	/**
@@ -246,7 +316,12 @@ final class PageTexts {
 		if ( null !== $texts['draft'] ) {
 			$post['ID'] = $texts['draft']->post_id;
 		} elseif ( null !== $texts['approved'] ) {
-			$post['meta_input'][ Schema::PAGE_TEXT_REWRITE_OF_META ] = $texts['approved']->post_id;
+			// The draft carries the page's settings, so that publishing it in the editor keeps them.
+			$post['meta_input'] += array(
+				Schema::PAGE_TEXT_REWRITE_OF_META => $texts['approved']->post_id,
+				Schema::PAGE_TEXT_INDEX_META      => $texts['approved']->index,
+				Schema::PAGE_TEXT_GALLERY_META    => wp_slash( (string) wp_json_encode( $texts['approved']->gallery ) ),
+			);
 		}
 		$id = wp_insert_post( wp_slash( $post ), true );
 		self::forget();
@@ -265,9 +340,9 @@ final class PageTexts {
 	 * @return PageText|WP_Error The approved text.
 	 */
 	public static function approve( PageText $draft ): PageText|WP_Error {
-		$into = $draft->rewrite_of > 0 ? get_post( $draft->rewrite_of ) : null;
+		$into = self::rewritten( $draft->post_id );
 		$post = array(
-			'ID'          => $into instanceof WP_Post && PageText::is_approved_status( $into->post_status ) ? $into->ID : $draft->post_id,
+			'ID'          => $into instanceof WP_Post ? $into->ID : $draft->post_id,
 			'post_status' => PageText::approved_status(),
 		);
 		if ( $post['ID'] !== $draft->post_id ) {
@@ -320,6 +395,24 @@ final class PageTexts {
 		PageRows::judge( $product_id );
 		PagePurge::product( $product_id );
 		return self::settings_of( $product_id, $page_key ) ?? $holder;
+	}
+
+	/**
+	 * The approved text a draft was written over: the published text of the
+	 * same product, page and language; null for none or any other post.
+	 *
+	 * @param int $draft_id The draft.
+	 */
+	public static function rewritten( int $draft_id ): ?WP_Post {
+		$draft = get_post( $draft_id );
+		$into  = $draft instanceof WP_Post ? get_post( (int) get_post_meta( $draft_id, Schema::PAGE_TEXT_REWRITE_OF_META, true ) ) : null;
+		if ( ! $draft instanceof WP_Post || ! $into instanceof WP_Post || $into->ID === $draft->ID || self::POST_TYPE !== $into->post_type || ! PageText::is_approved_status( $into->post_status ) ) {
+			return null;
+		}
+		$same = self::product_of( $into ) === self::product_of( $draft )
+			&& get_post_meta( $into->ID, Schema::PAGE_TEXT_KEY_META, true ) === get_post_meta( $draft->ID, Schema::PAGE_TEXT_KEY_META, true )
+			&& PageLanguages::of_post( $into->ID ) === PageLanguages::of_post( $draft->ID );
+		return $same ? $into : null;
 	}
 
 	/**

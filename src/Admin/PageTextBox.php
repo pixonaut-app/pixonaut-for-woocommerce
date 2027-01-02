@@ -152,7 +152,8 @@ final class PageTextBox {
 
 	/**
 	 * A draft written over an approved text, published in the editor,
-	 * takes its place: the approved one goes to the trash.
+	 * takes its place with the page's settings: the approved one goes to
+	 * the trash, with its revisions.
 	 *
 	 * @param mixed $new_status The status now.
 	 * @param mixed $old_status The status before.
@@ -162,15 +163,17 @@ final class PageTextBox {
 		if ( ! $post instanceof WP_Post || PageTexts::POST_TYPE !== $post->post_type || ! is_string( $new_status ) || ! PageText::is_approved_status( $new_status ) || $new_status === $old_status ) {
 			return;
 		}
-		$replaced = (int) get_post_meta( $post->ID, Schema::PAGE_TEXT_REWRITE_OF_META, true );
-		if ( $replaced <= 0 ) {
+		$old = PageTexts::rewritten( $post->ID );
+		delete_post_meta( $post->ID, Schema::PAGE_TEXT_REWRITE_OF_META );
+		if ( ! $old instanceof WP_Post ) {
 			return;
 		}
-		delete_post_meta( $post->ID, Schema::PAGE_TEXT_REWRITE_OF_META );
-		$old = get_post( $replaced );
-		if ( $old instanceof WP_Post && PageTexts::POST_TYPE === $old->post_type && $old->ID !== $post->ID ) {
-			wp_trash_post( $old->ID );
+		// The gallery order is set on the approved text while a draft waits; the search engine setting came with the draft, from its box.
+		$gallery = get_post_meta( $old->ID, Schema::PAGE_TEXT_GALLERY_META, true );
+		if ( is_string( $gallery ) && '' !== $gallery ) {
+			update_post_meta( $post->ID, Schema::PAGE_TEXT_GALLERY_META, wp_slash( $gallery ) );
 		}
+		wp_trash_post( $old->ID );
 		PageTexts::forget();
 	}
 

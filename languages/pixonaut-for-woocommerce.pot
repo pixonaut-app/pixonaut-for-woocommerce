@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-02T01:07:42+00:00\n"
+"POT-Creation-Date: 2027-01-02T01:17:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pixonaut-for-woocommerce\n"
@@ -4013,6 +4013,10 @@ msgstr ""
 msgid "%s %%"
 msgstr ""
 
+#: src/Admin/ProductPagesField.php:88
+msgid "You may not edit this text."
+msgstr ""
+
 #: src/Admin/ProductPanel.php:451
 msgid "This variation cannot be bought until its Pixonaut configuration is fixed:"
 msgstr ""
@@ -6775,27 +6779,27 @@ msgid "Another product or page has this address. Choose another."
 msgstr ""
 
 #. translators: Name of the post type holding the texts of products' pages (one page per theme, such as Havet), in the admin.
-#: src/Pages/PageTexts.php:80
+#: src/Pages/PageTexts.php:150
 msgid "Page texts"
 msgstr ""
 
 #. translators: Name of one text of a product's page (the page of a theme, such as Havet), in the admin's editor.
-#: src/Pages/PageTexts.php:82
+#: src/Pages/PageTexts.php:152
 msgid "Page text"
 msgstr ""
 
 #. translators: Title of the editor writing a new text for a product's page.
-#: src/Pages/PageTexts.php:84
+#: src/Pages/PageTexts.php:154
 msgid "Write the page’s text"
 msgstr ""
 
 #. translators: Title of the editor changing the text of a product's page.
-#: src/Pages/PageTexts.php:86
+#: src/Pages/PageTexts.php:156
 msgid "Edit the page’s text"
 msgstr ""
 
-#: src/Pages/PageTexts.php:257
-#: src/Pages/PageTexts.php:293
+#: src/Pages/PageTexts.php:332
+#: src/Pages/PageTexts.php:368
 msgid "The page’s text could not be saved."
 msgstr ""
 
