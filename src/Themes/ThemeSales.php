@@ -20,8 +20,10 @@ use WP_Term;
  * items sold and the net sales (line totals after discounts, without tax
  * or shipping), less what was refunded of those lines in the period.
  *
- * Only paid orders count (`wc_get_is_paid_statuses()`), by when they were
- * made; a refund by when it was made.
+ * Only paid orders count (`wc_get_is_paid_statuses()`), and orders
+ * refunded since, by when they were made; a refund by when it was made. A
+ * fully refunded order so counts as a sale in its own period and as a
+ * refund in the refund's.
  */
 final class ThemeSales {
 
@@ -36,6 +38,11 @@ final class ThemeSales {
 	private const REFUNDED_ITEM_META = '_refunded_item_id';
 
 	/**
+	 * The status of an order refunded in full: it was paid, so still counts.
+	 */
+	private const REFUNDED_STATUS = 'refunded';
+
+	/**
 	 * Each theme's sales over a period, the best selling first.
 	 *
 	 * @param int $from The period's start, a Unix time.
@@ -43,10 +50,7 @@ final class ThemeSales {
 	 * @return list<array{key: string, name: string, orders: int, items: int, sales: float}>|null Null when the database refused the read.
 	 */
 	public static function between( int $from, int $to ): ?array {
-		$statuses = array_values( array_map( static fn ( string $status ): string => self::STATUS_PREFIX . $status, wc_get_is_paid_statuses() ) );
-		if ( array() === $statuses ) {
-			return array();
-		}
+		$statuses = array_values( array_unique( array_map( static fn ( string $status ): string => self::STATUS_PREFIX . $status, array( ...wc_get_is_paid_statuses(), self::REFUNDED_STATUS ) ) ) );
 		$sold     = self::sold( $statuses, $from, $to );
 		$refunded = null === $sold ? null : self::refunded( $statuses, $from, $to );
 		if ( null === $sold || null === $refunded ) {
@@ -81,7 +85,7 @@ final class ThemeSales {
 	/**
 	 * The lines of paid orders made in the period, by the theme they were sold in.
 	 *
-	 * @param string[] $statuses The paid statuses, as stored.
+	 * @param string[] $statuses The paid statuses and refunded, as stored.
 	 * @phpstan-param list<string> $statuses
 	 * @param int      $from     The period's start.
 	 * @param int      $to       Its end, not included.
@@ -115,7 +119,7 @@ final class ThemeSales {
 	 * The lines of refunds made in the period of paid orders, by the theme
 	 * the line they refund was sold in.
 	 *
-	 * @param string[] $statuses The paid statuses, as stored.
+	 * @param string[] $statuses The paid statuses and refunded, as stored.
 	 * @phpstan-param list<string> $statuses
 	 * @param int      $from     The period's start.
 	 * @param int      $to       Its end, not included.
@@ -153,7 +157,7 @@ final class ThemeSales {
 	 * are each status, then the period's start and end, in GMT.
 	 *
 	 * @param string   $type     `shop_order` or `shop_order_refund`.
-	 * @param string[] $statuses The paid statuses, as stored.
+	 * @param string[] $statuses The paid statuses and refunded, as stored.
 	 * @phpstan-param list<string> $statuses
 	 */
 	private static function orders( string $type, array $statuses ): string {

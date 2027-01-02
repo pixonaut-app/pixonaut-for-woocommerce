@@ -88,6 +88,55 @@ final class ThemeSalesTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_a_fully_refunded_order_counts_as_sold_then_refunded(): void {
+		$order = $this->order( array( array( 'hav', 'Havet', 2 ) ), 'completed', $this->now - 10 * self::DAY );
+		$lines = array();
+		foreach ( $order->get_items() as $item ) {
+			$this->assertInstanceOf( WC_Order_Item_Product::class, $item );
+			$lines[ $item->get_id() ] = array(
+				'qty'          => $item->get_quantity(),
+				'refund_total' => $item->get_total(),
+			);
+		}
+		wc_create_refund(
+			array(
+				'order_id'   => $order->get_id(),
+				'amount'     => $order->get_total(),
+				'line_items' => $lines,
+			)
+		);
+		$refunded = wc_get_order( $order->get_id() );
+		$this->assertInstanceOf( WC_Order::class, $refunded );
+		$this->assertSame( 'refunded', $refunded->get_status(), 'a refund of every line refunds the order' );
+
+		$this->assertSame(
+			array(
+				array(
+					'key'    => 'hav',
+					'name'   => 'Havet',
+					'orders' => 1,
+					'items'  => 2,
+					'sales'  => 200.0,
+				),
+			),
+			ThemeSales::between( $this->now - 20 * self::DAY, $this->now - 5 * self::DAY ),
+			'the sale stays in its own period'
+		);
+		$this->assertSame(
+			array(
+				array(
+					'key'    => 'hav',
+					'name'   => 'Havet',
+					'orders' => 0,
+					'items'  => -2,
+					'sales'  => -200.0,
+				),
+			),
+			ThemeSales::between( $this->now - self::DAY, $this->now + self::DAY ),
+			'the refund takes it back in the refund\'s period'
+		);
+	}
+
 	public function test_a_theme_is_named_as_its_value_is_now(): void {
 		ThemeAttribute::ensure();
 		$term = ThemeAttribute::term( 'hav', 'Havet' );

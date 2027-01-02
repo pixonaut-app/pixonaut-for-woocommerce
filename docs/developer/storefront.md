@@ -1692,9 +1692,9 @@ layout) has a page per theme (or layout), kept in the plugin's table
   WooCommerce's sync leaves out products with pages and their variations
   (`woocommerce_gla_get_sync_ready_products_pre_filter`).
 - **Sold by theme** (`ThemeSales`, `ThemeSalesPage`, `templates/admin/theme-sales.php`):
-  per theme key, the line items of paid orders (`wc_get_is_paid_statuses()`)
-  made in a period, by `_pixonaut_theme_key`: distinct orders, `_qty` and
-  `_line_total`, plus the refund lines of the period (`_refunded_item_id`
+  per theme key, the line items of paid orders (`wc_get_is_paid_statuses()`,
+  and `refunded`) made in a period, by `_pixonaut_theme_key`: distinct
+  orders, `_qty` and `_line_total`, plus the refund lines of the period (`_refunded_item_id`
   pointing at such a line), read from the HPOS or the posts tables as the
   store keeps orders. Under the plugin's menu, for `view_woocommerce_reports`.
 

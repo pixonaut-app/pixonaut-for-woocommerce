@@ -180,8 +180,9 @@ variation, never the theme it was bought in. **Pixonaut > Sold by theme**
 adds up the paid orders of a period, the last thirty days at first, by the
 theme each item was bought in: the orders, the items sold and the net sales
 (the items' totals after discounts, without tax and shipping, less what was
-refunded of them in the period). A theme shows under its name today, or the
-name it was sold under once it is gone.
+refunded of them in the period). An order refunded in full still counts as
+a sale when it was made, and its refund when it was refunded. A theme
+shows under its name today, or the name it was sold under once it is gone.
 
 ## Cards in the shop
 
