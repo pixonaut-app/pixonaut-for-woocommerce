@@ -314,6 +314,10 @@ export declare interface DesignerEvents {
     previewShape: {
         aspect: number;
     };
+    /** The looks changed (#5193): another was picked (`setLook()`), the
+     *  template shown changed and with it which can be picked, or their
+     *  prices were set (`setLookPrices()`). `getLooks()` answers the same. */
+    looks: LooksState;
     /** The side of the item shown, by `setSide()` or `setView()`. */
     side: {
         placementId: string;
@@ -376,6 +380,34 @@ export declare interface DesignerEvents {
     preload: PreloadProgress;
 }
 
+/** The looks of the product a `PixonautDesigner` shows. */
+export declare class DesignerLookMethods {
+    /** The looks offered (#5193), each with whether it is in effect, why it
+     *  cannot be picked in the layout and theme it would apply, and its
+     *  price, and the layout and theme chosen. `on("looks")` reports them
+     *  changing. */
+    getLooks(): LooksState;
+    /** Pick look `key` of `getLooks()`: its layout and theme apply to every
+     *  side, each where its template has them, without remounting. Values
+     *  stay by layer; those of a layer the layout leaves out are kept for a
+     *  layout that has it. Resolves once every side is drawn in it; a later
+     *  pick supersedes this one (`TemplateChangedError`), a refused read
+     *  leaves every side as it was, a look the pairs flag rejects with a
+     *  `LookUnavailableError`, and a stored design keeps its look (a
+     *  `TypeError`). */
+    setLook(key: string): Promise<void>;
+    /** Put the look before the last `setLook()` back, as `setLook()` puts
+     *  one; resolves false, changing nothing, before any pick. */
+    undoLook(): Promise<boolean>;
+    /** "Use the theme's colours": take the colours the shopper set out of
+     *  the side shown, so each shows the look's own (a changed colour is
+     *  otherwise kept across looks). Answers whether any was taken out. */
+    useLookColours(): boolean;
+    /** What picking each look adds to the price, by look key (0 unless
+     *  set): `getLooks()` hands each its own. */
+    setLookPrices(prices: Readonly<Record<string, number>>): void;
+}
+
 /** What the canvas shows: handles and guides to edit by, or the product
  *  alone, as it prints. */
 export declare type DesignerMode = "edit" | "preview";
@@ -435,7 +467,7 @@ export declare interface DesignerPixel {
 
 /** The views, variants, sides and repeat of the product a
  *  `PixonautDesigner` shows. */
-export declare class DesignerProduct {
+export declare class DesignerProduct extends DesignerLookMethods {
     /** Each view the product allows, for the variant shown: a view with no
      *  photo of it (`hasPhoto: false`) is hidden, and `setView()` refuses
      *  it, unless it shows the variant on another's photo in its place
@@ -563,11 +595,11 @@ export declare class DesignerProduct {
     setItemCoverRefusal(refusal: CoverRefusal | null): void;
     /** Show page `page`, from 1 to the count, of the side printed as pages
      *  while it is the side shown, else a `TypeError`. Each page keeps its
-     *  own template and values: the page left keeps its, and a page never
-     *  shown starts from the side's template's own. Resolves once the page is
-     *  drawn, which for a page on another template takes that template's
-     *  read; the page left stays shown until then. `on("pages")` reports
-     *  it. */
+     *  own layout and values: the page left keeps its, and a page never
+     *  shown starts from the template's own, in its default layout. Resolves
+     *  once the page is drawn, which for a page in another layout takes the
+     *  template's read in it; the page left stays shown until then.
+     *  `on("pages")` reports it. */
     setPage(page: number): Promise<void>;
     /** The pages that still lack what their template requires (a photo), as
      *  `approve()` would refuse them, with the words to say so; null if none. */
@@ -575,15 +607,16 @@ export declare class DesignerProduct {
     /** Show the first page `getMissingPages()` names, as `setPage()` does;
      *  resolves it, or null when none lacks anything or the side is hidden. */
     showMissingPage(): Promise<number | null>;
-    /** Design the page shown of the side printed as pages on template
-     *  `templateId`, one of those the side offers (`getPages().templates`:
-     *  its own and its `pageTemplates`), while it is the side shown; else a
-     *  rejected `TypeError`. Only that page changes: its keyed values, such
-     *  as a photo or a caption, follow their keys into the template's fields,
-     *  and a page shown on a template again finds what it held there. Each
-     *  page's design is made from its own template. Resolves once it is
-     *  drawn; `on("pages")` reports it. */
-    setPageTemplate(templateId: string): Promise<void>;
+    /** Lay the page shown of the side printed as pages in `layout`, by
+     *  handle, one of the layouts its template offers its pages
+     *  (`getPages().layouts`), while it is the side shown; else a rejected
+     *  `TypeError`. Only that page changes: its keyed values, such as a
+     *  photo or a caption, follow their keys into the layout's fields, and a
+     *  page shown in a layout again finds what it held there. Every page
+     *  shares the side's ratio and the look's theme; each page's design is
+     *  made in its own layout. Resolves once it is drawn; `on("pages")`
+     *  reports it. */
+    setPageLayout(layout: string): Promise<void>;
     /** Fill the empty pictures of the side printed as pages with `files`,
      *  while it is the side shown, else a `TypeError`: each photo goes to the
      *  next picture the shopper may upload to that holds none of theirs,
@@ -1422,6 +1455,102 @@ export declare interface LinkedSide {
 
 export declare type LinkPreset = (typeof LINK_PRESETS)[number];
 
+/** A look the designer offers: picking it applies `layout`, `theme`, or
+ *  both, leaving the other part as it is. */
+export declare interface Look {
+    /** Its own name, which `setLook()` takes. */
+    key: string;
+    /** What the shopper reads on its tile. */
+    label: string;
+    /** A layout's handle, as the template read lists it. */
+    layout?: string;
+    /** A theme's theme key, as the template read lists it. */
+    theme?: string;
+}
+
+/** The layout (by handle) and theme (by theme key) chosen; either absent
+ *  is the template's own: its default layout, its base look. */
+export declare interface LookChoice {
+    layout?: string;
+    theme?: string;
+}
+
+/** The look words `SdkMessages` carries. */
+export declare interface LookMessages {
+    /** The rows' names: a template's layouts, then its themes. */
+    "looks.layout": string;
+    "looks.theme": string;
+    /** The buttons beside a row, flipping to the look before or after. */
+    "looks.previous": string;
+    "looks.next": string;
+    /** Announced once a pick is drawn and no later one is under way. */
+    "looks.chosen": string;
+    /** Announced when a pick could not be shown: the look in effect stays. */
+    "looks.failed": string;
+    /** A tile that cannot be picked: its name and why. */
+    "looks.unavailable": string;
+    /** Why, for the reasons the template's pairs give; a host's own reason
+     *  is shown in its own words. */
+    "looks.reason.not-ready": string;
+    "looks.reason.retired": string;
+    /** Puts the look before the last pick back. */
+    "looks.undo": string;
+    /** Takes the colours the shopper changed out, showing the theme's. */
+    "looks.theme-colours": string;
+}
+
+/** What a mount says of its looks (#5193). */
+export declare interface LooksOptions {
+    /** The looks offered, in order: a store's sold layouts and themes, named
+     *  as the merchant names them. Absent, the template's own layouts (when
+     *  it has more than one) and themes, but its drafts. */
+    looks?: Look[];
+    /** Why each pair of a layout and a theme cannot be picked, by
+     *  `<layout handle>:<theme key>`; absent, as the template's own pairs
+     *  say. */
+    unavailable?: LookUnavailable;
+    /** The layout and theme the designer opens in, each where the template
+     *  has it: a store's page of one theme opens in it. */
+    look?: LookChoice;
+}
+
+/** What `getLooks()` answers and the `looks` event hands. */
+export declare interface LooksState {
+    /** The layout chosen, by handle, or absent for the template's own. */
+    layout?: string;
+    /** The theme chosen, by theme key, or absent for the template's own. */
+    theme?: string;
+    /** The looks offered, layouts first, in order. */
+    looks: LookState[];
+}
+
+/** A look as the designer shows it now. */
+export declare interface LookState extends Look {
+    /** Whether it is the look in effect: every part it sets is chosen. */
+    selected: boolean;
+    /** Why it cannot be picked in the layout and theme it would apply, as
+     *  `unavailable` or the read's pairs say; absent when it can. */
+    unavailable?: string;
+    /** What picking it adds to the price, as `setLookPrices()` set it: 0
+     *  unless set. */
+    price: number;
+    /** A picture of the template shown in the layout and theme it would
+     *  apply, drawn ahead at publish: a link opening with no key for an hour
+     *  or two. Absent where the read names none. */
+    pictureUrl?: string;
+}
+
+/** Why each pair is unavailable, by `<layout>:<theme>` (`lookPairKey`). */
+export declare type LookUnavailable = Readonly<Record<string, string>>;
+
+/** What `setLook()` rejects with for a look that cannot be picked in the
+ *  layout and theme it would apply: `reason` says why, as the host's
+ *  `unavailable` or the template's pairs say it. */
+export declare class LookUnavailableError extends Error {
+    readonly reason: string;
+    constructor(key: string, reason: string);
+}
+
 /**
  * The consumer's menu with the rule's verdict attached to each entry.
  *
@@ -1581,7 +1710,7 @@ export declare type MountOptions = (MountOptionsBase & MountCredential & MountPl
 }) | StoredDesignMount | StudioTemplateMount | CorrectionLinkMount;
 
 /** Every option but the credential. */
-declare interface MountOptionsBase extends ErrorOption, FormMountOptions, SideMountOptions {
+declare interface MountOptionsBase extends ErrorOption, FormMountOptions, SideMountOptions, LooksOptions {
     templateId?: string;
     /** mount an in-memory template (builder/preview mode) instead of
      *  fetching by templateId; approve() requires a saved templateId */
@@ -1760,8 +1889,8 @@ declare interface MountOptionsBase extends ErrorOption, FormMountOptions, SideMo
     /** author-mode build guides: canvas center/edges/other layers (default on) */
     authorSnap?: boolean;
     /** template-author mode: every layer is selectable and movable/resizable/
-     *  rotatable regardless of customer flags; gestures call onAuthorChange
-     *  instead of writing customer payload values */
+     *  rotatable whatever its customer flags; gestures call onAuthorChange,
+     *  never writing payload values */
     authorMode?: boolean;
     /** an author-mode gesture, committed: a layer's patch under its id, or
      *  the image background's crop under the artwork's reserved key (`$artwork`,
@@ -2157,6 +2286,10 @@ declare function operations({ json, raw }: Reads): {
         get: (id: string, query?: QueryOf<"/v1/templates/{id}">) => Promise<AnswerOf<"/v1/templates/{id}">>;
         /** List the tenant's templates */
         list: (query?: QueryOf<"/v1/templates">) => Promise<AnswerOf<"/v1/templates">>;
+        looks: {
+            /** Read a published template in many looks */
+            get: (id: string, query?: QueryOf<"/v1/templates/{id}/looks">) => Promise<AnswerOf<"/v1/templates/{id}/looks">>;
+        };
         valueSets: {
             /** Read a value set */
             get: (id: string, valueSetId: string) => Promise<AnswerOf<"/v1/templates/{id}/value-sets/{valueSetId}">>;
@@ -2241,6 +2374,16 @@ export declare type PageAsks = "none" | "photo" | "required";
 
 /** What `schema`, the form of the page shown, requires of every page. */
 export declare function pageAsksOf(schema: FormSchema): PageAsks;
+
+/** A layout a page may be laid in, as the template read lists it. */
+export declare interface PageLayout {
+    /** Its id, as a validation, a proof and a commit name it. */
+    id: string;
+    /** Its handle, as `setPageLayout()` takes it. */
+    handle: string;
+    /** What the shopper reads on its tile. */
+    name: string;
+}
 
 /** The page words `SdkMessages` carries. */
 declare interface PageMessages {
@@ -2353,11 +2496,15 @@ export declare interface PagesState {
     /** Whether the side shown is this one: `setPage()` takes a page only
      *  then. */
     shown: boolean;
-    /** The template the page shown is designed on, `baseId@version`. */
+    /** The template the pages are designed on, `baseId@version`. */
     templateId: string;
-    /** The templates a page may be designed on (`setPageTemplate()`): the
-     *  side's own, which every page starts on, then the others it offers. */
-    templates: string[];
+    /** The layout the page shown is laid in, by handle; `""` on a template
+     *  without layouts. */
+    layout: string;
+    /** The layouts a page may be laid in (`setPageLayout()`): each of the
+     *  template's ready ones, its default (which every page starts in)
+     *  first; none on a template without layouts. */
+    layouts: PageLayout[];
 }
 
 /** A named color entry within a palette, as the resolved document carries
@@ -2551,6 +2698,7 @@ export declare class PixelUnavailableError extends Error {
 declare const Pixonaut: {
     mount: typeof mount;
     version: string;
+    LookUnavailableError: typeof LookUnavailableError;
     PagesChangedError: typeof PagesChangedError;
     PartUnavailableError: typeof PartUnavailableError;
     PixelUnavailableError: typeof PixelUnavailableError;
@@ -2676,8 +2824,10 @@ export declare class PixonautDesigner extends DesignerProduct {
     private templates;
     /** The built-in UI's parts a template's form draws (#4921). */
     private partsOf;
-    /** Template reads, each template and pair read once. */
+    /** Template reads, each template, pair and look read once. */
     private reads;
+    /** The look picked, over every side (#5193). */
+    private looks;
     /** A cover's box and designs follow the page count (#4117). */
     private covers;
     /** The item's other sides, each with its template and values (#1364). */
@@ -3241,14 +3391,6 @@ export declare interface ProductPlacement {
     /** On a placement printed as pages: the count the item starts at, one of
      *  those offered. Omitted, the fewest offered. */
     pageCount?: number;
-    /** On a placement printed as pages: the other templates a page may be
-     *  designed on (layouts, such as two photos or four), each
-     *  `baseId@version` at the ratio of the side's own template, which every
-     *  page starts on. The shopper picks one a page (`setPageTemplate()`),
-     *  and each page's design is made from its own. At most
-     *  `MAX_PAGE_TEMPLATES`, none twice nor the side's own; on a placement of
-     *  one page, a `TypeError`. */
-    pageTemplates?: readonly string[];
 }
 
 /** One variant the product offers, as `getVariants()` lists it. */
@@ -3350,6 +3492,14 @@ declare interface RatioPair {
     h: number;
 }
 
+/** One layout of a template or one of its themes, as its read lists it. */
+export declare interface ReadLook {
+    id: string;
+    handle: string;
+    name: string;
+    status: string;
+}
+
 declare type ReadOf<P extends ReadPath> = paths[P] extends {
     get: infer O;
 } ? O : never;
@@ -3430,6 +3580,11 @@ export declare interface RenderTemplateOptions {
     /** With `viewId`: the variant whose photo is drawn, the one shown when
      *  absent. */
     variant?: string;
+    /** The layout (by handle) and theme (by theme key) it is drawn in
+     *  (#5193), each where the template has it; absent, its own. The
+     *  template shown is drawn with all of the shopper's values, by layer,
+     *  those its layout leaves out taken from where they are kept. */
+    look?: LookChoice;
 }
 
 /** What `renderView()` takes. */
@@ -3510,14 +3665,12 @@ declare type ScreenProfile = {
     tables: ProfileTables;
 };
 
-export declare interface SdkMessages extends OptionMessages, ViewMessages, PixelMessages, AddedLayerMessages, DeletedLayerMessages, PageMessages, GridMessages {
+export declare interface SdkMessages extends OptionMessages, ViewMessages, PixelMessages, AddedLayerMessages, DeletedLayerMessages, PageMessages, GridMessages, LookMessages {
     /** An integrator's word for ONE offered shape on this embed — a die or a
-     *  shape layer's outline (ADR 187); the family keeps its `die` name so
-     *  existing keys still apply — keyed by its shape id, as
-     *  `form.die.<shape id>` (#402). It outranks the tenant's row name. We
-     *  ship none: the words for a shape are the tenant's, which is why
-     *  this is an index signature rather than a list of keys, and why a key
-     *  may be absent. */
+     *  shape layer's outline (ADR 187), its family named `die` still — by its
+     *  shape id, as `form.die.<shape id>` (#402), over the tenant's row name.
+     *  We ship none: a shape's words are the tenant's, hence an index
+     *  signature, and a key may be absent. */
     [dieOption: `form.die.${string}`]: string | undefined;
     /** What a field says of a violation the local check found at it, keyed by
      *  the violation's rule (`form/field-violations.ts`). A rule with no
@@ -3529,8 +3682,6 @@ export declare interface SdkMessages extends OptionMessages, ViewMessages, Pixel
     /** A file of a format the template does not take (ADR 189); interpolates
      *  {formats}, the ones it does, as a person names a choice ("PNG or JPEG"). */
     "upload.unsupported-format": string;
-    /** A file over the template's size limit; interpolates {maxMb}, the limit
-     *  in megabytes, rounded down so a file read as under it is under it. */
     "upload.too-large": string;
     /** A moving picture (animated WebP, HEIC sequence): it cannot print. */
     "upload.animated": string;
@@ -3828,9 +3979,6 @@ export declare interface SideMountOptions {
     pages?: OfferedPages;
     /** A one-placement mount's `pageCount` (`ProductPlacement.pageCount`). */
     pageCount?: number;
-    /** A one-placement mount's `pageTemplates`
-     *  (`ProductPlacement.pageTemplates`). */
-    pageTemplates?: readonly string[];
 }
 
 /** A side's print as it is drawn into a region: unshaded, at its print box.
@@ -4208,8 +4356,26 @@ declare interface TemplateDoc {
     [key: string]: unknown;
 }
 
+/** What a template read answers of its looks, absent from a server that
+ *  predates them. */
+export declare interface TemplateLooksRead {
+    layout?: string;
+    layouts?: ReadLook[];
+    theme?: string | null;
+    themes?: (ReadLook & {
+        key: string;
+    })[];
+    pairs?: {
+        layout: string;
+        theme: string | null;
+        status: string;
+        reason?: string;
+        previewUrl?: string;
+    }[];
+}
+
 /** What the template route answers, as far as the mount reads it. */
-declare interface TemplateRead {
+declare interface TemplateRead extends TemplateLooksRead {
     template: TemplateDoc;
     formSchema: FormSchema;
     /** The tenant's default bleed and safe area, printed with no placement. */

@@ -1533,4 +1533,125 @@ describe('ProductDesigner', () => {
 			expect(sent).toEqual([['prf_tok_front', 'prf_tok_back']]);
 		});
 	});
+
+	describe('on a page of a product with pages', () => {
+		const LOOKS = {
+			looks: [{ key: 'theme:hav', label: 'Havet', theme: 'hav' }],
+			look: { theme: 'hav' },
+		};
+
+		/** A side's designer showing the look `theme`, whose `looks` events
+		 *  `tell` hands. */
+		function looking(theme: string) {
+			const designer = fakeDesigner();
+			const told: Array<(state: unknown) => void> = [];
+			const on = designer.on as unknown as (
+				event: string,
+				handler: (event: never) => void,
+			) => () => void;
+			let shown = theme;
+			const state = () => ({
+				theme: shown,
+				looks: ['hav', 'arktis'].map((key) => ({
+					key: `theme:${key}`,
+					label: key,
+					theme: key,
+					selected: key === shown,
+					price: 0,
+				})),
+			});
+			const looked = Object.assign(designer, {
+				on: vi.fn((event: string, handler: (event: never) => void) => {
+					if (event !== 'looks') {
+						return on(event, handler);
+					}
+					told.push(handler as (state: unknown) => void);
+					return () => undefined;
+				}),
+				getLooks: vi.fn(state),
+				setLook: vi.fn(async (key: string) => {
+					shown = key.replace('theme:', '');
+				}),
+			});
+			return {
+				designer: looked,
+				pick(key: string) {
+					shown = key;
+					for (const handler of told) {
+						handler(state());
+					}
+				},
+			};
+		}
+
+		function startPaged(carried?: Record<string, unknown>) {
+			const front = looking('hav');
+			const back = looking('hav');
+			const sdk = fakeSdk(front.designer);
+			sdk.mount.mockImplementation((options: { placementId: string }) =>
+				Promise.resolve(
+					options.placementId === 'back' ? back.designer : front.designer,
+				),
+			);
+			const page = productPage(TWO_SIDES);
+			const pages = {
+				options: vi.fn(() => LOOKS),
+				shown: vi.fn(),
+				...(carried === undefined ? {} : { carried }),
+			};
+			const designer = new ProductDesigner(page.container, {
+				loadSdk: () => Promise.resolve(sdk.sdk),
+				label: (key) => `label:${key}`,
+				report: vi.fn(),
+				...pageDeps(),
+				pages,
+			});
+			designer.start();
+			return { designer, mount: sdk.mount, front, back, pages };
+		}
+
+		it('mounts each side in the look of the page, offering the pages', async () => {
+			const { designer, mount } = startPaged();
+
+			await designer.mount();
+
+			expect(mount.mock.calls[0]?.[0]).toMatchObject(LOOKS);
+		});
+
+		it('tells the page of a look picked, and shows it on the other side', async () => {
+			const { designer, front, back, pages } = startPaged();
+			await designer.mount();
+
+			front.pick('arktis');
+
+			expect(pages.shown).toHaveBeenCalledWith(
+				expect.objectContaining({ theme: 'arktis' }),
+			);
+			expect(back.designer.setLook).toHaveBeenCalledWith('theme:arktis');
+			expect(front.designer.setLook).not.toHaveBeenCalled();
+		});
+
+		it('shows a look on every side that shows another', async () => {
+			const { designer, front, back } = startPaged();
+			await designer.mount();
+
+			await designer.showLook('theme:arktis');
+
+			expect(front.designer.setLook).toHaveBeenCalledWith('theme:arktis');
+			expect(back.designer.setLook).toHaveBeenCalledWith('theme:arktis');
+		});
+
+		it('mounts a side with what was carried over from the page left', async () => {
+			const values = { name: { text: 'Ada' } };
+			const { designer, mount } = startPaged({ front: values });
+
+			await designer.mount();
+
+			const front = mount.mock.calls.find(
+				([options]) =>
+					(options as { placementId: string }).placementId !== 'back',
+			);
+			expect(front?.[0]).toMatchObject({ initialValues: values });
+		});
+	});
 });

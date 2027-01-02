@@ -1698,6 +1698,55 @@ layout) has a page per theme (or layout), kept in the plugin's table
   pointing at such a line), read from the HPOS or the posts tables as the
   store keeps orders. Under the plugin's menu, for `view_woocommerce_reports`.
 
+### Turning into another page
+
+On a page of a product with more than one page that shows, the product
+form carries the switch's settings (`Pages\PageSwitch`, a hidden
+`<span data-pixonaut-page-switch="…">` printed on
+`woocommerce_before_add_to_cart_button`): the contract's `version`,
+`swap` (whether the theme takes part), the `parts` a theme may mark, the
+`page` shown, the product as analytics names it (`item`: its SKU, else
+its id, and its name), and each page that shows (sold, or not checked
+yet) in its order, with its `key`, `url`, `label` (its theme's or
+layout's name), `name`, and its `theme` key or `layout` handle. The
+storefront script mounts every side with them as the SDK's looks
+(`looks`, each keyed by its page key, and `look`, the page's own), so a
+page address opens the designer in its theme; a design being edited from
+the cart keeps its own look. When a side shows another look, every other
+side takes it too, and the page turns into its page:
+
+- **In place**, under a theme that declares
+  `add_theme_support( 'pixonaut-product-switch', array( 'version' => 1 ) )`
+  and marks each part of its product page that differs between pages with
+  `data-pixonaut-page-part="<name>"`, a name of `title`, `breadcrumbs`,
+  `summary`, `description`, `gallery`, `reviews`, `theme-products` or
+  `related` (`PageSwitch::PARTS`). The script fetches the page's address and
+  puts each marked part of it in place of this page's, but one holding the
+  designer; then the head's title, canonical, `hreflang` alternates, robots,
+  description, Open Graph and Twitter tags, the JSON-LD scripts outside the
+  parts (in the head or the footer, where WooCommerce prints its own), and the form's
+  `pixonaut_page` field and action. A WooCommerce gallery in a part is set
+  up again; `pixonaut:page-swapped` fires on the document with
+  `{page, url, parts}` for the theme's own scripts. The last pick wins over
+  any still fetching, and a tile pointed at or focused fetches its page
+  ahead. A page that marks other parts than this one, or that does not
+  answer, is opened instead.
+- **By opening the page**, under any other theme: what the shopper entered
+  on each side and the variation choices go into `sessionStorage`
+  (`pixonaut-page-carry`), and the page they open takes them back once.
+
+The first page shown in place adds a history entry and later ones replace
+it, so Back returns to the landed page and then to the listing; Back and
+Forward show an entry's page, variation choices and look again. The page's
+address keeps the query the page was opened with.
+
+Analytics: a pick tells the store's Google tag `select_item_variant`, and
+each page shown in place `view_item` once (the landed page's is the store's
+own page view), with `items: [{item_id, item_name, item_variant}]` (the
+product, the page's name, its theme's name) and nothing the shopper
+entered, through `gtag` when the page has it, else its `dataLayer`; nothing
+when the WP Consent API says the shopper has not consented to statistics.
+
 ## JavaScript hooks
 
 Through `@wordpress/hooks` (`wp.hooks` on the page):
@@ -1725,6 +1774,7 @@ Dispatched on the `.pixonaut-form` element; they bubble.
 | `pixonaut:designer-approved` | A side's proof is ready | as `pixonaut.designer.approved` |
 | `pixonaut:cart-before-submit` | The form is about to be sent. Cancelable: `preventDefault()` keeps it, and the designer unlocks. | as `pixonaut.cart.beforeSubmit` |
 | `pixonaut:price` | The chosen variation changed the price shown, or the original came back (see [Price](#price)). Not cancelable; fires also without a target to write in. | `{productId, side, printSizeIndex, variationId, priceHtml}`: the product's first side, the variation's starting print size on it as an index into its mounted menu (`null` without a size menu, or for a variation that is not personalised), the variation whose price is shown (`null` when the original came back), and the HTML written into the targets |
+| `pixonaut:page-swapped` | Dispatched on the document once another page of the product is in place ([Turning into another page](#turning-into-another-page)). Not cancelable. | `{page, url, parts}`: the page's key, its address and the names of the parts put in place |
 | `pixonaut:apply-choices` | Dispatched on the add-to-cart form itself, and not bubbling, before the designer reads the form's choice. The script that hides the options a choice leaves no use for answers it by hiding them, and filling their fields, at once rather than after its pause. A theme may dispatch it too, before it reads the form. | none |
 
 ## Submitting

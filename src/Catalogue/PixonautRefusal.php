@@ -63,6 +63,17 @@ final class PixonautRefusal {
 	private const VALUE_SET = 'value_set';
 
 	/**
+	 * A layout or theme of the template that the version no longer has, or
+	 * has retired.
+	 */
+	private const LOOK = 'look';
+
+	/**
+	 * A layout and theme of the template that are not ready together yet.
+	 */
+	private const LOOK_NOT_READY = 'look_not_ready';
+
+	/**
 	 * A print area with no size at the variant's row: each size of a blank
 	 * has a sheet of its own.
 	 */
@@ -92,6 +103,8 @@ final class PixonautRefusal {
 		self::VARIANT        => array( 'variant_not_of_blank', 'variant_row_invalid', 'variant_required' ),
 		self::PRINTSHOP      => array( 'printshop_differs_from_blank', 'printshop_disconnected', 'printshop_unavailable', 'unknown_printshop' ),
 		self::VALUE_SET      => array( 'value_set_not_found' ),
+		self::LOOK           => array( 'layout_not_found', 'layout_retired', 'theme_not_found', 'theme_retired' ),
+		self::LOOK_NOT_READY => array( 'cell_not_ready' ),
 		self::AREA_SIZE      => array( 'print_area_unsized' ),
 	);
 
@@ -169,6 +182,10 @@ final class PixonautRefusal {
 				);
 			case self::VALUE_SET:
 				return __( 'Pixonaut does not hold the value set of the product’s own values for its template. Set the product’s values again, then update the product.', 'pixonaut-for-woocommerce' );
+			case self::LOOK:
+				return __( 'A layout or theme of the template that the product sells no longer exists in Pixonaut, or is retired. Update the template’s layouts and themes in the Pixonaut studio, then update the product.', 'pixonaut-for-woocommerce' );
+			case self::LOOK_NOT_READY:
+				return __( 'A layout and theme of the template that the product sells are not ready together in Pixonaut yet. Check them in the Pixonaut studio, then update the product.', 'pixonaut-for-woocommerce' );
 			case self::AREA_SIZE:
 				return __( 'A print area of the blank has no size in Pixonaut for the size the product sells. Give the area that size on the blank in the Pixonaut studio, then update the product.', 'pixonaut-for-woocommerce' );
 			default:
