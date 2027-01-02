@@ -392,7 +392,7 @@ final class ProductPictures {
 				return;
 			}
 			if ( $attachment > 0 && ! ( 0 === $index && $own ) ) {
-				$drawn[ $attachment ] = self::drawn_from( $sources[ $index ], $drawing['gone'] );
+				$drawn[ $attachment ] = self::drawn_from( $sources[ $index ], $drawing['gone'], SharedPictures::showcase_of( $attachment ) );
 			}
 			$slots[] = array(
 				'source'     => $drawing['key'],
@@ -431,17 +431,22 @@ final class ProductPictures {
 	}
 
 	/**
-	 * What a picture was drawn from, as a page draws it in its look
-	 * (`PagePictures`): its source, with the showcase set it was drawn with
-	 * alone; none when the set is gone and it was drawn with the template's
-	 * defaults.
+	 * What a picture was drawn from: its source, with the showcase set the
+	 * attachment was drawn with, which the products sharing it show. Without
+	 * that recorded (a picture drawn before), a set Pixonaut no longer had
+	 * (`$gone`) is left out.
 	 *
-	 * @param array<string, mixed> $source What it is drawn from.
-	 * @param string|null          $gone   The set it was to be drawn with that Pixonaut no longer has; null for none.
+	 * @param array<string, mixed> $source   The picture's source.
+	 * @param string|null          $gone     The showcase set drawn without.
+	 * @param string|null          $showcase The attachment's showcase set: empty for the template's defaults, null when not recorded.
 	 * @return array<string, mixed>
 	 */
-	private static function drawn_from( array $source, ?string $gone ): array {
-		return null === $gone ? $source : array_diff_key( $source, array( 'showcase' => true ) );
+	private static function drawn_from( array $source, ?string $gone, ?string $showcase ): array {
+		$bare = array_diff_key( $source, array( 'showcase' => true ) );
+		if ( null !== $showcase ) {
+			return '' === $showcase ? $bare : $bare + array( 'showcase' => $showcase );
+		}
+		return null === $gone ? $source : $bare;
 	}
 
 	/**

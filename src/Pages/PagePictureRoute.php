@@ -126,6 +126,10 @@ final class PagePictureRoute {
 						'type'     => 'string',
 						'required' => false,
 					),
+					'v'      => array(
+						'type'     => 'string',
+						'required' => true,
+					),
 					'sig'    => array(
 						'type'     => 'string',
 						'required' => true,
@@ -142,7 +146,10 @@ final class PagePictureRoute {
 	 * @param int         $edge    Its long edge in pixels.
 	 */
 	public static function url( PagePicture $picture, int $edge ): string {
-		$query = array( 'edge' => $edge ) + $picture->look->query() + array( 'sig' => self::signature( $picture->attachment, $picture->look, $edge ) );
+		$query = array( 'edge' => $edge ) + $picture->look->query() + array(
+			'v'   => $picture->drawn(),
+			'sig' => self::signature( $picture->attachment, $picture->look, $edge, $picture->drawn() ),
+		);
 		return add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $query ) ), rest_url( Plugin::REST_NAMESPACE . self::ROUTE . '/' . $picture->attachment ) );
 	}
 
@@ -152,9 +159,10 @@ final class PagePictureRoute {
 	 * @param int      $attachment The picture the job drew.
 	 * @param PageLook $look       The page's look.
 	 * @param int      $edge       Its long edge in pixels.
+	 * @param string   $drawn      What it is drawn from, as `PagePicture::drawn()`.
 	 */
-	public static function signature( int $attachment, PageLook $look, int $edge ): string {
-		return wp_hash( (string) wp_json_encode( array( self::ROUTE, $attachment, $look->query(), $edge ) ) );
+	public static function signature( int $attachment, PageLook $look, int $edge, string $drawn ): string {
+		return wp_hash( (string) wp_json_encode( array( self::ROUTE, $attachment, $look->query(), $edge, $drawn ) ) );
 	}
 
 	/**
@@ -166,24 +174,32 @@ final class PagePictureRoute {
 		$attachment = (int) $request['attachment'];
 		$edge       = (int) $request['edge'];
 		$look       = PageLook::named( self::text( $request['layout'] ), self::text( $request['theme'] ) );
-		if ( null === $look || ! hash_equals( self::signature( $attachment, $look, $edge ), (string) $request['sig'] ) ) {
+		$drawn      = (string) $request['v'];
+		if ( null === $look || ! hash_equals( self::signature( $attachment, $look, $edge, $drawn ), (string) $request['sig'] ) ) {
 			return self::not_found();
 		}
 		$picture = PagePicture::of( $attachment, $look, $this->connections->load()->connection_id ?? '' );
 		if ( null === $picture ) {
 			return self::not_found();
 		}
-		$kept = $this->files->kept( $picture, $edge );
-		if ( null !== $kept ) {
-			return self::file( $kept, $request );
-		}
-		if ( $this->files->refused( $picture, $edge ) ) {
+		if ( ! hash_equals( $picture->drawn(), $drawn ) ) {
+			// An address printed before the picture was drawn again or the store reconnected: never drawn, so it cannot answer another picture.
 			return self::stand_in( $picture, $edge );
+		}
+		$ready = $this->ready( $picture, $edge, $request );
+		if ( null !== $ready ) {
+			return $ready;
 		}
 		$option = self::HOLD_OPTION_PREFIX . $picture->name( $edge );
 		$held   = OptionLock::take( $option, self::HOLD_SECONDS, time() );
 		if ( null === $held ) {
 			return self::stand_in( $picture, $edge );
+		}
+		// Another request may have drawn it, or been refused it, between the look above and the hold.
+		$ready = $this->ready( $picture, $edge, $request );
+		if ( null !== $ready ) {
+			OptionLock::release( $option, $held );
+			return $ready;
 		}
 		$kept = $this->draw( $picture, $edge );
 		if ( null === $kept ) {
@@ -192,6 +208,21 @@ final class PagePictureRoute {
 		}
 		OptionLock::release( $option, $held );
 		return self::file( $kept, $request );
+	}
+
+	/**
+	 * The answer for a picture kept or refused already; null for one still to draw.
+	 *
+	 * @param PagePicture     $picture The picture.
+	 * @param int             $edge    Its long edge in pixels.
+	 * @param WP_REST_Request $request The request.
+	 */
+	private function ready( PagePicture $picture, int $edge, WP_REST_Request $request ): ?WP_REST_Response {
+		$kept = $this->files->kept( $picture, $edge );
+		if ( null !== $kept ) {
+			return self::file( $kept, $request );
+		}
+		return $this->files->refused( $picture, $edge ) ? self::stand_in( $picture, $edge ) : null;
 	}
 
 	/**

@@ -11,7 +11,10 @@ use Pixonaut\WooCommerce\Catalogue\PictureQueue;
 use Pixonaut\WooCommerce\Catalogue\ProductPictures;
 use Pixonaut\WooCommerce\Catalogue\ProductVariant;
 use Pixonaut\WooCommerce\Catalogue\ProductVariants;
+use Pixonaut\WooCommerce\Catalogue\SharedPictures;
 use Pixonaut\WooCommerce\Pages\PageKey;
+use Pixonaut\WooCommerce\Pages\PageLook;
+use Pixonaut\WooCommerce\Pages\PagePicture;
 use Pixonaut\WooCommerce\Pages\PagePictureFiles;
 use Pixonaut\WooCommerce\Pages\PagePictureRoute;
 use Pixonaut\WooCommerce\Pages\PagePictures;
@@ -19,6 +22,7 @@ use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageTable;
 use Pixonaut\WooCommerce\Plugin;
+use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Tests\Integration\Catalogue\PicturedProducts;
 use Pixonaut\WooCommerce\Tests\Support\ActionSchedulerRunner;
 use Pixonaut\WooCommerce\Tests\Support\BlankFixture;
@@ -170,6 +174,50 @@ final class PagePicturesTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->recorder->requests );
 	}
 
+	public function test_an_address_printed_before_the_picture_was_drawn_again_draws_nothing(): void {
+		$picture = (int) $this->poster->get_image_id();
+		$this->open( 'hav' );
+		$printed = (string) wp_get_attachment_image_url( $picture, 'full' );
+		$drawn   = json_decode( (string) get_post_meta( $picture, PagePictures::DRAWN_FROM_META, true ), true );
+		$this->assertIsArray( $drawn );
+		update_post_meta( $picture, PagePictures::DRAWN_FROM_META, wp_slash( (string) wp_json_encode( array( 'showcase' => 'set_other' ) + $drawn ) ) );
+		$this->recorder->requests = array();
+
+		$stale = $this->load( $printed );
+
+		$this->assertSame( self::FOUND, $stale->get_status() );
+		$this->assertSame( 'no-store', $stale->get_headers()['Cache-Control'] );
+		$this->assertSame( array(), $this->recorder->requests );
+		$this->open( 'hav' );
+		$this->assertNotSame( $printed, (string) wp_get_attachment_image_url( $picture, 'full' ) );
+	}
+
+	public function test_a_picture_kept_while_its_hold_was_taken_is_not_drawn_again(): void {
+		$picture = (int) $this->poster->get_image_id();
+		$this->open( 'hav' );
+		$address = (string) wp_get_attachment_image_url( $picture, 'full' );
+		$kept    = PagePicture::of( $picture, PageLook::of_key( 'theme:hav' ) ?? $this->fail( 'no look' ), (string) $this->plugin->connection_store()->load()?->connection_id );
+		$this->assertNotNull( $kept );
+		// Another request keeps the picture just before this one takes the hold.
+		$keep = static function ( string $query ) use ( $kept ): string {
+			static $done = false;
+			if ( ! $done && str_contains( $query, 'INSERT IGNORE' ) && str_contains( $query, Schema::PAGE_PICTURE_HOLD_OPTION_PREFIX ) ) {
+				$done = true;
+				( new PagePictureFiles() )->keep( $kept, PagePictures::LARGE_EDGE, self::png() );
+			}
+			return $query;
+		};
+		add_filter( 'query', $keep );
+		$this->recorder->requests = array();
+
+		$answer = $this->load( $address );
+		remove_filter( 'query', $keep );
+
+		$this->assertSame( 200, $answer->get_status() );
+		$this->assertSame( array(), $this->recorder->requests );
+		$this->assertFalse( get_option( Schema::PAGE_PICTURE_HOLD_OPTION_PREFIX . $kept->name( PagePictures::LARGE_EDGE ) ), 'the hold is let go' );
+	}
+
 	public function test_a_look_pixonaut_refuses_shows_the_picture_in_its_own_look_and_is_not_asked_for_again(): void {
 		$picture = (int) $this->poster->get_image_id();
 		$this->open( 'hav' );
@@ -217,6 +265,28 @@ final class PagePicturesTest extends WP_UnitTestCase {
 		$this->assertSame( DesignFixture::PLACEMENT_ID, $drawn['placement'] );
 		$this->assertSame( BlankFixture::VIEW_ID, $drawn['view'] );
 		$this->assertSame( self::OAK, $drawn['variant'] );
+	}
+
+	public function test_the_record_carries_the_showcase_set_a_shared_picture_was_drawn_with(): void {
+		$picture = (int) $this->oak->get_image_id();
+		// As a picture its family drew with the template's defaults once the set was gone.
+		update_post_meta( $picture, SharedPictures::SHOWCASE_META, '' );
+		update_post_meta( $picture, PagePictures::DRAWN_FROM_META, wp_slash( (string) wp_json_encode( array( 'showcase' => 'set_gone' ) ) ) );
+
+		PictureQueue::schedule( $this->oak->get_id() );
+		ActionSchedulerRunner::run_pending( ProductPictures::ACTION );
+
+		$drawn = json_decode( (string) get_post_meta( $picture, PagePictures::DRAWN_FROM_META, true ), true );
+		$this->assertIsArray( $drawn );
+		$this->assertArrayNotHasKey( 'showcase', $drawn );
+
+		update_post_meta( $picture, SharedPictures::SHOWCASE_META, 'set_drawn' );
+		PictureQueue::schedule( $this->oak->get_id() );
+		ActionSchedulerRunner::run_pending( ProductPictures::ACTION );
+
+		$drawn = json_decode( (string) get_post_meta( $picture, PagePictures::DRAWN_FROM_META, true ), true );
+		$this->assertIsArray( $drawn );
+		$this->assertSame( 'set_drawn', $drawn['showcase'] ?? null );
 	}
 
 	public function test_a_picture_without_its_record_shows_as_it_is(): void {

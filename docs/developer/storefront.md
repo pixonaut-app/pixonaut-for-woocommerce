@@ -1617,8 +1617,10 @@ layout) has a page per theme (or layout), kept in the plugin's table
   `uploads/pixonaut-page-pictures/`, named by everything it is drawn from,
   at a long edge of 1200 px (or 300 px for a thumbnail), and never drawn
   again; it goes when its attachment is deleted. Until it is kept, the page
-  prints `GET /wp-json/pixonaut/v1/page-picture/<attachment>?edge&layout&theme&sig`,
-  signed with the site's salt, which has Pixonaut draw it
+  prints `GET /wp-json/pixonaut/v1/page-picture/<attachment>?edge&layout&theme&v&sig`,
+  signed with the site's salt (`v` names what it is drawn from, so an address
+  printed before the picture was drawn again or the store reconnected only
+  ever answers the attachment's own image), which has Pixonaut draw it
   (`GET /t/{id}/mockup.png` or `preview.png` with `layout` and `theme`),
   keeps it and answers it, cached for a year. While another request draws
   it, for a minute after Pixonaut failed, and for good once Pixonaut refused

@@ -72,8 +72,16 @@ final class PagePicture {
 	 * @param int $edge Its long edge in pixels.
 	 */
 	public function name( int $edge ): string {
-		$drawn = md5( (string) wp_json_encode( array( $this->source_key, $this->source, $this->look->query(), $this->connection ) ) );
-		return $this->attachment . '-' . substr( $drawn, 0, self::HASH_LENGTH ) . '-' . $edge;
+		return $this->attachment . '-' . $this->drawn() . '-' . $edge;
+	}
+
+	/**
+	 * What the picture is drawn from, in short: the attachment's source,
+	 * its record, the look and the connection. Another record or another
+	 * connection is another picture.
+	 */
+	public function drawn(): string {
+		return substr( md5( (string) wp_json_encode( array( $this->source_key, $this->source, $this->look->query(), $this->connection ) ) ), 0, self::HASH_LENGTH );
 	}
 
 	/**
