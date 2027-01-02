@@ -1723,7 +1723,8 @@ side takes it too, and the page turns into its page:
   `related` (`PageSwitch::PARTS`). The script fetches the page's address and
   puts each marked part of it in place of this page's, but one holding the
   designer; then the head's title, canonical, `hreflang` alternates, robots,
-  description, Open Graph, Twitter and JSON-LD tags, and the form's
+  description, Open Graph and Twitter tags, the JSON-LD scripts outside the
+  parts (in the head or the footer, where WooCommerce prints its own), and the form's
   `pixonaut_page` field and action. A WooCommerce gallery in a part is set
   up again; `pixonaut:page-swapped` fires on the document with
   `{page, url, parts}` for the theme's own scripts. The last pick wins over

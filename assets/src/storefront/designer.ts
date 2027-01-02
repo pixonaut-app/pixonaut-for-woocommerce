@@ -439,6 +439,10 @@ export class ProductDesigner {
 	/** The values of a side's designer removed to mount it again, which its
 	 *  next mount starts from, until one succeeds. */
 	private readonly keptValues = new Map<string, DesignerState['values']>();
+
+	/** The sides that took what the page they came from carried over. */
+	private readonly carriedTaken = new Set<string>();
+
 	/** The pages a side's designer last held, which its next mount takes, for
 	 *  good: a blank of one page in between keeps none itself. */
 	private readonly keptPages = new Map<string, KeptPages>();
@@ -627,9 +631,7 @@ export class ProductDesigner {
 
 	private async mountSide(sdk: PixonautSdk, side: string): Promise<void> {
 		await this.releasing;
-		const kept =
-			this.keptValues.get(side) ??
-			(this.deps.pages?.carried?.[side] as DesignerState['values'] | undefined);
+		const kept = this.keptValues.get(side) ?? this.takeCarried(side);
 		const keptPages = kept === undefined ? undefined : this.keptPages.get(side);
 		// Shown from the start, rather than switched to once mounted.
 		const ref = variantRef(this.container, this.variations, this.variation);
@@ -768,6 +770,7 @@ export class ProductDesigner {
 			return;
 		}
 		this.markDrawnOnReveal(side);
+		this.carriedTaken.add(side);
 		this.deps.debug?.('mounted', { productId: this.productId, side });
 		// A variation may mount a side on another blank: its reads are asked
 		// for once this one is shown, off the way of its own.
@@ -1674,6 +1677,17 @@ export class ProductDesigner {
 			});
 		this.carries.set(designer, { begun, done });
 		return done;
+	}
+
+	/** What the shopper entered on `side` on the page they came from, until
+	 *  a mount of it succeeds: a later one starts from what it kept. */
+	private takeCarried(side: string): DesignerState['values'] | undefined {
+		if (this.carriedTaken.has(side)) {
+			return undefined;
+		}
+		return this.deps.pages?.carried?.[side] as
+			| DesignerState['values']
+			| undefined;
 	}
 
 	/** What the customer entered on each side mounted, by side. */

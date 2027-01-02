@@ -54,6 +54,7 @@ function render(theme: Theme, swap = true, parts = true): string {
 <meta name="robots" content="${theme === 'hav' ? 'index' : 'noindex'}">
 <meta property="og:title" content="${name}">
 </head><body>
+<script type="application/ld+json">{"name":"${name}"}</script>
 ${parts ? `<h1 data-pixonaut-page-part="title">${name}</h1>` : ''}
 <div data-pixonaut-page-part="summary"><p>About ${THEMES[theme]}</p></div>
 <div data-pixonaut-page-part="gallery"><div class="pixonaut-preview" id="stage-${theme}" data-pixonaut-product="${PRODUCT_ID}"></div></div>
@@ -292,6 +293,45 @@ describe('PageSwitch', () => {
 		expect(given.showLook).toHaveBeenCalledWith('theme:hav');
 	});
 
+	it('shows the page of an entry the browser added for a link, by its address', async () => {
+		const given = deps();
+		const pages = start('hav', given);
+		pages.shown(looks('arktis'));
+		await settle();
+		window.history.replaceState(null, '', `${url('hav')}#reviews`);
+		window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+		await settle();
+
+		expect(pages.page).toBe('theme:hav');
+		expect(part('title')?.textContent).toBe('Havet – Poster');
+		expect(given.showLook).toHaveBeenCalledWith('theme:hav');
+	});
+
+	it('opens the page of an entry in its place when Back cannot fetch it', async () => {
+		const given = deps();
+		const pages = start('hav', given);
+		const landed = window.history.state;
+		pages.shown(looks('arktis'));
+		await settle();
+		given.fetchPage.mockRejectedValue(new Error('offline'));
+		window.dispatchEvent(new PopStateEvent('popstate', { state: landed }));
+		await settle();
+
+		expect(given.navigate).toHaveBeenCalledWith(url('hav'), true);
+	});
+
+	it('puts the structured data of the new page in place of the old, wherever it is', async () => {
+		const pages = start('hav', deps());
+
+		pages.shown(looks('arktis'));
+		await settle();
+
+		const data = Array.from(
+			document.querySelectorAll('script[type="application/ld+json"]'),
+		).map((tag) => tag.textContent);
+		expect(data).toEqual(['{"name":"Arktis – Poster"}']);
+	});
+
 	it('adds an entry again for a pick made on the landed page after Back', async () => {
 		const pages = start('hav', deps());
 		const landed = window.history.state;
@@ -410,7 +450,7 @@ describe('PageSwitch', () => {
 		await settle();
 
 		expect(given.fetchPage).not.toHaveBeenCalled();
-		expect(given.navigate).toHaveBeenCalledWith(url('arktis'));
+		expect(given.navigate).toHaveBeenCalledWith(url('arktis'), false);
 		expect(takeCarried(window.sessionStorage, 'theme:arktis')).toEqual({
 			page: 'theme:arktis',
 			values: { front: { name: { text: 'Ada' } } },
@@ -428,7 +468,7 @@ describe('PageSwitch', () => {
 		pages.shown(looks('arktis'));
 		await settle();
 
-		expect(given.navigate).toHaveBeenCalledWith(url('arktis'));
+		expect(given.navigate).toHaveBeenCalledWith(url('arktis'), false);
 		expect(part('title')?.textContent).toBe('Havet – Poster');
 	});
 
@@ -442,7 +482,7 @@ describe('PageSwitch', () => {
 		pages.shown(looks('arktis'));
 		await settle();
 
-		expect(given.navigate).toHaveBeenCalledWith(url('arktis'));
+		expect(given.navigate).toHaveBeenCalledWith(url('arktis'), false);
 	});
 
 	it('leaves a design carried over for another page where it is', () => {

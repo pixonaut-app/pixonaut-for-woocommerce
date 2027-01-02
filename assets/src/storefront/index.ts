@@ -122,7 +122,8 @@ function pageSwitch(form: HTMLFormElement, designer: () => ProductDesigner) {
 	}
 	const pages = new PageSwitch(document, form, settings, {
 		fetchPage,
-		navigate: (url) => window.location.assign(url),
+		navigate: (url, replace) =>
+			replace ? window.location.replace(url) : window.location.assign(url),
 		track: googleTag(window),
 		values: () => designer().values(),
 		showLook: (key) => designer().showLook(key),

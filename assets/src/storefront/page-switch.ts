@@ -51,8 +51,12 @@ const HEAD_SELECTOR = [
 	'meta[name="description"]',
 	'meta[property^="og:"]',
 	'meta[name^="twitter:"]',
-	'script[type="application/ld+json"]',
 ].join(', ');
+
+/** Structured data, in the head or the body (WooCommerce prints the
+ *  product's in the footer): replaced with the new page's, but inside a
+ *  part, which comes with its own. */
+const DATA_SELECTOR = 'script[type="application/ld+json"]';
 
 /** The pages fetched ahead, at most, kept for a pick. */
 const FETCHED_PAGES = 8;
@@ -98,8 +102,8 @@ export type Carried = {
 export type PageSwitchDeps = {
 	/** The page at `url`, as HTML. */
 	fetchPage: (url: string) => Promise<string>;
-	/** Opens `url` in place of this page. */
-	navigate: (url: string) => void;
+	/** Opens `url` in place of this page; `replace` keeps history as it is. */
+	navigate: (url: string, replace: boolean) => void;
 	/** Analytics: `view_item`, `select_item_variant`. */
 	track: (event: string, params: Record<string, unknown>) => void;
 	/** What the shopper entered in each side, kept across a page opened instead. */
@@ -310,7 +314,7 @@ export class PageSwitch {
 		const move = ++this.moves;
 		this.target = page.key;
 		if (!this.settings.swap) {
-			this.leave(page);
+			this.leave(page, !pick);
 			return false;
 		}
 		let next: Document;
@@ -322,7 +326,7 @@ export class PageSwitch {
 		} catch (error) {
 			console.error('Pixonaut: the page could not be fetched.', error);
 			if (move === this.moves) {
-				this.leave(page);
+				this.leave(page, !pick);
 			}
 			return false;
 		}
@@ -333,7 +337,7 @@ export class PageSwitch {
 		const settings = readPageSwitch(next);
 		const parts = settings === null ? null : this.parts(next);
 		if (settings === null || settings.page !== page.key || parts === null) {
-			this.leave(page);
+			this.leave(page, !pick);
 			return false;
 		}
 		const placed = parts.map(([here, there]) => {
@@ -343,6 +347,7 @@ export class PageSwitch {
 		});
 		restartGalleries(this.document.defaultView, placed);
 		this.swapHead(next);
+		this.swapData(next);
 		this.swapForm(next);
 		this.settings = settings;
 		if (pick) {
@@ -410,6 +415,26 @@ export class PageSwitch {
 		}
 	}
 
+	private swapData(next: Document): void {
+		const outside = (root: Document) =>
+			Array.from(root.querySelectorAll(DATA_SELECTOR)).filter(
+				(tag) => tag.closest(`[${PART_ATTRIBUTE}]`) === null,
+			);
+		const old = outside(this.document);
+		const added = outside(next).map((tag) =>
+			this.document.importNode(tag, true),
+		);
+		const [first] = old;
+		if (first === undefined) {
+			this.document.body.append(...added);
+		} else {
+			first.before(...added);
+		}
+		for (const tag of old) {
+			tag.remove();
+		}
+	}
+
 	/** The form buys the new page: its page field, action and settings. */
 	private swapForm(next: Document): void {
 		const product = this.form.querySelector<HTMLElement>(
@@ -453,22 +478,45 @@ export class PageSwitch {
 		const entry = (state as Record<string, unknown> | null)?.[ENTRY_KEY] as
 			| EntryState
 			| undefined;
-		const page = this.settings.pages.find((each) => each.key === entry?.key);
-		if (entry === undefined || page === undefined) {
+		// An entry the browser added itself, for a link to a part of the page
+		// (`#reviews`), has no state: its address says which page it is.
+		const page =
+			entry === undefined
+				? this.pageAt(this.location())
+				: this.settings.pages.find((each) => each.key === entry.key);
+		if (page === undefined) {
 			return;
 		}
-		this.landed = entry.landed;
+		this.landed = entry?.landed ?? true;
 		if (page.key !== this.settings.page && !(await this.go(page, false))) {
 			return;
 		}
-		selectAttributes(this.form, entry.choices);
+		if (entry !== undefined) {
+			selectAttributes(this.form, entry.choices);
+		}
 		await this.deps.showLook(page.key).catch((error: unknown) => {
 			console.error('Pixonaut: the look could not be shown again.', error);
 		});
 	}
 
-	/** Opens `page` in place of this one, carrying the design over. */
-	private leave(page: SwitchPage): void {
+	/** The page at `address`, whatever else its query or hash holds. */
+	private pageAt(address: string): SwitchPage | undefined {
+		const here = new URL(address);
+		return this.settings.pages.find((page) => {
+			const url = new URL(page.url, address);
+			return (
+				url.origin === here.origin &&
+				url.pathname === here.pathname &&
+				[...url.searchParams].every(
+					([name, value]) => here.searchParams.get(name) === value,
+				)
+			);
+		});
+	}
+
+	/** Opens `page` in place of this one, carrying the design over;
+	 *  `replace` for Back or Forward, whose entry it takes. */
+	private leave(page: SwitchPage, replace: boolean): void {
 		const carried: Carried = {
 			page: page.key,
 			values: this.deps.values(),
@@ -479,7 +527,7 @@ export class PageSwitch {
 		} catch (error) {
 			console.error('Pixonaut: the design could not be carried over.', error);
 		}
-		this.deps.navigate(withQuery(page.url, this.location()));
+		this.deps.navigate(withQuery(page.url, this.location()), replace);
 	}
 
 	/** The page at `url`, fetched once: a failed fetch is tried again. */
