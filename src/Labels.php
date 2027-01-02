@@ -136,6 +136,18 @@ final class Labels {
 	public const LINE_LAYOUT = 'line_layout';
 
 	/**
+	 * The link under an item bought in a theme, in the customer's Completed
+	 * order email, to review it on its page.
+	 */
+	public const REVIEW_LINK = 'review_link';
+
+	/**
+	 * Labels a review of an item bought in a theme with the theme, with `%s`
+	 * for the theme's name.
+	 */
+	public const REVIEW_THEME = 'review_theme';
+
+	/**
 	 * A cart line's design edited while its theme is sold no more.
 	 */
 	public const EDIT_PAGE_NOT_SOLD = 'edit_page_not_sold';
@@ -514,6 +526,16 @@ final class Labels {
 				/* translators: Heading of the layout of the template an order item's design was made in, such as With photo, shown in the store's order emails, on packing slips and on the admin order screen. */
 				'text'  => _x( 'Style', 'heading: the layout an order item was made in', 'pixonaut-for-woocommerce' ),
 				'shown' => 'Under an item whose design was made in one of its template\'s layouts, where `line_theme` shows: names the layout',
+			),
+			self::REVIEW_LINK                 => array(
+				/* translators: Link under an item in the customer's Completed order email, opening the item's product page at its review form. */
+				'text'  => __( 'Review this item', 'pixonaut-for-woocommerce' ),
+				'shown' => 'Under an item bought in a theme, in the customer\'s Completed order email: links to the review form on the page the item was bought on',
+			),
+			self::REVIEW_THEME                => array(
+				/* translators: %s: the name of the theme the reviewer bought the product in, such as Havet. Shown above a product review. */
+				'text'  => __( 'Theme: %s', 'pixonaut-for-woocommerce' ),
+				'shown' => 'Above a product review written from a review link: names the theme the reviewer bought the product in; a review without one has no label',
 			),
 			self::PART_SHIPPED_INTRO          => array(
 				'text'  => __( 'Part of your order is on its way. The rest follows as soon as it ships.', 'pixonaut-for-woocommerce' ),

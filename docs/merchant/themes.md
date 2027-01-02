@@ -151,6 +151,32 @@ to you, packing slips and the order screen show them as **Theme** and
   Once it is retired, the customer chooses another theme, and the line is
   made again in that page with new designs.
 
+## Reviews
+
+A product's reviews are one pool, shown on every page of it. A review
+written from a purchase says which theme it was bought in:
+
+- The customer's **Completed order** email has a **Review this item** link
+  under each item bought in a theme. It opens the page the item was bought
+  on, at its reviews, and carries the item, so a guest can review it too,
+  also where only verified owners may leave reviews. The review counts as a
+  verified owner's. (A block theme's Product Reviews block shows no form to
+  a guest while only verified owners may review, whatever the link; the
+  classic reviews template does.) One item makes one such review; it makes
+  another only once that review is deleted, trashed or marked spam. A page
+  opened from the link is kept out of page caches, as its form carries the
+  item.
+- The review keeps the theme's key and its name as the item was sold in it,
+  and shows **Theme: Havet** above its text. A review written without the
+  link has no theme, even from a customer who bought the product: only the
+  link says which of their purchases it is about.
+- Each page lists its own theme's reviews first, then the rest. Where
+  **Settings > Discussion** breaks comments into pages, this holds within
+  each page of reviews.
+
+No link is added while reviews are turned off in **WooCommerce > Settings
+> Products**, or for a product whose **Enable reviews** is unticked.
+
 ## When a template changes
 
 A product's sides move to a newly published template version together, or

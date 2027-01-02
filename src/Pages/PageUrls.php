@@ -113,7 +113,7 @@ final class PageUrls {
 	public function cart_item( mixed $permalink, mixed $line ): mixed {
 		$page = is_array( $line ) ? ( $line[ PageCheck::CART_KEY ] ?? null ) : null;
 		$item = is_array( $line ) ? ( $line['data'] ?? null ) : null;
-		return $this->line_link( $permalink, $item instanceof WC_Product ? $item : null, $page );
+		return self::line_link( $permalink, $item instanceof WC_Product ? $item : null, $page );
 	}
 
 	/**
@@ -128,7 +128,23 @@ final class PageUrls {
 			return $permalink;
 		}
 		$product = $item->get_product();
-		return $this->line_link( $permalink, $product instanceof WC_Product ? $product : null, $item->get_meta( PageCheck::SOLD_THEME_META ) );
+		return self::line_link( $permalink, $product instanceof WC_Product ? $product : null, $item->get_meta( PageCheck::SOLD_THEME_META ) );
+	}
+
+	/**
+	 * The address of the page an order item was sold on, as the order's
+	 * screens link the item; the item's product's own where it names no
+	 * page, null where its product is gone.
+	 *
+	 * @param WC_Order_Item_Product $item The order item.
+	 */
+	public static function of_item( WC_Order_Item_Product $item ): ?string {
+		$product = $item->get_product();
+		if ( ! $product instanceof WC_Product ) {
+			return null;
+		}
+		$link = self::line_link( $product->get_permalink(), $product, $item->get_meta( PageCheck::SOLD_THEME_META ) );
+		return is_string( $link ) && '' !== $link ? $link : null;
 	}
 
 	/**
@@ -212,7 +228,7 @@ final class PageUrls {
 	 * @param mixed           $page      The page the line holds.
 	 * @return mixed
 	 */
-	private function line_link( mixed $permalink, ?WC_Product $product, mixed $page ): mixed {
+	private static function line_link( mixed $permalink, ?WC_Product $product, mixed $page ): mixed {
 		$key = self::line_page_key( $page );
 		if ( ! is_string( $permalink ) || '' === $permalink || null === $product || null === $key ) {
 			return $permalink;

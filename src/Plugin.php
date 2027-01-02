@@ -304,6 +304,7 @@ use Pixonaut\WooCommerce\Webhooks\Endpoint;
 use Pixonaut\WooCommerce\Webhooks\EventsPull;
 use Pixonaut\WooCommerce\Themes\Adoption;
 use Pixonaut\WooCommerce\Themes\LineNames;
+use Pixonaut\WooCommerce\Themes\ReviewThemes;
 use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Pages\PageAudit;
 use Pixonaut\WooCommerce\Pages\PageContent;
@@ -665,6 +666,7 @@ final class Plugin {
 		$this->usage_report()->register();
 		$this->page_check()->register();
 		( new LineNames() )->register();
+		( new ReviewThemes( $this->labels() ) )->register();
 		( new PageRows() )->register();
 		( new PageSlugs() )->register();
 		( new PageUrls() )->register();
