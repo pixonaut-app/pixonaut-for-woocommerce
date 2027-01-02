@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Storefront\QueryNames;
 use WC_Product;
 use WP_Term;
@@ -416,7 +417,8 @@ final class CardPages {
 		_prime_post_caches( array_values( array_unique( array_column( $cards, 0 ) ) ) );
 		foreach ( $cards as list( $product_id, $key ) ) {
 			$product = wc_get_product( $product_id );
-			if ( ! $product instanceof WC_Product || ! SplitCards::has_card( $product, $key ) ) {
+			// A product that has pages is listed by its pages (`CardSitemapProvider`).
+			if ( ! $product instanceof WC_Product || ! SplitCards::has_card( $product, $key ) || PageUrls::has_pages( $product_id ) ) {
 				continue;
 			}
 			$not_live[ $product_id ] ??= SplitCards::not_live_cards( $product );

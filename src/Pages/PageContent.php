@@ -66,7 +66,7 @@ final class PageContent {
 	 */
 	public function description( mixed $content ): mixed {
 		$page = self::showing();
-		if ( self::$replacing || null === $page || ! is_string( $content ) || get_the_ID() !== $page->product_id ) {
+		if ( self::$replacing || null === $page || ! is_string( $content ) || PageRequest::of_post( (int) get_the_ID() ) !== $page ) {
 			return $content;
 		}
 		self::$replacing = true;
@@ -85,7 +85,7 @@ final class PageContent {
 	 */
 	public function short_description( mixed $excerpt ): mixed {
 		$page = self::showing();
-		if ( null === $page || ! is_string( $excerpt ) || get_the_ID() !== $page->product_id ) {
+		if ( null === $page || ! is_string( $excerpt ) || PageRequest::of_post( (int) get_the_ID() ) !== $page ) {
 			return $excerpt;
 		}
 		$text = PageTexts::of( $page->product_id, (string) $page->page_key, PageLanguages::current() )['approved'];
@@ -156,11 +156,7 @@ final class PageContent {
 	 * The page the request's product page shows; null on any other page.
 	 */
 	private static function showing(): ?PageRow {
-		$page = PageRequest::current();
-		if ( null === $page || ! $page->shows() || null === $page->page_key || did_action( 'wp' ) < 1 || ! is_singular( 'product' ) || get_queried_object_id() !== $page->product_id ) {
-			return null;
-		}
-		$product = wc_get_product( $page->product_id );
-		return $product instanceof WC_Product && ! post_password_required( $page->product_id ) ? $page : null;
+		$page = PageRequest::shown();
+		return null !== $page && wc_get_product( get_queried_object_id() ) instanceof WC_Product ? $page : null;
 	}
 }

@@ -64,8 +64,8 @@ final class PageGallery {
 	 * @return mixed
 	 */
 	public function ordered( mixed $ids, mixed $product ): mixed {
-		$page = PageRequest::current();
-		if ( ! is_array( $ids ) || ! $product instanceof WC_Product || null === $page || null === $page->page_key || $product->get_id() !== $page->product_id ) {
+		$page = $product instanceof WC_Product ? PageRequest::of_post( $product->get_id() ) : null;
+		if ( ! is_array( $ids ) || null === $page || null === $page->page_key ) {
 			return $ids;
 		}
 		$settings = PageTexts::settings_of( $page->product_id, $page->page_key, PageLanguages::current() );

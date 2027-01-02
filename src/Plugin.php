@@ -316,6 +316,7 @@ use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PagePictureFiles;
 use Pixonaut\WooCommerce\Pages\PagePictureRoute;
 use Pixonaut\WooCommerce\Pages\PagePictures;
+use Pixonaut\WooCommerce\Pages\PageAlternates;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageCards;
 use Pixonaut\WooCommerce\Pages\PageSearch;
@@ -674,6 +675,7 @@ final class Plugin {
 		( new PageSearch() )->register();
 		( new PageSlugs() )->register();
 		( new PageUrls() )->register();
+		( new PageAlternates() )->register();
 		( new PageRequest() )->register();
 		( new PagePurge() )->register();
 		( new PageField() )->register();

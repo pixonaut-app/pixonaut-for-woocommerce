@@ -119,9 +119,9 @@ final class PagePurge {
 		if ( ! $post instanceof WP_Post ) {
 			return array();
 		}
-		$tags  = array( self::product_tag( $post->ID ) );
-		$page  = PageRequest::current();
-		$parts = null !== $page && $page->product_id === $post->ID && null !== $page->page_key ? PageKey::parse( $page->page_key ) : null;
+		$page  = PageRequest::of_post( $post->ID );
+		$tags  = array( self::product_tag( null === $page ? $post->ID : $page->product_id ) );
+		$parts = null !== $page && null !== $page->page_key ? PageKey::parse( $page->page_key ) : null;
 		if ( null !== $parts && PageKey::THEME === $parts['axis'] ) {
 			$tags[] = self::theme_tag( $parts['value'] );
 		}
@@ -129,16 +129,19 @@ final class PagePurge {
 	}
 
 	/**
-	 * Queues the purge of every page of a product with pages.
+	 * Queues the purge of every page of a product with pages, in every
+	 * language; a translation's are its original's.
 	 *
-	 * @param int $product_id The product.
+	 * @param int $product_id The product, or a translation of it.
 	 */
 	public static function product( int $product_id ): void {
-		$rows = PageTable::rows_of( $product_id );
+		$original = PageLanguages::original( $product_id );
+		$rows     = PageTable::rows_of( $original );
 		if ( array() === $rows ) {
 			return;
 		}
-		self::queue( array( self::product_tag( $product_id ) ), array_merge( array( PageUrls::bare( $product_id ) ), array_map( array( PageUrls::class, 'address' ), $rows ) ) );
+		$bare = array_unique( array( PageUrls::bare( $original ), PageUrls::bare( $product_id ) ) );
+		self::queue( array( self::product_tag( $original ) ), array_merge( $bare, array_map( array( PageUrls::class, 'address' ), $rows ) ) );
 	}
 
 	/**

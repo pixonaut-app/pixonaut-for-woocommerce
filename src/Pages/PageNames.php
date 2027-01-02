@@ -34,7 +34,7 @@ final class PageNames {
 	 * @param string     $page_key The page's key.
 	 */
 	public static function name( WC_Product $product, string $page_key ): string {
-		$text = PageTexts::of( ProductThemes::product_id( $product ), $page_key, PageLanguages::current() )['approved'];
+		$text = PageTexts::of( PageLanguages::original( ProductThemes::product_id( $product ) ), $page_key, PageLanguages::current() )['approved'];
 		return null !== $text && '' !== trim( $text->title ) ? $text->title : self::made( $product, $page_key );
 	}
 
@@ -45,7 +45,7 @@ final class PageNames {
 	 * @param string     $page_key The page's key.
 	 */
 	public static function heading( WC_Product $product, string $page_key ): string {
-		$text = PageTexts::of( ProductThemes::product_id( $product ), $page_key, PageLanguages::current() )['approved'];
+		$text = PageTexts::of( PageLanguages::original( ProductThemes::product_id( $product ) ), $page_key, PageLanguages::current() )['approved'];
 		return null !== $text && '' !== trim( $text->heading ) ? $text->heading : self::name( $product, $page_key );
 	}
 
@@ -64,6 +64,30 @@ final class PageNames {
 	}
 
 	/**
+	 * The name made for a page in a language: its value's name there, then
+	 * the product's translated name.
+	 *
+	 * @param WC_Product $product    The product, in the shop's language.
+	 * @param WC_Product $translated The product in the language.
+	 * @param string     $page_key   The page's key.
+	 * @param string     $lang       The language.
+	 */
+	public static function made_in( WC_Product $product, WC_Product $translated, string $page_key, string $lang ): string {
+		if ( PageTable::SITE_LANG === $lang ) {
+			return self::made( $product, $page_key );
+		}
+		$parsed = PageKey::parse( $page_key );
+		$value  = self::value( $product, $page_key );
+		$term   = null !== $parsed && PageKey::THEME === $parsed['axis'] ? get_term_by( 'slug', $parsed['value'], ThemeAttribute::TAXONOMY ) : null;
+		if ( $term instanceof WP_Term ) {
+			$id    = PageLanguages::translation( $term->term_id, $lang, ThemeAttribute::TAXONOMY );
+			$found = null === $id ? null : get_term( $id, ThemeAttribute::TAXONOMY );
+			$value = $found instanceof WP_Term ? $found->name : $value;
+		}
+		return '' === $value ? $translated->get_name() : $value . CardPages::TITLE_SEPARATOR . $translated->get_name();
+	}
+
+	/**
 	 * The name of a page's value: "Arktis"; empty for a key the product
 	 * has no look of.
 	 *
@@ -75,7 +99,7 @@ final class PageNames {
 		if ( null === $parsed ) {
 			return '';
 		}
-		$record = ProductThemes::of( $product );
+		$record = ProductThemes::of_id( PageLanguages::original( ProductThemes::product_id( $product ) ) );
 		if ( PageKey::LAYOUT === $parsed['axis'] ) {
 			return $record->layouts[ $parsed['value'] ]['name'] ?? '';
 		}

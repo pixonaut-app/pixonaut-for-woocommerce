@@ -60,19 +60,27 @@ final class CardPageHead {
 	private const HEAD_PRIORITY = 2;
 
 	/**
+	 * Before anything else hooked to the main query having run, which may
+	 * ask for the card.
+	 */
+	private const FORGET_PRIORITY = PHP_INT_MIN;
+
+	/**
 	 * The size of the picture a card's page names for a social network.
 	 */
 	private const IMAGE_SIZE = 'full';
 
 	/**
 	 * The card the request's page is of, once looked for: the product and
-	 * the card's key, or false for none.
+	 * the card's key, or false for none. It is of the main query that ran
+	 * last, and is looked for again when another one runs.
 	 *
 	 * @var array{0: WC_Product, 1: string}|false|null
 	 */
 	private array|false|null $card = null;
 
 	public function register(): void {
+		add_action( 'wp', array( $this, 'forget' ), self::FORGET_PRIORITY );
 		add_filter( 'get_canonical_url', array( $this, 'canonical' ), 10, 2 );
 		add_filter( 'document_title_parts', array( $this, 'title_parts' ) );
 		add_action( 'wp_head', array( $this, 'print_tags' ), self::HEAD_PRIORITY );
@@ -103,6 +111,14 @@ final class CardPageHead {
 		foreach ( self::RANK_MATH_IMAGES as $filter ) {
 			add_filter( $filter, array( $this, 'image' ) );
 		}
+	}
+
+	/**
+	 * Forgets the card looked for, as the main query it was of has been
+	 * replaced.
+	 */
+	public function forget(): void {
+		$this->card = null;
 	}
 
 	/**
@@ -301,11 +317,11 @@ final class CardPageHead {
 	 * @return array{0: WC_Product, 1: PageRow}|null
 	 */
 	private function page(): ?array {
-		$page = PageRequest::current();
-		if ( null === $page || ! $page->shows() || null === $page->page_key || did_action( 'wp' ) < 1 || ! is_product() || get_queried_object_id() !== $page->product_id || post_password_required( $page->product_id ) ) {
+		$page = PageRequest::shown();
+		if ( null === $page ) {
 			return null;
 		}
-		$product = wc_get_product( $page->product_id );
+		$product = wc_get_product( get_queried_object_id() );
 		return $product instanceof WC_Product ? array( $product, $page ) : null;
 	}
 

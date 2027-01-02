@@ -562,8 +562,8 @@ final class ProductPageCache {
 	 * @param int $product_id A product.
 	 */
 	private static function page_of( int $product_id ): string {
-		$page = PageRequest::current();
-		return null !== $page && $page->product_id === $product_id ? $page->lang . '|' . (string) $page->page_key : '';
+		$page = PageRequest::of_post( $product_id );
+		return null !== $page ? $page->lang . '|' . (string) $page->page_key : '';
 	}
 
 	/**

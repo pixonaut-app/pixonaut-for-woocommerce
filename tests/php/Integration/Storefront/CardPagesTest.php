@@ -76,6 +76,10 @@ final class CardPagesTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( $card, $sized->canonical( 'x', get_post( $poster->get_id() ) ) );
 		$this->assertSame( $card, wp_get_canonical_url( $poster->get_id() ), 'what WordPress prints' );
+		$this->open( $poster, array() );
+		$this->assertSame( get_permalink( $poster->get_id() ), wp_get_canonical_url( $poster->get_id() ), 'the next request is of the product\'s own address' );
+		$this->open( $poster, array( 'attribute_pa_bild' => 'med-bild' ) );
+		$this->assertSame( $card, wp_get_canonical_url( $poster->get_id() ), 'and the one after of its card again' );
 		$this->assertSame( 'x', $sized->canonical( 'x', self::factory()->post->create_and_get() ), 'another post keeps its own' );
 
 		$own = $this->open( $poster, array() );
