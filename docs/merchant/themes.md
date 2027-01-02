@@ -160,7 +160,9 @@ written from a purchase says which theme it was bought in:
   under each item bought in a theme. It opens the page the item was bought
   on, at its reviews, and carries the item, so a guest can review it too,
   also where only verified owners may leave reviews. The review counts as a
-  verified owner's.
+  verified owner's. (A block theme's Product Reviews block shows no form to
+  a guest while only verified owners may review, whatever the link; the
+  classic reviews template does.)
 - The review keeps the theme's key and its name as the item was sold in it,
   and shows **Theme: Havet** above its text. A review written without the
   link has no theme, even from a customer who bought the product: only the
