@@ -24,6 +24,8 @@ import {
 	isHostedLocale,
 	putOwned,
 	type State,
+	type TemplateLayout,
+	type TemplateTheme,
 	type TemplateVersion,
 } from './state';
 
@@ -74,6 +76,10 @@ export type Proof = {
 	/** The page it is, from 1, and its book's page count, on a side printed
 	 *  as pages; absent on any other side. Its design carries both. */
 	page?: { page: number; pageCount: number };
+	/** The layout and theme its request named (`layout`, `theme`); absent,
+	 *  the default layout and the template's own look. Its design carries
+	 *  them. */
+	look?: { layout?: TemplateLayout; theme?: TemplateTheme };
 };
 
 export type ProofRequest = {
@@ -96,6 +102,8 @@ export type ProofRequest = {
 	page?: { page: number; pageCount: number };
 	/** The request's `valueSet`; absent: none. */
 	valueSetId?: string | null;
+	/** The layout and theme the request named; absent: none. */
+	look?: { layout?: TemplateLayout; theme?: TemplateTheme };
 };
 
 /** The proof `token` the store made, or undefined. */
@@ -152,6 +160,7 @@ export function mintProof(
 		viewId: request.viewId ?? null,
 		values,
 		valueSetId: request.valueSetId ?? null,
+		...(request.look === undefined ? {} : { look: request.look }),
 		language: isHostedLocale(request.language)
 			? request.language
 			: (state.tenants.get(store.tenantId)?.workspace.defaultLanguage ?? 'en'),

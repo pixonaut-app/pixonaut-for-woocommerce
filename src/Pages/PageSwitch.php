@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Pages;
 
+use Pixonaut\WooCommerce\Themes\ProductThemes;
 use WC_Product;
 
 /**
@@ -22,10 +23,12 @@ use WC_Product;
  * declaration, a pick goes to the page's address instead, with what the
  * shopper entered carried over.
  *
- * The product form of a page with other pages to pick carries the switch's
- * settings (`render()`): the contract's version, whether the theme takes
- * part, the parts, the page shown and every page of the product that shows,
- * each with its address and the name its look is picked by.
+ * The product form of a page carries the switch's settings (`render()`):
+ * the contract's version, whether the theme takes part, the parts, the page
+ * shown and every page of the product that shows, each with its address,
+ * the name its look is picked by, and the look the product sells on it
+ * (`PageLook::sold()`), which the designer opens in. A page with no other
+ * to pick carries them too, for the look it opens in.
  */
 final class PageSwitch {
 
@@ -66,7 +69,7 @@ final class PageSwitch {
 
 	/**
 	 * Prints the switch's settings in the product form of the page the
-	 * request shows, when the product has another page to pick.
+	 * request shows.
 	 */
 	public function render(): void {
 		$product  = $GLOBALS['product'] ?? null;
@@ -91,8 +94,8 @@ final class PageSwitch {
 
 	/**
 	 * The switch's settings for a product's form on the page the request
-	 * shows; null on any other request, and for a product with no other
-	 * page that shows.
+	 * shows; null on any other request, and when the page shown does not
+	 * show.
 	 *
 	 * @param WC_Product $product The form's product.
 	 * @return array{version: int, swap: bool, parts: list<string>, page: string, item: array{id: string, name: string}, pages: list<array{key: string, url: string, label: string, name: string, theme?: string, layout?: string}>}|null
@@ -102,14 +105,15 @@ final class PageSwitch {
 		if ( null === $shown || null === $shown->page_key || null === PageRequest::of_post( $product->get_id() ) ) {
 			return null;
 		}
-		$pages = array();
+		$record = ProductThemes::of_id( $shown->product_id );
+		$pages  = array();
 		foreach ( PageTable::pages_of( $shown->product_id, $shown->lang ) as $row ) {
-			$page = null === $row->page_key || ! $row->shows() ? null : self::page( $product, $row );
+			$page = null === $row->page_key || ! $row->shows() ? null : self::page( $product, $record, $row );
 			if ( null !== $page ) {
 				$pages[] = $page;
 			}
 		}
-		if ( count( $pages ) < 2 || ! in_array( $shown->page_key, array_column( $pages, 'key' ), true ) ) {
+		if ( ! in_array( $shown->page_key, array_column( $pages, 'key' ), true ) ) {
 			return null;
 		}
 		$sku = $product->get_sku();
@@ -130,18 +134,20 @@ final class PageSwitch {
 	/**
 	 * One page as the switch offers it: its key, address, the name of its
 	 * theme or layout (the look's label), its own name, and the theme key
-	 * or layout handle the designer picks it by; null for a key of neither
-	 * axis or a page without an address.
+	 * and layout handle of the look the product sells on it, which the
+	 * designer picks it by; null for a key of neither axis or a page
+	 * without an address.
 	 *
-	 * @param WC_Product $product The form's product.
-	 * @param PageRow    $row     The page.
+	 * @param WC_Product    $product The form's product.
+	 * @param ProductThemes $record  The product's record.
+	 * @param PageRow       $row     The page.
 	 * @return array{key: string, url: string, label: string, name: string, theme?: string, layout?: string}|null
 	 */
-	private static function page( WC_Product $product, PageRow $row ): ?array {
-		$key    = (string) $row->page_key;
-		$parsed = PageKey::parse( $key );
-		$url    = PageUrls::of_row( $row );
-		if ( null === $parsed || null === $url ) {
+	private static function page( WC_Product $product, ProductThemes $record, PageRow $row ): ?array {
+		$key  = (string) $row->page_key;
+		$look = PageLook::sold( $record, $key );
+		$url  = PageUrls::of_row( $row );
+		if ( null === $look || null === $url ) {
 			return null;
 		}
 		$name  = PageNames::name( $product, $key );
@@ -152,11 +158,6 @@ final class PageSwitch {
 			'label' => '' === $label ? $name : $label,
 			'name'  => $name,
 		);
-		if ( PageKey::THEME === $parsed['axis'] ) {
-			$page['theme'] = $parsed['value'];
-		} else {
-			$page['layout'] = $parsed['value'];
-		}
-		return $page;
+		return $page + $look->query();
 	}
 }

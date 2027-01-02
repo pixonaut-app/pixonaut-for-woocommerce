@@ -172,6 +172,31 @@ describe('pageLooks', () => {
 			look: { theme: 'arktis' },
 		});
 	});
+
+	it('opens in the layout the product sells its pages in', () => {
+		const laid = settings('arktis');
+		laid.pages = laid.pages.map((page) => ({ ...page, layout: 'bror' }));
+
+		const options = pageLooks(laid, 'theme:arktis');
+
+		expect(options.look).toEqual({ theme: 'arktis', layout: 'bror' });
+		expect(options.looks?.[0]).toEqual({
+			key: 'theme:hav',
+			label: 'Havet',
+			theme: 'hav',
+			layout: 'bror',
+		});
+	});
+
+	it('offers no look on a product with one page, and opens in its look', () => {
+		const one = settings('hav');
+		one.pages = one.pages.slice(0, 1);
+
+		expect(pageLooks(one, 'theme:hav')).toEqual({
+			looks: [],
+			look: { theme: 'hav' },
+		});
+	});
 });
 
 describe('PageSwitch', () => {

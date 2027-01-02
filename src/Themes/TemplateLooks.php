@@ -136,6 +136,25 @@ final class TemplateLooks {
 	}
 
 	/**
+	 * Whether a layout is the one the template is read in when none is
+	 * named: the first ready one. Null names it too, as does any handle on
+	 * a template without layouts.
+	 *
+	 * @param string|null $handle A layout handle; null for none named.
+	 */
+	public function is_default( ?string $handle ): bool {
+		if ( null === $handle ) {
+			return true;
+		}
+		foreach ( $this->layouts as $layout ) {
+			if ( self::READY === $layout['status'] ) {
+				return $layout['handle'] === $handle;
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Whether a new design may be made in the theme, in some layout.
 	 *
 	 * @param string $key A theme key.

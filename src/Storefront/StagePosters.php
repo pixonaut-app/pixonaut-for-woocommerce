@@ -16,6 +16,7 @@ use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Catalogue\SmallerImage;
 use Pixonaut\WooCommerce\Connection\ConnectionStore;
+use Pixonaut\WooCommerce\Pages\PageLook;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
@@ -24,7 +25,8 @@ use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
  * The picture a side's preview shows from the first paint until the
  * designer has drawn: its template with its default values on the photo of
  * the view and variant the designer opens on, drawn by Pixonaut
- * (`GET /t/{id}/mockup.png`), as the designer's first frame is. The
+ * (`GET /t/{id}/mockup.png`), as the designer's first frame is: on a
+ * page of the product, in the look the designer opens in there. The
  * storefront keeps it as a file in the uploads, as a WebP where the
  * server's image editor writes one, so a product page prints it as an
  * image of its own site that the browser loads with the page.
@@ -109,7 +111,7 @@ final class StagePosters {
 	/**
 	 * The pictures to draw once the page is sent, by key.
 	 *
-	 * @var array<string, array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}}>
+	 * @var array<string, array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}|null, look?: array{layout?: string, theme?: string}}>
 	 */
 	private array $queued = array();
 
@@ -123,7 +125,7 @@ final class StagePosters {
 	/**
 	 * How many arguments a job passes: what the picture is drawn from.
 	 */
-	private const JOB_ARGS = 8;
+	private const JOB_ARGS = 9;
 
 	/**
 	 * Characters of a drawing's content hash in its file name.
@@ -159,9 +161,10 @@ final class StagePosters {
 	 * @param SideLayout           $layout  The side's layout.
 	 * @param string|null          $variant The ref of the blank variant the page shows; null for the side's first.
 	 * @param PrintSize|null       $sold    The size the product the page opens on is sold at, which its print is drawn at; null for its area's own.
+	 * @param PageLook|null        $look    The look the designer opens in, each part one the side's template has; null for its default layout and own look.
 	 * @return array{url: string, width: int, height: int, template: string, blank: string, placement: string, view: string, variant: string}|null
 	 */
-	public function for_side( array $options, SideLayout $layout, ?string $variant, ?PrintSize $sold = null ): ?array {
+	public function for_side( array $options, SideLayout $layout, ?string $variant, ?PrintSize $sold = null, ?PageLook $look = null ): ?array {
 		$view      = $layout->opening_view;
 		$template  = $options['templateId'] ?? null;
 		$blank     = $options['blankId'] ?? null;
@@ -177,7 +180,7 @@ final class StagePosters {
 			'view'       => $view,
 			'variant'    => $variant,
 			'connection' => $this->connection(),
-		) + self::value_set_of( $options ) + self::sold_at( $sold );
+		) + self::value_set_of( $options ) + self::sold_at( $sold ) + self::look_of( $look );
 		$key    = self::key( $source );
 		$kept   = $this->kept( $key );
 		if ( null === $kept || time() - $kept['drawn_at'] >= self::FRESH_SECONDS ) {
@@ -228,6 +231,37 @@ final class StagePosters {
 	}
 
 	/**
+	 * The look a source names, as the job's arguments carry it: only with
+	 * one, so a picture in the template's own look keeps the key it has;
+	 * its value set and size then held in place, null for none, so the look
+	 * is always the job's last argument.
+	 *
+	 * @param PageLook|null $look The look; null for none.
+	 * @return array{value_set?: null, print_size?: null, look?: array{layout?: string, theme?: string}}
+	 */
+	private static function look_of( ?PageLook $look ): array {
+		return null === $look ? array() : array(
+			'value_set'  => null,
+			'print_size' => null,
+			'look'       => $look->query(),
+		);
+	}
+
+	/**
+	 * The look a source names, from what it holds: a layout and a theme.
+	 *
+	 * @param mixed $look What the source holds.
+	 */
+	private static function named_look( mixed $look ): ?PageLook {
+		if ( ! is_array( $look ) ) {
+			return null;
+		}
+		$layout = $look['layout'] ?? null;
+		$theme  = $look['theme'] ?? null;
+		return PageLook::named( is_string( $layout ) ? $layout : null, is_string( $theme ) ? $theme : null );
+	}
+
+	/**
 	 * The size a source's print is drawn at, or null for its area's own.
 	 *
 	 * @param mixed $size What the source holds: two numbers.
@@ -268,8 +302,9 @@ final class StagePosters {
 	 * @param mixed $connection The connection the page asked for it under; a job of another is dropped.
 	 * @param mixed $value_set  The template's value set the side opens on; null for none.
 	 * @param mixed $print_size The size the print is drawn at, its width and height in mm; null for its area's own.
+	 * @param mixed $look       The layout and theme it is drawn in; null for the template's default layout and own look.
 	 */
-	public function draw_scheduled( mixed $template, mixed $blank, mixed $placement, mixed $view, mixed $variant = null, mixed $connection = '', mixed $value_set = null, mixed $print_size = null ): void {
+	public function draw_scheduled( mixed $template, mixed $blank, mixed $placement, mixed $view, mixed $variant = null, mixed $connection = '', mixed $value_set = null, mixed $print_size = null, mixed $look = null ): void {
 		if ( ! is_string( $template ) || ! is_string( $blank ) || ! is_string( $placement ) || ! is_string( $view ) || $connection !== $this->connection() ) {
 			return;
 		}
@@ -281,7 +316,7 @@ final class StagePosters {
 			'view'       => $view,
 			'variant'    => is_string( $variant ) ? $variant : null,
 			'connection' => $connection,
-		) + ( is_string( $value_set ) ? array( 'value_set' => $value_set ) : array() ) + self::sold_at( $sold );
+		) + ( is_string( $value_set ) ? array( 'value_set' => $value_set ) : array() ) + self::sold_at( $sold ) + self::look_of( self::named_look( $look ) );
 		$key    = self::key( $source );
 		if ( $this->draw( $key, $source ) ) {
 			delete_option( self::HOLD_OPTION_PREFIX . $key );
@@ -293,8 +328,8 @@ final class StagePosters {
 	 * when Pixonaut refused or could not be reached, or the file could not
 	 * be written.
 	 *
-	 * @param string                                                                                                                                                                       $key    The picture's key.
-	 * @param array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}} $source What it is drawn from.
+	 * @param string                                                                                                                                                                                                                           $key    The picture's key.
+	 * @param array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}|null, look?: array{layout?: string, theme?: string}} $source What it is drawn from.
 	 */
 	private function draw( string $key, array $source ): bool {
 		$context = array(
@@ -305,7 +340,7 @@ final class StagePosters {
 			'variant'   => $source['variant'],
 		);
 		try {
-			$png = $this->pictures->mockup( $source['template'], $source['blank'], $source['placement'], $source['view'], $source['variant'], self::SIZE, null, null, $source['value_set'] ?? null, self::size_of( $source['print_size'] ?? null ) );
+			$png = $this->pictures->mockup( $source['template'], $source['blank'], $source['placement'], $source['view'], $source['variant'], self::SIZE, null, null, $source['value_set'] ?? null, self::size_of( $source['print_size'] ?? null ), self::named_look( $source['look'] ?? null ) );
 		} catch ( ApiException $error ) {
 			$this->logger->warning( 'The picture a product page shows until the designer has drawn could not be drawn.', $context + array( 'error' => $error->getMessage() ) );
 			return false;
@@ -446,8 +481,8 @@ final class StagePosters {
 	 * another page view is drawing it, or a drawing of it failed less than a
 	 * minute ago.
 	 *
-	 * @param string                                                                                                                                                                       $key    The picture's key.
-	 * @param array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}} $source What it is drawn from.
+	 * @param string                                                                                                                                                                                                                           $key    The picture's key.
+	 * @param array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}|null, look?: array{layout?: string, theme?: string}} $source What it is drawn from.
 	 */
 	private function queue( string $key, array $source ): void {
 		if ( isset( $this->queued[ $key ] ) || ( null === $this->finish_response && ! did_action( 'action_scheduler_init' ) ) ) {
@@ -492,7 +527,7 @@ final class StagePosters {
 	/**
 	 * A picture's key: a hash of what it is drawn from and its size.
 	 *
-	 * @param array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}} $source What it is drawn from.
+	 * @param array{template: string, blank: string, placement: string, view: string, variant: string|null, connection: string, value_set?: string|null, print_size?: array{float, float}|null, look?: array{layout?: string, theme?: string}} $source What it is drawn from.
 	 */
 	private static function key( array $source ): string {
 		return md5( (string) wp_json_encode( array( $source, self::SIZE ) ) );

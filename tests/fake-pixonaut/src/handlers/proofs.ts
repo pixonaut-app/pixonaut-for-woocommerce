@@ -3,6 +3,7 @@
 // `GET /p/{token}`, the image its `proofUrl` opens.
 
 import { reaches } from '../auth';
+import { lookNamed } from '../looks';
 import { mintProof, PROOFS, type Proof } from '../proofs';
 import { allOwned, type PrintedPages, type TemplateVersion } from '../state';
 import { WHITE_JPEG } from './images';
@@ -146,6 +147,11 @@ export const createProof: Handler = (context) => {
 	if (set !== null && heldSet(state, template, set) === undefined) {
 		return refusal(422, 'value_set_not_found');
 	}
+	// The designer proofs in the layout and theme its template was read in.
+	const look = lookNamed(template, context.query);
+	if (!look.ok) {
+		return refusal(422, look.error);
+	}
 	const violations = unchanged(template, request.values);
 	if (violations.length > 0) {
 		return {
@@ -186,6 +192,10 @@ export const createProof: Handler = (context) => {
 		sessionId: sessionOf(context.headers),
 		language: context.query.get('lang'),
 		valueSetId: set,
+		look: {
+			...(look.layout === undefined ? {} : { layout: look.layout }),
+			...(look.theme === undefined ? {} : { theme: look.theme }),
+		},
 		...(request.page === undefined || request.pageCount === undefined
 			? {}
 			: { page: { page: request.page, pageCount: request.pageCount } }),

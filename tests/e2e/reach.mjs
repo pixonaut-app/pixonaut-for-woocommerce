@@ -996,6 +996,13 @@ export const REACH = {
 		'assets/src/storefront/storefront.css',
 		'assets/src/storefront/theme-look.ts',
 	],
+	'theme-page-look.spec.ts': [
+		'src/Pages/PageLook.php',
+		'src/Pages/PageSwitch.php',
+		'src/Storefront/ServerReads.php',
+		'src/Storefront/StagePosters.php',
+		'assets/src/storefront/page-switch.ts',
+	],
 	'value-sizes.spec.ts': [
 		'src/Catalogue/ValueSizes.php',
 		'src/Catalogue/VariationSizes.php',

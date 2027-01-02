@@ -69,10 +69,11 @@ abstract class PagesTestCase extends WP_UnitTestCase {
 	/**
 	 * Writes the product's record with themes in these states, and makes its pages.
 	 *
-	 * @param array<string, array{0: string, 1?: string|null}> $themes State and reason by theme key, in the order pages list them.
+	 * @param array<string, array{0: string, 1?: string|null}> $themes     State and reason by theme key, in the order pages list them.
 	 * @param int|null                                         $product_id The product; the test's when not given.
+	 * @param array<string, array{0: string, 1?: string|null}> $layouts    State and reason by layout handle, in the template's order; none for a template without layouts.
 	 */
-	protected function sell( array $themes, ?int $product_id = null ): void {
+	protected function sell( array $themes, ?int $product_id = null, array $layouts = array() ): void {
 		$looks = array();
 		foreach ( $themes as $key => $state ) {
 			$looks[ $key ] = array(
@@ -81,8 +82,16 @@ abstract class PagesTestCase extends WP_UnitTestCase {
 				'reason' => $state[1] ?? null,
 			);
 		}
+		$laid = array();
+		foreach ( $layouts as $handle => $state ) {
+			$laid[ $handle ] = array(
+				'name'   => ucfirst( $handle ),
+				'state'  => $state[0],
+				'reason' => $state[1] ?? null,
+			);
+		}
 		$product = $this->product( $product_id );
-		( new ProductThemes( sides: self::sides(), themes: $looks, configs: array( $product->get_id() => array_keys( array_filter( $looks, static fn ( array $look ): bool => ProductThemes::SOLD === $look['state'] ) ) ) ) )->save_to( $product );
+		( new ProductThemes( sides: self::sides(), themes: $looks, layouts: $laid, configs: array( $product->get_id() => array_keys( array_filter( $looks, static fn ( array $look ): bool => ProductThemes::SOLD === $look['state'] ) ) ) ) )->save_to( $product );
 		PageRows::project( $product );
 	}
 

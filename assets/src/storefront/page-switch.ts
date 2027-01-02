@@ -69,6 +69,9 @@ export type SwitchPage = {
 	label: string;
 	/** The page's own name, as its heading and analytics name it. */
 	name: string;
+	/** The look the product sells on the page: a theme's page names its
+	 *  theme key and the layout the product sells it in (none where its
+	 *  templates have no layouts), a layout's page its layout alone. */
 	theme?: string;
 	layout?: string;
 };
@@ -135,12 +138,14 @@ export function readPageSwitch(root: ParentNode): PageSwitchSettings | null {
 }
 
 /** The looks the designer offers for `settings`' pages, each by its page
- *  key, and the look it opens in: the page `key`'s. */
+ *  key, and the look it opens in: the page `key`'s. A product with one page
+ *  offers none: only its page's look is sold. */
 export function pageLooks(
 	settings: PageSwitchSettings,
 	key: string,
 ): LooksOptions {
-	const looks: Look[] = settings.pages.map((page) => ({
+	const offered = settings.pages.length > 1 ? settings.pages : [];
+	const looks: Look[] = offered.map((page) => ({
 		key: page.key,
 		label: page.label,
 		...(page.theme === undefined ? {} : { theme: page.theme }),

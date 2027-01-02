@@ -15,6 +15,7 @@ use Pixonaut\WooCommerce\Api\Answers\PrintSizeVerdict;
 use Pixonaut\WooCommerce\Api\Answers\PrintSizeVerdicts;
 use Pixonaut\WooCommerce\Api\Answers\Read;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
+use Pixonaut\WooCommerce\Pages\PageLook;
 use Pixonaut\WooCommerce\Themes\TemplateLooks;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\Model\TemplatesPrintSizeValidateRequestOption2;
@@ -276,16 +277,17 @@ final class Catalogue {
 	 * Kept as JSON text, since decoding it into PHP arrays loses the
 	 * difference between an empty object and an empty list.
 	 *
-	 * @param string      $template_id `<baseId>@<version>`.
-	 * @param string|null $language    One of `DesignerLanguage::languages()` to read the template in; null for the workspace's default language.
-	 * @param string|null $value_set   A value set of the template to read it with, its values written in as the layers' own (`valueSetId` in the answer); null for the template's own values.
+	 * @param string        $template_id `<baseId>@<version>`.
+	 * @param string|null   $language    One of `DesignerLanguage::languages()` to read the template in; null for the workspace's default language.
+	 * @param string|null   $value_set   A value set of the template to read it with, its values written in as the layers' own (`valueSetId` in the answer); null for the template's own values.
+	 * @param PageLook|null $look        The layout and theme to read it in, each one the template has; null for its default layout and own look.
 	 *
 	 * @return string A JSON object: `template`, `formSchema`, `status`, `language`, ….
 	 *
-	 * @throws ApiException When Pixonaut refused (`404` for an unknown template, `value_set_not_found` for a set it does not hold), could not be reached, or answered with something else than a JSON object.
+	 * @throws ApiException When Pixonaut refused (`404` for an unknown template, `value_set_not_found` for a set it does not hold, `layout_not_found` or `theme_not_found` for a look it does not have), could not be reached, or answered with something else than a JSON object.
 	 */
-	public function template_answer( string $template_id, ?string $language = null, ?string $value_set = null ): string {
-		return $this->answer( 'templates.get', array( 'id' => $template_id ), array( self::LANGUAGE => $language ) + ValueSetQuery::of( $value_set ) );
+	public function template_answer( string $template_id, ?string $language = null, ?string $value_set = null, ?PageLook $look = null ): string {
+		return $this->answer( 'templates.get', array( 'id' => $template_id ), array( self::LANGUAGE => $language ) + ValueSetQuery::of( $value_set ) + ( null === $look ? array() : $look->query() ) );
 	}
 
 	/**
