@@ -62,6 +62,29 @@ final class SideValuesTest extends WP_UnitTestCase {
 		$this->assertNull( SideValues::of( $this->reload( $product ), self::side( self::TEMPLATE, 'back' ) ) );
 	}
 
+	public function test_values_stored_with_page_template_sets_read_without_them_and_the_next_write_drops_them(): void {
+		$product = $this->product( self::TEMPLATE );
+		$stored  = (string) wp_json_encode(
+			array(
+				'v'     => SideValues::VERSION,
+				'sides' => array(
+					'front' => ( new SideValue( self::TEMPLATE, self::SET, self::VALUES ) )->to_array() + array(
+						'layoutSets'     => array( 'two-photos' => self::OTHER_SET ),
+						'layoutsPending' => array( 'four-photos' ),
+					),
+				),
+			)
+		);
+		update_post_meta( $product->get_id(), SideValues::META_KEY, wp_slash( $stored ) );
+
+		$read = SideValues::stored_on( $this->reload( $product ) );
+		$this->assertEquals( array( 'front' => new SideValue( self::TEMPLATE, self::SET, self::VALUES ) ), $read );
+		$this->assertSame( array( self::TEMPLATE => self::SET ), SideValues::sets_of( $this->reload( $product ), self::side( self::TEMPLATE ) ) );
+
+		$this->assertTrue( SideValues::replace_on( $this->reload( $product ), $read, $stored ) );
+		$this->assertStringNotContainsString( 'layoutSets', (string) SideValues::document_on( $this->reload( $product ) ) );
+	}
+
 	public function test_values_for_another_template_do_not_apply_and_a_renamed_one_still_does(): void {
 		$product = $this->product( self::TEMPLATE );
 		SideValues::replace_on( $product, array( 'front' => new SideValue( self::TEMPLATE, self::SET, self::VALUES ) ), null );

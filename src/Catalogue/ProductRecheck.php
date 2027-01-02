@@ -231,7 +231,6 @@ final class ProductRecheck {
 	 * @param ProductVariants      $variants Resolves each variation's blank variant again.
 	 * @param KeptDesignerLinks    $links   Forgets the designer links Pixonaut no longer lists.
 	 * @param Closure|null         $rechecked `fn( WC_Product ): void`, told each product or variation checked again; null tells nobody.
-	 * @param LayoutValueSets|null $layout_sets Makes the page layouts' sets a save left pending; null makes none.
 	 * @param Adoption|null        $adoption Keeps a product's sides on their versions when a newer one lacks a look it sells; null lets them move.
 	 * @phpstan-param (Closure(WC_Product): void)|null $rechecked
 	 */
@@ -268,7 +267,6 @@ final class ProductRecheck {
 		private readonly ProductVariants $variants,
 		private readonly KeptDesignerLinks $links,
 		private readonly ?Closure $rechecked = null,
-		private readonly ?LayoutValueSets $layout_sets = null,
 		private readonly ?Adoption $adoption = null,
 	) {
 	}
@@ -375,8 +373,8 @@ final class ProductRecheck {
 
 	/**
 	 * Re-checks now, in this process, the products and variations a live
-	 * template version has passed: those whose sides or page layouts would
-	 * roll to a newer version. A redraw after templates were published
+	 * template version has passed: those whose sides would roll to a newer
+	 * version. A redraw after templates were published
 	 * then draws their pictures from the versions they sell, and the
 	 * `template.published` events, made before it, find nothing to change
 	 * and draw nothing again. One Pixonaut could not check now is queued
@@ -436,7 +434,7 @@ final class ProductRecheck {
 			return false;
 		}
 		foreach ( $stored->sides as $side ) {
-			$rolled = ( isset( $live[ $side->template_base_id ] ) ? $side->rolled_to( $live[ $side->template_base_id ] ) : $side )->with_page_templates_rolled( $live );
+			$rolled = isset( $live[ $side->template_base_id ] ) ? $side->rolled_to( $live[ $side->template_base_id ] ) : $side;
 			if ( ! StoredShape::same( $rolled->to_array(), $side->to_array() ) ) {
 				return true;
 			}
@@ -806,11 +804,6 @@ final class ProductRecheck {
 			LowResolutionWarnings::prune( $fresh instanceof WC_Product ? $fresh : $product );
 		}
 		$this->notice->note( $product, $checked );
-		if ( null !== $this->layout_sets ) {
-			// A page layout a save left without its side's values is not sold until its set is made.
-			$fresh = wc_get_product( $product_id );
-			$this->layout_sets->retry( $fresh instanceof WC_Product ? $fresh : $product );
-		}
 		return $this->refresh_variants( $product );
 	}
 

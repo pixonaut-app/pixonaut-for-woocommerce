@@ -1506,9 +1506,10 @@ export class ProductDesigner {
 				: (starting ?? size);
 		const otherTemplate = previous.templateId !== target.templateId;
 		// The SDK reads a set at its mount: another set mounts the side again.
-		const targetSets =
-			target.valueSets ??
-			valueSetsFor(target.templateId, target.valueSet).valueSets;
+		const targetSets = valueSetsFor(
+			target.templateId,
+			target.valueSet,
+		).valueSets;
 		const otherValueSet =
 			valueSetOf(previous) !== target.valueSet ||
 			!sameValueSets(previous.valueSets, targetSets);

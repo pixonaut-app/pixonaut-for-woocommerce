@@ -370,7 +370,7 @@ final class InlineProducts {
 			}
 			$value_sets = SideValues::sets_of( $product, $side );
 			if ( array() !== $value_sets ) {
-				// The side's own values, by its template's base id, and by each page layout's the layout's set: the designer opens each on them, and names the set in every read and request.
+				// The side's own values, by its template's base id: the designer opens on them, and names the set in every read and request.
 				$options['valueSets'] = $value_sets;
 			}
 

@@ -178,7 +178,7 @@ final class OrderAgain {
 					'design' => $design,
 				);
 				// An exact copy prints at its own version, whatever the side is on now.
-				$mismatch = DesignCheck::mismatch( $design, $side, $config->blank_id, SideValues::set_of( $product, $side ), SideValues::sets_of( $product, $side ), SideValues::pending_of( $product, $side ), true )
+				$mismatch = DesignCheck::mismatch( $design, $side, $config->blank_id, SideValues::set_of( $product, $side ), true )
 					?? ( DesignCheck::pages_match( $design, $page, $held[ $side->key ], $book ) ? null : DesignCheck::PAGES );
 				if ( null !== $mismatch ) {
 					$this->logger->warning(
