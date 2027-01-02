@@ -443,13 +443,13 @@ final class PageTexts {
 	private static function posts_of( int $product_id ): array {
 		$posts = get_posts(
 			array(
-				'post_type'        => self::POST_TYPE,
-				'post_status'      => self::STATUSES,
-				'numberposts'      => -1,
-				'orderby'          => 'modified',
-				'order'            => 'DESC',
+				'post_type'   => self::POST_TYPE,
+				'post_status' => self::STATUSES,
+				'numberposts' => -1,
+				'orderby'     => 'modified',
+				'order'       => 'DESC',
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one query per product and request, kept above.
-				'meta_query'       => array(
+				'meta_query'  => array(
 					array(
 						'key'   => Schema::PAGE_TEXT_PRODUCT_META,
 						'value' => $product_id,
