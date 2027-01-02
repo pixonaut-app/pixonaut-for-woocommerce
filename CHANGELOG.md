@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.53.1](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.53.0...v1.53.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **themes:** Pixonaut approves page texts and sets page settings with the store credential ([#620](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/620)) ([9f3749f](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/9f3749f19698ec43a50ce9637e704adbaa55536a))
+
 ## [1.53.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.52.2...v1.53.0) (2027-01-02)
 
 
