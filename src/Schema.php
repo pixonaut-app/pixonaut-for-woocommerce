@@ -370,6 +370,14 @@ final class Schema {
 	const PICTURE_SHOWCASE_META = '_pixonaut_picture_showcase';
 
 	/**
+	 * Attachment meta holding what a Pixonaut picture was drawn from, as
+	 * JSON: the template, the blank, placement, view or photo and variant,
+	 * the showcase set, value set and print size. A product's page draws
+	 * the same picture in its own look from it (`PagePictures`).
+	 */
+	const PICTURE_DRAWN_FROM_META = '_pixonaut_picture_drawn_from';
+
+	/**
 	 * A number every product picture is drawn under; moving it draws them
 	 * all again.
 	 */
@@ -484,6 +492,18 @@ final class Schema {
 	 * Under the uploads, the directory holding those pictures.
 	 */
 	const STAGE_POSTER_DIRECTORY = 'pixonaut-posters';
+
+	/**
+	 * Before a page picture's name: the option a request holds while it
+	 * draws one of the pictures a product's page shows in its look
+	 * (`PagePictureRoute`).
+	 */
+	const PAGE_PICTURE_HOLD_OPTION_PREFIX = 'pixonaut_wc_page_picture_hold_';
+
+	/**
+	 * Under the uploads, the directory holding those pictures.
+	 */
+	const PAGE_PICTURE_DIRECTORY = 'pixonaut-page-pictures';
 
 	/**
 	 * Option holding the catalogue cache's generation, which every cached

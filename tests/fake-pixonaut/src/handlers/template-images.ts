@@ -1,7 +1,8 @@
 // `GET /t/{id}/mockup.png` and `GET /t/{id}/preview.png`: a published
 // template drawn on a blank's photo, or alone, with its defaults or one of its
-// showcase sets. The fake checks every id the request names as Pixonaut does,
-// and draws one white picture for all.
+// showcase sets, in one of its layouts and themes. The fake checks every id
+// the request names as Pixonaut does, and draws one white picture for all.
+import { DEFAULT_LAYOUT } from '../looks';
 import type { Photo, TemplateVersion } from '../state';
 import { tenantBlank } from './catalogue';
 import { visibleTemplate } from './templates';
@@ -29,8 +30,35 @@ const NOT_FOUND = {
 	contentType: 'text/plain; charset=UTF-8',
 } as const;
 
+/** Why the version has no reading the query's `layout` and `theme` name:
+ *  a layout by its id or handle (`default` on a version without layouts), a
+ *  theme by its id or its key, retired or not ready alike; null when it has. */
+function lookMissing(
+	template: TemplateVersion,
+	query: URLSearchParams,
+): 'layout_not_found' | 'theme_not_found' | null {
+	const layout = query.get('layout');
+	const layouts = template.layouts ?? [];
+	if (
+		layout !== null &&
+		!(layouts.length === 0 && layout === DEFAULT_LAYOUT) &&
+		!layouts.some((l) => l.id === layout || l.handle === layout)
+	) {
+		return 'layout_not_found';
+	}
+	const theme = query.get('theme');
+	if (
+		theme !== null &&
+		!(template.themes ?? []).some((t) => t.id === theme || t.key === theme)
+	) {
+		return 'theme_not_found';
+	}
+	return null;
+}
+
 /** The picture, unless `showcase` names a set the template does not have,
- *  or `valueSet` a value set it holds none by. */
+ *  `valueSet` a value set it holds none by, or `layout` or `theme` a look it
+ *  has none by. */
 function drawn(
 	template: TemplateVersion,
 	showcase: string | null,
@@ -38,6 +66,10 @@ function drawn(
 ) {
 	if (namedSet(context, template) === 'unknown') {
 		return refusal(404, 'value_set_not_found');
+	}
+	const missing = lookMissing(template, context.query);
+	if (missing !== null) {
+		return refusal(404, missing);
 	}
 	return showcase === null || template.showcases.some((s) => s.id === showcase)
 		? picture()

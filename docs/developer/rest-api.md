@@ -30,6 +30,7 @@ pretty permalinks).
 | `/pixonaut/v1/order-items/(?P<item>\d+)/design` | POST |
 | `/pixonaut/v1/order-items/(?P<item>\d+)/design-link` | POST |
 | `/pixonaut/v1/order-items/(?P<item>\d+)/edit` | GET |
+| `/pixonaut/v1/page-picture/(?P<attachment>\d+)` | GET |
 | `/pixonaut/v1/pictures/draw` | POST |
 | `/pixonaut/v1/pictures/now` | POST |
 | `/pixonaut/v1/products/(?P<id>\d+)/pictures` | GET, POST |
