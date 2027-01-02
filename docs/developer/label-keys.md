@@ -45,6 +45,8 @@ JavaScript (see [hooks](../hooks/)). An unknown key reads as the key itself.
 | `tracking` | Tracking | Under a shipped personalised item in My Account, on the order received page and in order emails: names its tracking |
 | `line_theme` | Theme | Under an item bought in a theme, in the store's order emails, on packing slips and on the admin order screen: names the theme; not in the cart, the checkout, My Account, on the order received page or in the customer's emails |
 | `line_layout` | Style | Under an item whose design was made in one of its template's layouts, where `line_theme` shows: names the layout |
+| `review_link` | Review this item | Under an item bought in a theme, in the customer's Completed order email: links to the review form on the page the item was bought on |
+| `review_theme` | Theme: %s | Above a product review written from a review link: names the theme the reviewer bought the product in; a review without one has no label |
 | `part_shipped_intro` | Part of your order is on its way. The rest follows as soon as it ships. | The email a customer gets when a parcel of personalised items ships and the rest of the order follows |
 | `tracking_changed_intro` | There is new tracking for your order. Follow your parcel with the details below. | The email a customer gets when tracking is added to, or corrected for, a personalised item that has shipped |
 | `parcel_split` | %1$d of %2$d in this parcel. The rest come in a separate parcel. | Under an item in the part shipped and tracking updated emails, when the parcel holds only some of its copies. Keep %1$d, the copies in the parcel, and %2$d, the copies ordered |
