@@ -373,6 +373,30 @@ KEY product_card (product_id,card_rank)
 	}
 
 	/**
+	 * The pages sold in a language, of published products, by product in
+	 * the order each lists them, for the shopping feed.
+	 *
+	 * @param string $lang   The language.
+	 * @param int    $limit  The most read.
+	 * @param int    $offset How many to pass over first.
+	 * @return list<PageRow>|null Null when the database refused the read.
+	 */
+	public static function sold_in( string $lang, int $limit, int $offset = 0 ): ?array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; paged by the feed's job.
+		$found = $wpdb->get_results( $wpdb->prepare( "SELECT page.* FROM {$table} page INNER JOIN {$wpdb->posts} product ON product.ID = page.product_id WHERE page.kind = %s AND page.state = %s AND page.lang = %s AND product.post_type = 'product' AND product.post_status = 'publish' AND product.post_password = '' ORDER BY page.product_id, page.position, page.id LIMIT %d OFFSET %d", PageRow::PAGE, PageRow::SOLD, $lang, max( 0, $limit ), max( 0, $offset ) ) );
+		if ( ! is_array( $found ) || '' !== $wpdb->last_error ) {
+			return null;
+		}
+		$rows = array();
+		foreach ( $found as $row ) {
+			$rows[] = PageRow::from_db( $row );
+		}
+		return $rows;
+	}
+
+	/**
 	 * The products that have a page: each a product of the shop's
 	 * language whose own address sends the shopper on to a page.
 	 *

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-02T02:55:04+00:00\n"
+"POT-Creation-Date: 2027-01-02T05:18:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pixonaut-for-woocommerce\n"
@@ -4263,6 +4263,14 @@ msgctxt "value names beside swatches"
 msgid "Hide"
 msgstr ""
 
+#. translators: Title of the admin screen listing what the shop sold in each theme, such as Havet.
+#. translators: Item in the admin menu under Pixonaut, opening the report of what the shop sold in each theme.
+#: src/Admin/ThemeSalesPage.php:70
+#: src/Admin/ThemeSalesPage.php:72
+#: templates/admin/theme-sales.php:26
+msgid "Sold by theme"
+msgstr ""
+
 #: src/Admin/VariantField.php:85
 msgid "Pixonaut could not be reached to list the blank’s variants. Try again later."
 msgstr ""
@@ -7753,7 +7761,9 @@ msgid "%1$s – %2$s"
 msgstr ""
 
 #. translators: Name of the product attribute the plugin makes for the themes products are sold in, such as Havet or Arktis. Shoppers read it in the shop's filters and on product pages.
+#. translators: Column heading in the report of sales per theme: the theme, such as Havet.
 #: src/Themes/ThemeAttribute.php:56
+#: templates/admin/theme-sales.php:44
 msgid "Theme"
 msgstr ""
 
@@ -10361,6 +10371,80 @@ msgstr ""
 #: templates/admin/term-price-rule.php:28
 msgid "Changes the store’s pricing rule for every variation with this value, in every product. An empty field follows the store’s rule, shown in grey. A product or a variation that sets a part itself wins over the value."
 msgstr ""
+
+#. translators: Introduction of the admin screen listing what the shop sold in each theme, such as Havet.
+#: templates/admin/theme-sales.php:27
+msgid "What paid orders sold in each theme, by the theme each item was bought in. Net sales are the items’ totals after discounts, without tax and shipping, less refunds."
+msgstr ""
+
+#: templates/admin/theme-sales.php:30
+msgctxt "first day of a report period"
+msgid "From"
+msgstr ""
+
+#: templates/admin/theme-sales.php:32
+msgctxt "last day of a report period"
+msgid "To"
+msgstr ""
+
+#: templates/admin/theme-sales.php:34
+msgctxt "button showing a report for the period chosen"
+msgid "Show"
+msgstr ""
+
+#. translators: Error on the report of sales per theme when the database refused to read the orders.
+#: templates/admin/theme-sales.php:37
+msgid "The sales could not be read. Try again in a moment."
+msgstr ""
+
+#. translators: On the report of sales per theme, when no paid order in the period chosen had an item bought in a theme.
+#: templates/admin/theme-sales.php:39
+msgid "Nothing was sold in a theme in this period."
+msgstr ""
+
+#. translators: Column heading in the report of sales per theme: the theme, such as Havet.
+#: templates/admin/theme-sales.php:45
+msgctxt "report column: how many orders had an item in the theme"
+msgid "Orders"
+msgstr ""
+
+#. translators: Column heading in the report of sales per theme: how many items were sold in the theme.
+#: templates/admin/theme-sales.php:46
+msgid "Items sold"
+msgstr ""
+
+#. translators: Column heading in the report of sales per theme: what the items sold in the theme made, after discounts, without tax and shipping, less refunds.
+#: templates/admin/theme-sales.php:47
+msgid "Net sales"
+msgstr ""
+
+#: templates/admin/theme-sales.php:62
+msgctxt "report row: every theme together"
+msgid "Total"
+msgstr ""
+
+#. translators: Heading on the report of sales per theme, above the addresses of the shop's product feeds for Google Merchant Center.
+#: templates/admin/theme-sales.php:70
+msgid "Shopping feed"
+msgstr ""
+
+#. translators: On the report of sales per theme, under the heading of the shop's product feeds for Google Merchant Center.
+#: templates/admin/theme-sales.php:71
+msgid "Every page of a product with themes, one item per variation in the page’s theme, for Google Merchant Center. Add the address there as a scheduled fetch. The feed is built again after every change, and once a day."
+msgstr ""
+
+#. translators: On the report of sales per theme, in place of the addresses of the shop's product feeds before the first is built.
+#: templates/admin/theme-sales.php:73
+msgid "No feed is built yet. It is built in the background once a product has pages."
+msgstr ""
+
+#. translators: 1: how many items a product feed lists, 2: when it was built, a date and time.
+#: templates/admin/theme-sales.php:84
+#, php-format
+msgid "%1$d item, built %2$s"
+msgid_plural "%1$d items, built %2$s"
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: Label of the picture field on the screen that adds or edits a theme, such as Havet, a value of the Theme product attribute.
 #: templates/admin/theme-screen.php:27

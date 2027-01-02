@@ -323,6 +323,8 @@ use Pixonaut\WooCommerce\Pages\PageSearch;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageSlugs;
 use Pixonaut\WooCommerce\Pages\PageUrls;
+use Pixonaut\WooCommerce\Pages\PageFeeds;
+use Pixonaut\WooCommerce\Admin\ThemeSalesPage;
 use Pixonaut\WooCommerce\Themes\Projection;
 use Pixonaut\WooCommerce\Themes\UsageReport;
 use Pixonaut\WooCommerce\Admin\PageTextBox;
@@ -687,6 +689,8 @@ final class Plugin {
 		( new PageContent() )->register();
 		( new PageGallery() )->register();
 		( new PageTextBox( $this->templates() ) )->register();
+		PageFeeds::register();
+		( new ThemeSalesPage( $this->templates() ) )->register();
 		$this->product_pages_field()->register();
 		( new ThemeScreen( $this->templates(), $this->file ) )->register();
 		$this->product_themes_field()->register();

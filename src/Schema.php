@@ -513,6 +513,18 @@ final class Schema {
 	const PAGE_PICTURE_DIRECTORY = 'pixonaut-page-pictures';
 
 	/**
+	 * Under the uploads, the directory holding the shopping feeds of the
+	 * products' pages, one file per language.
+	 */
+	const FEED_DIRECTORY = 'pixonaut-feeds';
+
+	/**
+	 * Option holding, by language, the feed's file name, how many items it
+	 * lists and when it was built, and when the last build started.
+	 */
+	const FEEDS_OPTION = 'pixonaut_wc_feeds';
+
+	/**
 	 * Option holding the catalogue cache's generation, which every cached
 	 * answer's key carries: raising it drops them all at once.
 	 */

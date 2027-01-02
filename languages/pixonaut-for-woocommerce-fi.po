@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T02:55:04+00:00\n"
+"POT-Creation-Date: 2027-01-02T05:18:05+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: fi\n"
@@ -6933,6 +6933,13 @@ msgctxt "value names beside swatches"
 msgid "Hide"
 msgstr "Piilota"
 
+#. translators: Title of the admin screen listing what the shop sold in each theme, such as Havet.
+#. translators: Item in the admin menu under Pixonaut, opening the report of what the shop sold in each theme.
+#: src/Admin/ThemeSalesPage.php:70 src/Admin/ThemeSalesPage.php:72
+#: templates/admin/theme-sales.php:26
+msgid "Sold by theme"
+msgstr "Myynti teemoittain"
+
 #: src/Admin/VariantField.php:85
 msgid ""
 "Pixonaut could not be reached to list the blank’s variants. Try again later."
@@ -12010,7 +12017,8 @@ msgid "%1$s – %2$s"
 msgstr "%1$s – %2$s"
 
 #. translators: Name of the product attribute the plugin makes for the themes products are sold in, such as Havet or Arktis. Shoppers read it in the shop's filters and on product pages.
-#: src/Themes/ThemeAttribute.php:56
+#. translators: Column heading in the report of sales per theme: the theme, such as Havet.
+#: src/Themes/ThemeAttribute.php:56 templates/admin/theme-sales.php:44
 msgid "Theme"
 msgstr "Teema"
 
@@ -15224,6 +15232,87 @@ msgstr ""
 "arvo, kaikissa tuotteissa. Tyhjä kenttä noudattaa kaupan sääntöä, joka näkyy "
 "harmaana. Tuote tai muunnelma, joka asettaa osan itse, ohittaa arvon."
 
+#. translators: Introduction of the admin screen listing what the shop sold in each theme, such as Havet.
+#: templates/admin/theme-sales.php:27
+msgid ""
+"What paid orders sold in each theme, by the theme each item was bought in. "
+"Net sales are the items’ totals after discounts, without tax and shipping, "
+"less refunds."
+msgstr "Mitä maksetut tilaukset myivät kussakin teemassa, sen teeman mukaan, jossa kukin tuote ostettiin. Nettomyynti on tuotteiden summat alennusten jälkeen, ilman veroja ja toimitusta, hyvitykset vähennettyinä."
+
+#: templates/admin/theme-sales.php:30
+msgctxt "first day of a report period"
+msgid "From"
+msgstr "Alkaen"
+
+#: templates/admin/theme-sales.php:32
+msgctxt "last day of a report period"
+msgid "To"
+msgstr "Päättyen"
+
+#: templates/admin/theme-sales.php:34
+msgctxt "button showing a report for the period chosen"
+msgid "Show"
+msgstr "Näytä"
+
+#. translators: Error on the report of sales per theme when the database refused to read the orders.
+#: templates/admin/theme-sales.php:37
+msgid "The sales could not be read. Try again in a moment."
+msgstr "Myyntiä ei voitu lukea. Yritä hetken kuluttua uudelleen."
+
+#. translators: On the report of sales per theme, when no paid order in the period chosen had an item bought in a theme.
+#: templates/admin/theme-sales.php:39
+msgid "Nothing was sold in a theme in this period."
+msgstr "Tällä jaksolla mitään ei myyty missään teemassa."
+
+#. translators: Column heading in the report of sales per theme: the theme, such as Havet.
+#: templates/admin/theme-sales.php:45
+msgctxt "report column: how many orders had an item in the theme"
+msgid "Orders"
+msgstr "Tilaukset"
+
+#. translators: Column heading in the report of sales per theme: how many items were sold in the theme.
+#: templates/admin/theme-sales.php:46
+msgid "Items sold"
+msgstr "Myydyt tuotteet"
+
+#. translators: Column heading in the report of sales per theme: what the items sold in the theme made, after discounts, without tax and shipping, less refunds.
+#: templates/admin/theme-sales.php:47
+msgid "Net sales"
+msgstr "Nettomyynti"
+
+#: templates/admin/theme-sales.php:62
+msgctxt "report row: every theme together"
+msgid "Total"
+msgstr "Yhteensä"
+
+#. translators: Heading on the report of sales per theme, above the addresses of the shop's product feeds for Google Merchant Center.
+#: templates/admin/theme-sales.php:70
+msgid "Shopping feed"
+msgstr "Tuotesyöte"
+
+#. translators: On the report of sales per theme, under the heading of the shop's product feeds for Google Merchant Center.
+#: templates/admin/theme-sales.php:71
+msgid ""
+"Every page of a product with themes, one item per variation in the page’s "
+"theme, for Google Merchant Center. Add the address there as a scheduled "
+"fetch. The feed is built again after every change, and once a day."
+msgstr "Jokainen teemoja sisältävän tuotteen sivu, yksi tuote muunnelmaa kohden sivun teemassa, Google Merchant Centeriä varten. Lisää osoite sinne ajastetuksi noudoksi. Syöte muodostetaan uudelleen jokaisen muutoksen jälkeen ja kerran päivässä."
+
+#. translators: On the report of sales per theme, in place of the addresses of the shop's product feeds before the first is built.
+#: templates/admin/theme-sales.php:73
+msgid ""
+"No feed is built yet. It is built in the background once a product has pages."
+msgstr "Syötettä ei ole vielä muodostettu. Se muodostetaan taustalla heti, kun tuotteella on sivuja."
+
+#. translators: 1: how many items a product feed lists, 2: when it was built, a date and time.
+#: templates/admin/theme-sales.php:84
+#, php-format
+msgid "%1$d item, built %2$s"
+msgid_plural "%1$d items, built %2$s"
+msgstr[0] "%1$d tuote, muodostettu %2$s"
+msgstr[1] "%1$d tuotetta, muodostettu %2$s"
+
 #. translators: Label of the picture field on the screen that adds or edits a theme, such as Havet, a value of the Theme product attribute.
 #: templates/admin/theme-screen.php:27
 msgid "Picture"
@@ -17130,9 +17219,6 @@ msgstr[1] "%s näkymää"
 #~ msgstr ""
 #~ "Pixel saa liikaa viestejä tästä työtilasta. Odota minuutti ja kysy sitten "
 #~ "uudelleen."
-
-#~ msgid "Pixel could not be reached. Try again in a moment."
-#~ msgstr "Pixeliin ei saatu yhteyttä. Yritä hetken kuluttua uudelleen."
 
 #~ msgid "Pixel cannot carry on this conversation. Start a new one."
 #~ msgstr "Pixel ei voi jatkaa tätä keskustelua. Aloita uusi."

@@ -548,6 +548,25 @@ add_filter( 'pixonaut_wc_fulfilment_retry_schedule', function ( $schedule ) {
 } );
 ```
 
+### `pixonaut_wc_pages_feed_item`
+
+Filters an item of the shopping feed of the products' pages: its fields, by Google's name without the `g:` prefix, such as `brand` or `google_product_category`, which the plugin leaves out. An empty value leaves a field out; the item's `id`, `item_group_id`, `link`, `price` and `availability` are the page's and cannot be changed.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$item` | `array<string, string>` | The item's fields. |
+| `$variation` | `WC_Product` | The variation it sells, or the product without variations. |
+| `$page_key` | `string` | The page's key, such as `theme:hav`. |
+
+Since 1.53.0. Fired in `src/Pages/PageFeed.php`.
+
+```php
+add_filter( 'pixonaut_wc_pages_feed_item', function ( $item ) {
+    $item['brand'] = 'Personlig Present';
+    return $item;
+} );
+```
+
 ### `pixonaut_wc_storefront_designer_link`
 
 Filters the body of a product's designer link.

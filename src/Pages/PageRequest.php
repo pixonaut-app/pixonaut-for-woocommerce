@@ -141,6 +141,28 @@ final class PageRequest {
 	}
 
 	/**
+	 * Runs work as a request for a page would, outside one: a job
+	 * describing the page as it shows, its pictures in its look and its
+	 * product's address its own. The request's page is back afterwards.
+	 *
+	 * @template T
+	 * @param PageRow       $page The page.
+	 * @param callable(): T $work The work.
+	 * @return T
+	 */
+	public static function as_if( PageRow $page, callable $work ): mixed {
+		$before        = array( self::$current, self::$found, self::$post_id );
+		self::$current = $page;
+		self::$found   = null;
+		self::$post_id = self::rendered( $page );
+		try {
+			return $work();
+		} finally {
+			list( self::$current, self::$found, self::$post_id ) = $before;
+		}
+	}
+
+	/**
 	 * Reads a page's slug as its product's.
 	 *
 	 * @param mixed $vars The request's query variables.
