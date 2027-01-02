@@ -56,6 +56,8 @@ final class PagePins {
 			update_post_meta( $product_id, Schema::PRODUCT_PAGE_PINS_META, wp_slash( (string) wp_json_encode( $keys ) ) );
 		}
 		PageTable::forget( $product_id );
+		// The default page, and so where the product's address goes, may have changed.
+		PagePurge::product( $product_id );
 		return true;
 	}
 

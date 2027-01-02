@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T01:06:00+00:00\n"
+"POT-Creation-Date: 2027-01-02T01:07:42+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10691,17 +10691,17 @@ msgstr "Niet in zoekmachines: in het thema is nog geen afbeelding getekend"
 msgid "Not in search engines"
 msgstr "Niet in zoekmachines"
 
-#: src/Pages/PageSlugs.php:203
+#: src/Pages/PageSlugs.php:204
 msgid "Give the page an address."
 msgstr "Geef de pagina een adres."
 
 #. translators: %s: the address asked for, such as "feed" or "2024".
-#: src/Pages/PageSlugs.php:207
+#: src/Pages/PageSlugs.php:208
 #, php-format
 msgid "WordPress uses “%s” for something else. Choose another address."
 msgstr "WordPress gebruikt ‘%s’ voor iets anders. Kies een ander adres."
 
-#: src/Pages/PageSlugs.php:226
+#: src/Pages/PageSlugs.php:227
 msgid "Another product or page has this address. Choose another."
 msgstr ""
 "Een ander product of een andere pagina heeft dit adres. Kies een ander."
@@ -10728,7 +10728,7 @@ msgid "Edit the page’s text"
 msgstr "De tekst van de pagina bewerken"
 
 #
-#: src/Pages/PageTexts.php:255 src/Pages/PageTexts.php:291
+#: src/Pages/PageTexts.php:257 src/Pages/PageTexts.php:293
 msgid "The page’s text could not be saved."
 msgstr "De tekst van de pagina kon niet worden opgeslagen."
 

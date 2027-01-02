@@ -14,6 +14,7 @@ use Pixonaut\WooCommerce\Pages\PageGate;
 use Pixonaut\WooCommerce\Pages\PageKey;
 use Pixonaut\WooCommerce\Pages\PageLanguages;
 use Pixonaut\WooCommerce\Pages\PagePins;
+use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageTable;
 use Pixonaut\WooCommerce\Pages\PageText;
@@ -205,6 +206,23 @@ final class PageTextsTest extends PagesTestCase {
 		$this->assertStringContainsString( 'Kort om havet.', (string) apply_filters( 'woocommerce_short_description', 'Kort om produkten.' ) );
 		$this->assertStringStartsWith( 'Havets födelsetavla', html_entity_decode( wp_get_document_title() ) );
 		$this->assertSame( 'havet-personlig-fodelsetavla', $this->page( 'hav' )->slug, 'its address stays' );
+	}
+
+	public function test_a_text_approved_or_a_pin_changed_purges_the_products_pages(): void {
+		$purges = array();
+		$record = static function ( array $tags ) use ( &$purges ): void {
+			$purges[] = $tags;
+		};
+		add_action( 'pixonaut_wc_storefront_purge', $record );
+		PagePurge::forget();
+
+		$this->approve( 'hav', self::words( 'hav', self::LONG ) );
+		PagePurge::flush();
+		PagePins::set( $this->product_id, array( PageKey::theme( 'hav' ) ) );
+		PagePurge::flush();
+
+		remove_action( 'pixonaut_wc_storefront_purge', $record );
+		$this->assertSame( array( array( 'product-' . $this->product_id ), array( 'product-' . $this->product_id ) ), $purges );
 	}
 
 	public function test_texts_are_drafted_and_approved_in_bulk(): void {

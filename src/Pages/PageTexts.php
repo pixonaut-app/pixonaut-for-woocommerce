@@ -153,6 +153,8 @@ final class PageTexts {
 		self::forget();
 		if ( $product_id > 0 ) {
 			PageRows::judge( $product_id );
+			// A text changes its page and may change whether its siblings are listed.
+			PagePurge::product( $product_id );
 		}
 	}
 
@@ -316,6 +318,7 @@ final class PageTexts {
 		}
 		self::forget();
 		PageRows::judge( $product_id );
+		PagePurge::product( $product_id );
 		return self::settings_of( $product_id, $page_key ) ?? $holder;
 	}
 
