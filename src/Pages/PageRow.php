@@ -52,6 +52,18 @@ final class PageRow {
 	public const GONE = 'gone';
 
 	/**
+	 * The card rank of a page no listing shows.
+	 */
+	public const NOT_LISTED = -1;
+
+	/**
+	 * The card rank of a page not ranked yet, as the rows a product had
+	 * before cards were ranked: a listing shows such a product once, as
+	 * itself, until `PageCards` ranks it.
+	 */
+	public const UNRANKED = -2;
+
+	/**
 	 * @param int         $id           The row's id.
 	 * @param int         $product_id   The product.
 	 * @param string      $lang         The language of the address; empty for the site's own.
@@ -66,6 +78,9 @@ final class PageRow {
 	 * @param bool        $indexable    Whether a search engine may list it.
 	 * @param int         $text_post_id The post holding the page's own text; 0 for none.
 	 * @param string      $source_hash  A hash of what the projection worked the row out from.
+	 * @param int         $card_rank    Its place among the product's cards (`PageCards`), from 0; `NOT_LISTED` for a page not listed, `UNRANKED` before it is ranked.
+	 * @param bool        $in_cap       Whether a capped listing shows it.
+	 * @param bool        $in_collection Whether a collection with a query of its own shows it.
 	 */
 	public function __construct(
 		public readonly int $id,
@@ -82,6 +97,9 @@ final class PageRow {
 		public readonly bool $indexable = false,
 		public readonly int $text_post_id = 0,
 		public readonly string $source_hash = '',
+		public readonly int $card_rank = self::UNRANKED,
+		public readonly bool $in_cap = false,
+		public readonly bool $in_collection = false,
 	) {
 	}
 
@@ -106,7 +124,17 @@ final class PageRow {
 			(bool) (int) ( $row->indexable ?? 0 ),
 			(int) ( $row->text_post_id ?? 0 ),
 			(string) ( $row->source_hash ?? '' ),
+			(int) ( $row->card_rank ?? self::UNRANKED ),
+			(bool) (int) ( $row->in_cap ?? 0 ),
+			(bool) (int) ( $row->in_collection ?? 0 ),
 		);
+	}
+
+	/**
+	 * Whether it is one of its product's cards (`PageCards`).
+	 */
+	public function is_listed(): bool {
+		return $this->card_rank >= 0;
 	}
 
 	/**

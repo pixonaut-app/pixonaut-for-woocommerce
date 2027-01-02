@@ -317,6 +317,8 @@ use Pixonaut\WooCommerce\Pages\PagePictureFiles;
 use Pixonaut\WooCommerce\Pages\PagePictureRoute;
 use Pixonaut\WooCommerce\Pages\PagePictures;
 use Pixonaut\WooCommerce\Pages\PageRequest;
+use Pixonaut\WooCommerce\Pages\PageCards;
+use Pixonaut\WooCommerce\Pages\PageSearch;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageSlugs;
 use Pixonaut\WooCommerce\Pages\PageUrls;
@@ -668,6 +670,8 @@ final class Plugin {
 		( new LineNames() )->register();
 		( new ReviewThemes( $this->labels() ) )->register();
 		( new PageRows() )->register();
+		( new PageCards( new WcLogger() ) )->register();
+		( new PageSearch() )->register();
 		( new PageSlugs() )->register();
 		( new PageUrls() )->register();
 		( new PageRequest() )->register();

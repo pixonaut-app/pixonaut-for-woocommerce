@@ -38,6 +38,12 @@ On the product's **Attributes** tab, each global attribute's row has a
 A new product starts on Auto. Save the product, or use **Save attributes**,
 to keep the choice.
 
+A product sold in themes is already a card per theme (see
+[Themes](../themes/#cards-in-the-shop)). Its menu offers no **A card per
+value**, and a value set to it, on the product or by the attribute, makes a
+card only while a filter chooses it, as **A card per value while filtered
+by it** does.
+
 Only an attribute used for variations counts. A product with an attribute
 set to a card per value (always or while filtered) is listed by the
 attributes it set; with none set, by those on Auto whose attribute lists a

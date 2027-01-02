@@ -26,7 +26,7 @@ final class PageKey {
 	/**
 	 * Between the axis and the value.
 	 */
-	private const SEPARATOR = ':';
+	public const SEPARATOR = ':';
 
 	/**
 	 * The key of a theme's page.

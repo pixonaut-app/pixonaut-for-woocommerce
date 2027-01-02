@@ -30,10 +30,15 @@ framing only while a framing is filtered (`split-framing-while-filtered`),
 per colour (`split-colour`), per colour only while a colour is filtered (`split-colour-while-filtered`), per framing and per colour only while filtered
 (`split-framing-colour-while-filtered`), with a picture of each framed
 variation (`split-framing-pictures`, `split-framing-while-filtered-pictures`),
-and beside simple, grouped, on-sale and sold-out products
+beside simple, grouped, on-sale and sold-out products
 (`simple-grouped-sold-out`, and with sold-out products hidden,
-`simple-grouped-sold-out-hidden`).
+`simple-grouped-sold-out-hidden`), and with Safari sold in three themes,
+one card per page (`pages`): its own category is another, so this one
+lists its capped set (its pinned Skogen) and a theme's page only while
+filtered by its theme (`tema`).
 
 The rules that turn an index and an address into these lists are the
 contract of pixonaut-app/pixonaut-for-woocommerce#267; the tests apply them
-in `tests/php/Support/ArchiveIndexClient.php`.
+in `tests/php/Support/ArchiveIndexClient.php`. A card with a `page` is a
+page of its product, and a design of its own: it is never another card's
+swatch.

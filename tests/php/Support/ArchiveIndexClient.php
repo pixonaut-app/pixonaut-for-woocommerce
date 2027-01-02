@@ -84,8 +84,8 @@ final class ArchiveIndexClient {
 				unset( $holds[ $key ] );
 			}
 			ksort( $holds );
-			$design = $card['productId'] . (string) wp_json_encode( $holds );
-			// With filters on, a design shows once: its first card, the others its swatches.
+			$design = $card['productId'] . ( $card['page'] ?? '' ) . (string) wp_json_encode( $holds );
+			// With filters on, a design shows once: its first card, the others its swatches. Each page of a product is a design of its own.
 			if ( $filtered && isset( $designs[ $design ] ) ) {
 				$swatches[ $designs[ $design ] ][] = array(
 					'link'  => $drawn['link'],

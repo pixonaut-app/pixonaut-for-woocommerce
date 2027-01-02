@@ -132,6 +132,7 @@ if ( ! function_exists( 'pixonaut_wc_uninstall_site' ) ) {
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_CONFIG_META );
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_THEMES_META );
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_PAGE_PINS_META );
+		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_CARD_SETTINGS_META );
 		// The pages' own texts are the shop's writing: their posts stay, as the theme terms do.
 		// The themes' `pa_tema` terms are the shop's own attribute values: they stay, without the plugin's meta.
 		delete_metadata( 'term', 0, \Pixonaut\WooCommerce\Schema::THEME_TERM_NAME_META, '', true );

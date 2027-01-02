@@ -10,6 +10,11 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Admin;
 
 use Pixonaut\WooCommerce\Catalogue\ProductRecheck;
+use Pixonaut\WooCommerce\Pages\CardSettings;
+use Pixonaut\WooCommerce\Pages\PageCards;
+use Pixonaut\WooCommerce\Pages\PagePurge;
+use Pixonaut\WooCommerce\Pages\PageUrls;
+use Pixonaut\WooCommerce\Pages\PageWriteFailed;
 use Pixonaut\WooCommerce\Templates;
 use Pixonaut\WooCommerce\Themes\ProductThemes;
 use Pixonaut\WooCommerce\Themes\Projection;
@@ -35,6 +40,15 @@ final class ProductThemesField {
 	public const LAYOUTS_FIELD = 'pixonaut_sold_layouts';
 
 	public const LISTED_FIELD = 'pixonaut_listed_looks';
+
+	/**
+	 * The posted fields of how the product's pages are listed as cards (`CardSettings`).
+	 */
+	public const CAP_FIELD = 'pixonaut_card_cap';
+
+	public const SORT_FIELD = 'pixonaut_card_sort';
+
+	public const COLLECTION_FIELD = 'pixonaut_card_collection';
 
 	/**
 	 * @param Templates              $templates  Renders the section.
@@ -91,6 +105,12 @@ final class ProductThemesField {
 				'held'          => null === $record->held ? '' : self::held_text( $record->held ),
 				'sold'          => count( $record->sold_themes() ),
 				'reasons'       => self::reasons(),
+				'cards'         => PageUrls::has_pages( $product->get_id() ) ? CardSettings::of( $product->get_id() ) : null,
+				'card_fields'   => array(
+					'cap'        => self::CAP_FIELD,
+					'sort'       => self::SORT_FIELD,
+					'collection' => self::COLLECTION_FIELD,
+				),
 			)
 		) . $pages;
 	}
@@ -128,13 +148,49 @@ final class ProductThemesField {
 		$listed  = map_deep( wp_unslash( $_POST[ self::LISTED_FIELD ] ), 'sanitize_key' );
 		$themes  = isset( $_POST[ self::THEMES_FIELD ] ) && is_array( $_POST[ self::THEMES_FIELD ] ) ? map_deep( wp_unslash( $_POST[ self::THEMES_FIELD ] ), 'sanitize_key' ) : array();
 		$layouts = isset( $_POST[ self::LAYOUTS_FIELD ] ) && is_array( $_POST[ self::LAYOUTS_FIELD ] ) ? map_deep( wp_unslash( $_POST[ self::LAYOUTS_FIELD ] ), 'sanitize_key' ) : array();
+		$sort    = isset( $_POST[ self::SORT_FIELD ] ) ? sanitize_key( wp_unslash( $_POST[ self::SORT_FIELD ] ) ) : null;
+		$cap     = isset( $_POST[ self::CAP_FIELD ] ) ? absint( wp_unslash( $_POST[ self::CAP_FIELD ] ) ) : 0;
+		$cards   = isset( $_POST[ self::COLLECTION_FIELD ] ) ? absint( wp_unslash( $_POST[ self::COLLECTION_FIELD ] ) ) : 0;
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		if ( null !== $sort ) {
+			// An empty cap lists every card.
+			$this->list_as(
+				$product,
+				CardSettings::of( $product->get_id() )->with(
+					array(
+						'cap'        => $cap > 0 ? $cap : null,
+						'sort'       => $sort,
+						'collection' => $cards,
+					)
+				)
+			);
+		}
 		$record = ProductThemes::of( $product );
 		$this->exclude(
 			$product,
 			self::excluded( $record->excluded_themes, (array) ( $listed['themes'] ?? array() ), (array) $themes ),
 			self::excluded( $record->excluded_layouts, (array) ( $listed['layouts'] ?? array() ), (array) $layouts )
 		);
+	}
+
+	/**
+	 * Stores how a product's pages are listed as cards, and ranks them again.
+	 *
+	 * @param WC_Product   $product  A product with pages.
+	 * @param CardSettings $settings Its card settings.
+	 */
+	public function list_as( WC_Product $product, CardSettings $settings ): void {
+		if ( ! $settings->save_to( $product->get_id() ) ) {
+			return;
+		}
+		try {
+			PageCards::rank( $product );
+		} catch ( PageWriteFailed ) {
+			// Ranked again by the product's next projection.
+			$this->projection->queue( $product );
+		}
+		// A pin changes the page the product's own address sends the shopper to.
+		PagePurge::product( $product->get_id() );
 	}
 
 	/**

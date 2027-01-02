@@ -270,6 +270,13 @@ final class Schema {
 	const PRODUCT_THEMES_META = '_pixonaut_themes';
 
 	/**
+	 * Product meta holding how the product's pages are listed as cards:
+	 * the cap, the sort, the manual order and the cards of a collection
+	 * (`Pages\CardSettings`); its pins are its own (`PRODUCT_PAGE_PINS_META`).
+	 */
+	const PRODUCT_CARD_SETTINGS_META = '_pixonaut_card_settings';
+
+	/**
 	 * Term meta of a theme's `pa_tema` term holding the name the plugin
 	 * last gave it, so a merchant's rename is kept (`ThemeAttribute`).
 	 */

@@ -132,6 +132,52 @@ canonical address is its own.
 With WPML or Polylang, a page's text is translated as any post: a page in
 another language shows its translation and qualifies on its own.
 
+## Cards in the shop
+
+Each page a product sells is a card of its own in the shop's listings:
+**Skogen – Personlig födelsetavla**, **Havet – Personlig födelsetavla**,
+each linking to its page. A page not sold (not ready, retired, unticked) has
+no card.
+
+Where all of a product's cards show depends on the listing:
+
+| The listing | Cards shown |
+|---|---|
+| The product's own category, and the categories above it | Every card |
+| A theme's archive (`/tema/hav/`), or a filter by theme | Every card of that theme |
+| A search naming a theme, such as "havet" | Every card of that theme, first |
+| The shop page, other categories, tags, attribute archives, other searches | The product's first cards, up to its cap |
+| A Product Collection block with a query of its own | The product's first cards, up to its collection cards |
+| Related products, upsells and cross-sells | One card, the default page |
+
+A product's own category is the primary category Yoast SEO or Rank Math
+names for it, else the one WooCommerce puts in its address: the deepest of
+its categories.
+
+Set how a product is listed under **Cards in the shop** in the **Themes**
+section of its Pixonaut tab:
+
+- **Cards listed elsewhere**: the most cards the shop page, other
+  categories and tags list; empty lists them all.
+- **Order of cards**: **By name**; **Best sellers first**, from paid orders
+  counted again as they come in (a cancelled or refunded order no longer
+  counts); **Newest first**, the theme added last first; or **Your own
+  order**.
+- **Cards in product collections**: how many cards a Product Collection
+  block with a query of its own lists, one by default.
+
+A **pinned** page (**Pin** in the Pages section) comes first, in the order
+you pinned them, is always listed, past the cap too, and the first one sold
+is the product's default page; a pin not sold is skipped until it is. Your
+own order is set through the store's AI tools (`set-product-themes`,
+`listing`).
+
+Filters count cards: a filter value counts each card of the product it
+lists. A value the product is made in, such as a frame, makes a card of its
+own only while a filter chooses it, and then opens each page on that value:
+a product with pages is listed by page, not by **A card per value**, which
+its Attributes tab no longer offers.
+
 ## Carts and orders
 
 The add to cart on a product's page buys that page. The designs added must

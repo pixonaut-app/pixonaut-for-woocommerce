@@ -16,6 +16,7 @@ use Pixonaut\WooCommerce\Catalogue\SplitCardImageCopies;
 use Pixonaut\WooCommerce\Catalogue\SplitCardLooks;
 use Pixonaut\WooCommerce\Catalogue\SplitCards;
 use Pixonaut\WooCommerce\Catalogue\SplitListing;
+use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Templates;
 use WC_Product;
 use WC_Product_Attribute;
@@ -134,13 +135,28 @@ final class SplitListingFields {
 		$product = self::product_on_screen();
 		$config  = null === $product ? new ProductConfig() : ProductConfig::stored_on( $product );
 		$row     = (string) ( is_int( $index ) || is_string( $index ) ? $index : '' );
+		$options = self::choices( SplitListing::attribute_mode( $attribute->get_id() ) );
+		$choice  = SplitListing::choice( $config, $attribute->get_id() );
+		$paged   = null !== $product && PageUrls::has_pages( $product->get_id() );
+		$note    = '';
+		if ( $paged ) {
+			// A product with pages has a card per page; a value of what is made only shows on it while filtered.
+			if ( SplitListing::ON !== $choice ) {
+				unset( $options[ SplitListing::ON ] );
+			}
+			if ( SplitListing::ON === SplitListing::mode( $config, $attribute->get_id() ) ) {
+				/* translators: Note under the "Cards in the shop" menu of an attribute set to a card per value, on a product with a page per theme. */
+				$note = __( 'This product is listed as a card per theme, not per value: a value makes its own card only while a filter chooses it.', 'pixonaut-for-woocommerce' );
+			}
+		}
 		$this->templates->render(
 			'admin/split-listing-control.php',
 			array(
 				'field'       => self::PRODUCT_FIELD . '[' . $row . ']',
 				'id'          => 'pixonaut-split-listing-' . $row,
-				'choice'      => SplitListing::choice( $config, $attribute->get_id() ),
-				'options'     => self::choices( SplitListing::attribute_mode( $attribute->get_id() ) ),
+				'choice'      => $choice,
+				'options'     => $options,
+				'note'        => $note,
 				'nonce_field' => wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD, false, false ),
 			)
 		);
