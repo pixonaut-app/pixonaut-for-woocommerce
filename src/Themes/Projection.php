@@ -15,6 +15,8 @@ use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\TemplateId;
 use Pixonaut\WooCommerce\Catalogue\WaitingJob;
+use Pixonaut\WooCommerce\Pages\PageRows;
+use Pixonaut\WooCommerce\Pages\PageWriteFailed;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Exception\ApiException;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
@@ -26,7 +28,8 @@ use WC_Product;
  * side of a product is on (its own configuration's, and each variation's
  * own setup's), works out the themes and layouts it sells
  * (`ProductThemes::projected()`), sets the product's `pa_tema` row to the
- * themes sold, and queues the usage report to Pixonaut. It changes nothing
+ * themes sold, makes and updates its pages (`PageRows`), and queues the
+ * usage report to Pixonaut. It changes nothing
  * when nothing changed, so it can run as often as anything about the
  * product changes: after a re-check (a template published, a connection
  * made), a save, an edit of a theme's term, and an exclusion changed.
@@ -225,7 +228,7 @@ final class Projection {
 
 	/**
 	 * The job: projects the product, and tries again later when Pixonaut
-	 * could not answer.
+	 * could not answer or the database refused a write of its pages.
 	 *
 	 * @param int|string $product_id The product.
 	 * @param int|string $attempt    Which attempt, from 1.
@@ -246,6 +249,14 @@ final class Projection {
 				return;
 			}
 			self::enqueue( (int) $product_id, ErrorCode::RATE_LIMITED === $e->errorCode ? $attempt : $attempt + 1, $wait );
+		} catch ( PageWriteFailed $e ) {
+			$attempt = max( 1, (int) $attempt );
+			if ( $attempt >= self::MAX_ATTEMPTS ) {
+				$this->logger->error( 'A product’s pages were not written. ' . $e->getMessage(), array( 'product' => (int) $product_id ) );
+				return;
+			}
+			$this->logger->warning( 'A product’s pages were not written; they are tried again later. ' . $e->getMessage(), array( 'product' => (int) $product_id ) );
+			self::enqueue( (int) $product_id, $attempt + 1, self::RETRY_BASE_SECONDS * 2 ** ( $attempt - 1 ) );
 		}
 	}
 
@@ -256,6 +267,7 @@ final class Projection {
 	 * @param WC_Product $product A product or variation; a variation's product is projected.
 	 * @return ProductThemes What the product now sells.
 	 * @throws ApiException When Pixonaut could not give a template's looks; nothing is written.
+	 * @throws PageWriteFailed When the database refused a write of its pages; the rest is written, and Pixonaut told.
 	 */
 	public function project( WC_Product $product ): ProductThemes {
 		$parent  = $this->product_of( $product );
@@ -271,9 +283,19 @@ final class Projection {
 				self::$projecting = false;
 			}
 		}
+		$refused = null;
+		try {
+			$changed = PageRows::project( $parent, $now ) || $changed;
+		} catch ( PageWriteFailed $e ) {
+			$refused = $e;
+			$changed = true;
+		}
 		if ( $changed || ! $now->is_empty() ) {
 			// Each report replaces the product's last one, so one sent again changes nothing.
 			$this->report->queue( $parent->get_id() );
+		}
+		if ( null !== $refused ) {
+			throw $refused;
 		}
 		return $now;
 	}

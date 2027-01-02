@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T23:42:00+00:00\n"
+"POT-Creation-Date: 2027-01-02T00:13:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pixonaut-for-woocommerce\n"
@@ -6587,6 +6587,24 @@ msgctxt "place of the option groups"
 msgid "Last"
 msgstr ""
 
+#: src/Pages/PageSlugs.php:143
+msgid "The product has no such page."
+msgstr ""
+
+#: src/Pages/PageSlugs.php:203
+msgid "Give the page an address."
+msgstr ""
+
+#. translators: %s: the address asked for, such as "feed" or "2024".
+#: src/Pages/PageSlugs.php:207
+#, php-format
+msgid "WordPress uses “%s” for something else. Choose another address."
+msgstr ""
+
+#: src/Pages/PageSlugs.php:226
+msgid "Another product or page has this address. Choose another."
+msgstr ""
+
 #. translators: %s: product name of the order line.
 #: src/Privacy/LineErasure.php:175
 #, php-format
@@ -7469,7 +7487,11 @@ msgstr ""
 msgid "The attribute %2$s already goes by “%1$s” in the shop's addresses. Choose another name."
 msgstr ""
 
-#: src/Storefront/UnavailableProduct.php:101
+#: src/Storefront/UnavailableProduct.php:108
+msgid "Shoppers can open this page but cannot buy it, and search engines leave it out: its theme is not ready in Pixonaut on every printed side yet. Finish the theme in the Pixonaut studio, or exclude it on the product’s Pixonaut tab."
+msgstr ""
+
+#: src/Storefront/UnavailableProduct.php:109
 msgid "Shoppers do not see this product in the shop, search or related products, and cannot buy it: its template is paused or not published in Pixonaut. Make the template live in the Pixonaut studio to sell it again."
 msgstr ""
 

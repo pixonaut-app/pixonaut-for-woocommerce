@@ -33,7 +33,7 @@ final class CardPages {
 	 * Between a product's title and its card's values, in the title of a
 	 * card that has none of its own.
 	 */
-	private const TITLE_SEPARATOR = ' – ';
+	public const TITLE_SEPARATOR = ' – ';
 
 	/**
 	 * Between a card's values and the text describing its product.
@@ -99,14 +99,16 @@ final class CardPages {
 	 *
 	 * @param WC_Product $product A product.
 	 * @param string     $key     The key of one of its cards.
+	 * @param string     $name    The name the card's values follow: the page's on a page of the product (`PageNames`); empty for the product's.
 	 */
-	public static function title( WC_Product $product, string $key ): string {
+	public static function title( WC_Product $product, string $key, string $name = '' ): string {
 		$own = SplitCardLooks::of( $product->get_id(), $key )['title'];
 		if ( '' !== $own ) {
 			return $own;
 		}
+		$name   = '' === $name ? $product->get_name() : $name;
 		$values = SplitCards::name( SplitCards::card_terms( $product, $key ) );
-		return '' === $values ? $product->get_name() : $product->get_name() . self::TITLE_SEPARATOR . $values;
+		return '' === $values ? $name : $name . self::TITLE_SEPARATOR . $values;
 	}
 
 	/**

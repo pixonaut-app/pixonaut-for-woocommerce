@@ -42,6 +42,7 @@ final class Migrations {
 			new RecheckUnfinishedChecks(),
 			new CheckLinkedProducts(),
 			new ProjectProductThemes(),
+			new CreatePagesTable(),
 		);
 	}
 }

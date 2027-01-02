@@ -11,6 +11,7 @@ namespace Pixonaut\WooCommerce\Storefront;
 
 use Pixonaut\WooCommerce\Catalogue\NotLiveProducts;
 use Pixonaut\WooCommerce\Labels;
+use Pixonaut\WooCommerce\Pages\PageRequest;
 use WC_Product;
 use WP_Block;
 
@@ -19,7 +20,8 @@ use WP_Block;
  * has its page, which offers no add to cart (see `Purchasability`). The page
  * says the product is not available right now, where the add-to-cart form
  * would be. A signed-in user who can edit the product also reads why
- * shoppers do not see it, so the page serves them as a preview.
+ * shoppers do not see it, so the page serves them as a preview. A page of
+ * a product whose look is not checked yet (`PageRequest`) says the same.
  */
 final class UnavailableProduct {
 
@@ -91,14 +93,21 @@ final class UnavailableProduct {
 	 * @param WC_Product $product The product the page shows.
 	 */
 	public function html( WC_Product $product ): string {
+		if ( isset( $this->printed[ $product->get_id() ] ) ) {
+			return '';
+		}
+		$page = PageRequest::unchecked_for( $product );
 		// Only a product whose stored configuration names a reason can be not live; checking its variations is the dear part.
-		if ( isset( $this->printed[ $product->get_id() ] ) || ! in_array( $product->get_id(), NotLiveProducts::candidate_ids(), true ) || ! NotLiveProducts::is_not_live( $product ) ) {
+		if ( ! $page && ( ! in_array( $product->get_id(), NotLiveProducts::candidate_ids(), true ) || ! NotLiveProducts::is_not_live( $product ) ) ) {
 			return '';
 		}
 		$this->printed[ $product->get_id() ] = true;
 		$html                                = '<p class="stock out-of-stock pixonaut-unavailable">' . esc_html( $this->labels->get( Labels::PRODUCT_UNAVAILABLE, array( 'product_id' => $product->get_id() ) ) ) . '</p>';
 		if ( current_user_can( 'edit_post', $product->get_id() ) ) {
-			$html .= '<p class="pixonaut-unavailable__note">' . esc_html__( 'Shoppers do not see this product in the shop, search or related products, and cannot buy it: its template is paused or not published in Pixonaut. Make the template live in the Pixonaut studio to sell it again.', 'pixonaut-for-woocommerce' ) . '</p>';
+			$note  = $page
+				? __( 'Shoppers can open this page but cannot buy it, and search engines leave it out: its theme is not ready in Pixonaut on every printed side yet. Finish the theme in the Pixonaut studio, or exclude it on the product’s Pixonaut tab.', 'pixonaut-for-woocommerce' )
+				: __( 'Shoppers do not see this product in the shop, search or related products, and cannot buy it: its template is paused or not published in Pixonaut. Make the template live in the Pixonaut studio to sell it again.', 'pixonaut-for-woocommerce' );
+			$html .= '<p class="pixonaut-unavailable__note">' . esc_html( $note ) . '</p>';
 		}
 		return '<div class="pixonaut-unavailable-product">' . $html . '</div>';
 	}

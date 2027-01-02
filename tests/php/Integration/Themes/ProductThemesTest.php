@@ -17,6 +17,9 @@ use Pixonaut\WooCommerce\Tests\Support\OpenApiAssert;
 use Pixonaut\WooCommerce\Tests\Support\RecordingLogger;
 use Pixonaut\WooCommerce\Tests\Support\VerdictAnswers;
 use Pixonaut\WooCommerce\Api\Catalogue;
+use Pixonaut\WooCommerce\Pages\PageKey;
+use Pixonaut\WooCommerce\Pages\PageRow;
+use Pixonaut\WooCommerce\Pages\PageTable;
 use Pixonaut\WooCommerce\Themes\PageAvailability;
 use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Themes\ProductThemes;
@@ -103,6 +106,16 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 		$this->assertSame( array( 'arktis', 'hav' ), $this->theme_slugs() );
 		$this->assertSame( 'arktis', $record->default_theme() );
 		$this->assertSame( array( $this->product_id ), UsageReport::pending() );
+		$this->assertSame(
+			array(
+				PageKey::theme( 'arktis' ) => PageRow::SOLD,
+				PageKey::theme( 'hav' )    => PageRow::SOLD,
+				PageKey::theme( 'natt' )   => PageRow::UNCHECKED,
+				PageKey::theme( 'skog' )   => PageRow::RETIRED,
+			),
+			array_column( array_map( static fn ( PageRow $page ): array => array( (string) $page->page_key, $page->state ), PageTable::pages_of( $this->product_id ) ), 1, 0 ),
+			'each theme has a page, in the order their names read'
+		);
 	}
 
 	public function test_working_the_themes_out_again_changes_nothing_when_nothing_changed(): void {
@@ -424,6 +437,47 @@ final class ProductThemesTest extends PersonalisedCartTestCase {
 		$this->project( array( 'hav' => self::READY ) );
 
 		$this->assertTrue( ( new PageCheck() )->validate( true, $this->product_id ) );
+	}
+
+	public function test_pages_the_database_refuses_are_logged_and_projected_again_later(): void {
+		$this->project(
+			array(
+				'hav'    => self::READY,
+				'arktis' => self::READY,
+			)
+		);
+		$this->plugin->product_themes_field()->exclude( $this->product(), array( 'arktis' ), array() );
+		as_unschedule_all_actions( Projection::ACTION );
+		$this->plugin->catalogue_cache()->flush();
+		$this->script_looks(
+			array(
+				'hav'    => self::READY,
+				'arktis' => self::READY,
+			)
+		);
+		$table  = PageTable::table();
+		$broken = static fn ( string $query ): string => str_starts_with( $query, "UPDATE `{$table}`" ) ? 'UPDATE pixonaut_no_such_table SET state = 1' : $query;
+		$logger = new RecordingLogger();
+		add_filter( 'query', $broken );
+
+		( new Projection( $this->plugin->catalogue(), $this->plugin->usage_report(), $logger ) )->run( $this->product_id, 1 );
+		remove_filter( 'query', $broken );
+
+		$this->assertSame( PageRow::SOLD, PageTable::page( $this->product_id, PageKey::theme( 'arktis' ) )?->state, 'the page stays as it was' );
+		$this->assertSame( array( 'warning' ), array_column( $logger->entries, 'level' ) );
+		$this->assertStringContainsString( 'theme:arktis', $logger->entries[0]['message'] );
+		$this->assertSame( array( 'product' => $this->product_id ), $logger->entries[0]['context'] );
+		$this->assertNotFalse(
+			as_next_scheduled_action(
+				Projection::ACTION,
+				array(
+					'product_id' => $this->product_id,
+					'attempt'    => 2,
+				),
+				Projection::GROUP
+			),
+			'the product is projected again later'
+		);
 	}
 
 	public function test_a_newer_version_whose_looks_cannot_be_read_is_not_taken(): void {

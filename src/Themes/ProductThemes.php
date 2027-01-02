@@ -87,7 +87,16 @@ final class ProductThemes {
 	 * @param WC_Product $product A product or variation.
 	 */
 	public static function of( WC_Product $product ): self {
-		$raw = get_post_meta( self::product_id( $product ), self::META_KEY, true );
+		return self::of_id( self::product_id( $product ) );
+	}
+
+	/**
+	 * The record of a product by its id, not a variation's; an empty one when it has none.
+	 *
+	 * @param int $product_id A product.
+	 */
+	public static function of_id( int $product_id ): self {
+		$raw = get_post_meta( $product_id, self::META_KEY, true );
 		return is_string( $raw ) && '' !== $raw ? self::from_json( $raw ) : new self();
 	}
 

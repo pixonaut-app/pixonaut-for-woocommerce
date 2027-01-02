@@ -127,6 +127,7 @@ if ( ! function_exists( 'pixonaut_wc_uninstall_site' ) ) {
 			as_unschedule_all_actions( '', array(), \Pixonaut\WooCommerce\Schema::ACTION_GROUP );
 		}
 		$GLOBALS['wpdb']->query( 'DROP TABLE IF EXISTS ' . $GLOBALS['wpdb']->prefix . \Pixonaut\WooCommerce\Schema::WEBHOOK_EVENTS_TABLE ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table; the name is a constant.
+		$GLOBALS['wpdb']->query( 'DROP TABLE IF EXISTS ' . $GLOBALS['wpdb']->prefix . \Pixonaut\WooCommerce\Schema::PAGES_TABLE ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table; the name is a constant.
 		// Order item meta stays: it is part of each order's history.
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_CONFIG_META );
 		delete_post_meta_by_key( \Pixonaut\WooCommerce\Schema::PRODUCT_THEMES_META );

@@ -234,6 +234,8 @@ export const NO_SPEC = [
 	'assets/src/admin/theme-screen.ts',
 	'src/Abilities/GetProductThemes.php',
 	'src/Abilities/SetProductThemes.php',
+	// Pages: their table, addresses, routing and statuses: the PHP suites.
+	'src/Pages/',
 	// The lowest margin warning: its email, notice and products list view: the PHP suites.
 	'src/Admin/MarginFloorList.php',
 	'src/Emails/MarginFloorEmail.php',

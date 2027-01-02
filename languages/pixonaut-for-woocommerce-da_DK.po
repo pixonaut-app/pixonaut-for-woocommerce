@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-01T23:42:00+00:00\n"
+"POT-Creation-Date: 2027-01-02T00:13:32+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: da_DK\n"
@@ -10110,6 +10110,24 @@ msgctxt "place of the option groups"
 msgid "Last"
 msgstr "Sidst"
 
+#: src/Pages/PageSlugs.php:143
+msgid "The product has no such page."
+msgstr "Varen har ingen sådan side."
+
+#: src/Pages/PageSlugs.php:203
+msgid "Give the page an address."
+msgstr "Giv siden en adresse."
+
+#. translators: %s: the address asked for, such as "feed" or "2024".
+#: src/Pages/PageSlugs.php:207
+#, php-format
+msgid "WordPress uses “%s” for something else. Choose another address."
+msgstr "WordPress bruger »%s« til noget andet. Vælg en anden adresse."
+
+#: src/Pages/PageSlugs.php:226
+msgid "Another product or page has this address. Choose another."
+msgstr "En anden vare eller side har denne adresse. Vælg en anden."
+
 #. translators: %s: product name of the order line.
 #: src/Privacy/LineErasure.php:175
 #, php-format
@@ -11452,7 +11470,19 @@ msgstr ""
 "Egenskaben %2$s hedder allerede »%1$s« i webshoppens webadresser. Vælg et "
 "andet navn."
 
-#: src/Storefront/UnavailableProduct.php:101
+#: src/Storefront/UnavailableProduct.php:108
+msgid ""
+"Shoppers can open this page but cannot buy it, and search engines leave it "
+"out: its theme is not ready in Pixonaut on every printed side yet. Finish "
+"the theme in the Pixonaut studio, or exclude it on the product’s Pixonaut "
+"tab."
+msgstr ""
+"Kunderne kan åbne denne side, men ikke købe noget på den, og søgemaskiner "
+"udelader den: dens tema er endnu ikke klar i Pixonaut på alle varens trykte "
+"sider. Gør temaet færdigt i Pixonaut-studiet, eller fravælg det på varens "
+"Pixonaut-fane."
+
+#: src/Storefront/UnavailableProduct.php:109
 msgid ""
 "Shoppers do not see this product in the shop, search or related products, "
 "and cannot buy it: its template is paused or not published in Pixonaut. Make "
