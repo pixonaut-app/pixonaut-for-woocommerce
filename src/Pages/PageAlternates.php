@@ -84,10 +84,7 @@ final class PageAlternates {
 		$default    = null;
 		foreach ( PageTable::rows_of( $page->product_id ) as $row ) {
 			$listed = $row->id === $page->id || ( $row->indexable && PageRow::SOLD === $row->state );
-			if ( ! $row->is_page() || $row->page_key !== $page->page_key || ! $listed || 'publish' !== get_post_status( PageRequest::rendered( $row ) ) ) {
-				continue;
-			}
-			$url = PageUrls::address( $row );
+			$url    = $row->is_page() && $row->page_key === $page->page_key && $listed ? PageUrls::listed( $row ) : null;
 			if ( null === $url ) {
 				continue;
 			}

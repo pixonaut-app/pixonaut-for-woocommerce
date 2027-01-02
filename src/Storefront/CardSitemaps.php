@@ -13,6 +13,7 @@ use Pixonaut\WooCommerce\Pages\PageLanguages;
 use Pixonaut\WooCommerce\Pages\PageTable;
 use Pixonaut\WooCommerce\Pages\PageUrls;
 use WP_Post;
+use WP_Query;
 use WP_Sitemaps_Renderer;
 
 /**
@@ -52,19 +53,27 @@ final class CardSitemaps {
 	 */
 	private const ENTRY_ARGS = 3;
 
+	/**
+	 * The query argument marking WordPress's sitemap query of products.
+	 */
+	private const WITHOUT_PAGES_ARG = 'pixonaut_wc_without_pages';
+
 	public function register(): void {
 		add_action( 'init', array( $this, 'provide' ) );
 		add_filter( 'wpseo_sitemap_index', array( $this, 'index' ) );
 		add_filter( 'rank_math/sitemap/index', array( $this, 'index' ) );
 		add_action( 'template_redirect', array( $this, 'serve' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'without_paged_products' ), 10, 2 );
+		add_filter( 'posts_where', array( $this, 'where_without_pages' ), 10, 2 );
 		add_filter( 'wpseo_sitemap_entry', array( $this, 'entry' ), 10, self::ENTRY_ARGS );
 		add_filter( 'rank_math/sitemap/entry', array( $this, 'entry' ), 10, self::ENTRY_ARGS );
 	}
 
 	/**
 	 * The query of WordPress's sitemap of products, without the products
-	 * that have pages, in any language.
+	 * that have pages (`where_without_pages()`), nor, in a multilingual
+	 * shop, their translations, which only the multilingual plugin knows
+	 * of and which are looked up one by one.
 	 *
 	 * @param mixed $args      The query's arguments.
 	 * @param mixed $post_type The post type the sitemap lists.
@@ -74,17 +83,38 @@ final class CardSitemaps {
 		if ( 'product' !== $post_type || ! is_array( $args ) ) {
 			return $args;
 		}
+		$args[ self::WITHOUT_PAGES_ARG ] = true;
+		$others                          = PageLanguages::others();
+		if ( array() === $others ) {
+			return $args;
+		}
 		$ids = array();
 		foreach ( PageTable::products_with_pages() as $product_id ) {
-			$ids[] = $product_id;
-			foreach ( PageLanguages::others() as $lang ) {
-				$ids[] = PageLanguages::translation( $product_id, $lang ) ?? $product_id;
+			foreach ( $others as $lang ) {
+				$ids[] = PageLanguages::translation( $product_id, $lang );
 			}
 		}
+		$ids = array_filter( $ids );
 		if ( array() !== $ids ) {
 			$args['post__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $args['post__not_in'] ?? array() ) ), $ids ) ) );
 		}
 		return $args;
+	}
+
+	/**
+	 * A sitemap query's condition, without the products that have pages,
+	 * read by the database from the pages table.
+	 *
+	 * @param mixed $where The query's condition.
+	 * @param mixed $query The query.
+	 * @return mixed
+	 */
+	public function where_without_pages( mixed $where, mixed $query = null ): mixed {
+		if ( ! is_string( $where ) || ! $query instanceof WP_Query || true !== $query->get( self::WITHOUT_PAGES_ARG ) ) {
+			return $where;
+		}
+		global $wpdb;
+		return $where . " AND {$wpdb->posts}.ID NOT IN (" . PageTable::products_with_pages_sql() . ')';
 	}
 
 	/**

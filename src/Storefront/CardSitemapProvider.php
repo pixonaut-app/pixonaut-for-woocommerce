@@ -80,11 +80,11 @@ final class CardSitemapProvider extends WP_Sitemaps_Provider {
 	 * @return array{loc: string, lastmod: string}|null
 	 */
 	private static function entry( PageRow $page ): ?array {
-		$post_id = PageRequest::rendered( $page );
-		$url     = 'publish' === get_post_status( $post_id ) && '' === (string) get_post_field( 'post_password', $post_id ) ? PageUrls::address( $page ) : null;
+		$url = PageUrls::listed( $page );
 		if ( null === $url ) {
 			return null;
 		}
+		$post_id = PageRequest::rendered( $page );
 		$changed = max( (int) get_post_timestamp( $post_id, 'modified' ), $page->text_post_id > 0 ? (int) get_post_timestamp( $page->text_post_id, 'modified' ) : 0 );
 		return array(
 			'loc'     => $url,

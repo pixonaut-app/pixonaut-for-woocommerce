@@ -15,6 +15,7 @@ use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\TemplateId;
 use Pixonaut\WooCommerce\Catalogue\WaitingJob;
+use Pixonaut\WooCommerce\Pages\PageLanguages;
 use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageWriteFailed;
@@ -193,6 +194,7 @@ final class Projection {
 	 */
 	public function trashed( mixed $post_id ): void {
 		$product = 'product' === get_post_type( (int) $post_id ) ? wc_get_product( (int) $post_id ) : null;
+		$this->translation_changed( (int) $post_id );
 		if ( $product instanceof WC_Product && ! ProductThemes::of( $product )->is_empty() ) {
 			$this->report->queue( $product->get_id() );
 		}
@@ -205,19 +207,33 @@ final class Projection {
 	 */
 	public function untrashed( mixed $post_id ): void {
 		if ( 'product' === get_post_type( (int) $post_id ) ) {
-			self::enqueue( (int) $post_id, 1, 0 );
+			self::enqueue( PageLanguages::original( (int) $post_id ), 1, 0 );
+		}
+	}
+
+	/**
+	 * Queues the projection of the original of a translated product going
+	 * to the trash or deleted, whose pages in its language then go.
+	 *
+	 * @param int $post_id The post.
+	 */
+	private function translation_changed( int $post_id ): void {
+		$original = 'product' === get_post_type( $post_id ) ? PageLanguages::original( $post_id ) : $post_id;
+		if ( $original !== $post_id ) {
+			self::enqueue( $original, 1, 0 );
 		}
 	}
 
 	/**
 	 * Queues the projection of a product, or of a variation's product,
 	 * unless one waits already; only for one with a configuration or a
-	 * record of its looks.
+	 * record of its looks. A translation's is its original's, whose pages
+	 * it has in its language (`PageRows`).
 	 *
 	 * @param WC_Product $product A product or variation.
 	 */
 	public function queue( WC_Product $product ): void {
-		$product_id = ProductThemes::product_id( $product );
+		$product_id = PageLanguages::original( ProductThemes::product_id( $product ) );
 		$parent     = $product_id === $product->get_id() ? $product : wc_get_product( $product_id );
 		if ( ! $parent instanceof WC_Product ) {
 			return;

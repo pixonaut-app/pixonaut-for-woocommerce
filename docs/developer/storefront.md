@@ -1611,7 +1611,9 @@ layout) has a page per theme (or layout), kept in the plugin's table
   answers the page for either post). The translation's permalink is its
   original's page in its own language. `indexable` is judged per row, from
   the texts in its language; a language the product is no longer
-  translated into leaves its rows gone.
+  translated into leaves its rows gone. A translation saved, trashed,
+  restored or deleted projects its original, and its page responses are
+  tagged and purged as the original's.
 - **Sitemap** (`CardSitemapProvider`, in WordPress's sitemaps and in Yoast
   SEO's and Rank Math's index): every sold page search engines may list
   (`indexable`), in every language, of published products without a

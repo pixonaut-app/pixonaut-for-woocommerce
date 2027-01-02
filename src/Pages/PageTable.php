@@ -364,10 +364,19 @@ KEY target_id (target_id)
 	 */
 	public static function products_with_pages(): array {
 		global $wpdb;
-		$table = self::table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; read for a sitemap, which WordPress or the SEO plugin caches.
-		$found = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT product_id FROM {$table} WHERE kind = %s AND state <> %s", PageRow::PAGE, PageRow::GONE ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared below; read for a sitemap, which WordPress or the SEO plugin caches.
+		$found = $wpdb->get_col( self::products_with_pages_sql() );
 		return array_values( array_map( 'intval', is_array( $found ) ? $found : array() ) );
+	}
+
+	/**
+	 * The query of `products_with_pages()`, prepared, to be read as a subquery.
+	 */
+	public static function products_with_pages_sql(): string {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the table's name is the plugin's own.
+		return (string) $wpdb->prepare( "SELECT DISTINCT product_id FROM {$table} WHERE kind = %s AND state <> %s", PageRow::PAGE, PageRow::GONE );
 	}
 
 	/**

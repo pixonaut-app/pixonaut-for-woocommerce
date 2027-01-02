@@ -8,7 +8,9 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Tests\Integration\Pages;
 
 use Pixonaut\WooCommerce\Pages\PageAlternates;
+use Pixonaut\WooCommerce\Catalogue\WaitingJob;
 use Pixonaut\WooCommerce\Pages\PageKey;
+use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageRow;
 use Pixonaut\WooCommerce\Pages\PageRows;
@@ -24,6 +26,7 @@ use Pixonaut\WooCommerce\Storefront\CardSitemapProvider;
 use Pixonaut\WooCommerce\Storefront\CardSitemaps;
 use Pixonaut\WooCommerce\Storefront\CardStructuredData;
 use Pixonaut\WooCommerce\Themes\ProductThemes;
+use Pixonaut\WooCommerce\Themes\Projection;
 use ReflectionProperty;
 use WC_Product;
 use WC_Product_Attribute;
@@ -31,6 +34,7 @@ use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
 use WC_Structured_Data;
+use WP_Query;
 
 /**
  * What search engines are told of a product's pages: each page's
@@ -219,9 +223,19 @@ final class PageSearchTest extends PagesTestCase {
 		$this->assertSame( array( PageUrls::of_row( $this->page( 'hav', $this->poster->get_id() ) ) ), $listed, 'the listed page alone: not the bare address, the old slug, a page without text or one unchecked' );
 		$this->assertSame( 1, ( new CardSitemapProvider() )->get_max_num_pages() );
 
-		$args = ( new CardSitemaps() )->without_paged_products( array( 'post_type' => 'product' ), 'product' );
-		$this->assertContains( $this->poster->get_id(), $args['post__not_in'] ?? array(), 'the product leaves WordPress\'s sitemap of products' );
-		$this->assertNotContains( $ordinary->get_id(), $args['post__not_in'] ?? array() );
+		$args = ( new CardSitemaps() )->without_paged_products(
+			array(
+				'post_type' => 'product',
+				'fields'    => 'ids',
+			),
+			'product'
+		);
+		$ids  = array();
+		foreach ( ( new WP_Query( $args ) )->posts ?? array() as $post ) {
+			$ids[] = is_int( $post ) ? $post : $post->ID;
+		}
+		$this->assertNotContains( $this->poster->get_id(), $ids, 'the product leaves WordPress\'s sitemap of products' );
+		$this->assertContains( $ordinary->get_id(), $ids );
 		foreach ( array( 'wpseo_sitemap_entry', 'rank_math/sitemap/entry' ) as $filter ) {
 			$this->assertFalse( apply_filters( $filter, array( 'loc' => 'x' ), 'post', get_post( $this->poster->get_id() ) ), $filter . ' leaves it out' );
 			$this->assertSame( array( 'loc' => 'x' ), apply_filters( $filter, array( 'loc' => 'x' ), 'post', get_post( $ordinary->get_id() ) ), $filter . ' keeps an ordinary product' );
@@ -248,8 +262,26 @@ final class PageSearchTest extends PagesTestCase {
 		$this->assertInstanceOf( PageRow::class, $default );
 		$this->assertSame( PageUrls::of_row( $default ), get_permalink( $english->get_id() ), 'and to its default page elsewhere' );
 
+		$this->open( (string) PageUrls::of_row( $page ) );
+		$this->assertContains( 'product-' . $this->poster->get_id(), PagePurge::tags(), 'a translated page is tagged as its original' );
+
+		as_unschedule_all_actions( Projection::ACTION );
+		$english->set_description( 'A poster of the sky on the night a child was born.' );
+		$english->save();
+		$queued = array(
+			'product_id' => $this->poster->get_id(),
+			'attempt'    => 1,
+		);
+		$this->assertTrue( WaitingJob::exists( Projection::ACTION, $queued, Projection::GROUP ), 'a translation saved projects its original' );
+		as_unschedule_all_actions( Projection::ACTION );
+		wp_trash_post( $english->get_id() );
+		$this->assertTrue( WaitingJob::exists( Projection::ACTION, $queued, Projection::GROUP ), 'and one trashed' );
+		wp_untrash_post( $english->get_id() );
+		as_unschedule_all_actions( Projection::ACTION );
+
 		$this->languages[ $english->get_id() ] = 'en';
 		unset( $this->translations[ $this->poster->get_id() ]['en'] );
+		$this->assertNull( PageUrls::listed( $page ), 'a page whose translation is gone is given to no search engine, even before its rows go' );
 		PageRows::project( $this->product( $this->poster->get_id() ) );
 		$this->assertSame( PageRow::GONE, PageTable::page( $this->poster->get_id(), PageKey::theme( 'hav' ), 'en' )?->state, 'a translation gone leaves its pages gone' );
 	}

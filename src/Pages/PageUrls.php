@@ -172,6 +172,20 @@ final class PageUrls {
 	}
 
 	/**
+	 * A page's address as search engines are given it: null unless the
+	 * product, in the page's language, is published without a password.
+	 *
+	 * @param PageRow $row A page.
+	 */
+	public static function listed( PageRow $row ): ?string {
+		$post_id = PageLanguages::translation( $row->product_id, $row->lang );
+		if ( null === $post_id || 'publish' !== get_post_status( $post_id ) || '' !== (string) get_post_field( 'post_password', $post_id ) ) {
+			return null;
+		}
+		return self::address( $row );
+	}
+
+	/**
 	 * The product's own address, as WordPress makes it without pages.
 	 *
 	 * @param int $product_id The product.
