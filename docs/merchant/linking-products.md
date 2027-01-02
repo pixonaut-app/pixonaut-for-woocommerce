@@ -166,14 +166,10 @@ of the same key.
 ### Page layouts
 
 On a print position printed as pages, such as a photo book's inner pages,
-a side has a **Page layouts** field under its template: up to eight other
-templates, at the template's aspect ratio, that customers may design a page
-on, such as two or four photos. Every page starts on the side's template,
-and customers pick a layout per page in the designer. Each layout follows
-its template's new versions as the side's template does, or stays on its
-version while the side stays on one. A layout at another ratio, or on a
-print position not printed as pages, stops the product being bought until
-it is fixed.
+customers pick a layout per page in the designer, such as two or four
+photos. The layouts are the side's template's own, set on the template in
+Pixonaut, all at its aspect ratio and in the book's one theme: the
+product needs no setting for them.
 
 ### Print sizes
 

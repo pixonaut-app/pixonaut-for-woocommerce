@@ -370,7 +370,7 @@ final class InlineProducts {
 			}
 			$value_sets = SideValues::sets_of( $product, $side );
 			if ( array() !== $value_sets ) {
-				// The side's own values, by its template's base id, and by each page layout's the layout's set: the designer opens each on them, and names the set in every read and request.
+				// The side's own values, by its template's base id: the designer opens on them, and names the set in every read and request.
 				$options['valueSets'] = $value_sets;
 			}
 
@@ -420,7 +420,7 @@ final class InlineProducts {
 			 *
 			 * @since 0.1.0
 			 *
-			 * @param array<string, mixed> $options  `publishableKey`, `apiBase`, `templateId`, `blankId`, `placementId`, `placements`, `views` and `variants` (with a blank; `variants` once a variant is sold), `initialView` (with a blank, when the product names a starting view), `printSizes` (with a size menu), `selectedPrintSizeIndex` (the size the side starts on), `locale` (one of `DesignerLanguage::languages()`, absent for the workspace's default), `layout` (`page` or `steps`, absent to follow the template), `formGroups` (with an arrangement), `valueSets` (the template's base id and the value set of the side's own values, with values; `set-product-values`; on a side with page layouts, each layout's base id and its set too), `drawAtTemplateRatio` (`true` to draw the canvas at the template's ratio at every print size, `false` at the chosen size's; absent to follow the template), `preload`, `showPrintAreaFrame`, `accent` (with a custom accent colour).
+			 * @param array<string, mixed> $options  `publishableKey`, `apiBase`, `templateId`, `blankId`, `placementId`, `placements`, `views` and `variants` (with a blank; `variants` once a variant is sold), `initialView` (with a blank, when the product names a starting view), `printSizes` (with a size menu), `selectedPrintSizeIndex` (the size the side starts on), `locale` (one of `DesignerLanguage::languages()`, absent for the workspace's default), `layout` (`page` or `steps`, absent to follow the template), `formGroups` (with an arrangement), `valueSets` (the template's base id and the value set of the side's own values, with values; `set-product-values`), `drawAtTemplateRatio` (`true` to draw the canvas at the template's ratio at every print size, `false` at the chosen size's; absent to follow the template), `preload`, `showPrintAreaFrame`, `accent` (with a custom accent colour).
 			 * @param WC_Product           $product  The product, or on a variable product the variation the options are for.
 			 * @param string               $side_key The side, e.g. `front`.
 			 *

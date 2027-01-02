@@ -9,7 +9,6 @@ namespace Pixonaut\WooCommerce\Tests\Unit\Cart;
 
 use Pixonaut\WooCommerce\Api\Answers\Design;
 use Pixonaut\WooCommerce\Cart\DesignCheck;
-use Pixonaut\WooCommerce\Catalogue\PageTemplate;
 use Pixonaut\WooCommerce\Catalogue\PrintSize;
 use Pixonaut\WooCommerce\Catalogue\Side;
 use Pixonaut\WooCommerce\Catalogue\TemplateRenames;
@@ -58,56 +57,38 @@ final class DesignCheckTest extends TestCase {
 		return DesignCheck::mismatch( Design::from_answer( DesignFixture::design( $overrides ) ), $side ?? self::side(), DesignFixture::BLANK_ID, $value_set_id );
 	}
 
-	public function test_a_page_made_from_one_of_the_sides_page_layouts_is_judged_by_the_layouts_versions_and_values(): void {
-		$side = self::side()->with_page_templates( array( new PageTemplate( 'two-photos', 3, 2 ) ) );
+	public function test_a_page_is_judged_as_a_design_of_the_sides_own_template(): void {
 		$page = static fn ( array $overrides ): array => $overrides + array(
-			'templateBaseId'  => 'two-photos',
-			'templateVersion' => 3,
-			'page'            => 4,
-			'pageCount'       => 24,
+			'page'       => 4,
+			'pageCount'  => 24,
+			'valueSetId' => self::VALUE_SET,
 		);
-		$sets = array( 'two-photos' => self::OTHER_VALUE_SET );
 
-		$check = static fn ( array $overrides, array $layout_sets = array() ): ?string => DesignCheck::mismatch( Design::from_answer( DesignFixture::design( $page( $overrides ) ) ), $side, DesignFixture::BLANK_ID, self::VALUE_SET, $layout_sets );
-
-		$this->assertNull( $check( array( 'valueSetId' => self::OTHER_VALUE_SET ), $sets ) );
-		$this->assertNull( $check( array( 'templateVersion' => 2 ) ), 'the version it moved from is still accepted' );
-		$this->assertSame( DesignCheck::TEMPLATE_OUTDATED, $check( array( 'templateVersion' => 1 ) ) );
-		$this->assertSame( DesignCheck::VALUES, $check( array( 'valueSetId' => self::VALUE_SET ), $sets ), 'a layout is judged by its own set, not the side\'s' );
-		$this->assertSame( DesignCheck::TEMPLATE, $check( array( 'templateBaseId' => 'four-photos' ) ) );
-		$this->assertSame( DesignCheck::TEMPLATE, $check( array( 'page' => null ) ), 'only a page is made from a layout' );
+		$this->assertNull( self::mismatch( $page( array() ), null, self::VALUE_SET ) );
+		$this->assertSame( DesignCheck::TEMPLATE, self::mismatch( $page( array( 'templateBaseId' => 'two-photos' ) ), null, self::VALUE_SET ), 'a page on another template' );
+		$this->assertSame( DesignCheck::VALUES, self::mismatch( $page( array( 'valueSetId' => self::OTHER_VALUE_SET ) ), null, self::VALUE_SET ) );
 	}
 
-	public function test_a_page_on_a_layout_whose_set_is_pending_is_refused_as_made_without_the_sides_values(): void {
-		$side   = self::side()->with_page_templates( array( new PageTemplate( 'two-photos', 3 ) ) );
-		$design = static fn ( array $overrides ): Design => Design::from_answer(
-			DesignFixture::design(
-				$overrides + array(
-					'templateBaseId'  => 'two-photos',
-					'templateVersion' => 3,
-					'page'            => 4,
-					'pageCount'       => 24,
-					'valueSetId'      => null,
-				)
-			)
-		);
-
-		$this->assertNull( DesignCheck::mismatch( $design( array() ), $side, DesignFixture::BLANK_ID, self::VALUE_SET ), 'a layout that takes none of the values opens without a set' );
-		$this->assertSame( DesignCheck::VALUES, DesignCheck::mismatch( $design( array() ), $side, DesignFixture::BLANK_ID, self::VALUE_SET, array(), array( 'two-photos' ) ) );
-		$own = Design::from_answer(
+	public function test_a_page_ordered_on_a_template_the_side_once_offered_for_its_pages_may_be_ordered_again(): void {
+		$legacy = Design::from_answer(
 			DesignFixture::design(
 				array(
-					'page'       => 4,
-					'pageCount'  => 24,
-					'valueSetId' => self::VALUE_SET,
+					'templateBaseId'  => 'two-photos',
+					'templateVersion' => 2,
+					'page'            => 4,
+					'pageCount'       => 24,
 				)
 			)
 		);
-		$this->assertNull( DesignCheck::mismatch( $own, $side, DesignFixture::BLANK_ID, self::VALUE_SET, array(), array( 'two-photos' ) ), 'a page on the side\'s own template is not on the pending layout' );
+		$cover  = Design::from_answer( DesignFixture::design( array( 'templateBaseId' => 'two-photos' ) ) );
+
+		$this->assertNull( DesignCheck::mismatch( $legacy, self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, true ) );
+		$this->assertSame( DesignCheck::TEMPLATE, DesignCheck::mismatch( $legacy, self::side(), DesignFixture::BLANK_ID, self::VALUE_SET ), 'a new page on it is refused' );
+		$this->assertSame( DesignCheck::TEMPLATE, DesignCheck::mismatch( $cover, self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, true ), 'a design that is no page never was on one' );
 	}
 
 	public function test_an_exact_copy_ordered_again_is_accepted_at_its_own_version_and_values_and_still_checked_for_what_it_prints_on(): void {
-		$reorder = static fn ( array $overrides ): ?string => DesignCheck::mismatch( Design::from_answer( DesignFixture::design( $overrides ) ), self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, array(), array(), true );
+		$reorder = static fn ( array $overrides ): ?string => DesignCheck::mismatch( Design::from_answer( DesignFixture::design( $overrides ) ), self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, true );
 
 		$this->assertNull( $reorder( array( 'templateVersion' => self::PREVIOUS_VERSION - 1 ) ), 'a version older than the one before the live one' );
 		$this->assertNull( $reorder( array( 'valueSetId' => self::OTHER_VALUE_SET ) ), 'values the side no longer sells' );

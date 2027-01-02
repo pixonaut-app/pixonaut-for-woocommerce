@@ -44,6 +44,7 @@ final class Migrations {
 			new ProjectProductThemes(),
 			new CreatePagesTable(),
 			new AddPageCardColumns(),
+			new DropPageTemplates(),
 		);
 	}
 }

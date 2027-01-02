@@ -1144,15 +1144,12 @@ values (`kept-pages.ts`): the next mount takes them under its own placement,
 and on another template each page is given its values by field key, else by
 layer, as the page shown is.
 
-A side printed as pages that offers page layouts (`page_templates` on the
-side) mounts with `pageTemplates` on its placement: the layouts' template
-versions, besides the side's own template every page starts on. The SDK
-draws the layout picker under its page picker, and each page's design is
-made from the layout it was designed on. `valueSets` names the side's own
-set and each layout's that has one, by base id, and a variation switch
-carries them as `valueSets` beside `valueSet`. The cart accepts a page made
-from one of the side's layouts, judged by the layout's own current and
-previous versions and its value set (`DesignCheck::mismatch()`).
+A side printed as pages lays each page in one of its own template's
+layouts, at the template's ratio and under the book's one theme. The mount
+names none of them: the SDK reads them from the template and draws the
+layout picker under its page picker. Every page's design is made on the
+side's template, so the cart judges it as it judges any design of the side
+(`DesignCheck::mismatch()`).
 
 ### Kept between requests
 
@@ -1935,11 +1932,8 @@ handler, at `wp_loaded`, the plugin:
    `max` are both the page count the product or variation is sold at
    (`Catalogue\BlankOptionLinks::page_count()`; the blank's cached views say
    which placements are printed as pages, and no link is made while Pixonaut
-   cannot be asked, or at a count nobody can read), and `pageTemplates`
-   when the side offers page layouts, each by its template's base id with
-   the `valueSet` of the side's values on it when there is one, so the
-   hosted designer offers them a page at a time as the product page does;
-   and `views`, the ticked views of the side's placement,
+   cannot be asked, or at a count nobody can read), its pages offering the
+   template's own layouts; and `views`, the ticked views of the side's placement,
    only when they leave out one the variant is photographed in there (absent,
    Pixonaut shows every view and its Design view);
    `returnUrl` (the home page with
