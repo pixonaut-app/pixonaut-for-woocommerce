@@ -149,6 +149,39 @@ made from the theme's and the product's names in that language.
   describes it: WooCommerce's, Yoast SEO's and Rank Math's product
   descriptions are left out on a page.
 
+## Shopping feed
+
+The plugin keeps a product feed of the pages for Google Merchant Center,
+one per language, and lists its address under **Pixonaut > Sold by
+theme**. Add that address in Merchant Center as a scheduled fetch.
+
+- **Items**: each variation a page sells, in the page's theme, such as
+  **Havet – Personlig födelsetavla, 30x40**, linking to the page with the
+  size chosen, with the page's price, stock and picture in the theme. A
+  page not sold yet, retired or unticked has no items. A product's other
+  layouts, such as **Med bild**, are choices on its pages, not items.
+- **Groups**: a product's items in a layout are one group, so Merchant
+  Center shows the themes and sizes of one product together. Item and group
+  ids are the ones the page's structured data names.
+- **When**: the feed is built in the background a minute or so after
+  anything a page shows changes (a price, stock, a theme, a text), and once
+  a day.
+- **Google for WooCommerce**: it no longer sends products that have pages
+  to Merchant Center, so each page is listed once, through this feed.
+
+Add a brand or a Google product category to the items with the
+`pixonaut_wc_pages_feed_item` filter ([hooks](../../developer/hooks/)).
+
+## Sold by theme
+
+WooCommerce's own reports and Analytics list a sale by its product and
+variation, never the theme it was bought in. **Pixonaut > Sold by theme**
+adds up the paid orders of a period, the last thirty days at first, by the
+theme each item was bought in: the orders, the items sold and the net sales
+(the items' totals after discounts, without tax and shipping, less what was
+refunded of them in the period). A theme shows under its name today, or the
+name it was sold under once it is gone.
+
 ## Cards in the shop
 
 Each page a product sells is a card of its own in the shop's listings:
