@@ -1601,6 +1601,29 @@ layout) has a page per theme (or layout), kept in the plugin's table
   page's address changed, a product trashed or deleted, and `PagePurge::page()`
   when a page's own text changes. Kept reads (`ProductPageCache`) are keyed
   by the request's page too, so one page never takes another's designer.
+- **Pictures** (`PagePictures`): on a page, each of the product's and its
+  variations' Pixonaut pictures ([product pictures](#product-pictures)) is
+  answered as the same picture drawn in the page's look (the theme key, or
+  the layout's handle), through `wp_get_attachment_image_src` and
+  `wp_get_attachment_url`, with no `srcset`: the classic gallery, the gallery
+  blocks, the image of the variation the form picks (`found_variation`), and
+  anything else reading the attachment's image on the page. The featured
+  image stays the attachment, and nothing is added to the media library.
+  The picture job records on each attachment what it was drawn from
+  (`_pixonaut_picture_drawn_from`: template version, blank, placement, view
+  or photo, variant, showcase set, value set, print size); a picture without
+  that record, the store manager's own images and other products' pictures
+  are left as they are. A page's picture is a file under
+  `uploads/pixonaut-page-pictures/`, named by everything it is drawn from,
+  at a long edge of 1200 px (or 300 px for a thumbnail), and never drawn
+  again; it goes when its attachment is deleted. Until it is kept, the page
+  prints `GET /wp-json/pixonaut/v1/page-picture/<attachment>?edge&layout&theme&sig`,
+  signed with the site's salt, which has Pixonaut draw it
+  (`GET /t/{id}/mockup.png` or `preview.png` with `layout` and `theme`),
+  keeps it and answers it, cached for a year. While another request draws
+  it, for a minute after Pixonaut failed, and for good once Pixonaut refused
+  the look (`404`, `422`; logged), it answers 302 to the attachment's own
+  image, not cached. An address the site did not sign answers 404.
 
 ## JavaScript hooks
 

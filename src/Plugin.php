@@ -302,6 +302,9 @@ use Pixonaut\WooCommerce\Pages\PageAudit;
 use Pixonaut\WooCommerce\Pages\PageField;
 use Pixonaut\WooCommerce\Pages\PageHeading;
 use Pixonaut\WooCommerce\Pages\PagePurge;
+use Pixonaut\WooCommerce\Pages\PagePictureFiles;
+use Pixonaut\WooCommerce\Pages\PagePictureRoute;
+use Pixonaut\WooCommerce\Pages\PagePictures;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageSlugs;
@@ -656,6 +659,8 @@ final class Plugin {
 		( new PageField() )->register();
 		( new PageHeading() )->register();
 		( new PageAudit( new WcLogger() ) )->register();
+		( new PagePictures( $this->connection_store(), new PagePictureFiles() ) )->register();
+		( new PagePictureRoute( new Pictures( $this->pixonaut() ), $this->connection_store(), new PagePictureFiles(), new WcLogger() ) )->register();
 		( new ThemeScreen( $this->templates(), $this->file ) )->register();
 		$this->product_themes_field()->register();
 		// The runners' admin-ajax action is registered once Action Scheduler, which ships the request class, is loaded.

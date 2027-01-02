@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFake } from '../../fake-pixonaut/src/app';
 import { FIXTURE } from '../../fake-pixonaut/src/fixture-ids';
-import { bearer, MAIN, SITE_URL, send, templatePath } from './support';
+import {
+	bearer,
+	MAIN,
+	SITE_ORIGIN,
+	SITE_URL,
+	send,
+	templatePath,
+} from './support';
 
 const fake = createFake();
 const asStore = { headers: bearer(MAIN.integrationKey) };
@@ -202,5 +209,76 @@ describe('PUT /v1/connect/template-usage', () => {
 		});
 
 		expect(await usage()).toEqual([]);
+	});
+});
+
+describe('template pictures in a look', () => {
+	const NOT_FOUND = 404;
+	const asStorefront = {
+		headers: { ...bearer(MAIN.publishableKey), origin: SITE_ORIGIN },
+	};
+
+	function mockup(query: Record<string, string>) {
+		const search = new URLSearchParams({
+			blankId: FIXTURE.blank.tee,
+			placementId: FIXTURE.placement.front,
+			mockupId: FIXTURE.mockup.front,
+			...query,
+		});
+		return send(
+			fake,
+			`/t/${encodeURIComponent(FIXTURE.template.live)}/mockup.png?${search}`,
+			asStorefront,
+		);
+	}
+
+	function preview(query: Record<string, string>) {
+		return send(
+			fake,
+			`/t/${encodeURIComponent(FIXTURE.template.live)}/preview.png?${new URLSearchParams(query)}`,
+			asStorefront,
+		);
+	}
+
+	beforeEach(async () => {
+		await control(`templates/${FIXTURE.template.live}/looks`, {
+			layouts: [PHOTO, { ...PLAIN, id: 'lay_plain' }],
+			themes: [SEA, { ...ARCTIC, id: 'thm_arktis', status: 'retired' }],
+		});
+	});
+
+	it('draws a layout by handle or id and a theme by key or id, retired alike', async () => {
+		const looks: Record<string, string>[] = [
+			{ layout: 'med-bild', theme: 'hav' },
+			{ layout: 'lay_plain', theme: 'thm_arktis' },
+			{ theme: 'arktis' },
+		];
+		for (const query of looks) {
+			expect((await mockup(query)).status).toBe(200);
+			expect((await preview(query)).status).toBe(200);
+		}
+	});
+
+	it('refuses a layout or a theme the version has none by', async () => {
+		for (const [query, error] of [
+			[{ theme: 'skog' }, 'theme_not_found'],
+			[{ layout: 'stor-ram' }, 'layout_not_found'],
+			[{ layout: 'default' }, 'layout_not_found'],
+		] as const) {
+			const drawn = await mockup(query);
+			expect(drawn.status).toBe(NOT_FOUND);
+			expect(await drawn.json()).toEqual({ error });
+			expect((await preview(query)).status).toBe(NOT_FOUND);
+		}
+	});
+
+	it('draws a version without layouts in its default layout', async () => {
+		await control(`templates/${FIXTURE.template.live}/looks`, {
+			layouts: [],
+			themes: [],
+		});
+
+		expect((await mockup({ layout: 'default' })).status).toBe(200);
+		expect((await mockup({ theme: 'hav' })).status).toBe(NOT_FOUND);
 	});
 });

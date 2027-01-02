@@ -78,6 +78,18 @@ hold anyway, as an import writing straight to the database could leave,
 and logs it under **WooCommerce > Status > Logs**. When a page's address is
 changed, its old address stays and moves to the new one.
 
+## Pictures on a page
+
+Each page shows the product's pictures in its own theme: the gallery, and
+the picture of the size or frame a customer picks, are the same pictures
+the product shows elsewhere, in the same views and sets, drawn in the page's
+theme. The product's own image in the media library stays as it is, for
+listings, the cart, emails and other plugins, and no image is added to the
+media library per page: the store keeps each page's pictures as files of
+its own, drawn the first time a page shows them. A picture of a product set
+up before this came stays in the template's own look until the product's
+pictures are drawn again ([**Regenerate in background**](../linking-products/#regenerating-a-products-image) on the product).
+
 ## Carts and orders
 
 The add to cart on a product's page buys that page. The designs added must

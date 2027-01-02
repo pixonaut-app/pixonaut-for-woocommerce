@@ -17,6 +17,7 @@ use Pixonaut\WooCommerce\Api\WpHttpTransport;
 use Pixonaut\WooCommerce\Vendor\Pixonaut\Sdk\Generated\ErrorCode;
 use Pixonaut\WooCommerce\Vendor\Psr\Log\LoggerInterface;
 use Pixonaut\WooCommerce\Api\Pictures;
+use Pixonaut\WooCommerce\Pages\PagePictures;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Settings\Settings;
 use WC_Product;
@@ -42,7 +43,8 @@ use WC_Product;
  * whose image would be drawn flat is drawn on its blank's photo instead.
  * A picture is drawn once per source: a variation drawn from what another
  * of its product's family already has a picture of shows that picture
- * (`SharedPictures`).
+ * (`SharedPictures`). Each picture records what it was drawn from, so a
+ * product's page shows it drawn in the page's look (`PagePictures`).
  *
  * It is drawn in a job, never while a page waits on Pixonaut. A product is
  * queued when what its picture depends on changes (its configuration, its
@@ -374,6 +376,7 @@ final class ProductPictures {
 			return;
 		}
 		$slots = array();
+		$drawn = array();
 		foreach ( $drawings as $index => $drawing ) {
 			if ( $drawing['shared'] && ! SharedPictures::share( $drawing['attachment'], $product ) ) {
 				// Its last product let it go meanwhile: drawn again at once, rather than shown missing.
@@ -387,6 +390,9 @@ final class ProductPictures {
 				self::unattach( $product, $slots, $stored );
 				$this->failed( $product, $basis, $stored );
 				return;
+			}
+			if ( $attachment > 0 && ! ( 0 === $index && $own ) ) {
+				$drawn[ $attachment ] = self::drawn_from( $sources[ $index ], $drawing['gone'] );
 			}
 			$slots[] = array(
 				'source'     => $drawing['key'],
@@ -410,6 +416,9 @@ final class ProductPictures {
 			'gone'       => $gone,
 		);
 		self::store( $product, $current );
+		foreach ( $drawn as $attachment => $source ) {
+			PagePictures::record( $attachment, $source );
+		}
 		if ( ! $own ) {
 			PictureImage::show( $product, $main['attachment'] );
 		}
@@ -419,6 +428,20 @@ final class ProductPictures {
 		foreach ( array_diff( self::attachments( $stored ), self::attachments( $current ) ) as $earlier ) {
 			SharedPictures::release( $earlier, $product );
 		}
+	}
+
+	/**
+	 * What a picture was drawn from, as a page draws it in its look
+	 * (`PagePictures`): its source, with the showcase set it was drawn with
+	 * alone; none when the set is gone and it was drawn with the template's
+	 * defaults.
+	 *
+	 * @param array<string, mixed> $source What it is drawn from.
+	 * @param string|null          $gone   The set it was to be drawn with that Pixonaut no longer has; null for none.
+	 * @return array<string, mixed>
+	 */
+	private static function drawn_from( array $source, ?string $gone ): array {
+		return null === $gone ? $source : array_diff_key( $source, array( 'showcase' => true ) );
 	}
 
 	/**

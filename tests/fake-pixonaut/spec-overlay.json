@@ -142,6 +142,86 @@
 			}
 		},
 		{
+			"pointer": "/paths/~1t~1{id}~1mockup.png/get/parameters/12",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": {
+				"description": "One of the template's layouts, by the id or the handle its read lists in `layouts`: the template is read in it. Absent, its default layout: the first ready one. One the version has none by is `layout_not_found`.",
+				"in": "query",
+				"name": "layout",
+				"required": false,
+				"schema": {
+					"description": "One of the template's layouts, by the id or the handle its read lists in `layouts`: the template is read in it. Absent, its default layout: the first ready one. One the version has none by is `layout_not_found`.",
+					"minLength": 1,
+					"type": "string"
+				}
+			}
+		},
+		{
+			"pointer": "/paths/~1t~1{id}~1mockup.png/get/parameters/13",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": {
+				"description": "One of the template's themes, by the id its read lists in `themes` or by its theme key (`hav`), which names the same look on every template that has it: the template is read in its look. Absent, the template's own look. One the version has none by is `theme_not_found`.",
+				"in": "query",
+				"name": "theme",
+				"required": false,
+				"schema": {
+					"description": "One of the template's themes, by the id its read lists in `themes` or by its theme key (`hav`), which names the same look on every template that has it: the template is read in its look. Absent, the template's own look. One the version has none by is `theme_not_found`.",
+					"minLength": 1,
+					"type": "string"
+				}
+			}
+		},
+		{
+			"pointer": "/paths/~1t~1{id}~1mockup.png/get/responses/404/content/application~1json/schema/properties/error/x-extensible-enum/2",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": "layout_not_found"
+		},
+		{
+			"pointer": "/paths/~1t~1{id}~1mockup.png/get/responses/404/content/application~1json/schema/properties/error/x-extensible-enum/3",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": "theme_not_found"
+		},
+		{
+			"pointer": "/paths/~1t~1{id}~1preview.png/get/parameters/8",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": {
+				"description": "One of the template's layouts, by the id or the handle its read lists in `layouts`: the template is read in it. Absent, its default layout: the first ready one. One the version has none by is `layout_not_found`.",
+				"in": "query",
+				"name": "layout",
+				"required": false,
+				"schema": {
+					"description": "One of the template's layouts, by the id or the handle its read lists in `layouts`: the template is read in it. Absent, its default layout: the first ready one. One the version has none by is `layout_not_found`.",
+					"minLength": 1,
+					"type": "string"
+				}
+			}
+		},
+		{
+			"pointer": "/paths/~1t~1{id}~1preview.png/get/parameters/9",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": {
+				"description": "One of the template's themes, by the id its read lists in `themes` or by its theme key (`hav`), which names the same look on every template that has it: the template is read in its look. Absent, the template's own look. One the version has none by is `theme_not_found`.",
+				"in": "query",
+				"name": "theme",
+				"required": false,
+				"schema": {
+					"description": "One of the template's themes, by the id its read lists in `themes` or by its theme key (`hav`), which names the same look on every template that has it: the template is read in its look. Absent, the template's own look. One the version has none by is `theme_not_found`.",
+					"minLength": 1,
+					"type": "string"
+				}
+			}
+		},
+		{
+			"pointer": "/paths/~1t~1{id}~1preview.png/get/responses/404/content/application~1json/schema/properties/error/x-extensible-enum/2",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": "layout_not_found"
+		},
+		{
+			"pointer": "/paths/~1t~1{id}~1preview.png/get/responses/404/content/application~1json/schema/properties/error/x-extensible-enum/3",
+			"awaits": "pixonaut-app/pixonaut#5186",
+			"value": "theme_not_found"
+		},
+		{
 			"pointer": "/paths/~1v1~1connect~1template-usage",
 			"awaits": "pixonaut-app/pixonaut#5187",
 			"value": {
