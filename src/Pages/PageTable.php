@@ -327,6 +327,50 @@ KEY target_id (target_id)
 	}
 
 	/**
+	 * The pages search engines may list, of published products, in every
+	 * language, in the order they were made.
+	 *
+	 * @param int $limit  The most read.
+	 * @param int $offset How many to pass over first.
+	 * @return list<PageRow>
+	 */
+	public static function indexable( int $limit, int $offset = 0 ): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; paged for a sitemap, which WordPress or the SEO plugin caches.
+		$found = $wpdb->get_results( $wpdb->prepare( "SELECT page.* FROM {$table} page INNER JOIN {$wpdb->posts} product ON product.ID = page.product_id WHERE page.kind = %s AND page.state = %s AND page.indexable = 1 AND product.post_type = 'product' AND product.post_status = 'publish' AND product.post_password = '' ORDER BY page.id LIMIT %d OFFSET %d", PageRow::PAGE, PageRow::SOLD, max( 0, $limit ), max( 0, $offset ) ) );
+		$rows  = array();
+		foreach ( is_array( $found ) ? $found : array() as $row ) {
+			$rows[] = PageRow::from_db( $row );
+		}
+		return $rows;
+	}
+
+	/**
+	 * How many pages search engines may list (`indexable()`), by the same query.
+	 */
+	public static function indexable_count(): int {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- as above.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} page INNER JOIN {$wpdb->posts} product ON product.ID = page.product_id WHERE page.kind = %s AND page.state = %s AND page.indexable = 1 AND product.post_type = 'product' AND product.post_status = 'publish' AND product.post_password = ''", PageRow::PAGE, PageRow::SOLD ) );
+	}
+
+	/**
+	 * The products that have a page: each a product of the shop's
+	 * language whose own address sends the shopper on to a page.
+	 *
+	 * @return list<int>
+	 */
+	public static function products_with_pages(): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; read for a sitemap, which WordPress or the SEO plugin caches.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT product_id FROM {$table} WHERE kind = %s AND state <> %s", PageRow::PAGE, PageRow::GONE ) );
+		return array_values( array_map( 'intval', is_array( $found ) ? $found : array() ) );
+	}
+
+	/**
 	 * A row by its id.
 	 *
 	 * @param int $id The row's id.

@@ -9,6 +9,10 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Storefront;
 
+use Pixonaut\WooCommerce\Pages\PageLanguages;
+use Pixonaut\WooCommerce\Pages\PageTable;
+use Pixonaut\WooCommerce\Pages\PageUrls;
+use WP_Post;
 use WP_Sitemaps_Renderer;
 
 /**
@@ -20,6 +24,10 @@ use WP_Sitemaps_Renderer;
  * time, at `/?pixonaut_wc_card_sitemap=<page>`. Only the cards' pages are
  * listed, never an address choosing a size or another value on top of a
  * card's: those name the card's page as their canonical one.
+ *
+ * A product that has pages (`PageUrls`) is listed by its pages alone: its
+ * own address only sends the shopper on, so it leaves the products'
+ * sitemap, WordPress's, Yoast SEO's and Rank Math's alike.
  */
 final class CardSitemaps {
 
@@ -39,11 +47,60 @@ final class CardSitemaps {
 	 */
 	private const STYLESHEETS_REMOVED_IN = '7.2';
 
+	/**
+	 * Arguments of Yoast SEO's and Rank Math's sitemap entry filters.
+	 */
+	private const ENTRY_ARGS = 3;
+
 	public function register(): void {
 		add_action( 'init', array( $this, 'provide' ) );
 		add_filter( 'wpseo_sitemap_index', array( $this, 'index' ) );
 		add_filter( 'rank_math/sitemap/index', array( $this, 'index' ) );
 		add_action( 'template_redirect', array( $this, 'serve' ) );
+		add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'without_paged_products' ), 10, 2 );
+		add_filter( 'wpseo_sitemap_entry', array( $this, 'entry' ), 10, self::ENTRY_ARGS );
+		add_filter( 'rank_math/sitemap/entry', array( $this, 'entry' ), 10, self::ENTRY_ARGS );
+	}
+
+	/**
+	 * The query of WordPress's sitemap of products, without the products
+	 * that have pages, in any language.
+	 *
+	 * @param mixed $args      The query's arguments.
+	 * @param mixed $post_type The post type the sitemap lists.
+	 * @return mixed
+	 */
+	public function without_paged_products( mixed $args, mixed $post_type = '' ): mixed {
+		if ( 'product' !== $post_type || ! is_array( $args ) ) {
+			return $args;
+		}
+		$ids = array();
+		foreach ( PageTable::products_with_pages() as $product_id ) {
+			$ids[] = $product_id;
+			foreach ( PageLanguages::others() as $lang ) {
+				$ids[] = PageLanguages::translation( $product_id, $lang ) ?? $product_id;
+			}
+		}
+		if ( array() !== $ids ) {
+			$args['post__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $args['post__not_in'] ?? array() ) ), $ids ) ) );
+		}
+		return $args;
+	}
+
+	/**
+	 * An entry of Yoast SEO's or Rank Math's sitemap of posts: none for a
+	 * product that has pages, or a translation of one.
+	 *
+	 * @param mixed $url  The entry.
+	 * @param mixed $type What it lists: `post` for a post.
+	 * @param mixed $post The post.
+	 * @return mixed
+	 */
+	public function entry( mixed $url, mixed $type = '', mixed $post = null ): mixed {
+		if ( 'post' !== $type || ! $post instanceof WP_Post || 'product' !== $post->post_type ) {
+			return $url;
+		}
+		return PageUrls::has_pages( PageLanguages::original( $post->ID ) ) ? false : $url;
 	}
 
 	/**
