@@ -1732,7 +1732,7 @@ side takes it too, and the page turns into its page:
   answer, is opened instead.
 - **By opening the page**, under any other theme: what the shopper entered
   on each side and the variation choices go into `sessionStorage`
-  (`pixonaut:page-carry`), and the page they open takes them back once.
+  (`pixonaut-page-carry`), and the page they open takes them back once.
 
 The first page shown in place adds a history entry and later ones replace
 it, so Back returns to the landed page and then to the listing; Back and

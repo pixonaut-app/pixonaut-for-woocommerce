@@ -35,7 +35,7 @@ export const CONTRACT_VERSION = 1;
 const PAGE_FIELD = 'pixonaut_page';
 
 /** The key under which a page opened instead carries the design over. */
-const CARRY_KEY = 'pixonaut:page-carry';
+const CARRY_KEY = 'pixonaut-page-carry';
 
 /** The designer's form container, in the product form. */
 const FORM_SELECTOR = '.pixonaut-form';

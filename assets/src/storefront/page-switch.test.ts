@@ -447,7 +447,7 @@ describe('PageSwitch', () => {
 
 	it('leaves a design carried over for another page where it is', () => {
 		window.sessionStorage.setItem(
-			'pixonaut:page-carry',
+			'pixonaut-page-carry',
 			JSON.stringify({ page: 'theme:skog', values: {}, choices: {} }),
 		);
 
