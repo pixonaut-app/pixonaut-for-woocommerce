@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T09:46:19+00:00\n"
+"POT-Creation-Date: 2027-01-02T19:43:46+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -285,12 +285,12 @@ msgid "Pixonaut refused it with \"%s\". Nothing was changed."
 msgstr "Pixonaut hat es mit „%s“ abgelehnt. Es wurde nichts geändert."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/ApprovePageTexts.php:37
+#: src/Abilities/ApprovePageTexts.php:45
 msgid "Approve drafts of a product’s page texts"
 msgstr "Entwürfe der Seitentexte eines Produkts freigeben"
 
 #. translators: %d: the most pages one call approves.
-#: src/Abilities/ApprovePageTexts.php:40
+#: src/Abilities/ApprovePageTexts.php:48
 #, php-format
 msgid ""
 "Approves the drafts waiting on up to %d of a product's pages, by page `key`: "
@@ -308,15 +308,15 @@ msgstr ""
 "nicht (`too_short`, `too_similar` mit `similar_to`, …), wie `get-product-"
 "pages` es liest."
 
-#: src/Abilities/ApprovePageTexts.php:94
+#: src/Abilities/ApprovePageTexts.php:102
 msgid "Give at least one page key."
 msgstr "Gib mindestens einen Seitenschlüssel an."
 
-#: src/Abilities/ApprovePageTexts.php:101
+#: src/Abilities/ApprovePageTexts.php:109
 msgid "The page has no draft waiting."
 msgstr "Für die Seite wartet kein Entwurf."
 
-#: src/Abilities/ApprovePageTexts.php:105
+#: src/Abilities/ApprovePageTexts.php:113
 msgid "You may not approve this text."
 msgstr "Du darfst diesen Text nicht freigeben."
 
@@ -3321,7 +3321,7 @@ msgstr ""
 "abgelehnt wurde. Um eine Seite nicht mehr zu verkaufen, nutze `%2$s`."
 
 #: src/Abilities/SetPageSettings.php:136 src/Abilities/SetPageTexts.php:107
-#: src/Pages/PageSlugs.php:143
+#: src/Pages/PageSlugs.php:144
 msgid "The product has no such page."
 msgstr "Das Produkt hat keine solche Seite."
 
@@ -10695,17 +10695,17 @@ msgstr "Nicht in Suchmaschinen: In ihrem Thema ist noch kein Bild erstellt"
 msgid "Not in search engines"
 msgstr "Nicht in Suchmaschinen"
 
-#: src/Pages/PageSlugs.php:204
+#: src/Pages/PageSlugs.php:207
 msgid "Give the page an address."
 msgstr "Gib der Seite eine Adresse."
 
 #. translators: %s: the address asked for, such as "feed" or "2024".
-#: src/Pages/PageSlugs.php:208
+#: src/Pages/PageSlugs.php:211
 #, php-format
 msgid "WordPress uses “%s” for something else. Choose another address."
 msgstr "WordPress verwendet „%s“ für etwas anderes. Wähle eine andere Adresse."
 
-#: src/Pages/PageSlugs.php:227
+#: src/Pages/PageSlugs.php:230
 msgid "Another product or page has this address. Choose another."
 msgstr ""
 "Ein anderes Produkt oder eine andere Seite hat diese Adresse. Wähle eine "
@@ -10733,9 +10733,29 @@ msgid "Edit the page’s text"
 msgstr "Text der Seite bearbeiten"
 
 #
-#: src/Pages/PageTexts.php:332 src/Pages/PageTexts.php:368
+#: src/Pages/PageTexts.php:336 src/Pages/PageTexts.php:372
 msgid "The page’s text could not be saved."
 msgstr "Der Text der Seite konnte nicht gespeichert werden."
+
+#. translators: %s: an old address of a page, such as "havet-personlig-fodelsetavla".
+#: src/Pages/TrashedPages.php:219
+#, php-format
+msgid "“%s” no longer leads to its page."
+msgstr "„%s“ führt nicht mehr zu seiner Seite."
+
+#. translators: 1: the address a page had, such as "havet-personlig-fodelsetavla"; 2: the one it has now, such as "havet-personlig-fodelsetavla-2".
+#: src/Pages/TrashedPages.php:221
+#, php-format
+msgid "“%1$s” is now “%2$s”."
+msgstr "„%1$s“ ist jetzt „%2$s“."
+
+#. translators: 1: the product's name, linked to its edit screen; 2: the addresses it lost, one sentence each.
+#: src/Pages/TrashedPages.php:225
+#, php-format
+msgid ""
+"%1$s came back from the trash, but other products took some of its pages’ "
+"addresses meanwhile. %2$s"
+msgstr "%1$s wurde aus dem Papierkorb wiederhergestellt, aber andere Produkte haben inzwischen einige Adressen seiner Seiten übernommen. %2$s"
 
 #. translators: %s: product name of the order line.
 #: src/Privacy/LineErasure.php:175
@@ -17123,10 +17143,6 @@ msgstr[1] "%s Ansichten"
 #~ msgid_plural "%1$s: %2$d found"
 #~ msgstr[0] "%1$s: %2$d gefunden"
 #~ msgstr[1] "%1$s: %2$d gefunden"
-
-#, php-format
-#~ msgid "%1$s “%2$s”"
-#~ msgstr "%1$s „%2$s“"
 
 #, php-format
 #~ msgid ""

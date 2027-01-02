@@ -101,6 +101,13 @@ final class PageTable {
 
 	public const SITE_LANG = '';
 
+	/**
+	 * How the slug of a row of a product in the trash begins: the row's id
+	 * follows, so the slug it had is free for others meanwhile
+	 * (`TrashedPages`).
+	 */
+	public const TRASHED_PREFIX = '__trashed-';
+
 	public static function table(): string {
 		global $wpdb;
 		return $wpdb->prefix . Schema::PAGES_TABLE;
@@ -554,6 +561,38 @@ KEY product_card (product_id,card_rank)
 	}
 
 	/**
+	 * Gives a row another slug and nothing else: no old address is kept.
+	 *
+	 * @param PageRow $row  The row.
+	 * @param string  $slug Its new address's last part.
+	 * @return bool Whether it changed; false when the slug was taken, or the lock not had in time.
+	 */
+	public static function reslug( PageRow $row, string $slug ): bool {
+		return self::holding_slugs(
+			static function () use ( $row, $slug ): bool {
+				global $wpdb;
+				$suppressed = $wpdb->suppress_errors();
+				// The unique slug refuses one taken meanwhile.
+				$moved = false !== $wpdb->update( self::table(), array( 'slug' => $slug ), array( 'id' => $row->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- the product's rows are forgotten below.
+				$wpdb->suppress_errors( $suppressed );
+				self::forget( $row->product_id );
+				return $moved;
+			}
+		) ?? false;
+	}
+
+	/**
+	 * Deletes a row.
+	 *
+	 * @param PageRow $row The row.
+	 */
+	public static function delete( PageRow $row ): void {
+		global $wpdb;
+		$wpdb->delete( self::table(), array( 'id' => $row->id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- the product's rows are forgotten below.
+		self::forget( $row->product_id );
+	}
+
+	/**
 	 * Runs a write of slugs holding the slug lock, so no other takes a
 	 * slug between its steps.
 	 *
@@ -695,6 +734,56 @@ KEY product_card (product_id,card_rank)
 			);
 		}
 		return $shadowed;
+	}
+
+	/**
+	 * The products in the trash a row of which still holds its slug.
+	 *
+	 * @return list<int>
+	 */
+	public static function trashed_holding(): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; read by a migration.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT page.product_id FROM {$table} page INNER JOIN {$wpdb->posts} product ON product.ID = page.product_id AND product.post_status = 'trash' WHERE page.slug NOT LIKE %s ORDER BY page.product_id", $wpdb->esc_like( self::TRASHED_PREFIX ) . '%' ) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return array_values( array_map( 'intval', is_array( $found ) ? $found : array() ) );
+	}
+
+	/**
+	 * Every slug of the table still held for a product that is not there
+	 * to use it: `{slug, lang, product_id, post_id}` of each row of a
+	 * product in the trash that kept its slug, with `post_id` 0, and of
+	 * each row of a product deleted whose slug another product was given
+	 * a suffix after (`-2`), with `post_id` that product. At most as many
+	 * as given.
+	 *
+	 * @param int $limit The most reported.
+	 * @return list<array{slug: string, lang: string, product_id: int, post_id: int}>
+	 */
+	public static function held_for_removed( int $limit ): array {
+		global $wpdb;
+		$table   = self::table();
+		$trashed = $wpdb->esc_like( self::TRASHED_PREFIX ) . '%';
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; once a night.
+		$in_trash = $wpdb->get_results( $wpdb->prepare( "SELECT page.slug, page.lang, page.product_id, 0 AS post_id FROM {$table} page INNER JOIN {$wpdb->posts} product ON product.ID = page.product_id AND product.post_status = 'trash' WHERE page.slug NOT LIKE %s ORDER BY page.id LIMIT %d", $trashed, $limit ) );
+		$deleted  = $wpdb->get_results( $wpdb->prepare( "SELECT page.slug, page.lang, page.product_id, post.ID AS post_id, post.post_name FROM {$table} page LEFT JOIN {$wpdb->posts} product ON product.ID = page.product_id INNER JOIN {$wpdb->posts} post ON post.post_type = 'product' AND post.post_status NOT IN ('trash', 'auto-draft') AND post.post_name LIKE CONCAT(page.slug, %s) WHERE product.ID IS NULL ORDER BY page.id LIMIT %d", '-%', $limit ) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$held = array();
+		foreach ( array_merge( is_array( $in_trash ) ? $in_trash : array(), is_array( $deleted ) ? $deleted : array() ) as $row ) {
+			$slug = (string) ( $row->slug ?? '' );
+			// Only a numeric suffix, as WordPress gives one, is the slug held; `LIKE` reads `_` and `%` as wildcards too.
+			if ( isset( $row->post_name ) && 1 !== preg_match( '/^' . preg_quote( $slug, '/' ) . '-\d+$/', (string) $row->post_name ) ) {
+				continue;
+			}
+			$held[] = array(
+				'slug'       => $slug,
+				'lang'       => (string) $row->lang,
+				'product_id' => (int) $row->product_id,
+				'post_id'    => (int) $row->post_id,
+			);
+		}
+		return array_slice( $held, 0, max( 0, $limit ) );
 	}
 
 	/**

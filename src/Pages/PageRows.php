@@ -41,7 +41,8 @@ use WC_Product;
  * whenever a text of the product changes (`judge()`).
  *
  * A product in the trash keeps its pages as they are, so they come back
- * with it; one deleted leaves them gone.
+ * with it, though not their slugs meanwhile (`TrashedPages`); one
+ * deleted leaves them gone.
  */
 final class PageRows {
 

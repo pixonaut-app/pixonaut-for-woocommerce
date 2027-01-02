@@ -322,6 +322,7 @@ use Pixonaut\WooCommerce\Pages\PageCards;
 use Pixonaut\WooCommerce\Pages\PageSearch;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageSlugs;
+use Pixonaut\WooCommerce\Pages\TrashedPages;
 use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Pages\PageFeeds;
 use Pixonaut\WooCommerce\Admin\ThemeSalesPage;
@@ -676,6 +677,7 @@ final class Plugin {
 		( new PageCards( new WcLogger() ) )->register();
 		( new PageSearch() )->register();
 		( new PageSlugs() )->register();
+		( new TrashedPages( $this->notices(), new WcLogger() ) )->register();
 		( new PageUrls() )->register();
 		( new PageAlternates() )->register();
 		( new PageRequest() )->register();
