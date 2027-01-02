@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.53.0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.52.2...v1.53.0) (2027-01-02)
+
+
+### Features
+
+* **themes:** a book's pages are laid in its template's own layouts, with no page templates ([#618](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/618)) ([5a8960a](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/5a8960a71b93e97f48636d2cd509459db42ddec1))
+* **themes:** a product's pages are its cards in the shop, capped, pinned and sorted ([#614](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/614)) ([67c8f17](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/67c8f178a953910771f0cf908aaefdc6191b3a66))
+* **themes:** a product's pages have texts of their own, and search engines list a page once its text earns it ([#613](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/613)) ([bbf6383](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/bbf6383353b93e990e04684668c031a49ac075cc))
+* **themes:** a product's pages show its pictures drawn in their own theme ([#612](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/612)) ([ebf756e](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ebf756ef27b6750e8d3700933064ce29529e0fdf))
+* **themes:** a shopping feed of the products' pages, and sales per theme ([#616](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/616)) ([eae7517](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/eae75173604736618d56e95a28526fd87888af25))
+* **themes:** cart lines and order items carry the page they were bought in ([#608](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/608)) ([558b87b](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/558b87bd158e7057613d00493b1a5133e69135b4))
+* **themes:** each page of a product has an address of its own ([#609](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/609)) ([e80ecc0](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/e80ecc0ed769cc7f6633c7c11eec5492b0e86a81))
+* **themes:** picking another theme turns the product page into that theme's page, in place ([#617](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/617)) ([9b3e76a](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/9b3e76ad51f68063849ba54d7495e31543ce0a66))
+* **themes:** product pages carry cache tags, and a change purges them ([#610](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/610)) ([ee4c1c2](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ee4c1c27a0fe8e0b3d4e065eaf651c273f498302))
+* **themes:** products sell their templates' themes as pages of the product ([#606](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/606)) ([65ff1eb](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/65ff1ebeb41584090b83017d3f2c04a1e4c6f878))
+* **themes:** reviews carry the theme of the line they were bought in ([#611](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/611)) ([f1b441c](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/f1b441c81cc355ad2c46d1eb2b3030fd668ea8a6))
+* **themes:** search engines see a product's pages as product groups, in sitemaps and in each language ([#615](https://github.com/pixonaut-app/pixonaut-for-woocommerce/issues/615)) ([ad2262d](https://github.com/pixonaut-app/pixonaut-for-woocommerce/commit/ad2262df531cebcf5482f303b96e1cffbcce3d9f))
+
 ## [1.52.2](https://github.com/pixonaut-app/pixonaut-for-woocommerce/compare/v1.52.1...v1.52.2) (2027-01-01)
 
 
