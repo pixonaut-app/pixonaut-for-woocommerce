@@ -59,7 +59,10 @@ final class DesignCheck {
 	/**
 	 * What does not match, or null when the design is what the side sells.
 	 * Every page of a side printed as pages is made on the side's own
-	 * template, laid in one of its layouts.
+	 * template, laid in one of its layouts. A page ordered before then may
+	 * be on another template the side offered for its pages: an exact copy
+	 * of it ordered again is accepted on any template, as it prints its own
+	 * frozen document.
 	 *
 	 * @param Design      $design       The design, as Pixonaut answered it.
 	 * @param Side        $side         The side the design was made for.
@@ -74,7 +77,8 @@ final class DesignCheck {
 	 */
 	public static function mismatch( Design $design, Side $side, ?string $blank_id, ?string $value_set_id, bool $reorder = false ): ?string {
 		// Pixonaut moves a design to its template's new id; the side may hold the old one until `template.renamed` is handled.
-		if ( ! TemplateRenames::same( $design->template_base_id, $side->template_base_id ) ) {
+		$own = TemplateRenames::same( $design->template_base_id, $side->template_base_id );
+		if ( ! $own && ! ( $reorder && null !== $design->page ) ) {
 			return self::TEMPLATE;
 		}
 		if ( null === $design->template_version || ! ( $reorder || self::version_accepted( $design->template_version, $side ) ) ) {

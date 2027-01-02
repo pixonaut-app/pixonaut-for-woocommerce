@@ -69,6 +69,24 @@ final class DesignCheckTest extends TestCase {
 		$this->assertSame( DesignCheck::VALUES, self::mismatch( $page( array( 'valueSetId' => self::OTHER_VALUE_SET ) ), null, self::VALUE_SET ) );
 	}
 
+	public function test_a_page_ordered_on_a_template_the_side_once_offered_for_its_pages_may_be_ordered_again(): void {
+		$legacy = Design::from_answer(
+			DesignFixture::design(
+				array(
+					'templateBaseId'  => 'two-photos',
+					'templateVersion' => 2,
+					'page'            => 4,
+					'pageCount'       => 24,
+				)
+			)
+		);
+		$cover  = Design::from_answer( DesignFixture::design( array( 'templateBaseId' => 'two-photos' ) ) );
+
+		$this->assertNull( DesignCheck::mismatch( $legacy, self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, true ) );
+		$this->assertSame( DesignCheck::TEMPLATE, DesignCheck::mismatch( $legacy, self::side(), DesignFixture::BLANK_ID, self::VALUE_SET ), 'a new page on it is refused' );
+		$this->assertSame( DesignCheck::TEMPLATE, DesignCheck::mismatch( $cover, self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, true ), 'a design that is no page never was on one' );
+	}
+
 	public function test_an_exact_copy_ordered_again_is_accepted_at_its_own_version_and_values_and_still_checked_for_what_it_prints_on(): void {
 		$reorder = static fn ( array $overrides ): ?string => DesignCheck::mismatch( Design::from_answer( DesignFixture::design( $overrides ) ), self::side(), DesignFixture::BLANK_ID, self::VALUE_SET, true );
 
