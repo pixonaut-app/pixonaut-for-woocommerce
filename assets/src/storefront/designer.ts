@@ -2,6 +2,8 @@ import type { Labeler } from '../shared/labels';
 import type {
 	Approved,
 	DesignerState,
+	LooksOptions,
+	LooksState,
 	PagesState,
 	PixonautDesigner,
 	ProductPlacement,
@@ -171,6 +173,15 @@ export type DesignerDeps = {
 	 *  designer is shown; without it, a side mounted on another blank reads
 	 *  as it mounts. */
 	readsAhead?: ReadsAhead;
+	/** The product's pages, on a page of one: the looks each side mounts
+	 *  with, told of each look a side shows, and what the shopper entered on
+	 *  the page they came from, when it opened this one instead of turning
+	 *  into it. */
+	pages?: {
+		options: () => LooksOptions;
+		shown: (state: LooksState) => void;
+		carried?: Record<string, unknown>;
+	};
 };
 
 /** Label keys of the proof dialog's text. */
@@ -616,7 +627,9 @@ export class ProductDesigner {
 
 	private async mountSide(sdk: PixonautSdk, side: string): Promise<void> {
 		await this.releasing;
-		const kept = this.keptValues.get(side);
+		const kept =
+			this.keptValues.get(side) ??
+			(this.deps.pages?.carried?.[side] as DesignerState['values'] | undefined);
 		const keptPages = kept === undefined ? undefined : this.keptPages.get(side);
 		// Shown from the start, rather than switched to once mounted.
 		const ref = variantRef(this.container, this.variations, this.variation);
@@ -649,6 +662,8 @@ export class ProductDesigner {
 				...lent,
 				// The server's options, a PHP filter's among them, win.
 				...this.themeOptions(),
+				// A stored design keeps the look it was made in.
+				...(this.edit === null ? this.deps.pages?.options() : {}),
 				...own,
 				...(formGroups === undefined ? {} : { formGroups }),
 				...(ref === undefined || !this.onBlank(side)
@@ -780,6 +795,7 @@ export class ProductDesigner {
 			this.pageCounts.set(designer, pages.count);
 		}
 		designer.on('pages', (shown) => this.pagesShown(side, designer, shown));
+		designer.on('looks', (state) => this.looksShown(designer, state));
 		const frame =
 			this.existingPreview(side)?.closest<HTMLElement>(FRAME_SELECTOR);
 		if (frame) {
@@ -1658,6 +1674,55 @@ export class ProductDesigner {
 			});
 		this.carries.set(designer, { begun, done });
 		return done;
+	}
+
+	/** What the customer entered on each side mounted, by side. */
+	values(): Record<string, DesignerState['values']> {
+		return Object.fromEntries(
+			[...this.designers].map(([side, designer]) => [
+				side,
+				designer.getState().values,
+			]),
+		);
+	}
+
+	/** Shows look `key` on every side that offers it and shows another. */
+	async showLook(key: string): Promise<void> {
+		await Promise.all(
+			[...this.designers.values()].map((designer) => {
+				const look = designer.getLooks().looks.find((each) => each.key === key);
+				return look === undefined || look.selected
+					? undefined
+					: designer.setLook(key);
+			}),
+		);
+	}
+
+	/** A side shows another look: the page follows it, and every other side
+	 *  takes it too. */
+	private looksShown(designer: PixonautDesigner, state: LooksState): void {
+		this.deps.pages?.shown(state);
+		const picked = state.looks.find(
+			(look) =>
+				look.selected &&
+				(look.theme !== undefined
+					? look.theme === state.theme
+					: look.layout === state.layout),
+		);
+		if (picked === undefined) {
+			return;
+		}
+		for (const other of this.designers.values()) {
+			const look =
+				other === designer
+					? undefined
+					: other.getLooks().looks.find((each) => each.key === picked.key);
+			if (look !== undefined && !look.selected) {
+				other.setLook(picked.key).catch((error: unknown) => {
+					console.error('Pixonaut: a side could not take the look.', error);
+				});
+			}
+		}
 	}
 
 	/** Keeps what the customer designed on the side for its next mount. */

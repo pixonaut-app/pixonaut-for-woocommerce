@@ -2,7 +2,7 @@
 // constraints a store and the SDK read for a template on a placement.
 import { reaches } from '../auth';
 import { fieldKeysOf, offersProperties } from '../field-keys';
-import { looksRead } from '../looks';
+import { lookNamed, looksRead } from '../looks';
 import { isHostedLocale, type TemplateVersion } from '../state';
 import { designTemplateId, findDesign } from './designs-store';
 import { imageUrl } from './images';
@@ -105,6 +105,7 @@ function withDeletableLayers(formSchema: unknown): unknown {
 export function templateRead(
 	context: HandlerContext,
 	template: TemplateVersion,
+	named: Parameters<typeof looksRead>[2] = {},
 ): Record<string, unknown> {
 	const tenant = context.state.tenants.get(template.tenantId);
 	if (tenant === undefined) {
@@ -133,8 +134,8 @@ export function templateRead(
 		workspaceLanguage: tenant.workspace.defaultLanguage,
 		// The fake holds no translated templates: every language reads the original.
 		language: isHostedLocale(lang) ? lang : tenant.workspace.defaultLanguage,
-		// Read in the default layout and the version's own look.
-		...looksRead(template, templatePreviewUrl(context, template)),
+		// Read in the layout and theme named, else the default layout and the version's own look.
+		...looksRead(template, templatePreviewUrl(context, template), named),
 	};
 }
 
@@ -147,7 +148,11 @@ export const readTemplate: Handler = (context) => {
 	if (set === 'unknown') {
 		return refusal(422, 'value_set_not_found');
 	}
-	const read = templateRead(context, template);
+	const look = lookNamed(template, context.query);
+	if (!look.ok) {
+		return refusal(422, look.error);
+	}
+	const read = templateRead(context, template, look);
 	return {
 		status: 200,
 		body:

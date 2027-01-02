@@ -720,6 +720,11 @@ export const REACH = {
 		'src/Fulfilment/LineActions.php',
 		'src/Fulfilment/LineIndex.php',
 	],
+	'page-switch.spec.ts': [
+		'src/Pages/PageSwitch.php',
+		'assets/src/storefront/page-switch.ts',
+		'tests/e2e/mu-plugins/pixonaut-e2e-page-switch.php',
+	],
 	'partial-choice.spec.ts': ['assets/src/storefront/partial-choice.ts'],
 	'personalise-button.spec.ts': [
 		'src/Storefront/PersonaliseButton.php',

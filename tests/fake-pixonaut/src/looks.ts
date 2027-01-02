@@ -153,18 +153,63 @@ const describe = ({
 	...(description === undefined ? {} : { description }),
 });
 
+/** The layout and theme a read names in its query (`layout` by id or
+ *  handle, `theme` by id or key), each absent where it names none; the
+ *  error a read answers for one the version has none by, or one retired. */
+export function lookNamed(
+	template: TemplateVersion,
+	query: { get(name: string): string | null },
+):
+	| { ok: true; layout?: TemplateLayout; theme?: TemplateTheme }
+	| { ok: false; error: string } {
+	const layoutName = query.get('layout');
+	const themeName = query.get('theme');
+	const layout =
+		layoutName === null
+			? undefined
+			: (template.layouts ?? []).find(
+					(each) => each.id === layoutName || each.handle === layoutName,
+				);
+	const theme =
+		themeName === null
+			? undefined
+			: (template.themes ?? []).find(
+					(each) => each.id === themeName || each.key === themeName,
+				);
+	if (layoutName !== null && layout === undefined) {
+		return { ok: false, error: 'layout_not_found' };
+	}
+	if (themeName !== null && theme === undefined) {
+		return { ok: false, error: 'theme_not_found' };
+	}
+	if (layout?.status === 'retired') {
+		return { ok: false, error: 'layout_retired' };
+	}
+	if (theme?.status === 'retired') {
+		return { ok: false, error: 'theme_retired' };
+	}
+	return {
+		ok: true,
+		...(layout === undefined ? {} : { layout }),
+		...(theme === undefined ? {} : { theme }),
+	};
+}
+
 /** What a read answers of a version's looks: the layout and theme it is read
- *  in (the default layout and the version's own look), the layouts, the
- *  themes, and each pair with its preview. */
+ *  in (`named`, else the default layout and the version's own look), the
+ *  layouts, the themes, and each pair with its preview. */
 export function looksRead(
 	template: TemplateVersion,
 	previewUrl: string,
+	named: { layout?: TemplateLayout; theme?: TemplateTheme } = {},
 ): Record<string, unknown> {
 	const layouts = template.layouts ?? [];
 	return {
 		layout:
-			layouts.find((layout) => layout.status === 'ready')?.id ?? DEFAULT_LAYOUT,
-		theme: null,
+			named.layout?.id ??
+			layouts.find((layout) => layout.status === 'ready')?.id ??
+			DEFAULT_LAYOUT,
+		theme: named.theme?.id ?? null,
 		layouts: layouts.map(describe),
 		themes: (template.themes ?? []).map((theme) => ({
 			...describe(theme),

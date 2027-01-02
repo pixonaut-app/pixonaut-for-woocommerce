@@ -90,6 +90,20 @@ its own, drawn the first time a page shows them. A picture of a product set
 up before this came stays in the template's own look until the product's
 pictures are drawn again ([**Regenerate in background**](../linking-products/#regenerating-a-products-image) on the product).
 
+## Picking another theme
+
+The designer on a page offers the product's other pages as its themes,
+after the personal fields, and opens in the page's own. Picking one turns
+the page into that theme's page: its address, name, texts and everything
+else the page shows by its theme, with the design and the size chosen kept
+as they were. Back returns to the page the customer landed on, then to
+where they came from. A page address opened directly, from a listing or a
+search engine, opens the designer in that page's theme.
+
+Your WordPress theme decides how: one that supports it
+changes the page in place, without loading it again. With any other theme
+the customer goes to the other page, and what they entered goes with them.
+
 ## Page texts
 
 Until you write one, a page shows the product's own description and short

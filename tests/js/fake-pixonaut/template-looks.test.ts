@@ -31,8 +31,8 @@ function control(path: string, json: unknown) {
 	return send(fake, `/__fake/${path}`, { method: 'POST', json });
 }
 
-async function read(id: string) {
-	const response = await send(fake, templatePath(id), asStore);
+async function read(id: string, query = '') {
+	const response = await send(fake, templatePath(id, query), asStore);
 	expect(response.status).toBe(200);
 	return response.json();
 }
@@ -121,6 +121,45 @@ describe('template looks', () => {
 			['med-bild', 'arktis', 'unavailable', 'theme_retired'],
 			['utan-bild', 'hav', 'unavailable', 'cell_not_ready'],
 			['utan-bild', 'arktis', 'unavailable', 'theme_retired'],
+		]);
+	});
+
+	it('reads a template in the layout and theme its query names', async () => {
+		await control(`templates/${FIXTURE.template.live}/looks`, {
+			layouts: [PHOTO, PLAIN],
+			themes: [SEA, ARCTIC],
+		});
+
+		const byKey = await read(
+			FIXTURE.template.live,
+			'?layout=utan-bild&theme=arktis',
+		);
+		const byId = await read(FIXTURE.template.live, '?theme=hav');
+
+		expect([byKey.layout, byKey.theme]).toEqual(['utan-bild', 'arktis']);
+		expect([byId.layout, byId.theme]).toEqual(['med-bild', 'hav']);
+	});
+
+	it('refuses a read in a look the version has none by, or one retired', async () => {
+		await control(`templates/${FIXTURE.template.live}/looks`, {
+			themes: [SEA, { ...ARCTIC, status: 'retired' }],
+		});
+
+		const answers = await Promise.all(
+			['theme=storm', 'layout=storm', 'theme=arktis'].map(async (query) => {
+				const response = await send(
+					fake,
+					templatePath(FIXTURE.template.live, `?${query}`),
+					asStore,
+				);
+				return [response.status, (await response.json()).error];
+			}),
+		);
+
+		expect(answers).toEqual([
+			[UNPROCESSABLE, 'theme_not_found'],
+			[UNPROCESSABLE, 'layout_not_found'],
+			[UNPROCESSABLE, 'theme_retired'],
 		]);
 	});
 

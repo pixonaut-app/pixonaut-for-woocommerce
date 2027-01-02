@@ -311,6 +311,7 @@ use Pixonaut\WooCommerce\Pages\PageContent;
 use Pixonaut\WooCommerce\Pages\PageGallery;
 use Pixonaut\WooCommerce\Pages\PageTexts;
 use Pixonaut\WooCommerce\Pages\PageField;
+use Pixonaut\WooCommerce\Pages\PageSwitch;
 use Pixonaut\WooCommerce\Pages\PageHeading;
 use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PagePictureFiles;
@@ -681,6 +682,7 @@ final class Plugin {
 		( new PageRequest() )->register();
 		( new PagePurge() )->register();
 		( new PageField() )->register();
+		( new PageSwitch() )->register();
 		( new PageHeading() )->register();
 		( new PageAudit( new WcLogger() ) )->register();
 		( new PagePictures( $this->connection_store(), new PagePictureFiles() ) )->register();
