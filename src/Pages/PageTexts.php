@@ -434,6 +434,9 @@ final class PageTexts {
 	/**
 	 * Every text of a product, in every language, newest first.
 	 *
+	 * Query filters stay off, as get_posts() leaves them by default, so a
+	 * multilingual plugin does not narrow the list to the request's language.
+	 *
 	 * @param int $product_id The product.
 	 * @return list<WP_Post>
 	 */
@@ -445,8 +448,6 @@ final class PageTexts {
 				'numberposts'      => -1,
 				'orderby'          => 'modified',
 				'order'            => 'DESC',
-				// Every language: a multilingual plugin would narrow it to the request's.
-				'suppress_filters' => true,
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one query per product and request, kept above.
 				'meta_query'       => array(
 					array(
