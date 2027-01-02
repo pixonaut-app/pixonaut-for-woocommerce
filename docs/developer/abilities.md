@@ -591,11 +591,21 @@ WPML or Polylang, a translation is edited as a post.
 `set-page-settings` takes `pins` (page keys, replacing the product's) and
 `pages`, each a `key` with a `slug`, `index` (`auto` or `noindex`) or
 `gallery` (picture keys, such as `attachment:<id>`), and answers as
-`get-product-pages` with `errors` for what it refused.
+`get-product-pages` with `errors` for what it refused. On a page with no text
+of its own yet, the settings are kept on an empty draft, which no ability
+reads or approves as a draft.
 `get-theme-pages` takes a `key` and `per_page` and `page`, and answers each
 product's page of it: `product_id`, `product`, `name`, `url`, `state` and
 `indexable`, with `more`. `rebuild-product-pages` takes `product_ids` and
 answers the ones `queued`; their pages follow within a minute.
+
+Pixonaut calls all nine as shop tools of the same names with the store's
+credential ([REST API](../rest-api/)). There `approve-page-texts` approves
+every draft named, as the store: the switch let Pixonaut in, so it asks no
+user's right to publish. A refusal of the whole call, such as a product the
+store lacks, answers `422 invalid_input`; `set-page-texts`,
+`approve-page-texts` and `set-page-settings` still answer `200` when only
+some pages were refused, saying which per page.
 
 `get-attribute-query-names` answers `attributes`, one per global attribute in
 the store's order: its `attribute_id`, `name`, `query_name` (the name the

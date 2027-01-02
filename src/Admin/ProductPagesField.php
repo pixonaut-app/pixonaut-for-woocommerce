@@ -155,7 +155,7 @@ final class ProductPagesField {
 				'index'    => $judged[ $key ]->text( static fn ( string $other ): string => PageNames::name( $product, $other ) ),
 				'listed'   => $judged[ $key ]->indexable,
 				'pinned'   => in_array( $key, $pins, true ),
-				'text'     => null === $text['approved'] ? ( null === $text['draft'] ? 'none' : 'draft' ) : ( null === $text['draft'] ? 'approved' : 'rewrite' ),
+				'text'     => null === $text['approved'] ? ( null === PageText::waiting( $text['draft'] ) ? 'none' : 'draft' ) : ( null === PageText::waiting( $text['draft'] ) ? 'approved' : 'rewrite' ),
 				'edit_url' => self::edit_url( $product->get_id(), $key, $text ),
 			);
 		}
@@ -228,7 +228,7 @@ final class ProductPagesField {
 			}
 		}
 		foreach ( $approve as $key ) {
-			$draft = PageTexts::of( $product_id, $key )['draft'];
+			$draft = PageText::waiting( PageTexts::of( $product_id, $key )['draft'] );
 			if ( null !== $draft && current_user_can( 'publish_post', $draft->post_id ) ) {
 				self::report( PageTexts::approve( $draft ) );
 			}

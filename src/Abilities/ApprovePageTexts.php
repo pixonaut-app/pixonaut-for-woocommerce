@@ -12,6 +12,7 @@ namespace Pixonaut\WooCommerce\Abilities;
 use Pixonaut\WooCommerce\Pages\PageGate;
 use Pixonaut\WooCommerce\Pages\PageNames;
 use Pixonaut\WooCommerce\Pages\PageTable;
+use Pixonaut\WooCommerce\Pages\PageText;
 use Pixonaut\WooCommerce\Pages\PageTexts;
 use WC_Product;
 use WP_Error;
@@ -23,9 +24,16 @@ use WP_Http;
  * the shop at once, in place of the page's approved text or the product's.
  * Approving always succeeds; whether search engines list the page is
  * then the gate's (`PageGate`), which the answer gives per page. Whoever
- * may edit the product and publish its texts may approve them.
+ * may edit the product and publish its texts may approve them; so may the
+ * store's credential, which runs as no user.
  */
 final class ApprovePageTexts implements Ability {
+
+	/**
+	 * @param bool $for_store Whether the store's credential calls it, as a shop tool: the switch let Pixonaut in, so no user's right to publish each text is asked.
+	 */
+	public function __construct( private readonly bool $for_store = false ) {
+	}
 
 	public function name(): string {
 		return 'approve-page-texts';
@@ -96,12 +104,12 @@ final class ApprovePageTexts implements Ability {
 		PageTexts::forget();
 		$outcomes = array();
 		foreach ( $keys as $key ) {
-			$draft = PageTexts::of( $product->get_id(), $key )['draft'];
+			$draft = PageText::waiting( PageTexts::of( $product->get_id(), $key )['draft'] );
 			if ( null === $draft ) {
 				$outcomes[ $key ] = __( 'The page has no draft waiting.', 'pixonaut-for-woocommerce' );
 				continue;
 			}
-			if ( ! current_user_can( 'publish_post', $draft->post_id ) ) {
+			if ( ! $this->for_store && ! current_user_can( 'publish_post', $draft->post_id ) ) {
 				$outcomes[ $key ] = __( 'You may not approve this text.', 'pixonaut-for-woocommerce' );
 				continue;
 			}

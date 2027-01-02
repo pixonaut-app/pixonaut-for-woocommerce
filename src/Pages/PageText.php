@@ -89,6 +89,16 @@ final class PageText {
 	}
 
 	/**
+	 * A draft waiting for approval; null for none, and for the draft that
+	 * only holds a page's settings until it has a text of its own.
+	 *
+	 * @param PageText|null $draft A page's draft.
+	 */
+	public static function waiting( ?self $draft ): ?self {
+		return null === $draft || '' === $draft->title . $draft->heading . $draft->body . $draft->excerpt ? null : $draft;
+	}
+
+	/**
 	 * Whether it is a post's status of an approved text.
 	 *
 	 * @param string $status A post status.

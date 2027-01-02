@@ -97,7 +97,7 @@ final class GetPageTexts implements Ability {
 			$texts[] = array(
 				'key'      => $key,
 				'approved' => self::text( $text['approved'] ),
-				'draft'    => self::text( $text['draft'] ),
+				'draft'    => self::text( PageText::waiting( $text['draft'] ) ),
 			);
 		}
 		return array(
