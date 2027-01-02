@@ -154,6 +154,7 @@ final class PageSlugs {
 		if ( ! PageTable::move( $page, $slug ) ) {
 			return self::taken();
 		}
+		PagePurge::product( $product_id );
 		return PageTable::page( $product_id, $page_key, $lang ) ?? $page;
 	}
 

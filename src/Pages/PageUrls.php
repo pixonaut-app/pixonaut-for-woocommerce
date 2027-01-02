@@ -157,6 +157,17 @@ final class PageUrls {
 	}
 
 	/**
+	 * A row's own address: a page's, or an old address, which sends the
+	 * shopper on; null when its product is gone.
+	 *
+	 * @param PageRow $row A row.
+	 */
+	public static function address( PageRow $row ): ?string {
+		$post = get_post( $row->product_id );
+		return $post instanceof WP_Post ? self::swap( self::bare( $row->product_id ), $post, $row->slug ) : null;
+	}
+
+	/**
 	 * The product's own address, as WordPress makes it without pages.
 	 *
 	 * @param int $product_id The product.

@@ -984,6 +984,25 @@ add_action( 'pixonaut_wc_fulfilment_shipped', function ( $item ) {
 } );
 ```
 
+### `pixonaut_wc_storefront_purge`
+
+Fires once a request that changed what product pages show is done, with the pages to drop from a full-page cache: by tag, as the `Surrogate-Key` header of each page response carries them (`product-<id>`, and `theme-<key>` on a theme's page), and by address, for a cache that keeps pages by address alone. The addresses are every address of each product purged, its own, its pages' and their old ones, and a theme's pages in every product.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$tags` | `list<string>` | The tags to purge. |
+| `$urls` | `list<string>` | The addresses to purge. |
+
+Since 1.53.0. Fired in `src/Pages/PagePurge.php`.
+
+```php
+add_action( 'pixonaut_wc_storefront_purge', function ( $tags, $urls ) {
+    foreach ( $urls as $url ) {
+        do_action( 'litespeed_purge_url', $url );
+    }
+}, 10, 2 );
+```
+
 ### `pixonaut_wc_webhook_{$type}`
 
 Fires after a webhook event was handled, one hook per event type with its dots as underscores: `pixonaut_wc_webhook_order_status_changed`, `pixonaut_wc_webhook_design_approved` and so on. Fires for every type Pixonaut delivers, also those the plugin does not handle, once per event id; again only when an earlier attempt threw and the event is tried again.

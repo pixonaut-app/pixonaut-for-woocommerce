@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Storefront;
 
 use Closure;
+use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Plugin;
 use Pixonaut\WooCommerce\Schema;
 use ReflectionFunction;
@@ -28,7 +29,7 @@ use WP_Post;
  *
  * Each kept read is found under a key made of the product's id and what
  * it depends on besides: the plugin's version, a generation, the product's version,
- * the language, the currency, the signed-in shopper's roles, how prices
+ * the page of the product the request shows, the language, the currency, the signed-in shopper's roles, how prices
  * show taxes and, while the store charges taxes, the rates that apply at
  * the shopper's and the shop's location and the shopper's exemption, and
  * the callbacks on the filters that shape prices, stock and the designer.
@@ -250,7 +251,7 @@ final class ProductPageCache {
 		// The product's id is in the key: products first read in one request share a version, the request's start.
 		$version    = self::version( $id );
 		$generation = (string) get_option( Schema::PRODUCT_PAGE_GENERATION_OPTION, '' );
-		$key        = Schema::PRODUCT_PAGE_CACHE_PREFIX . md5( implode( "\n", array( self::KEY_FORMAT, (string) $id, $version, $generation, $what, $context, self::shared_context() ) ) );
+		$key        = Schema::PRODUCT_PAGE_CACHE_PREFIX . md5( implode( "\n", array( self::KEY_FORMAT, (string) $id, $version, $generation, self::page_of( $id ), $what, $context, self::shared_context() ) ) );
 		$kept       = get_transient( $key );
 		if ( is_array( $kept ) && array_key_exists( 'read', $kept ) ) {
 			/** @var T */
@@ -551,6 +552,17 @@ final class ProductPageCache {
 	 */
 	private static function version_name( int $product_id ): string {
 		return Schema::PRODUCT_PAGE_CACHE_PREFIX . 'version_' . $product_id;
+	}
+
+	/**
+	 * The page of a product the request shows, as its language and key;
+	 * empty for a request that shows none of its pages.
+	 *
+	 * @param int $product_id A product.
+	 */
+	private static function page_of( int $product_id ): string {
+		$page = PageRequest::current();
+		return null !== $page && $page->product_id === $product_id ? $page->lang . '|' . (string) $page->page_key : '';
 	}
 
 	/**
