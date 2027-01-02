@@ -1670,10 +1670,14 @@ layout) has a page per theme (or layout), kept in the plugin's table
 - **Shopping feed** (`PageFeed`, `PageFeeds`): a Google Merchant Center
   RSS 2.0 feed per language at `uploads/pixonaut-feeds/products.xml`
   (`products-<lang>.xml` for another language), built by the Action
-  Scheduler job `pixonaut_wc_pages_feeds` into a file it then renames over
-  the last. Its items are the offers `PageOffers` works out for the
-  structured data, each sold page's in the layout it opens on (its first
-  sold layout): `id` and `item_group_id` from `PageOfferIds`, `link` the
+  Scheduler job `pixonaut_wc_pages_feeds` into a file of its own
+  (`<feed>.<token>.writing`) it then renames over the last, unless a later
+  build started meanwhile (the option's `ran`, read from its row): then
+  the later build publishes, and the earlier one records nothing. A failed
+  read of the pages or a short write keeps the last file. Its items are
+  the offers `PageOffers` works out for the structured data, each sold
+  page's in the layout it opens on (its first sold layout): `id` and
+  `item_group_id` from `PageOfferIds`, `link` the
   page with the variation's attributes, `price` and `availability` as the
   page's `Offer`, `image_link` the variation's picture in the page's look
   (the job reads it as a request for the page would,
@@ -1683,8 +1687,9 @@ layout) has a page per theme (or layout), kept in the plugin's table
   `pixonaut_wc_storefront_purge`, a stock change of a product with pages,
   or a change of the store's currency, tax, name or permalink settings, no
   sooner than five minutes after the last one started, and each build
-  queues the next a day later. Google for WooCommerce's sync leaves out
-  products with pages and their variations
+  queues the next a day later as it starts (a failed one brings it forward
+  to the soonest a build may run). Once a feed is built, Google for
+  WooCommerce's sync leaves out products with pages and their variations
   (`woocommerce_gla_get_sync_ready_products_pre_filter`).
 - **Sold by theme** (`ThemeSales`, `ThemeSalesPage`, `templates/admin/theme-sales.php`):
   per theme key, the line items of paid orders (`wc_get_is_paid_statuses()`)

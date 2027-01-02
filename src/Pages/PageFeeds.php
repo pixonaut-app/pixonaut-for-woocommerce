@@ -11,6 +11,7 @@ namespace Pixonaut\WooCommerce\Pages;
 
 use Pixonaut\WooCommerce\Api\WcLogger;
 use Pixonaut\WooCommerce\Catalogue\WaitingJob;
+use Pixonaut\WooCommerce\OptionRows;
 use Pixonaut\WooCommerce\Schema;
 use WC_Product;
 
@@ -27,11 +28,16 @@ use WC_Product;
  * currency or tax settings, queues one build `DELAY_SECONDS` later,
  * however many changes come meanwhile, and no sooner than
  * `MIN_INTERVAL_SECONDS` after the last build started. Each build queues
- * the next a day later, so the feed stays fresh when nothing changes.
+ * the next a day later as it starts, so the feed stays fresh when nothing
+ * changes, even after a build that never finished.
+ *
+ * Builds may overlap, as one can run longer than the least time between
+ * two: each writes files of its own, and only the latest to start puts
+ * them in place.
  *
  * Google for WooCommerce would send Merchant Center the products with
- * pages a second time, as bare products without their themes: it is told
- * they are not ready to sync.
+ * pages a second time, as bare products without their themes: once a feed
+ * is built, it is told they are not ready to sync.
  */
 final class PageFeeds {
 
@@ -72,9 +78,16 @@ final class PageFeeds {
 	private const EXTENSION = '.xml';
 
 	/**
-	 * Added to a file's name while it is written, so a reader never gets half a feed.
+	 * Added to a file's name, after the build's own token, while it is
+	 * written, so a reader never gets half a feed.
 	 */
 	private const WRITING = '.writing';
+
+	/**
+	 * The characters of a build's token, which keeps its files apart from
+	 * another build's.
+	 */
+	private const TOKEN_LENGTH = 12;
 
 	/**
 	 * The store's options a feed is worked out from.
@@ -135,13 +148,15 @@ final class PageFeeds {
 
 	/**
 	 * The products Google for WooCommerce is about to sync, without those
-	 * that have pages, nor their variations: the feed lists them.
+	 * that have pages, nor their variations: the feed lists them. Before
+	 * any feed is built, all of them, so Merchant Center keeps them until
+	 * the feed is there.
 	 *
 	 * @param mixed $products The products.
 	 * @return mixed
 	 */
 	public static function without_pages( mixed $products ): mixed {
-		if ( ! is_array( $products ) ) {
+		if ( ! is_array( $products ) || array() === self::state()['built'] ) {
 			return $products;
 		}
 		return array_values(
@@ -156,7 +171,8 @@ final class PageFeeds {
 	 * Builds the feed of the shop's language and of each of its others,
 	 * and drops the feed of a language the shop no longer has. A feed
 	 * that could not be written keeps its last file, and the build is
-	 * queued again.
+	 * queued again. A build that a later one started over puts nothing in
+	 * place and records nothing: the later one does.
 	 */
 	public static function build_all(): void {
 		wc_set_time_limit( self::TIME_LIMIT_SECONDS );
@@ -164,15 +180,28 @@ final class PageFeeds {
 		$now          = time();
 		$state['ran'] = $now;
 		update_option( Schema::FEEDS_OPTION, $state, false );
+		self::queue( self::REFRESH_SECONDS );
 		$directory = self::directory();
+		if ( null !== $directory ) {
+			self::delete_abandoned( $directory );
+		}
+		$token     = wp_generate_password( self::TOKEN_LENGTH, false );
 		$failed    = array();
 		$built     = array();
 		$languages = array_merge( array( PageTable::SITE_LANG ), PageLanguages::others() );
 		foreach ( $languages as $lang ) {
-			$file  = null === $directory ? null : $directory . '/' . self::file_name( $lang );
-			$items = null === $file || ! wp_mkdir_p( (string) $directory ) ? null : PageFeed::write( $lang, $file . self::WRITING );
+			$file    = null === $directory ? null : $directory . '/' . self::file_name( $lang );
+			$writing = null === $file ? null : $file . '.' . $token . self::WRITING;
+			$items   = null === $writing || ! wp_mkdir_p( (string) $directory ) ? null : PageFeed::write( $lang, $writing );
+			if ( null !== $writing && null !== $items && ! self::latest( $now ) ) {
+				wp_delete_file( $writing );
+				return;
+			}
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- moves a file of the uploads within its directory.
-			if ( null === $file || null === $items || ! rename( $file . self::WRITING, $file ) ) {
+			if ( null === $file || null === $writing || null === $items || ! rename( $writing, $file ) ) {
+				if ( null !== $writing && file_exists( $writing ) ) {
+					wp_delete_file( $writing );
+				}
 				$failed[] = $lang;
 				if ( isset( $state['built'][ $lang ] ) ) {
 					$built[ $lang ] = $state['built'][ $lang ];
@@ -184,6 +213,9 @@ final class PageFeeds {
 				'built' => $now,
 			);
 		}
+		if ( ! self::latest( $now ) ) {
+			return;
+		}
 		foreach ( array_diff( array_keys( $state['built'] ), $languages ) as $gone ) {
 			if ( null !== $directory ) {
 				wp_delete_file( $directory . '/' . self::file_name( (string) $gone ) );
@@ -193,8 +225,8 @@ final class PageFeeds {
 		update_option( Schema::FEEDS_OPTION, $state, false );
 		if ( array() !== $failed ) {
 			( new WcLogger() )->warning( 'A shopping feed of the products’ pages could not be written; its last file stays, and the build runs again.', array( 'languages' => $failed ) );
+			self::queue( self::DELAY_SECONDS );
 		}
-		self::queue( array() === $failed ? self::REFRESH_SECONDS : self::DELAY_SECONDS );
 	}
 
 	/**
@@ -256,6 +288,35 @@ final class PageFeeds {
 			as_unschedule_action( self::ACTION, array(), self::GROUP );
 		}
 		as_schedule_single_action( $at, self::ACTION, array(), self::GROUP );
+	}
+
+	/**
+	 * Whether the build that started at `$ran` is still the latest to
+	 * start, as the option's row holds it now: another process may have
+	 * started one since.
+	 *
+	 * @param int $ran When the build started.
+	 */
+	private static function latest( int $ran ): bool {
+		wp_cache_delete( Schema::FEEDS_OPTION, 'options' );
+		$stored = OptionRows::read( Schema::FEEDS_OPTION );
+		return is_array( $stored ) && ( $stored['ran'] ?? null ) === $ran;
+	}
+
+	/**
+	 * Deletes the files of builds that stopped while writing them: those
+	 * older than a build may run.
+	 *
+	 * @param string $directory The feeds' directory.
+	 */
+	private static function delete_abandoned( string $directory ): void {
+		$files = glob( $directory . '/*' . self::WRITING );
+		foreach ( false === $files ? array() : $files as $writing ) {
+			$modified = filemtime( $writing );
+			if ( false !== $modified && $modified < time() - self::TIME_LIMIT_SECONDS ) {
+				wp_delete_file( $writing );
+			}
+		}
 	}
 
 	/**

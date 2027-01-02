@@ -59,7 +59,7 @@ final class PageFeed {
 	 *
 	 * @param string $lang The language, as the pages table names it.
 	 * @param string $file The file to write, replaced.
-	 * @return int|null How many items it lists; null when the file could not be written.
+	 * @return int|null How many items it lists; null when the file could not be written, or the pages read.
 	 */
 	public static function write( string $lang, string $file ): ?int {
 		if ( ! self::put( $file, self::head(), false ) ) {
@@ -68,6 +68,9 @@ final class PageFeed {
 		$items = 0;
 		for ( $offset = 0; ; $offset += self::BATCH ) {
 			$pages = PageTable::sold_in( $lang, self::BATCH, $offset );
+			if ( null === $pages ) {
+				return null;
+			}
 			PageTable::prime( array_map( static fn ( PageRow $page ): int => $page->product_id, $pages ) );
 			$xml = '';
 			foreach ( $pages as $page ) {
@@ -212,7 +215,7 @@ final class PageFeed {
 	}
 
 	/**
-	 * Writes to the file.
+	 * Writes to the file; false unless all of it was written.
 	 *
 	 * @param string $file   The file.
 	 * @param string $xml    What to write.
@@ -220,6 +223,6 @@ final class PageFeed {
 	 */
 	private static function put( string $file, string $xml, bool $append ): bool {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a file of the uploads, written as WordPress writes its own.
-		return false !== file_put_contents( $file, $xml, $append ? FILE_APPEND : 0 );
+		return strlen( $xml ) === file_put_contents( $file, $xml, $append ? FILE_APPEND : 0 );
 	}
 }

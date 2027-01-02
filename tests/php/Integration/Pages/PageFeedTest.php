@@ -86,8 +86,17 @@ final class PageFeedTest extends PagesTestCase {
 
 	public function test_each_page_sold_lists_each_variation_in_its_theme_once_in_its_group(): void {
 		$this->poster_in( array( 'hav', 'arktis', 'skog' ) );
+		$next_queued = null;
+		$watch       = function ( array $item ) use ( &$next_queued ): array {
+			$next_queued ??= $this->queued_within( PageFeeds::REFRESH_SECONDS );
+			return $item;
+		};
+		add_filter( 'pixonaut_wc_pages_feed_item', $watch );
 
 		$items = $this->built();
+		remove_filter( 'pixonaut_wc_pages_feed_item', $watch );
+
+		$this->assertTrue( $next_queued, 'the next build is queued as a build starts, so a build that dies leaves one' );
 
 		$group = PageOfferIds::group( $this->poster->get_id(), 'med' );
 		$ids   = array_column( $items, 'id' );
@@ -152,6 +161,56 @@ final class PageFeedTest extends PagesTestCase {
 		$this->assertSame( array(), array_filter( array_column( $this->built(), 'id' ), static fn ( string $id ): bool => str_contains( $id, '-arktis-' ) ), 'a theme no longer sold leaves the feed' );
 	}
 
+	public function test_a_feed_that_cannot_be_read_keeps_its_last_file(): void {
+		$this->poster_in( array( 'hav', 'arktis' ) );
+		$first = count( $this->built() );
+		$file  = (string) PageFeeds::file( PageTable::SITE_LANG );
+		$kept  = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the feed's file.
+		$count = PageFeeds::built()['']['items'];
+		$this->assertGreaterThan( 0, $first );
+		$this->variations['30x40']->set_regular_price( '219' );
+		$this->variations['30x40']->save();
+		$missing = static fn ( string $query ): string => str_starts_with( $query, 'SELECT page.* FROM ' . PageTable::table() . ' ' ) ? str_replace( PageTable::table(), PageTable::table() . '_missing', $query ) : $query;
+		add_filter( 'query', $missing );
+		global $wpdb;
+		$shown = $wpdb->suppress_errors();
+
+		PageRequest::forget();
+		PageFeeds::build_all();
+		$wpdb->suppress_errors( $shown );
+		remove_filter( 'query', $missing );
+
+		$this->assertSame( $kept, (string) file_get_contents( $file ), 'the last good feed stays' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the feed's file.
+		$this->assertSame( $count, PageFeeds::built()['']['items'], 'its count kept' );
+		$this->assertTrue( $this->queued_within( PageFeeds::MIN_INTERVAL_SECONDS ), 'the build runs again soon, not only the next day' );
+		$this->assertSame( array(), $this->writing(), 'no half-written file left' );
+	}
+
+	public function test_a_build_started_over_by_a_later_one_puts_nothing_in_place(): void {
+		$this->poster_in( array( 'hav', 'arktis' ) );
+		$this->built();
+		$file  = (string) PageFeeds::file( PageTable::SITE_LANG );
+		$kept  = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the feed's file.
+		$built = PageFeeds::built()['']['built'];
+		$this->variations['30x40']->set_regular_price( '219' );
+		$this->variations['30x40']->save();
+		$later = static function ( array $item ): array {
+			$state        = (array) get_option( Schema::FEEDS_OPTION, array() );
+			$state['ran'] = time() + PageFeeds::MIN_INTERVAL_SECONDS;
+			update_option( Schema::FEEDS_OPTION, $state, false );
+			return $item;
+		};
+		add_filter( 'pixonaut_wc_pages_feed_item', $later );
+
+		PageRequest::forget();
+		PageFeeds::build_all();
+		remove_filter( 'pixonaut_wc_pages_feed_item', $later );
+
+		$this->assertSame( $kept, (string) file_get_contents( $file ), 'the later build publishes, not this one' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the feed's file.
+		$this->assertSame( $built, PageFeeds::built()['']['built'], 'nothing recorded' );
+		$this->assertSame( array(), $this->writing(), 'its own file deleted' );
+	}
+
 	public function test_a_layouts_page_lists_its_own_layout(): void {
 		$product = new WC_Product_Simple();
 		$product->set_name( 'Syskontröja' );
@@ -207,8 +266,13 @@ final class PageFeedTest extends PagesTestCase {
 		$plain->set_status( 'publish' );
 		$plain->save();
 
-		$ready = apply_filters( 'woocommerce_gla_get_sync_ready_products_pre_filter', array( $this->poster, $this->variations['30x40'], $plain ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- Google for WooCommerce's filter.
+		$products = array( $this->poster, $this->variations['30x40'], $plain );
 
+		$before = apply_filters( 'woocommerce_gla_get_sync_ready_products_pre_filter', $products ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- Google for WooCommerce's filter.
+		$this->built();
+		$ready = apply_filters( 'woocommerce_gla_get_sync_ready_products_pre_filter', $products ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- Google for WooCommerce's filter.
+
+		$this->assertSame( $products, $before, 'before any feed is built, every product syncs' );
 		$this->assertSame( array( $plain ), $ready );
 	}
 
@@ -343,6 +407,16 @@ final class PageFeedTest extends PagesTestCase {
 			}
 		}
 		$this->fail( 'the page does not describe ' . $id );
+	}
+
+	/**
+	 * The feeds' files being written, as a build leaves them.
+	 *
+	 * @return list<string>
+	 */
+	private function writing(): array {
+		$files = glob( dirname( (string) PageFeeds::file( PageTable::SITE_LANG ) ) . '/*.writing' );
+		return false === $files ? array() : $files;
 	}
 
 	/**

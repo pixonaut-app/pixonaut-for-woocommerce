@@ -166,8 +166,9 @@ theme**. Add that address in Merchant Center as a scheduled fetch.
 - **When**: the feed is built in the background a minute or so after
   anything a page shows changes (a price, stock, a theme, a text), and once
   a day.
-- **Google for WooCommerce**: it no longer sends products that have pages
-  to Merchant Center, so each page is listed once, through this feed.
+- **Google for WooCommerce**: once the first feed is built, it no longer
+  sends products that have pages to Merchant Center, so each page is listed
+  once, through this feed.
 
 Add a brand or a Google product category to the items with the
 `pixonaut_wc_pages_feed_item` filter ([hooks](../../developer/hooks/)).
