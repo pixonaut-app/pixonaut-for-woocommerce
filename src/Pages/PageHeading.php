@@ -12,8 +12,9 @@ namespace Pixonaut\WooCommerce\Pages;
 use WC_Product;
 
 /**
- * A product's page is headed by the page's name (`PageNames`), as its
- * title is, not by the product's. Only the product page's own heading
+ * A product's page is headed by the page's heading (`PageNames`): its
+ * name, as its title is, unless its text gives one of its own, not by
+ * the product's. Only the product page's own heading
  * changes: WooCommerce's single product title (classic themes print it
  * on `woocommerce_single_product_summary`) and the Title block showing
  * the product the page is of. The product's name stays everywhere else:
@@ -62,7 +63,7 @@ final class PageHeading {
 			return $title;
 		}
 		$product = wc_get_product( $page->product_id );
-		return $product instanceof WC_Product ? esc_html( PageNames::name( $product, $page->page_key ) ) : $title;
+		return $product instanceof WC_Product ? esc_html( PageNames::heading( $product, $page->page_key ) ) : $title;
 	}
 
 	/**

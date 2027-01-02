@@ -37,6 +37,13 @@ client signs in as, and checks that user's capability itself.
 | `pixonaut-for-woocommerce/set-attribute-split-listing` | Sets a global attribute's "Cards in the shop" setting, which the products on Auto follow | `manage_product_terms` |
 | `pixonaut-for-woocommerce/get-product-themes` | The themes and layouts a product's templates have, whether it sells each, its default page, and what holds it on a previous template version | `edit_product` on that product |
 | `pixonaut-for-woocommerce/set-product-themes` | Sets the themes and layouts a product does not sell | `edit_product` on that product |
+| `pixonaut-for-woocommerce/get-product-pages` | A product's pages: address, state, text, whether search engines list each and why not, its pins and default page | `edit_product` on that product |
+| `pixonaut-for-woocommerce/get-page-texts` | The approved text and the draft of a product's pages | `edit_product` on that product |
+| `pixonaut-for-woocommerce/set-page-texts` | Drafts texts for a product's pages, up to 50 | `edit_product` on that product |
+| `pixonaut-for-woocommerce/approve-page-texts` | Approves the drafts of a product's pages and says whether search engines list each | `edit_product` on that product |
+| `pixonaut-for-woocommerce/set-page-settings` | Sets a product's pinned pages, and its pages' slugs, search engine setting and gallery order | `edit_product` on that product |
+| `pixonaut-for-woocommerce/get-theme-pages` | The pages of one theme or layout across the shop's products | `edit_products`; a product the user may not edit is left out |
+| `pixonaut-for-woocommerce/rebuild-product-pages` | Queues working out up to 50 products' pages again | `edit_product` on every product named |
 | `pixonaut-for-woocommerce/get-attribute-query-names` | The name each global attribute goes by in the shop's addresses (`?size=50x70-cm`) | `manage_product_terms` |
 | `pixonaut-for-woocommerce/set-attribute-query-name` | Sets a global attribute's "Name in addresses", refusing one WordPress or WooCommerce reads or another attribute goes by | `manage_product_terms` |
 | `pixonaut-for-woocommerce/get-attribute-choice-prices` | The price each global attribute's options show: none, what an add-on adds, a base choice's lowest price, or its price with the other choices | `manage_product_terms` |
@@ -584,6 +591,33 @@ product sells, with the `template`'s name, each `missing` look (`kind`,
 replacing the product's list when given, and answers as `get-product-themes`.
 The product's **Theme** attribute and its report to Pixonaut follow within a
 minute, as a job; excluding a look that holds the product queues its check.
+
+`get-product-pages` reads the product's Pages section: `pages`, each with
+its `key` (`theme:<key>` or `layout:<handle>`), `name`, `url`, `slug`,
+`state`, `text` (`none`, `draft`, `approved` or `rewrite`: an approved text
+with a draft over it) and `index`: `indexable`, the `reason` a page is left
+out of search engines (`not_sold`, `turned_off`, `no_text`, `too_short`,
+`too_similar`, `no_picture`), `similar_to` (a sibling's key, or `product`
+for the product's own description), `words` and the `message` the tab
+shows; with `pins` and `default_page`. `get-page-texts` takes `page_keys`
+(all pages when left out) and answers `texts`, each page's `approved` and
+`draft`: `title`, `heading`, `body`, `excerpt`, and `index` and `gallery`.
+`set-page-texts` takes `texts`, each a `key` and the fields to write, and
+writes each as a draft: over an approved text, a draft of its own that
+leaves the page as it is until approved. It answers each page's `draft_id`
+or `error`. `approve-page-texts` takes `page_keys` and answers for each
+whether it was `approved` (false with an `error` when it had no draft) and
+its `index`: approving succeeds whether or not the page then qualifies for
+search engines. A text is written and read in the site's own language; with
+WPML or Polylang, a translation is edited as a post.
+`set-page-settings` takes `pins` (page keys, replacing the product's) and
+`pages`, each a `key` with a `slug`, `index` (`auto` or `noindex`) or
+`gallery` (picture keys, such as `attachment:<id>`), and answers as
+`get-product-pages` with `errors` for what it refused.
+`get-theme-pages` takes a `key` and `per_page` and `page`, and answers each
+product's page of it: `product_id`, `product`, `name`, `url`, `state` and
+`indexable`, with `more`. `rebuild-product-pages` takes `product_ids` and
+answers the ones `queued`; their pages follow within a minute.
 
 `get-attribute-query-names` answers `attributes`, one per global attribute in
 the store's order: its `attribute_id`, `name`, `query_name` (the name the

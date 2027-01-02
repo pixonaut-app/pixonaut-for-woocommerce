@@ -20,7 +20,9 @@ use WC_Product;
  * excluded by the merchant, or not sold (retired, not ready, not on every
  * side), with a box to stop selling one or sell it again, and, when a newer
  * template version was not taken because it lacks one the product sells,
- * what is missing and how to move on.
+ * what is missing and how to move on. The looks that are the product's
+ * pages are listed in the Pages section after it (`ProductPagesField`),
+ * with the same boxes.
  */
 final class ProductThemesField {
 
@@ -35,12 +37,14 @@ final class ProductThemesField {
 	public const LISTED_FIELD = 'pixonaut_listed_looks';
 
 	/**
-	 * @param Templates  $templates  Renders the section.
-	 * @param Projection $projection Works out what the product sells after a change.
+	 * @param Templates              $templates  Renders the section.
+	 * @param Projection             $projection Works out what the product sells after a change.
+	 * @param ProductPagesField|null $pages      The Pages section, shown after it; null for none.
 	 */
 	public function __construct(
 		private readonly Templates $templates,
 		private readonly Projection $projection,
+		private readonly ?ProductPagesField $pages = null,
 	) {
 	}
 
@@ -59,16 +63,51 @@ final class ProductThemesField {
 		if ( array() === $record->themes && array() === $record->layouts && null === $record->held ) {
 			return '';
 		}
+		$pages   = null === $this->pages ? '' : $this->pages->html(
+			$product,
+			array(
+				'field'  => $record->has_themes() ? self::THEMES_FIELD : self::LAYOUTS_FIELD,
+				'listed' => self::LISTED_FIELD,
+			)
+		);
+		$themes  = $record->themes;
+		$layouts = $record->layouts;
+		if ( '' !== $pages ) {
+			// The looks that are pages are sold or not in the Pages section.
+			if ( $record->has_themes() ) {
+				$themes = array();
+			} else {
+				$layouts = array();
+			}
+		}
 		return $this->templates->html(
 			'admin/product-themes.php',
 			array(
-				'themes'        => $record->themes,
-				'layouts'       => $record->layouts,
+				'themes'        => $themes,
+				'layouts'       => $layouts,
 				'themes_field'  => self::THEMES_FIELD,
 				'layouts_field' => self::LAYOUTS_FIELD,
 				'listed_field'  => self::LISTED_FIELD,
 				'held'          => null === $record->held ? '' : self::held_text( $record->held ),
+				'sold'          => count( $record->sold_themes() ),
+				'reasons'       => self::reasons(),
 			)
+		) . $pages;
+	}
+
+	/**
+	 * What each reason a look is not sold says to the merchant, by reason.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function reasons(): array {
+		return array(
+			/* translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab. */
+				ProductThemes::RETIRED       => __( 'Retired in Pixonaut: only reorders of designs made in it', 'pixonaut-for-woocommerce' ),
+			/* translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab. */
+			ProductThemes::NOT_READY         => __( 'Not ready in Pixonaut yet', 'pixonaut-for-woocommerce' ),
+			/* translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab. */
+			ProductThemes::NOT_ON_EVERY_SIDE => __( 'Not on every printed side', 'pixonaut-for-woocommerce' ),
 		);
 	}
 

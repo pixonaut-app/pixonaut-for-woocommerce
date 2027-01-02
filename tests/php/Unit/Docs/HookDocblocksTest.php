@@ -38,6 +38,17 @@ final class HookDocblocksTest extends TestCase {
 	private const HTTP_API_HOOKS = array( 'http_request_args', 'http_headers_useragent', 'pre_http_request', 'http_request_reject_unsafe_urls', 'https_ssl_verify', 'http_api_debug', 'http_response' );
 
 	/**
+	 * The languages of a multilingual shop, read through WPML's language
+	 * API, which Polylang answers too.
+	 */
+	private const LANGUAGES_FILE = 'src/Pages/PageLanguages.php';
+
+	/**
+	 * WPML's language filters, which the languages file fires to ask.
+	 */
+	private const LANGUAGE_HOOKS = array( 'wpml_current_language', 'wpml_default_language', 'wpml_post_language_details' );
+
+	/**
 	 * @return array<string, array{Hook}>
 	 */
 	public static function plugin_hooks(): array {
@@ -71,6 +82,9 @@ final class HookDocblocksTest extends TestCase {
 		foreach ( HookScanner::scan_directory( self::src() ) as $hook ) {
 			// A variable name is a hook passed through, e.g. by DeprecatedHooks.
 			if ( self::TRANSPORT_FILE === $hook->file && in_array( $hook->name, self::HTTP_API_HOOKS, true ) ) {
+				continue;
+			}
+			if ( self::LANGUAGES_FILE === $hook->file && in_array( $hook->name, self::LANGUAGE_HOOKS, true ) ) {
 				continue;
 			}
 			if ( ! str_starts_with( $hook->name, '$' ) ) {

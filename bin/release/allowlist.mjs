@@ -14,6 +14,8 @@ export const ROOT_DIR = `${SLUG}/`;
 export const SOURCES = [
 	`${SLUG}.php`,
 	'uninstall.php',
+	// WPML reads which of the plugin's posts and fields it translates here.
+	'wpml-config.xml',
 	'src',
 	'templates',
 	'assets/build',
@@ -45,6 +47,7 @@ export const REQUIRED = [
 const ALLOWED = [
 	new RegExp(`^${SLUG}\\.php$`),
 	/^uninstall\.php$/,
+	/^wpml-config\.xml$/,
 	/^readme\.txt$/,
 	/^LICENSE$/,
 	/^CHANGELOG\.md$/,

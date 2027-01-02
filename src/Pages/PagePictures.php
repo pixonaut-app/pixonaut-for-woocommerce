@@ -13,6 +13,7 @@ use Pixonaut\WooCommerce\Catalogue\ProductPictures;
 use Pixonaut\WooCommerce\Catalogue\SharedPictures;
 use Pixonaut\WooCommerce\Connection\ConnectionStore;
 use Pixonaut\WooCommerce\Schema;
+use Pixonaut\WooCommerce\Themes\ProductThemes;
 
 /**
  * A product's Pixonaut pictures (`ProductPictures`) are media-library
@@ -205,6 +206,20 @@ final class PagePictures {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Whether a page has a picture drawn in its own look. Pixonaut draws
+	 * every ready pair of a template's layouts and themes when it is
+	 * published, so a look the product sells (it is ready on every printed
+	 * side) has them.
+	 *
+	 * @param ProductThemes $record   The product's record.
+	 * @param string        $page_key The page's key.
+	 */
+	public static function has_own( ProductThemes $record, string $page_key ): bool {
+		$look = PageRows::axis( $record )[ $page_key ] ?? null;
+		return null !== $look && ProductThemes::SOLD === $look['state'];
 	}
 
 	/**

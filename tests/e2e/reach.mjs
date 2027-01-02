@@ -234,8 +234,19 @@ export const NO_SPEC = [
 	'assets/src/admin/theme-screen.ts',
 	'src/Abilities/GetProductThemes.php',
 	'src/Abilities/SetProductThemes.php',
-	// Pages: their table, addresses, routing and statuses: the PHP suites.
+	// Pages: their table, addresses, routing, statuses, texts and the gate to search engines: the PHP suites.
 	'src/Pages/',
+	'src/Admin/ProductPagesField.php',
+	'src/Admin/PageTextBox.php',
+	'templates/admin/product-pages.php',
+	'templates/admin/page-text-box.php',
+	'src/Abilities/GetProductPages.php',
+	'src/Abilities/GetPageTexts.php',
+	'src/Abilities/SetPageTexts.php',
+	'src/Abilities/ApprovePageTexts.php',
+	'src/Abilities/SetPageSettings.php',
+	'src/Abilities/GetThemePages.php',
+	'src/Abilities/RebuildProductPages.php',
 	// The lowest margin warning: its email, notice and products list view: the PHP suites.
 	'src/Admin/MarginFloorList.php',
 	'src/Emails/MarginFloorEmail.php',

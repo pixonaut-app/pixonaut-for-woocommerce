@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Themes;
 
 use Pixonaut\WooCommerce\Catalogue\ProductConfig;
+use Pixonaut\WooCommerce\Pages\PagePins;
 use WC_Product;
 
 /**
@@ -84,7 +85,7 @@ final class PageAvailability {
 		if ( ! $record->has_themes() ) {
 			return null === $page ? new self( self::SOLD, null, null ) : new self( self::NOT_SOLD, $page, self::PAGE_NOT_FOUND );
 		}
-		$page ??= $record->default_theme();
+		$page ??= PagePins::default_theme( ProductThemes::product_id( $product ), $record );
 		if ( null === $page ) {
 			return new self( self::NOT_SOLD, null, self::NO_PAGE_SOLD );
 		}

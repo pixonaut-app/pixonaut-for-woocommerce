@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T00:13:32+00:00\n"
+"POT-Creation-Date: 2027-01-02T01:15:25+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: Pixonaut\n"
 "Language-Team: fi\n"
@@ -279,6 +279,41 @@ msgstr ""
 #, php-format
 msgid "Pixonaut refused it with \"%s\". Nothing was changed."
 msgstr "Pixonaut hylkäsi sen koodilla ”%s”. Mitään ei muutettu."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/ApprovePageTexts.php:37
+msgid "Approve drafts of a product’s page texts"
+msgstr "Hyväksy tuotteen sivutekstien luonnokset"
+
+#. translators: %d: the most pages one call approves.
+#: src/Abilities/ApprovePageTexts.php:40
+#, php-format
+msgid ""
+"Approves the drafts waiting on up to %d of a product's pages, by page `key`: "
+"each shows in the shop at once, in place of what the page showed. Only "
+"approve a text the merchant has read and accepted. `results` gives, per "
+"page, whether it was `approved` (or the `error`), and `index`: whether "
+"search engines now list the page, or why not (`too_short`, `too_similar` "
+"with `similar_to`, …), as `get-product-pages` reads it."
+msgstr ""
+"Hyväksyy luonnokset, jotka odottavat tuotteen enintään %d sivulla, sivun "
+"`key`-avaimen mukaan: kukin näkyy kaupassa heti sen tilalla, mitä sivu "
+"näytti. Hyväksy vain teksti, jonka kauppias on lukenut ja hyväksynyt. "
+"`results` kertoo sivuittain, tuliko siitä `approved` (tai `error`), ja "
+"`index`: listaavatko hakukoneet nyt sivun, tai miksi eivät (`too_short`, "
+"`too_similar` ja `similar_to`, …), kuten `get-product-pages` sen lukee."
+
+#: src/Abilities/ApprovePageTexts.php:94
+msgid "Give at least one page key."
+msgstr "Anna vähintään yksi sivun avain."
+
+#: src/Abilities/ApprovePageTexts.php:101
+msgid "The page has no draft waiting."
+msgstr "Sivulla ei ole odottavaa luonnosta."
+
+#: src/Abilities/ApprovePageTexts.php:105
+msgid "You may not approve this text."
+msgstr "Tämän tekstin hyväksyminen ei ole sallittua."
 
 #: src/Abilities/AttributeQueryNames.php:63
 msgid ""
@@ -776,6 +811,32 @@ msgstr ""
 "työkalulla `set-attribute-query-name`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/GetPageTexts.php:41
+msgid "Read the texts of a product’s pages"
+msgstr "Lue tuotteen sivujen tekstit"
+
+#: src/Abilities/GetPageTexts.php:42
+msgid ""
+"Reads the own texts of a product's pages (one page per theme, by `key` such "
+"as `theme:hav`, as `get-product-pages` lists them), all of them or the "
+"`page_keys` given. Each page has its `approved` text and the `draft` waiting "
+"for approval, each null for none, with `title` (the page's name; empty for "
+"the one made for it), `heading` (empty for its name), `body` (the "
+"description, in block markup), `excerpt` (the short description) and, for an "
+"approved text, `approved_at` (GMT). Only an approved text shows in the shop "
+"and counts for search engines. The texts are in the shop's own language."
+msgstr ""
+"Lukee tuotteen sivujen omat tekstit (yksi sivu teemaa kohden, `key`-avaimen "
+"mukaan, kuten `theme:hav`, siten kuin `get-product-pages` ne luettelee), "
+"kaikki tai annetut `page_keys`. Jokaisella sivulla on `approved`-tekstinsä "
+"ja hyväksyntää odottava `draft`, kumpikin null, jos sellaista ei ole, ja "
+"niissä `title` (sivun nimi; tyhjä, kun käytetään sille muodostettua nimeä), "
+"`heading` (tyhjä, kun otsikkona on sen nimi), `body` (kuvaus "
+"lohkomerkintänä), `excerpt` (lyhyt kuvaus) ja hyväksytyllä tekstillä "
+"`approved_at` (GMT). Vain hyväksytty teksti näkyy kaupassa ja lasketaan "
+"hakukoneille. Tekstit ovat kaupan omalla kielellä."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetProductForm.php:56
 msgid "Read how a product's designer form is arranged"
 msgstr "Lue, miten tuotteen suunnittelutyökalun lomake on järjestetty"
@@ -898,6 +959,52 @@ msgid ""
 msgstr ""
 "Mallipohjan ryhmät sen järjestyksessä, kukin kenttineen; null ilman "
 "mallipohjaa tai kun Pixonautilta ei voitu kysyä."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/GetProductPages.php:45
+msgid "Read a product’s pages"
+msgstr "Lue tuotteen sivut"
+
+#. translators: 1: the fewest words of a page's own text. 2: the tool that writes drafts. 3: the tool that approves them. 4: the tool that changes pages' settings.
+#: src/Abilities/GetProductPages.php:48
+#, php-format
+msgid ""
+"Reads the pages of a product that sells its templates' themes (one page per "
+"theme, such as Havet) or layouts: each page's `key` (`theme:<theme key>` or "
+"`layout:<handle>`), `name`, `url`, `slug`, `state` (`sold`, `unchecked`: "
+"shown but not sold yet, `retired`, `excluded`, `gone`), `pinned`, and "
+"`index`: whether search engines list it (`indexable`) and, when not, "
+"`reason`: `not_sold`, `turned_off`, `no_text`, `too_short` (fewer than %1$d "
+"words), `too_similar` (with `similar_to`, the page key or `product` whose "
+"text it is too like; the page approved first keeps its place), or "
+"`no_picture`. `text` is `none` (the page shows the product's own text), "
+"`draft`, `approved`, or `rewrite` (approved, with a new draft waiting). "
+"`settings` has `index` (`auto` or `noindex`) and `gallery`, the gallery's "
+"order by picture key. `default_page` is the page the product's address "
+"opens. Write drafts with `%2$s`, approve them with `%3$s`, and pin, rename "
+"or turn listing off with `%4$s`."
+msgstr ""
+"Lukee sellaisen tuotteen sivut, joka myy mallipohjiensa teemoja (yksi sivu "
+"teemaa kohden, kuten Havet) tai asetteluja: kunkin sivun `key` (`theme:"
+"<theme key>` tai `layout:<handle>`), `name`, `url`, `slug`, `state` (`sold`, "
+"`unchecked`: näkyy mutta ei vielä myynnissä, `retired`, `excluded`, `gone`), "
+"`pinned` ja `index`: listaavatko hakukoneet sen (`indexable`) ja, jos eivät, "
+"`reason`: `not_sold`, `turned_off`, `no_text`, `too_short` (alle %1$d "
+"sanaa), `too_similar` (ja `similar_to`, sen sivun avain tai `product`, jonka "
+"tekstiä se muistuttaa liikaa; ensin hyväksytty sivu pitää paikkansa) tai "
+"`no_picture`. `text` on `none` (sivu näyttää tuotteen oman tekstin), "
+"`draft`, `approved` tai `rewrite` (hyväksytty, ja uusi luonnos odottaa). "
+"`settings` sisältää kentät `index` (`auto` tai `noindex`) ja `gallery`, "
+"gallerian järjestyksen kuva-avaimittain. `default_page` on sivu, jonka "
+"tuotteen osoite avaa. Kirjoita luonnokset kyvyllä `%2$s`, hyväksy ne kyvyllä "
+"`%3$s`, ja kiinnitä sivuja, nimeä niitä uudelleen tai poista listaus "
+"hakukoneissa käytöstä kyvyllä `%4$s`."
+
+#: src/Abilities/GetProductPages.php:93
+msgid ""
+"Pages are the product's, not one of its variations': give the product's id."
+msgstr ""
+"Sivut kuuluvat tuotteelle, eivät sen muunnelmalle: anna tuotteen tunniste."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetProductPictureViews.php:46
@@ -1369,6 +1476,33 @@ msgid ""
 msgstr ""
 "Syötetäänkö kaupan hinnat veroineen. Toimituskulu tallennetaan joka "
 "tapauksessa verottomana."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/GetThemePages.php:47
+msgid "Read the pages of every product in a theme"
+msgstr "Lue teeman kaikkien tuotteiden sivut"
+
+#: src/Abilities/GetThemePages.php:48
+msgid ""
+"Reads the pages of one `key` across the shop's products: `theme:<theme key>` "
+"for every product's page in a theme (such as `theme:hav` for Havet), or "
+"`layout:<handle>`. Each page has its `product_id`, `product` (the product's "
+"name), `name`, `url`, `state` and `indexable` (whether search engines list "
+"it). Paged by `per_page` and `page` (from 1); `more` says whether a later "
+"page has more. Read and change one product's pages with `get-product-pages` "
+"and the tools it names."
+msgstr ""
+"Lukee yhden `key`-avaimen sivut kaupan kaikista tuotteista: `theme:<theme "
+"key>` jokaisen tuotteen sivulle teemassa (kuten `theme:hav` teemalle Havet) "
+"tai `layout:<handle>`. Jokaisella sivulla on `product_id`, `product` "
+"(tuotteen nimi), `name`, `url`, `state` ja `indexable` (listaavatko "
+"hakukoneet sen). Sivutetaan parametreilla `per_page` ja `page` (alkaen "
+"1:stä); `more` kertoo, onko myöhemmällä sivulla lisää. Lue ja muuta yhden "
+"tuotteen sivuja kyvyllä `get-product-pages` ja sen nimeämillä työkaluilla."
+
+#: src/Abilities/GetThemePages.php:107
+msgid "Give a page key: theme:<theme key> or layout:<handle>."
+msgstr "Anna sivun avain: theme:<theme key> tai layout:<handle>."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetThemeSettings.php:47
@@ -2733,6 +2867,32 @@ msgstr ""
 "ominaisuuksien järjestyksessä."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/RebuildProductPages.php:46
+msgid "Work out products’ pages again"
+msgstr "Laske tuotteiden sivut uudelleen"
+
+#. translators: %d: the most products one call queues.
+#: src/Abilities/RebuildProductPages.php:49
+#, php-format
+msgid ""
+"Queues working out the pages of up to %d products again from their Pixonaut "
+"templates' themes and layouts: the pages made, their states, and whether "
+"search engines list them. It happens by itself after every change; use this "
+"when a product's pages look out of date. It answers at once with the "
+"products `queued`; read the result with `get-product-pages` a minute later."
+msgstr ""
+"Asettaa jonoon enintään %d tuotteen sivujen uudelleenlaskennan niiden "
+"Pixonaut-mallipohjien teemoista ja asetteluista: muodostetut sivut, niiden "
+"tilat ja listaavatko hakukoneet ne. Tämä tapahtuu itsestään jokaisen "
+"muutoksen jälkeen; käytä tätä, kun tuotteen sivut näyttävät vanhentuneilta. "
+"Vastaa heti jonoon asetetuilla tuotteilla kentässä `queued`; lue tulos "
+"kyvyllä `get-product-pages` minuutin kuluttua."
+
+#: src/Abilities/RebuildProductPages.php:116
+msgid "No product has these ids."
+msgstr "Millään tuotteella ei ole näitä tunnisteita."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/RecheckProducts.php:45
 msgid "Recheck products against Pixonaut"
 msgstr "Tarkista tuotteet uudelleen Pixonautista"
@@ -3052,6 +3212,82 @@ msgstr ""
 #: src/Abilities/SetAttributeSplitListing.php:95
 msgid "The mode is not one of on, filtered or off."
 msgstr "Tila ei ole mikään arvoista on, filtered tai off."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/SetPageSettings.php:36
+msgid "Change the settings of a product’s pages"
+msgstr "Muuta tuotteen sivujen asetuksia"
+
+#. translators: 1: the most pages one product pins. 2: the tool that stops selling a page.
+#: src/Abilities/SetPageSettings.php:39
+#, php-format
+msgid ""
+"Changes the settings of a product's pages. `pins` replaces the pages pinned, "
+"by page key, in order (at most %1$d): listings show them first, and the "
+"first one sold is the page the product's address opens. `pages` changes "
+"pages by `key`: `slug`, the last part of the page's address (its old address "
+"then moves to the new one); `index`, `auto` to let search engines list the "
+"page once it qualifies, or `noindex` to keep it out (nothing lets a page in "
+"that does not qualify); `gallery`, the order of the page's pictures by "
+"picture key (`attachment:<id>` for one from the media library). The answer "
+"is the product's pages as `get-product-pages` reads them, and `errors` for "
+"what was refused. To stop selling a page, use `%2$s`."
+msgstr ""
+"Muuttaa tuotteen sivujen asetuksia. `pins` korvaa kiinnitetyt sivut, sivun "
+"avaimen mukaan, järjestyksessä (enintään %1$d): listaukset näyttävät ne "
+"ensin, ja ensimmäinen myynnissä oleva on sivu, jonka tuotteen osoite avaa. "
+"`pages` muuttaa sivuja `key`-avaimen mukaan: `slug`, sivun osoitteen "
+"viimeinen osa (vanha osoite ohjaa sen jälkeen uuteen); `index`, `auto`, "
+"jotta hakukoneet saavat listata sivun, kun se täyttää ehdot, tai `noindex`, "
+"jotta se pysyy poissa (mikään ei päästä mukaan sivua, joka ei täytä ehtoja); "
+"`gallery`, sivun kuvien järjestys kuva-avaimittain (`attachment:<id>` "
+"mediakirjaston kuvalle). Vastaus on tuotteen sivut siten kuin `get-product-"
+"pages` ne lukee, ja `errors` sille, mikä torjuttiin. Lopeta sivun myynti "
+"kyvyllä `%2$s`."
+
+#: src/Abilities/SetPageSettings.php:136 src/Abilities/SetPageTexts.php:107
+#: src/Pages/PageSlugs.php:143
+msgid "The product has no such page."
+msgstr "Tuotteella ei ole tällaista sivua."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/SetPageTexts.php:35
+msgid "Draft the texts of a product’s pages"
+msgstr "Kirjoita luonnokset tuotteen sivujen teksteistä"
+
+#. translators: 1: the most pages one call drafts. 2: the tool that approves drafts.
+#: src/Abilities/SetPageTexts.php:38
+#, php-format
+msgid ""
+"Writes drafts of the own texts of up to %1$d of a product's pages, by page "
+"`key` (`theme:hav`, as `get-product-pages` lists them), in the shop's own "
+"language. Each text may give `title` (the page's name, such as \"Havet – "
+"Personlig födelsetavla\"; empty for the one made for it), `heading`, `body` "
+"(the description, as HTML or block markup) and `excerpt` (the short "
+"description); a field left out keeps what the draft, or else the approved "
+"text, says. A draft changes nothing in the shop: the page shows its approved "
+"text, or the product's, until the merchant approves the draft, or `%2$s` "
+"does. Write each page's own text: search engines list a page only when its "
+"approved text is unlike the product's description and the other pages' "
+"texts. `results` says, per page, the draft written or why not."
+msgstr ""
+"Kirjoittaa luonnokset tuotteen enintään %1$d sivun omista teksteistä, sivun "
+"`key`-avaimen mukaan (`theme:hav`, siten kuin `get-product-pages` ne "
+"luettelee), kaupan omalla kielellä. Kukin teksti voi antaa kentät `title` "
+"(sivun nimi, kuten \"Havet – Personlig födelsetavla\"; tyhjä, kun käytetään "
+"sille muodostettua nimeä), `heading`, `body` (kuvaus HTML:nä tai "
+"lohkomerkintänä) ja `excerpt` (lyhyt kuvaus); pois jätetty kenttä säilyttää "
+"sen, mitä luonnoksessa, tai muuten hyväksytyssä tekstissä, lukee. Luonnos ei "
+"muuta kaupassa mitään: sivu näyttää hyväksytyn tekstinsä, tai tuotteen "
+"tekstin, kunnes kauppias hyväksyy luonnoksen tai `%2$s` tekee sen. Kirjoita "
+"jokaiselle sivulle oma teksti: hakukoneet listaavat sivun vain, kun sen "
+"hyväksytty teksti poikkeaa tuotteen kuvauksesta ja muiden sivujen "
+"teksteistä. `results` kertoo sivuittain kirjoitetun luonnoksen tai syyn, "
+"miksi sitä ei kirjoitettu."
+
+#: src/Abilities/SetPageTexts.php:101
+msgid "Give at least one text."
+msgstr "Anna vähintään yksi teksti."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/SetProductForm.php:67
@@ -6060,6 +6296,11 @@ msgstr ""
 "Uusi toimitusosoite: painotalo hylkäsi sen. Tilaus toimitetaan aiempaan "
 "osoitteeseen."
 
+#. translators: Heading of the box, in the editor of a product page's text, naming the page and whether search engines list it.
+#: src/Admin/PageTextBox.php:83
+msgid "Product page"
+msgstr "Tuotesivu"
+
 #. translators: Link on the Plugins screen to the plugin's settings.
 #. translators: Item in the admin menu under Pixonaut, opening the plugin's settings.
 #: src/Admin/PluginLinks.php:40 src/Settings/SettingsPage.php:291
@@ -6384,6 +6625,10 @@ msgstr ""
 msgid "%s %%"
 msgstr "%s %%"
 
+#: src/Admin/ProductPagesField.php:88
+msgid "You may not edit this text."
+msgstr "Tämän tekstin muokkaaminen ei ole sallittua."
+
 #: src/Admin/ProductPanel.php:451
 msgid ""
 "This variation cannot be bought until its Pixonaut configuration is fixed:"
@@ -6437,21 +6682,38 @@ msgstr "Aiemmin valittu painotalo"
 msgid "%s (prints only on a blank)"
 msgstr "%s (painaa vain pohjatuotteelle)"
 
+#. translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab.
+#: src/Admin/ProductThemesField.php:106
+msgid "Retired in Pixonaut: only reorders of designs made in it"
+msgstr ""
+"Poistettu käytöstä Pixonautissa: vain siinä tehtyjen suunnitelmien "
+"uusintatilaukset"
+
+#. translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab.
+#: src/Admin/ProductThemesField.php:108
+msgid "Not ready in Pixonaut yet"
+msgstr "Ei vielä valmis Pixonautissa"
+
+#. translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab.
+#: src/Admin/ProductThemesField.php:110
+msgid "Not on every printed side"
+msgstr "Ei jokaisella painetulla puolella"
+
 #. translators: %s: a theme's name, such as Havet. Part of the notice on a product held on an older template version: "the new version has no theme Havet".
-#: src/Admin/ProductThemesField.php:135
+#: src/Admin/ProductThemesField.php:174
 #, php-format
 msgid "theme %s"
 msgstr "teemaa %s"
 
 #
 #. translators: %s: a layout's name, such as Stående. Part of the notice on a product held on an older template version: "the new version has no layout Stående".
-#: src/Admin/ProductThemesField.php:137
+#: src/Admin/ProductThemesField.php:176
 #, php-format
 msgid "layout %s"
 msgstr "asettelua %s"
 
 #. translators: 1: the template's name, such as Födelsetavla. 2: what the new version lacks, such as "theme Havet". 3: the names of the missing themes or layouts, such as Havet. Notice in the product's Pixonaut tab.
-#: src/Admin/ProductThemesField.php:141
+#: src/Admin/ProductThemesField.php:180
 #, php-format
 msgid ""
 "Still on the previous version of %1$s: the new version has no %2$s. Stop "
@@ -10174,23 +10436,92 @@ msgctxt "place of the option groups"
 msgid "Last"
 msgstr "Viimeisenä"
 
-#: src/Pages/PageSlugs.php:143
-msgid "The product has no such page."
-msgstr "Tuotteella ei ole tällaista sivua."
+#. translators: %s: a theme's name, such as Havet. Heading of the theme's own description on the product's page in the theme.
+#: src/Pages/PageContent.php:150
+#, php-format
+msgid "About the theme %s"
+msgstr "Tietoa teemasta %s"
 
-#: src/Pages/PageSlugs.php:203
+#: src/Pages/PageIndex.php:49
+msgid "Shown in search engines"
+msgstr "Näkyy hakukoneissa"
+
+#: src/Pages/PageIndex.php:50
+msgid "Not in search engines: the page is not sold"
+msgstr "Ei hakukoneissa: sivua ei myydä"
+
+#: src/Pages/PageIndex.php:51
+msgid "Not in search engines: turned off for this page"
+msgstr "Ei hakukoneissa: poistettu käytöstä tältä sivulta"
+
+#: src/Pages/PageIndex.php:52
+msgid "Not in search engines: the page has no approved text of its own"
+msgstr "Ei hakukoneissa: sivulla ei ole omaa hyväksyttyä tekstiä"
+
+#. translators: 1: how many words the page's approved text has. 2: how many it needs. Why a product's page is kept out of search engines, in the product's Pages section.
+#: src/Pages/PageIndex.php:54
+#, php-format
+msgid "Not in search engines: its text has %1$d words, and needs at least %2$d"
+msgstr "Ei hakukoneissa: tekstissä on %1$d sanaa, ja vähintään %2$d tarvitaan"
+
+#: src/Pages/PageIndex.php:56
+msgid ""
+"Not in search engines: its text is too like the product’s own description"
+msgstr "Ei hakukoneissa: teksti muistuttaa liikaa tuotteen omaa kuvausta"
+
+#. translators: %s: the name of another page of the product, such as "Arktis – Personal birth poster". Why a product's page is kept out of search engines.
+#: src/Pages/PageIndex.php:58
+#, php-format
+msgid "Not in search engines: its text is too like the text of %s"
+msgstr "Ei hakukoneissa: teksti muistuttaa liikaa sivun %s tekstiä"
+
+#: src/Pages/PageIndex.php:59
+msgid "Not in search engines: no picture is drawn in its theme yet"
+msgstr "Ei hakukoneissa: sen teemassa ei ole vielä piirretty kuvaa"
+
+#: src/Pages/PageIndex.php:60
+msgid "Not in search engines"
+msgstr "Ei hakukoneissa"
+
+#: src/Pages/PageSlugs.php:204
 msgid "Give the page an address."
 msgstr "Anna sivulle osoite."
 
 #. translators: %s: the address asked for, such as "feed" or "2024".
-#: src/Pages/PageSlugs.php:207
+#: src/Pages/PageSlugs.php:208
 #, php-format
 msgid "WordPress uses “%s” for something else. Choose another address."
 msgstr "WordPress käyttää osoitetta ”%s” muuhun. Valitse toinen osoite."
 
-#: src/Pages/PageSlugs.php:226
+#: src/Pages/PageSlugs.php:227
 msgid "Another product or page has this address. Choose another."
 msgstr "Toisella tuotteella tai sivulla on jo tämä osoite. Valitse toinen."
+
+#
+#. translators: Name of the post type holding the texts of products' pages (one page per theme, such as Havet), in the admin.
+#: src/Pages/PageTexts.php:150
+msgid "Page texts"
+msgstr "Sivutekstit"
+
+#. translators: Name of one text of a product's page (the page of a theme, such as Havet), in the admin's editor.
+#: src/Pages/PageTexts.php:152
+msgid "Page text"
+msgstr "Sivuteksti"
+
+#. translators: Title of the editor writing a new text for a product's page.
+#: src/Pages/PageTexts.php:154
+msgid "Write the page’s text"
+msgstr "Kirjoita sivun teksti"
+
+#. translators: Title of the editor changing the text of a product's page.
+#: src/Pages/PageTexts.php:156
+msgid "Edit the page’s text"
+msgstr "Muokkaa sivun tekstiä"
+
+#
+#: src/Pages/PageTexts.php:332 src/Pages/PageTexts.php:368
+msgid "The page’s text could not be saved."
+msgstr "Sivun tekstiä ei voitu tallentaa."
 
 #. translators: %s: product name of the order line.
 #: src/Privacy/LineErasure.php:175
@@ -11606,13 +11937,13 @@ msgstr ""
 "painokohtaan."
 
 #. translators: %s: the product's name. Notice in the cart or on the product page when none of the product's themes, such as Havet, can be bought now.
-#: src/Themes/PageAvailability.php:141
+#: src/Themes/PageAvailability.php:142
 #, php-format
 msgid "%s cannot be bought right now."
 msgstr "Tuotetta %s ei voi ostaa juuri nyt."
 
 #. translators: %s: the product's name. Notice in the cart or on the product page when the theme chosen, such as Havet, is not sold any more.
-#: src/Themes/PageAvailability.php:144
+#: src/Themes/PageAvailability.php:145
 #, php-format
 msgid "%s is not sold in this theme. Choose another theme."
 msgstr "Tuotetta %s ei myydä tässä teemassa. Valitse toinen teema."
@@ -13017,6 +13348,54 @@ msgstr "Mitä painotalo sanoi?"
 msgid "The printshop's order reference, if it gave one"
 msgstr "Painotalon tilausviite, jos se antoi sellaisen"
 
+#: templates/admin/page-text-box.php:35
+msgid ""
+"This text is of no product page. Write a page’s text from the Pages section "
+"of its product’s Pixonaut tab."
+msgstr ""
+"Tämä teksti ei kuulu millekään tuotesivulle. Kirjoita sivun teksti sen "
+"tuotteen Pixonaut-välilehden Sivut-osiossa."
+
+#. translators: Link from a product page's text back to the product's edit screen.
+#: templates/admin/page-text-box.php:44
+msgid "Edit the product"
+msgstr "Muokkaa tuotetta"
+
+#: templates/admin/page-text-box.php:48
+msgid ""
+"The title is the page’s name, the text its description and the excerpt its "
+"short description. Shoppers see them once the text is published; until then "
+"the page shows the product’s own."
+msgstr ""
+"Otsikko on sivun nimi, teksti sen kuvaus ja tiivistelmä sen lyhyt kuvaus. "
+"Asiakkaat näkevät ne, kun teksti on julkaistu; siihen asti sivu näyttää "
+"tuotteen omat."
+
+#: templates/admin/page-text-box.php:50
+msgid "This draft replaces the page’s approved text once it is published."
+msgstr "Tämä luonnos korvaa sivun hyväksytyn tekstin, kun se julkaistaan."
+
+#. translators: Field in the editor of a product page's text: the page's main heading, when it is to differ from its name.
+#: templates/admin/page-text-box.php:54
+msgid "Heading"
+msgstr "Pääotsikko"
+
+#. translators: Field in the editor of a product page's text: whether search engines such as Google may list the page.
+#. translators: Column heading in the Pages section of a product: whether search engines such as Google list the page.
+#: templates/admin/page-text-box.php:58 templates/admin/product-pages.php:42
+msgid "Search engines"
+msgstr "Hakukoneet"
+
+#. translators: Choice: search engines list the product page once it has its own approved text and pictures.
+#: templates/admin/page-text-box.php:60
+msgid "List it once it qualifies"
+msgstr "Listaa, kun sivu täyttää ehdot"
+
+#. translators: Choice: search engines never list the product page.
+#: templates/admin/page-text-box.php:61
+msgid "Never list it"
+msgstr "Älä listaa koskaan"
+
 #. translators: Title of the example on the Prices tab of the Pixonaut settings page: what the pricing rule prices a few costs at.
 #: templates/admin/price-example.php:20
 msgid "Example"
@@ -13265,6 +13644,99 @@ msgstr "Yhdistä kauppa"
 #: templates/admin/product-not-connected.php:21
 msgid "How linking products works"
 msgstr "Näin tuotteet linkitetään"
+
+#. translators: A product's page has no text of its own: it shows the product's own. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:26
+msgid "The product’s own text"
+msgstr "Tuotteen oma teksti"
+
+#. translators: A product's page has a draft of its own text waiting for approval. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:28
+msgid "Draft waiting for approval"
+msgstr "Luonnos odottaa hyväksyntää"
+
+#. translators: A product's page shows its own approved text. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:30
+msgid "Own text, approved"
+msgstr "Oma teksti, hyväksytty"
+
+#. translators: A product's page shows its own approved text, and a new draft of it waits for approval. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:32
+msgid "Own text, approved; a new draft waits"
+msgstr "Oma teksti, hyväksytty; uusi luonnos odottaa"
+
+#. translators: Column heading in the Pages section of a product: whether the product sells the page.
+#: templates/admin/product-pages.php:38
+msgid "Sold"
+msgstr "Myynnissä"
+
+#. translators: Column heading in the Pages section of a product: whether the page is pinned first in listings and is the product's default page.
+#: templates/admin/product-pages.php:39
+msgctxt "pin a page first"
+msgid "Pin"
+msgstr "Kiinnitä"
+
+#. translators: Column heading in the Pages section of a product: the page's name and address.
+#: templates/admin/product-pages.php:40
+msgctxt "a product page"
+msgid "Page"
+msgstr "Sivu"
+
+#. translators: Column heading in the Pages section of a product: the last part of the page's address, as WordPress calls it.
+#: templates/admin/product-pages.php:41
+msgid "Slug"
+msgstr "Slug"
+
+#. translators: Column heading in the Pages section of a product: the page's own text.
+#: templates/admin/product-pages.php:43
+msgctxt "a page text"
+msgid "Text"
+msgstr "Teksti"
+
+#. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the product's pages, one per theme such as Havet.
+#: templates/admin/product-pages.php:47
+msgctxt "product section"
+msgid "Pages"
+msgstr "Sivut"
+
+#. translators: 1: how many of the product's pages search engines list. 2: how many pages it has. Summary of the Pages section of the product edit page.
+#: templates/admin/product-pages.php:51
+#, php-format
+msgid "%1$d of %2$d page in search engines"
+msgid_plural "%1$d of %2$d pages in search engines"
+msgstr[0] "%1$d/%2$d sivu hakukoneissa"
+msgstr[1] "%1$d/%2$d sivua hakukoneissa"
+
+#. translators: %d: the fewest words of a page's own text search engines list it with. Intro of the Pages section of the product edit page.
+#: templates/admin/product-pages.php:61
+#, php-format
+msgid ""
+"Each page is sold and linked. Search engines list a page only once it has an "
+"approved text of its own of at least %d words, unlike the product’s and the "
+"other pages’, and a picture drawn in its theme. A pinned page leads the "
+"listings, and the first pinned page sold is where the product’s address "
+"opens."
+msgstr ""
+"Jokainen sivu on myynnissä ja linkitetty. Hakukoneet listaavat sivun vasta, "
+"kun sillä on oma hyväksytty, vähintään %d sanan teksti, joka poikkeaa "
+"tuotteen ja muiden sivujen teksteistä, ja sen teemassa piirretty kuva. "
+"Kiinnitetty sivu näkyy listauksissa ensimmäisenä, ja ensimmäinen myynnissä "
+"oleva kiinnitetty sivu on se, jonka tuotteen osoite avaa."
+
+#. translators: Link opening the editor to write a product page's own text. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:111
+msgid "Write text"
+msgstr "Kirjoita teksti"
+
+#. translators: Link opening the editor of a product page's own text. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:113
+msgid "Edit text"
+msgstr "Muokkaa tekstiä"
+
+#. translators: Checkbox approving a product page's draft text when the product is saved. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:120
+msgid "Approve the draft"
+msgstr "Hyväksy luonnos"
 
 #: templates/admin/product-picture.php:22
 msgid "Use the Pixonaut picture"
@@ -14012,38 +14484,21 @@ msgstr ""
 msgid "As the product’s store settings say"
 msgstr "Tuotteen kaupan asetusten mukaan"
 
-#. translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab.
-#: templates/admin/product-themes.php:25
-msgid "Retired in Pixonaut: only reorders of designs made in it"
-msgstr ""
-"Poistettu käytöstä Pixonautissa: vain siinä tehtyjen suunnitelmien "
-"uusintatilaukset"
-
-#. translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab.
-#: templates/admin/product-themes.php:27
-msgid "Not ready in Pixonaut yet"
-msgstr "Ei vielä valmis Pixonautissa"
-
-#. translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab.
-#: templates/admin/product-themes.php:29
-msgid "Not on every printed side"
-msgstr "Ei jokaisella painetulla puolella"
-
 #. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the themes, such as Havet, the product's templates are drawn in.
-#: templates/admin/product-themes.php:57
+#: templates/admin/product-themes.php:52
 msgctxt "product section"
 msgid "Themes"
 msgstr "Teemat"
 
 #. translators: %d: how many themes the product sells. Summary of the Themes section of the product edit page.
-#: templates/admin/product-themes.php:61
+#: templates/admin/product-themes.php:56
 #, php-format
 msgid "%d theme sold"
 msgid_plural "%d themes sold"
 msgstr[0] "%d teema myynnissä"
 msgstr[1] "%d teemaa myynnissä"
 
-#: templates/admin/product-themes.php:68
+#: templates/admin/product-themes.php:63
 msgid ""
 "Each theme the product’s templates are drawn in is a page of the product, "
 "listed under the product’s Theme attribute. Untick one to stop selling it "
@@ -14054,7 +14509,7 @@ msgstr ""
 "lopettaaksesi sen myynnin tässä; Pixonautissa se säilyy."
 
 #. translators: Heading of the layouts, such as Stående, in the Themes section of the product edit page.
-#: templates/admin/product-themes.php:73
+#: templates/admin/product-themes.php:68
 msgid "Layouts"
 msgstr "Asettelut"
 
@@ -16912,9 +17367,6 @@ msgstr[1] "%s näkymää"
 
 #~ msgid "Personalised"
 #~ msgstr "Personoitu"
-
-#~ msgid "Edit design"
-#~ msgstr "Muokkaa suunnitelmaa"
 
 #~ msgid ""
 #~ "How customers open the designer and approve their design. Store default "

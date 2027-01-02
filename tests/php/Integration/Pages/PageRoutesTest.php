@@ -183,7 +183,7 @@ final class PageRoutesTest extends PagesTestCase {
 
 		$this->assertNull( $this->open( home_url( '/produkt/arktis-personlig-fodelsetavla/' ) ) );
 		$this->assertTrue( $this->product()->is_purchasable(), 'the sold page can be bought' );
-		$this->assertArrayNotHasKey( 'noindex', apply_filters( 'wp_robots', array() ) );
+		$this->assertTrue( apply_filters( 'wp_robots', array() )['noindex'] ?? false, 'and is left out too until it has a text of its own (PageTextsTest)' );
 	}
 
 	/**
