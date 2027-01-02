@@ -1,0 +1,112 @@
+[
+	{
+		"@context": "https://schema.org",
+		"@type": "ProductGroup",
+		"@id": "{hav}#group-{product}-med",
+		"productGroupID": "{product}-med",
+		"name": "Havet – Personlig födelsetavla, Med bild",
+		"url": "{hav}",
+		"description": "hav1 hav2 hav3 hav4 hav5 hav6 hav7 hav8 hav9 hav10 hav11 hav12 hav13 hav14 hav15 hav16 hav17 hav18 hav19 hav20 hav21 hav22 hav23 hav24 hav25 hav26 hav27 hav28 hav29 hav30 hav31 hav32 hav33 hav34 hav35 hav36 hav37 hav38 hav39 hav40 hav41 hav42 hav43 hav44 hav45 hav46 hav47 hav48 hav49 hav50 hav51 hav52 hav53 hav54 hav55 hav56 hav57 hav58 hav59 hav60 hav61 hav62 hav63 hav64 hav65 hav66 hav67 hav68 hav69 hav70 hav71 hav72 hav73 hav74 hav75 hav76 hav77 hav78 hav79 hav80 hav81 hav82 hav83 hav84 hav85 hav86 hav87 hav88 hav89 hav90 hav91 hav92 hav93 hav94 hav95 hav96 hav97 hav98 hav99 hav100 hav101 hav102 hav103 hav104 hav105 hav106 hav107 hav108 hav109 hav110 hav111 hav112 hav113 hav114 hav115 hav116 hav117 hav118 hav119 hav120 hav121 hav122 hav123 hav124 hav125 hav126 hav127 hav128 hav129 hav130",
+		"variesBy": ["https://schema.org/pattern", "https://schema.org/size"],
+		"hasVariant": [
+			{
+				"@type": "Product",
+				"@id": "{hav}#item-{small}-hav-med",
+				"sku": "POSTER-30x40",
+				"name": "Havet – Personlig födelsetavla, 30x40",
+				"url": "{hav}?attribute_storlek=30x40",
+				"pattern": "Havet",
+				"size": "30x40",
+				"offers": {
+					"@type": "Offer",
+					"url": "{hav}?attribute_storlek=30x40",
+					"price": "199.00",
+					"priceCurrency": "{currency}",
+					"availability": "https://schema.org/InStock",
+					"itemCondition": "https://schema.org/NewCondition"
+				}
+			},
+			{
+				"@type": "Product",
+				"@id": "{hav}#item-{large}-hav-med",
+				"sku": "POSTER-50x70",
+				"name": "Havet – Personlig födelsetavla, 50x70",
+				"url": "{hav}?attribute_storlek=50x70",
+				"pattern": "Havet",
+				"size": "50x70",
+				"offers": {
+					"@type": "Offer",
+					"url": "{hav}?attribute_storlek=50x70",
+					"price": "299.00",
+					"priceCurrency": "{currency}",
+					"availability": "https://schema.org/InStock",
+					"itemCondition": "https://schema.org/NewCondition"
+				}
+			},
+			{
+				"@type": "Product",
+				"url": "{arktis}"
+			}
+		],
+		"aggregateRating": {
+			"@type": "AggregateRating",
+			"ratingValue": 4.5,
+			"reviewCount": 2
+		}
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "ProductGroup",
+		"@id": "{hav}#group-{product}-utan",
+		"productGroupID": "{product}-utan",
+		"name": "Havet – Personlig födelsetavla, Utan bild",
+		"url": "{hav}",
+		"description": "hav1 hav2 hav3 hav4 hav5 hav6 hav7 hav8 hav9 hav10 hav11 hav12 hav13 hav14 hav15 hav16 hav17 hav18 hav19 hav20 hav21 hav22 hav23 hav24 hav25 hav26 hav27 hav28 hav29 hav30 hav31 hav32 hav33 hav34 hav35 hav36 hav37 hav38 hav39 hav40 hav41 hav42 hav43 hav44 hav45 hav46 hav47 hav48 hav49 hav50 hav51 hav52 hav53 hav54 hav55 hav56 hav57 hav58 hav59 hav60 hav61 hav62 hav63 hav64 hav65 hav66 hav67 hav68 hav69 hav70 hav71 hav72 hav73 hav74 hav75 hav76 hav77 hav78 hav79 hav80 hav81 hav82 hav83 hav84 hav85 hav86 hav87 hav88 hav89 hav90 hav91 hav92 hav93 hav94 hav95 hav96 hav97 hav98 hav99 hav100 hav101 hav102 hav103 hav104 hav105 hav106 hav107 hav108 hav109 hav110 hav111 hav112 hav113 hav114 hav115 hav116 hav117 hav118 hav119 hav120 hav121 hav122 hav123 hav124 hav125 hav126 hav127 hav128 hav129 hav130",
+		"variesBy": ["https://schema.org/pattern", "https://schema.org/size"],
+		"hasVariant": [
+			{
+				"@type": "Product",
+				"@id": "{hav}#item-{small}-hav-utan",
+				"sku": "POSTER-30x40",
+				"name": "Havet – Personlig födelsetavla, 30x40",
+				"url": "{hav}?attribute_storlek=30x40",
+				"pattern": "Havet",
+				"size": "30x40",
+				"offers": {
+					"@type": "Offer",
+					"url": "{hav}?attribute_storlek=30x40",
+					"price": "199.00",
+					"priceCurrency": "{currency}",
+					"availability": "https://schema.org/InStock",
+					"itemCondition": "https://schema.org/NewCondition"
+				}
+			},
+			{
+				"@type": "Product",
+				"@id": "{hav}#item-{large}-hav-utan",
+				"sku": "POSTER-50x70",
+				"name": "Havet – Personlig födelsetavla, 50x70",
+				"url": "{hav}?attribute_storlek=50x70",
+				"pattern": "Havet",
+				"size": "50x70",
+				"offers": {
+					"@type": "Offer",
+					"url": "{hav}?attribute_storlek=50x70",
+					"price": "299.00",
+					"priceCurrency": "{currency}",
+					"availability": "https://schema.org/InStock",
+					"itemCondition": "https://schema.org/NewCondition"
+				}
+			},
+			{
+				"@type": "Product",
+				"url": "{arktis}"
+			}
+		],
+		"aggregateRating": {
+			"@type": "AggregateRating",
+			"ratingValue": 4.5,
+			"reviewCount": 2
+		}
+	}
+]

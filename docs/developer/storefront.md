@@ -1601,6 +1601,40 @@ layout) has a page per theme (or layout), kept in the plugin's table
   page's address changed, a product trashed or deleted, and `PagePurge::page()`
   when a page's own text changes. Kept reads (`ProductPageCache`) are keyed
   by the request's page too, so one page never takes another's designer.
+- **Languages** (`PageLanguages`, WPML's language API, which Polylang
+  answers too): a product translated into another language has a row per
+  page there, keyed by the product in the shop's default language, its
+  slug made once from the theme's term and the product's name in that
+  language; the translation itself makes no rows. A slug is looked up in
+  the request's language, then in the shop's, and a page in another
+  language renders the product's translation there (`PageRequest::of_post()`
+  answers the page for either post). The translation's permalink is its
+  original's page in its own language. `indexable` is judged per row, from
+  the texts in its language; a language the product is no longer
+  translated into leaves its rows gone.
+- **Sitemap** (`CardSitemapProvider`, in WordPress's sitemaps and in Yoast
+  SEO's and Rank Math's index): every sold page search engines may list
+  (`indexable`), in every language, of published products without a
+  password, then the split cards. A product with pages leaves the products'
+  sitemap (`wp_sitemaps_posts_query_args`, `wpseo_sitemap_entry`,
+  `rank_math/sitemap/entry`), so its own address, its old slugs and its
+  pages that are not listed are in no sitemap.
+- **hreflang** (`PageAlternates`): a page search engines may list names
+  the rows of the same `(product, page_key)` listed in the other languages,
+  by `PageLanguages::tag()`, with `x-default` the shop's language's row
+  when it is listed; none when no other language is. WPML's
+  (`wpml_hreflangs`, `wpml_hreflangs_html`) and Polylang's
+  (`pll_rel_hreflang_attributes`) own links are left out on a page.
+- **Structured data** (`PageStructuredData`, printed on `wp_footer`): one
+  `ProductGroup` per layout sold on the page (the page's own layout on a
+  layout's page), `productGroupID` `<product>-<layout>` and items
+  `<variation>-<theme>-<layout>` (`PageOfferIds`, which a feed names its
+  items by too). Each variation the page sells is a `Product` with its
+  `Offer`; each other page of the product search engines may list is a
+  `Product` with its `url` alone. The product's rating is the group's.
+  WooCommerce's description of the page's product is not made, and the
+  product pieces of Yoast SEO's graph (`wpseo_schema_graph`) and Rank
+  Math's (`rank_math/json_ld`) are taken out (`CardStructuredData`).
 - **Pictures** (`PagePictures`): on a page, each of the product's and its
   variations' Pixonaut pictures ([product pictures](#product-pictures)) is
   answered as the same picture drawn in the page's look (the theme key, or

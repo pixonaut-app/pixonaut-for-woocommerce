@@ -130,7 +130,24 @@ engines are told not to list it, but to follow its links, and its
 canonical address is its own.
 
 With WPML or Polylang, a page's text is translated as any post: a page in
-another language shows its translation and qualifies on its own.
+another language shows its translation and qualifies on its own. A product
+translated into a language has its pages there at addresses of their own,
+made from the theme's and the product's names in that language.
+
+## Search engines
+
+- **Sitemap**: the plugin's sitemap lists each page search engines may
+  list, in each language. The product's own address, a page's old
+  addresses and the pages search engines leave out are in no sitemap, and
+  a product with pages leaves the sitemap of products, in WordPress's,
+  Yoast SEO's and Rank Math's sitemaps alike.
+- **Languages**: a listed page names its translations that are listed too
+  (`hreflang`), in place of the links WPML or Polylang would print.
+- **Structured data**: a page describes the product as a product group
+  per layout, with the variations sold on the page and their prices, the
+  product's other listed pages, and the product's rating. The plugin alone
+  describes it: WooCommerce's, Yoast SEO's and Rank Math's product
+  descriptions are left out on a page.
 
 ## Carts and orders
 

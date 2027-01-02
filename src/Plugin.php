@@ -315,6 +315,7 @@ use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PagePictureFiles;
 use Pixonaut\WooCommerce\Pages\PagePictureRoute;
 use Pixonaut\WooCommerce\Pages\PagePictures;
+use Pixonaut\WooCommerce\Pages\PageAlternates;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageSlugs;
@@ -668,6 +669,7 @@ final class Plugin {
 		( new PageRows() )->register();
 		( new PageSlugs() )->register();
 		( new PageUrls() )->register();
+		( new PageAlternates() )->register();
 		( new PageRequest() )->register();
 		( new PagePurge() )->register();
 		( new PageField() )->register();
