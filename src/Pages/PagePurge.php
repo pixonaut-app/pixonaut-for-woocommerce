@@ -30,10 +30,12 @@ use WP_Term;
  * - whenever `Themes\Projection` works out a product that has pages: after
  *   a template is published, the product is saved, a theme's term is
  *   edited or a theme is excluded;
- * - when a theme's term is edited or deleted: its tag, and its pages'
- *   addresses in every product;
+ * - when a theme's term is edited (under its key before and after) or
+ *   deleted: its tag, and its pages' addresses in every product;
  * - when a page's address changes (`PageSlugs::rename()`);
- * - when a product with pages goes to the trash or is deleted;
+ * - when a product with pages, or one of its variations, is saved, and
+ *   before its post is updated (at the addresses it had), goes to the
+ *   trash or is deleted;
  * - when a page's own text changes (`page()`).
  */
 final class PagePurge {
@@ -46,6 +48,11 @@ final class PagePurge {
 	private const PRODUCT_TAG = 'product-';
 
 	private const THEME_TAG = 'theme-';
+
+	/**
+	 * Arguments of `edit_terms`: the term and its taxonomy.
+	 */
+	private const TERM_EDITING_ARGS = 2;
 
 	/**
 	 * Arguments of `delete_{$taxonomy}`: the term, its taxonomy row and the term as it was.
@@ -73,8 +80,12 @@ final class PagePurge {
 
 	public function register(): void {
 		add_filter( 'wp_headers', array( $this, 'headers' ) );
+		add_action( 'edit_terms', array( $this, 'theme_editing' ), 10, self::TERM_EDITING_ARGS );
 		add_action( 'edited_' . ThemeAttribute::TAXONOMY, array( $this, 'theme_edited' ) );
 		add_action( 'delete_' . ThemeAttribute::TAXONOMY, array( $this, 'theme_deleted' ), 10, self::TERM_DELETED_ARGS );
+		add_action( 'pre_post_update', array( $this, 'product_removed' ) );
+		add_action( 'woocommerce_update_product', array( $this, 'product_saved' ) );
+		add_action( 'woocommerce_update_product_variation', array( $this, 'product_saved' ) );
 		add_action( 'wp_trash_post', array( $this, 'product_removed' ) );
 		add_action( 'before_delete_post', array( $this, 'product_removed' ), self::DELETED_PRIORITY );
 		add_action( 'shutdown', array( self::class, 'flush' ) );
@@ -91,7 +102,9 @@ final class PagePurge {
 		if ( ! is_array( $headers ) || array() === $tags ) {
 			return $headers;
 		}
-		$headers[ self::HEADER ] = implode( ' ', $tags );
+		// Another integration's tags stay beside these.
+		$own                     = is_string( $headers[ self::HEADER ] ?? null ) ? preg_split( '/\s+/', trim( $headers[ self::HEADER ] ), -1, PREG_SPLIT_NO_EMPTY ) : array();
+		$headers[ self::HEADER ] = implode( ' ', array_values( array_unique( array_merge( is_array( $own ) ? $own : array(), $tags ) ) ) );
 		return $headers;
 	}
 
@@ -146,7 +159,23 @@ final class PagePurge {
 		if ( '' === $theme_key ) {
 			return;
 		}
-		self::queue( array( self::theme_tag( $theme_key ) ), array_map( array( PageUrls::class, 'address' ), PageTable::pages_keyed( PageKey::theme( $theme_key ) ) ) );
+		$pages = PageTable::pages_keyed( PageKey::theme( $theme_key ) );
+		// Each address reads its product's post: one query for them all.
+		_prime_post_caches( array_values( array_unique( array_map( static fn ( PageRow $page ): int => $page->product_id, $pages ) ) ), false, false );
+		self::queue( array( self::theme_tag( $theme_key ) ), array_map( array( PageUrls::class, 'address' ), $pages ) );
+	}
+
+	/**
+	 * Purges a theme whose term is about to be edited, under the key it
+	 * has before: an edit can change its slug.
+	 *
+	 * @param mixed $term_id  The term.
+	 * @param mixed $taxonomy Its taxonomy.
+	 */
+	public function theme_editing( mixed $term_id, mixed $taxonomy = null ): void {
+		if ( ThemeAttribute::TAXONOMY === $taxonomy ) {
+			$this->theme_edited( $term_id );
+		}
 	}
 
 	/**
@@ -176,7 +205,22 @@ final class PagePurge {
 	}
 
 	/**
-	 * Purges a product with pages going to the trash, or deleted.
+	 * Purges the product of a product or variation saved: what its pages
+	 * show may have changed before any projection of it runs.
+	 *
+	 * @param mixed $product_id The product or variation.
+	 */
+	public function product_saved( mixed $product_id ): void {
+		$post = get_post( (int) $product_id );
+		if ( $post instanceof WP_Post ) {
+			self::product( 'product_variation' === $post->post_type ? $post->post_parent : $post->ID );
+		}
+	}
+
+	/**
+	 * Purges a product with pages about to be updated, going to the
+	 * trash, or deleted, at the addresses it has before: an update can
+	 * change its slug.
 	 *
 	 * @param mixed $post_id The post.
 	 */

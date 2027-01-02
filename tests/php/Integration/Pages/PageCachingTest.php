@@ -71,6 +71,15 @@ final class PageCachingTest extends PagesTestCase {
 		$this->assertSame( 'product-' . $this->product_id . ' theme-hav', apply_filters( 'wp_headers', array() )[ PagePurge::HEADER ] ?? null );
 	}
 
+	public function test_another_integration_s_tags_stay_in_the_header(): void {
+		$this->sell( array( 'hav' => self::sold() ) );
+		$this->open( home_url( '/produkt/havet-personlig-fodelsetavla/' ) );
+
+		$headers = apply_filters( 'wp_headers', array( PagePurge::HEADER => 'site-1 product-' . $this->product_id ) );
+
+		$this->assertSame( 'site-1 product-' . $this->product_id . ' theme-hav', $headers[ PagePurge::HEADER ] );
+	}
+
 	public function test_a_product_without_pages_is_tagged_with_itself_and_other_responses_are_not_tagged(): void {
 		$this->open( (string) get_permalink( $this->product_id ) );
 		$this->assertSame( array( 'product-' . $this->product_id ), PagePurge::tags() );
@@ -153,6 +162,46 @@ final class PageCachingTest extends PagesTestCase {
 			),
 			$this->purges[0]['urls']
 		);
+	}
+
+	public function test_a_theme_s_slug_changed_purges_its_old_key_too(): void {
+		$this->sell( array( 'hav' => self::sold() ) );
+		$term = $this->theme_term( 'hav', 'Havet' );
+		PagePurge::forget();
+
+		wp_update_term( $term->term_id, ThemeAttribute::TAXONOMY, array( 'slug' => 'ocean' ) );
+		PagePurge::flush();
+
+		$this->assertContains( 'theme-hav', $this->purges[0]['tags'] ?? array() );
+		$this->assertContains( home_url( '/produkt/havet-personlig-fodelsetavla/' ), $this->purges[0]['urls'] );
+	}
+
+	public function test_a_product_saved_purges_it_before_any_projection(): void {
+		$this->sell( array( 'hav' => self::sold() ) );
+		PagePurge::forget();
+
+		$product = $this->product();
+		$product->set_regular_price( '249' );
+		$product->save();
+		PagePurge::flush();
+
+		$this->assertSame( array( 'product-' . $this->product_id ), $this->purges[0]['tags'] ?? null );
+		$this->assertContains( home_url( '/produkt/havet-personlig-fodelsetavla/' ), $this->purges[0]['urls'] );
+	}
+
+	public function test_a_product_whose_address_changes_purges_its_old_addresses(): void {
+		$this->sell( array( 'hav' => self::sold() ) );
+		PagePurge::forget();
+
+		wp_update_post(
+			array(
+				'ID'        => $this->product_id,
+				'post_name' => 'fodelsetavla',
+			)
+		);
+		PagePurge::flush();
+
+		$this->assertContains( home_url( '/produkt/personlig-fodelsetavla/' ), $this->purges[0]['urls'] ?? array(), 'the address it had' );
 	}
 
 	public function test_a_theme_deleted_purges_its_tag(): void {

@@ -1595,8 +1595,10 @@ layout) has a page per theme (or layout), kept in the plugin's table
   fires once with the tags and the addresses ([Hooks](../hooks/)), for a
   CDN that drops by tag or a cache that drops by address. A purge is
   queued by every projection of a product with pages (a template
-  published, a save, a theme's term edited, an exclusion), a page's
-  address changed, a product trashed or deleted, and `PagePurge::page()`
+  published, a save, a theme's term edited, an exclusion), a save of the
+  product or a variation, a product's post about to be updated (at the
+  addresses it had), a theme's slug changed (under its old key too), a
+  page's address changed, a product trashed or deleted, and `PagePurge::page()`
   when a page's own text changes. Kept reads (`ProductPageCache`) are keyed
   by the request's page too, so one page never takes another's designer.
 
