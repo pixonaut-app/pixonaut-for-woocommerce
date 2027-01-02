@@ -269,6 +269,20 @@ KEY target_id (target_id)
 	}
 
 	/**
+	 * The pages of a key across every product, such as a theme's.
+	 *
+	 * @param string $page_key A page key.
+	 * @return list<PageRow>
+	 */
+	public static function pages_keyed( string $page_key ): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; read when a theme changes.
+		$found = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE page_key = %s AND kind = %s ORDER BY product_id, id", $page_key, PageRow::PAGE ) );
+		return array_map( static fn ( object $row ): PageRow => PageRow::from_db( $row ), is_array( $found ) ? array_values( $found ) : array() );
+	}
+
+	/**
 	 * The row of an address: a page, or an old address of one.
 	 *
 	 * @param string $slug The address's last part.

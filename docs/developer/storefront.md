@@ -1168,7 +1168,7 @@ form, which sets its `data-product_variations` before WooCommerce's script
 reads it; a product with no variation to offer keeps WooCommerce's own.
 
 A kept read is found under a key of the plugin's version, a generation, the
-product's version, the locale, the currency, the signed-in shopper's roles,
+product's version, the page of it the request shows, the locale, the currency, the signed-in shopper's roles,
 and, while the store charges taxes, how prices show them, the shopper's VAT
 exemption and the rates of every tax class at the shopper's location and at
 the shop's (the rates, not the address), and the callbacks (by name, not by
@@ -1585,6 +1585,20 @@ layout) has a page per theme (or layout), kept in the plugin's table
   `pixonaut_wc_pages_audit` logs any overlap.
 - **Name**: `PageNames::name()` ("Arktis – Personlig födelsetavla") is the
   page's document title, SEO plugins' title and its heading.
+- **Full-page caches** (`Pages\PagePurge`): a product's response carries a
+  `Surrogate-Key` header, `product-<id>`, and `theme-<key>` on a theme's
+  page. When what a product's pages show changes, the request queues a
+  purge of its tag and of every address the table has of it (its own
+  address, each page's in every state, each old address), read at once; a
+  theme's term edited or deleted queues its tag and its pages' addresses in
+  every product. Once the request is done, `pixonaut_wc_storefront_purge`
+  fires once with the tags and the addresses ([Hooks](../hooks/)), for a
+  CDN that drops by tag or a cache that drops by address. A purge is
+  queued by every projection of a product with pages (a template
+  published, a save, a theme's term edited, an exclusion), a page's
+  address changed, a product trashed or deleted, and `PagePurge::page()`
+  when a page's own text changes. Kept reads (`ProductPageCache`) are keyed
+  by the request's page too, so one page never takes another's designer.
 
 ## JavaScript hooks
 

@@ -15,6 +15,7 @@ use Pixonaut\WooCommerce\Catalogue\ProductConfig;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\TemplateId;
 use Pixonaut\WooCommerce\Catalogue\WaitingJob;
+use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageWriteFailed;
 use Pixonaut\WooCommerce\Schema;
@@ -28,7 +29,8 @@ use WC_Product;
  * side of a product is on (its own configuration's, and each variation's
  * own setup's), works out the themes and layouts it sells
  * (`ProductThemes::projected()`), sets the product's `pa_tema` row to the
- * themes sold, makes and updates its pages (`PageRows`), and queues the
+ * themes sold, makes and updates its pages (`PageRows`), purges them from
+ * a full-page cache (`PagePurge`), and queues the
  * usage report to Pixonaut. It changes nothing
  * when nothing changed, so it can run as often as anything about the
  * product changes: after a re-check (a template published, a connection
@@ -290,6 +292,8 @@ final class Projection {
 			$refused = $e;
 			$changed = true;
 		}
+		// What the pages show may have changed with the product, even where their rows did not.
+		PagePurge::product( $parent->get_id() );
 		if ( $changed || ! $now->is_empty() ) {
 			// Each report replaces the product's last one, so one sent again changes nothing.
 			$this->report->queue( $parent->get_id() );

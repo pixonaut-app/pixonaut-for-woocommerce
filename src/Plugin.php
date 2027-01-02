@@ -301,6 +301,7 @@ use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Pages\PageAudit;
 use Pixonaut\WooCommerce\Pages\PageField;
 use Pixonaut\WooCommerce\Pages\PageHeading;
+use Pixonaut\WooCommerce\Pages\PagePurge;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Pages\PageSlugs;
@@ -651,6 +652,7 @@ final class Plugin {
 		( new PageSlugs() )->register();
 		( new PageUrls() )->register();
 		( new PageRequest() )->register();
+		( new PagePurge() )->register();
 		( new PageField() )->register();
 		( new PageHeading() )->register();
 		( new PageAudit( new WcLogger() ) )->register();
