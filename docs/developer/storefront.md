@@ -1505,7 +1505,12 @@ archives work as they always have.
   its page lets a shopper choose, and its variations the shop offers, in the
   order a filtered listing prefers to open the card on, each with the values
   it is sold in, its displayed price and regular price, and the pictures a
-  filtered card shows of it. Pictures are listed at the `large` size, the
+  filtered card shows of it. A product with pages is a card per page it
+  lists, in its order, each with its `page` key and listed by the Theme
+  attribute, its variations holding the page's theme: an archive that is
+  not one of the product's own categories marks the pages past the
+  product's cap `onlyFiltered` by theme, and leaves out a layout's page
+  past it. A card with a `page` is never another card's swatch. Pictures are listed at the `large` size, the
   one WooCommerce's Product Image block prints on a card; a theme whose
   cards print another size, as a classic theme's loop prints
   `woocommerce_thumbnail`, names it with

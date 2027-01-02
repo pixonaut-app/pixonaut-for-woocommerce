@@ -138,6 +138,11 @@ final class PageRows {
 				$failed[] = $e->getMessage();
 			}
 		}
+		try {
+			$changed = PageCards::rank( $product ) || $changed;
+		} catch ( PageWriteFailed $e ) {
+			$failed[] = $e->getMessage();
+		}
 		if ( array() !== $failed ) {
 			throw new PageWriteFailed( implode( ' ', $failed ) );
 		}

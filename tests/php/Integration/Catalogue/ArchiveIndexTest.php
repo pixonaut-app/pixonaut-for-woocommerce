@@ -12,10 +12,16 @@ use Pixonaut\WooCommerce\Catalogue\ArchiveIndexBuild;
 use Pixonaut\WooCommerce\Catalogue\ArchiveTerms;
 use Pixonaut\WooCommerce\Catalogue\NotLiveProducts;
 use Pixonaut\WooCommerce\Catalogue\SplitListing;
+use Pixonaut\WooCommerce\Pages\CardSettings;
+use Pixonaut\WooCommerce\Pages\PageKey;
+use Pixonaut\WooCommerce\Pages\PagePins;
+use Pixonaut\WooCommerce\Pages\PageRows;
 use Pixonaut\WooCommerce\Settings\Settings;
 use Pixonaut\WooCommerce\Tests\Support\ArchiveIndexClient;
 use Pixonaut\WooCommerce\Tests\Support\FreshRequest;
 use Pixonaut\WooCommerce\Tests\Support\SplitPosters;
+use Pixonaut\WooCommerce\Themes\ProductThemes;
+use Pixonaut\WooCommerce\Themes\ThemeAttribute;
 use WC_Install;
 use WC_Product;
 use WC_Product_Attribute;
@@ -267,6 +273,58 @@ final class ArchiveIndexTest extends WP_UnitTestCase {
 		$this->assertNotContains( 'Slutsåld', array_column( $hidden['cards'], 'title' ) );
 	}
 
+	public function test_a_poster_with_pages_is_a_card_per_page_capped_outside_its_own_category(): void {
+		SplitListing::set_attribute_mode( $this->attributes[ self::PICTURE ], SplitListing::FILTERED );
+		$safari = $this->poster( 'Safari' );
+		$gifts  = wp_insert_term( 'Presenter', 'product_cat' );
+		$this->assertIsArray( $gifts );
+		wp_set_object_terms( $safari->get_id(), array( $this->category, (int) $gifts['term_id'] ), 'product_cat' );
+		// Its own category is another: this one lists its capped set, and a theme's page when filtered by it.
+		update_post_meta( $safari->get_id(), '_yoast_wpseo_primary_product_cat', (string) $gifts['term_id'] );
+		$names = array(
+			'arktis' => 'Arktis',
+			'hav'    => 'Havet',
+			'skog'   => 'Skogen',
+		);
+		$looks = array();
+		foreach ( $names as $key => $name ) {
+			$looks[ $key ] = array(
+				'name'   => $name,
+				'state'  => ProductThemes::SOLD,
+				'reason' => null,
+			);
+		}
+		ThemeAttribute::apply( $safari, $names );
+		$safari = $this->poster( 'Safari' );
+		$sides  = array(
+			'1:front' => array(
+				'template' => 'tpl_poster@1',
+				'themes'   => array(),
+				'layouts'  => array(),
+			),
+		);
+		( new ProductThemes( sides: $sides, themes: $looks, configs: array( $safari->get_id() => array_keys( $looks ) ) ) )->save_to( $safari );
+		( new CardSettings( cap: 1 ) )->save_to( $safari->get_id() );
+		PagePins::set( $safari->get_id(), array( PageKey::theme( 'skog' ) ) );
+		PageRows::project( $safari );
+
+		$index = $this->assert_index_lists_as_the_server(
+			'pages',
+			array(
+				array( 'filter_tema' => 'hav' ),
+				array( 'filter_tema' => 'hav,arktis' ),
+				array(
+					'filter_tema'      => 'hav',
+					'filter_inramning' => 'ram',
+				),
+			)
+		);
+		$pages = array_values( array_filter( $index['cards'], static fn ( array $card ): bool => isset( $card['page'] ) ) );
+		$this->assertSame( array( 'theme:skog', 'theme:arktis', 'theme:hav' ), array_column( $pages, 'page' ), 'its pages in the order it lists them' );
+		$this->assertSame( array( array(), array( 'tema' ), array( 'tema' ) ), array_column( $pages, 'onlyFiltered' ), 'past the cap, a page waits for a filter by its theme' );
+		$this->assertArrayNotHasKey( 'own', $pages[0] );
+	}
+
 	public function test_a_theme_adds_its_own_fields_to_a_cards_variations(): void {
 		add_filter(
 			'pixonaut_wc_archive_index_variation',
@@ -312,14 +370,15 @@ final class ArchiveIndexTest extends WP_UnitTestCase {
 	 * Compares the index with the server-rendered archive for every
 	 * address, every value's count and every sort, and writes the fixture.
 	 *
-	 * @param string $name The case's name, for the fixtures.
+	 * @param string                      $name The case's name, for the fixtures.
+	 * @param list<array<string, string>> $more Addresses the case compares beside `ADDRESSES`.
 	 * @return array<string, mixed> The index.
 	 */
-	private function assert_index_lists_as_the_server( string $name ): array {
+	private function assert_index_lists_as_the_server( string $name, array $more = array() ): array {
 		$index    = $this->index();
 		$client   = new ArchiveIndexClient( $index );
 		$expected = array();
-		foreach ( self::ADDRESSES as $address ) {
+		foreach ( array_merge( self::ADDRESSES, $more ) as $address ) {
 			list( $chosen, $min, $max ) = $this->chosen_in( $address );
 			$server                     = $this->shop( $address );
 			$shown                      = $client->shown( $chosen, $min, $max );
@@ -530,6 +589,25 @@ final class ArchiveIndexTest extends WP_UnitTestCase {
 		$fresh = wc_get_product( $product->get_id() );
 		$this->assertInstanceOf( WC_Product::class, $fresh );
 		return $fresh;
+	}
+
+	/**
+	 * One of the posters, by name.
+	 *
+	 * @param string $name Its name.
+	 */
+	private function poster( string $name ): WC_Product {
+		$ids = wc_get_products(
+			array(
+				'name'   => $name,
+				'return' => 'ids',
+			)
+		);
+		$this->assertIsArray( $ids );
+		$this->assertCount( 1, $ids );
+		$product = wc_get_product( (int) $ids[0] );
+		$this->assertInstanceOf( WC_Product::class, $product );
+		return $product;
 	}
 
 	/**

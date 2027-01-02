@@ -16,9 +16,15 @@ use Pixonaut\WooCommerce\Catalogue\FilterIndex;
 use Pixonaut\WooCommerce\Catalogue\NotLiveProducts;
 use Pixonaut\WooCommerce\Catalogue\SplitCardLooks;
 use Pixonaut\WooCommerce\Catalogue\SplitCards;
+use Pixonaut\WooCommerce\Pages\ListingPlace;
+use Pixonaut\WooCommerce\Pages\PageKey;
+use Pixonaut\WooCommerce\Pages\PageRow;
+use Pixonaut\WooCommerce\Pages\PageTable;
+use Pixonaut\WooCommerce\Pages\PageUrls;
 use WC_Product;
 use WC_Query;
 use WeakMap;
+use WP_Block;
 use WP_Post;
 use WP_Query;
 use WP_Term;
@@ -53,6 +59,15 @@ use WP_Term;
  * is a card none of whose variations does (`FilterMatches`). A card row that names no card of the product any more
  * (rows written before the product's cards changed, until they are
  * written again) shows the product as itself, and has its rows written.
+ *
+ * A product with pages is listed once per page the listing's place admits
+ * (`ListingPlace`), in the product's order of cards (`PageCards`): the
+ * same query joins its page rows, so the count, the pages and the sorting
+ * take each page as a product too. Its card links to its page, with the
+ * variation the filters chose while one is on: a page's card holding a
+ * frame a filter chose is worked out as the listing runs, never kept. It
+ * has no split card rows. A Product Collection with a query of its own
+ * lists it as its collection's first cards.
  */
 final class SplitCardListings {
 
@@ -70,6 +85,37 @@ final class SplitCardListings {
 	 * The column holding a row's card value.
 	 */
 	private const FIELD = 'pixonaut_wc_split_term';
+
+	/**
+	 * The joined page rows' alias.
+	 */
+	private const PAGE_ALIAS = 'pixonaut_page';
+
+	/**
+	 * The column holding a row's page key.
+	 */
+	private const PAGE_FIELD = 'pixonaut_wc_page_key';
+
+	/**
+	 * The query variable marking a Product Collection with a query of its own.
+	 */
+	public const COLLECTION_VAR = 'pixonaut_wc_collection';
+
+	/**
+	 * The Product Collections listing products beside another, which list
+	 * each product once.
+	 */
+	private const BESIDE_COLLECTIONS = array( 'woocommerce/product-collection/related', 'woocommerce/product-collection/upsells', 'woocommerce/product-collection/cross-sells' );
+
+	/**
+	 * After WooCommerce builds a Product Collection's query, at 10.
+	 */
+	private const COLLECTION_PRIORITY = 20;
+
+	/**
+	 * Arguments of `query_loop_block_query_vars`.
+	 */
+	private const COLLECTION_ARGS = 2;
 
 	/**
 	 * After WooCommerce's own clauses, such as its price sort, so a card's
@@ -100,6 +146,13 @@ final class SplitCardListings {
 	 * @var array{0: int, 1: string}|null
 	 */
 	private ?array $current = null;
+
+	/**
+	 * The product and page key of the page being shown as a card, while one is.
+	 *
+	 * @var array{0: int, 1: string}|null
+	 */
+	private ?array $page = null;
 
 	/**
 	 * The posts of the listing's results, by the post object it holds.
@@ -140,6 +193,7 @@ final class SplitCardListings {
 
 	public function register(): void {
 		add_filter( 'posts_clauses', array( $this, 'clauses' ), self::CLAUSES_PRIORITY, 2 );
+		add_filter( 'query_loop_block_query_vars', array( $this, 'mark_collection' ), self::COLLECTION_PRIORITY, self::COLLECTION_ARGS );
 		add_filter( 'posts_results', array( $this, 'results' ), 10, 2 );
 		add_action( 'the_post', array( $this, 'enter' ), 10, 2 );
 		add_action( 'loop_end', array( $this, 'leave' ) );
@@ -159,6 +213,36 @@ final class SplitCardListings {
 	}
 
 	/**
+	 * Whether a query is a Product Collection's with a query of its own
+	 * (`mark_collection()`).
+	 *
+	 * @param WP_Query $query A query.
+	 */
+	private static function lists_collection( WP_Query $query ): bool {
+		return ! is_admin() && true === $query->get( self::COLLECTION_VAR );
+	}
+
+	/**
+	 * Marks the query of a Product Collection block with a query of its
+	 * own, which lists a product with pages as its collection's cards; one
+	 * listing products beside another (related, upsells, cross-sells) and
+	 * one inheriting the archive's query are left alone.
+	 *
+	 * @param mixed $query The block's query variables.
+	 * @param mixed $block The block.
+	 * @return mixed
+	 */
+	public function mark_collection( mixed $query, mixed $block ): mixed {
+		$context = $block instanceof WP_Block ? $block->context : array();
+		$own     = is_array( $context['query'] ?? null ) && true === ( $context['query']['isProductCollectionBlock'] ?? false ) && true !== ( $context['query']['inherit'] ?? false );
+		if ( ! is_array( $query ) || ! $own || in_array( $context['collection'] ?? '', self::BESIDE_COLLECTIONS, true ) ) {
+			return $query;
+		}
+		$query[ self::COLLECTION_VAR ] = true;
+		return $query;
+	}
+
+	/**
 	 * A listing's query, joined to its products' card rows.
 	 *
 	 * @param mixed $clauses The query's clauses.
@@ -167,6 +251,9 @@ final class SplitCardListings {
 	 */
 	public function clauses( mixed $clauses, mixed $query ): mixed {
 		$alias = self::ALIAS;
+		if ( is_array( $clauses ) && $query instanceof WP_Query && self::lists_collection( $query ) ) {
+			return self::join_pages( $clauses, ListingPlace::collection() );
+		}
 		if ( ! is_array( $clauses ) || ! $query instanceof WP_Query || ! self::lists_cards( $query ) || str_contains( (string) ( $clauses['join'] ?? '' ), " AS {$alias} " ) ) {
 			return $clauses;
 		}
@@ -187,6 +274,40 @@ final class SplitCardListings {
 			$hidden[ $product_id ] = array_values( array_unique( array_merge( $hidden[ $product_id ] ?? array(), $keys ) ) );
 		}
 		$clauses['where'] .= self::filtered_cards( $chosen, FilterMatches::exempt( $chosen ), $alias ) . self::unfiltered_levels( $chosen, $alias ) . self::shown_cards( $hidden, $alias );
+		return self::join_pages( $clauses, ListingPlace::of_query( $query, $chosen ) );
+	}
+
+	/**
+	 * A listing's query joined to its products' pages the place admits
+	 * (`ListingPlace`), so it returns a product with pages once per page
+	 * it admits, in the product's order of cards, and leaves out one with
+	 * pages but none admitted. A product with none is returned once, as
+	 * itself. A product with pages has no split card rows (`SplitCards`),
+	 * so the two joins never multiply.
+	 *
+	 * @param array<array-key, mixed> $clauses The query's clauses.
+	 * @param ListingPlace            $place   Where the listing is.
+	 * @return array<array-key, mixed>
+	 */
+	private static function join_pages( array $clauses, ListingPlace $place ): array {
+		$alias = self::PAGE_ALIAS;
+		if ( str_contains( (string) ( $clauses['join'] ?? '' ), " AS {$alias} " ) ) {
+			return $clauses;
+		}
+		global $wpdb;
+		$table    = PageTable::table();
+		$kind     = esc_sql( PageRow::PAGE );
+		$lang     = esc_sql( PageTable::SITE_LANG );
+		$gone     = esc_sql( PageRow::GONE );
+		$unranked = (int) PageRow::UNRANKED;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names, a constant alias, escaped constants and the place's prepared condition.
+		$clauses['join'] = ( $clauses['join'] ?? '' ) . " LEFT JOIN {$table} AS {$alias} ON ( {$alias}.product_id = {$wpdb->posts}.ID AND {$alias}.kind = '{$kind}' AND {$alias}.lang = '{$lang}' AND {$alias}.card_rank >= 0 AND " . $place->condition( $alias ) . ' )';
+		// A product with ranked pages is listed as the pages the place admits; one not ranked yet, once, as itself.
+		$clauses['where'] = ( $clauses['where'] ?? '' ) . " AND ( {$alias}.id IS NOT NULL OR NOT EXISTS ( SELECT 1 FROM {$table} AS paged WHERE paged.product_id = {$wpdb->posts}.ID AND paged.kind = '{$kind}' AND paged.state <> '{$gone}' AND paged.card_rank <> {$unranked} ) )";
+		// phpcs:enable
+		$clauses['fields']  = ( $clauses['fields'] ?? '' ) . ", {$alias}.page_key AS " . self::PAGE_FIELD;
+		$clauses['groupby'] = '' === trim( (string) ( $clauses['groupby'] ?? '' ) ) ? '' : $clauses['groupby'] . ", {$alias}.id";
+		$clauses['orderby'] = '' === trim( (string) ( $clauses['orderby'] ?? '' ) ) ? "{$alias}.card_rank ASC" : $clauses['orderby'] . ", {$alias}.card_rank ASC";
 		return $clauses;
 	}
 
@@ -329,7 +450,7 @@ final class SplitCardListings {
 	 * @return mixed
 	 */
 	public function results( mixed $posts, mixed $query ): mixed {
-		if ( ! is_array( $posts ) || ! $query instanceof WP_Query || ! self::lists_cards( $query ) ) {
+		if ( ! is_array( $posts ) || ! $query instanceof WP_Query || ! ( self::lists_cards( $query ) || self::lists_collection( $query ) ) ) {
 			return $posts;
 		}
 		$carded = array();
@@ -338,7 +459,16 @@ final class SplitCardListings {
 			if ( $post instanceof WP_Post ) {
 				$this->listed[ $post ] = true;
 			}
-			if ( ! $post instanceof WP_Post || ! property_exists( $post, self::FIELD ) ) {
+			if ( ! $post instanceof WP_Post ) {
+				continue;
+			}
+			$page = property_exists( $post, self::PAGE_FIELD ) ? $post->{self::PAGE_FIELD} : null;
+			unset( $post->{self::PAGE_FIELD} );
+			if ( is_string( $page ) && null !== PageKey::parse( $page ) ) {
+				$this->cards[ $post ] = $page;
+				continue;
+			}
+			if ( ! property_exists( $post, self::FIELD ) ) {
 				continue;
 			}
 			$key = $post->{self::FIELD};
@@ -367,6 +497,7 @@ final class SplitCardListings {
 	public function enter( mixed $post, mixed $query = null ): void {
 		if ( $query instanceof WP_Query && ! $query->in_the_loop ) {
 			$this->current   = null;
+			$this->page      = null;
 			$this->listed_id = null;
 			return;
 		}
@@ -374,8 +505,10 @@ final class SplitCardListings {
 			return;
 		}
 		$key             = $this->current_key( $post );
-		$this->current   = self::NO_CARD === $key ? null : array( $post->ID, $key );
-		$this->listed_id = isset( $this->listed[ $post ] ) || null !== $this->current ? $post->ID : null;
+		$is_page         = null !== PageKey::parse( $key );
+		$this->current   = self::NO_CARD === $key || $is_page ? null : array( $post->ID, $key );
+		$this->page      = $is_page ? array( $post->ID, $key ) : null;
+		$this->listed_id = isset( $this->listed[ $post ] ) || null !== $this->current || null !== $this->page ? $post->ID : null;
 		$this->shown[]   = array( $post->ID, $key );
 	}
 
@@ -389,7 +522,7 @@ final class SplitCardListings {
 	 */
 	private function current_key( WP_Post $post ): string {
 		$key = $this->cards[ $post ] ?? self::NO_CARD;
-		if ( self::NO_CARD === $key ) {
+		if ( self::NO_CARD === $key || null !== PageKey::parse( $key ) ) {
 			return $key;
 		}
 		$product = wc_get_product( $post->ID );
@@ -411,10 +544,21 @@ final class SplitCardListings {
 	}
 
 	/**
+	 * The product and page key of the page a loop shows as a card now;
+	 * null while it shows none.
+	 *
+	 * @return array{0: int, 1: string}|null
+	 */
+	public function current_page(): ?array {
+		return $this->page;
+	}
+
+	/**
 	 * Forgets the card once its loop ends.
 	 */
 	public function leave(): void {
 		$this->current   = null;
+		$this->page      = null;
 		$this->listed_id = null;
 	}
 
@@ -434,7 +578,31 @@ final class SplitCardListings {
 		if ( ! $product instanceof WC_Product ) {
 			return $url;
 		}
+		if ( null !== $this->page && $this->page[0] === $post->ID ) {
+			// The page's address is read through this filter too: not as a card's.
+			$listed          = $this->listed_id;
+			$this->listed_id = null;
+			try {
+				return self::page_link( $product, $this->page[1], $url );
+			} finally {
+				$this->listed_id = $listed;
+			}
+		}
 		return self::card_link( $product, null !== $this->current && $this->current[0] === $post->ID ? $this->current[1] : self::NO_CARD, $url );
+	}
+
+	/**
+	 * A page's card's link: the page's address, with the values of the
+	 * variation the filters chose while one is on, a frame's, say.
+	 *
+	 * @param WC_Product $product  A product with pages.
+	 * @param string     $page_key The page's key.
+	 * @param string     $url      The product's address.
+	 */
+	private static function page_link( WC_Product $product, string $page_key, string $url ): string {
+		$link    = PageUrls::url( $product, $page_key ) ?? $url;
+		$opening = FilteredOpening::values( $product, self::NO_CARD );
+		return array() === $opening ? $link : QueryNames::shorten( add_query_arg( array_map( 'rawurlencode', $opening ), $link ) );
 	}
 
 	/**
@@ -595,7 +763,7 @@ final class SplitCardListings {
 				foreach ( $shown as $index => $card ) {
 					if ( $card[0] === (int) $found[1] ) {
 						unset( $shown[ $index ] );
-						return self::NO_CARD === $card[1] ? $found[0] : 'data-wp-key="product-item-' . $card[0] . '-' . str_replace( SplitCards::KEY_SEPARATOR, self::BLOCK_KEY_SEPARATOR, $card[1] ) . '"';
+						return self::NO_CARD === $card[1] ? $found[0] : 'data-wp-key="product-item-' . $card[0] . '-' . str_replace( array( SplitCards::KEY_SEPARATOR, PageKey::SEPARATOR ), self::BLOCK_KEY_SEPARATOR, $card[1] ) . '"';
 					}
 				}
 				return $found[0];

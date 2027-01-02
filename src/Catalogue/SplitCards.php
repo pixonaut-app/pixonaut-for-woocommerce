@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Schema;
 use WC_Product;
 use WC_Product_Attribute;
@@ -32,7 +33,8 @@ use WP_Term;
  * its key when the product's attributes change places; `NO_VALUE` for the
  * card of the variations none of the attributes applies to, which shows the
  * product as itself. A product whose combinations would come to more than
- * `MAX_CARDS` cards is listed once. The keys are kept as meta
+ * `MAX_CARDS` cards is listed once, and so is a product with pages, which
+ * the shop lists once per page instead (`Pages\PageCards`). The keys are kept as meta
  * rows on the product, one per card in the product's order of values, so
  * the shop's listings can join them and count, page and sort the cards in
  * SQL. They are written again whenever what they come from changes: the
@@ -589,7 +591,11 @@ final class SplitCards {
 		if ( isset( self::$cards[ $product_id ] ) ) {
 			return self::$cards[ $product_id ];
 		}
-		$listed   = SplitListing::modes_of( $product );
+		$listed = SplitListing::modes_of( $product );
+		if ( array() !== $listed && PageUrls::has_pages( $product_id ) ) {
+			// A product with pages is listed once per page (`Pages\PageCards`), never by a value of what is made.
+			$listed = array();
+		}
 		$always   = array();
 		$sets     = array( array() );
 		$filtered = 0;

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T02:03:23+00:00\n"
+"POT-Creation-Date: 2027-01-02T02:55:04+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1416,11 +1416,11 @@ msgstr ""
 "dans l'ordre des attributs du produit."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/GetProductThemes.php:33
+#: src/Abilities/GetProductThemes.php:36
 msgid "Read the themes a product sells"
 msgstr "Lire les thèmes vendus par un produit"
 
-#: src/Abilities/GetProductThemes.php:34
+#: src/Abilities/GetProductThemes.php:37
 msgid ""
 "Reads the themes (such as Havet) and layouts a product's Pixonaut templates "
 "are drawn in, by theme key and layout handle. Each theme sold is a page of "
@@ -1428,10 +1428,19 @@ msgid ""
 "`sold`; `excluded`, which the product does not sell by the store's choice; "
 "or `unavailable`, with `reason`: `retired` in Pixonaut (only reorders of "
 "designs made in it), `not_ready`, or `not_on_every_side` (a printed side has "
-"no such theme). `default_theme` is the page a link naming none opens on. "
-"`held` says why the product stays on its templates' previous versions: the "
-"newer version lacks a theme or layout it sells; null when it does not. "
-"Change what it sells with `set-product-themes`."
+"no such theme). `default_theme` is the page a link naming none opens on: the "
+"first pinned theme sold, else the first sold by name. `cards` says how the "
+"product is listed: one card per theme sold, `listing` holding the store's "
+"choices (`cap`, the most cards the shop page, tags and other categories "
+"list, null for all; `sort`: `alphabetical`, `popular`, `manual` by `order`, "
+"or `newest`; `collection`, the cards a Product Collection block with its own "
+"query lists) and `order` each card's page key in the order listed, with "
+"`capped` true for those a capped listing shows. Pinned pages (`set-page-"
+"settings`) come first and show in every listing. Its own category, a theme's "
+"archive and a filter by theme list every card. `held` says why the product "
+"stays on its templates' previous versions: the newer version lacks a theme "
+"or layout it sells; null when it does not. Change what it sells with `set-"
+"product-themes`."
 msgstr ""
 "Lit les thèmes (comme Havet) et les mises en page dans lesquels les modèles "
 "Pixonaut d'un produit sont dessinés, par clé de thème et identifiant de mise "
@@ -1441,10 +1450,20 @@ msgstr ""
 "`retired` dans Pixonaut (seulement les nouvelles commandes de créations "
 "faites dans ce thème), `not_ready` ou `not_on_every_side` (une face imprimée "
 "n'a pas ce thème). `default_theme` est la page qu'ouvre un lien qui n'en "
-"nomme aucune. `held` indique pourquoi le produit reste sur les versions "
-"précédentes de ses modèles : la version plus récente n'a plus un thème ou "
-"une mise en page qu'il vend ; null sinon. Modifiez ce qu'il vend avec `set-"
-"product-themes`."
+"nomme aucune : le premier thème épinglé vendu, sinon le premier vendu par "
+"ordre de nom. `cards` indique comment le produit est listé : une carte par "
+"thème vendu, `listing` contenant les choix de la boutique (`cap`, le nombre "
+"maximal de cartes que listent la page boutique, les étiquettes et les autres "
+"catégories, null pour toutes ; `sort` : `alphabetical`, `popular`, `manual` "
+"selon `order`, ou `newest` ; `collection`, les cartes que liste un bloc "
+"Collection de produits avec sa propre requête) et `order` la clé de page de "
+"chaque carte dans l'ordre listé, avec `capped` vrai pour celles qu'une liste "
+"plafonnée affiche. Les pages épinglées (`set-page-settings`) viennent en "
+"premier et figurent dans chaque liste. Sa propre catégorie, l'archive d'un "
+"thème et un filtre par thème listent toutes les cartes. `held` indique "
+"pourquoi le produit reste sur les versions précédentes de ses modèles : la "
+"version plus récente n'a plus un thème ou une mise en page qu'il vend ; null "
+"sinon. Modifiez ce qu'il vend avec `set-product-themes`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetProductVariationPlan.php:30
@@ -4125,42 +4144,57 @@ msgid "The image of card %s is not a public URL."
 msgstr "L'image de la carte %s n'est pas une URL publique."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
-#: src/Abilities/SetProductThemes.php:55
+#: src/Abilities/SetProductThemes.php:57
 msgid "Set the themes a product does not sell"
 msgstr "Définir les thèmes qu’un produit ne vend pas"
 
-#: src/Abilities/SetProductThemes.php:56
+#: src/Abilities/SetProductThemes.php:58
 msgid ""
 "Sets the themes, by theme key, and layouts, by handle, a product does not "
 "sell, as `get-product-themes` lists them: `excluded_themes` and "
 "`excluded_layouts` replace the product's lists; one left out keeps its list. "
-"Every theme and layout of its templates not excluded is sold once Pixonaut "
-"has it ready on every printed side. The product's Theme attribute follows "
-"within a minute. Excluding a theme or layout a newer template version lacks "
-"(`held`) lets the product move to that version at its next check, which is "
-"queued. The answer is what the product has now, as `get-product-themes` "
-"gives it; its states follow the change once the product's themes are worked "
-"out again."
+"`listing` sets how the product is listed, as `get-product-themes` describes "
+"it under `cards`: each setting given replaces the product's, one left out is "
+"kept; the manual order names the product's page keys. Every theme and layout "
+"of its templates not excluded is sold once Pixonaut has it ready on every "
+"printed side. The product's Theme attribute follows within a minute. "
+"Excluding a theme or layout a newer template version lacks (`held`) lets the "
+"product move to that version at its next check, which is queued. The answer "
+"is what the product has now, as `get-product-themes` gives it; its states "
+"follow the change once the product's themes are worked out again."
 msgstr ""
 "Définit les thèmes, par clé de thème, et les mises en page, par identifiant, "
 "qu'un produit ne vend pas, tels que `get-product-themes` les liste : "
 "`excluded_themes` et `excluded_layouts` remplacent les listes du produit ; "
-"une liste omise est conservée. Chaque thème et chaque mise en page de ses "
-"modèles non exclus est vendu dès que Pixonaut l'a prêt sur chaque face "
-"imprimée. L'attribut Thème du produit suit en moins d'une minute. Exclure un "
-"thème ou une mise en page qui manque à une version plus récente du modèle "
-"(`held`) permet au produit de passer à cette version lors de sa prochaine "
-"vérification, mise en file d'attente. La réponse est ce que le produit a "
-"maintenant, tel que `get-product-themes` le donne ; ses états suivent le "
-"changement une fois les thèmes du produit recalculés."
+"une liste omise est conservée. `listing` définit comment le produit est "
+"listé, tel que `get-product-themes` le décrit sous `cards` : chaque réglage "
+"donné remplace celui du produit, un réglage omis est conservé ; l'ordre "
+"manuel nomme les clés de page du produit. Chaque thème et chaque mise en "
+"page de ses modèles non exclus est vendu dès que Pixonaut l'a prêt sur "
+"chaque face imprimée. L'attribut Thème du produit suit en moins d'une "
+"minute. Exclure un thème ou une mise en page qui manque à une version plus "
+"récente du modèle (`held`) permet au produit de passer à cette version lors "
+"de sa prochaine vérification, mise en file d'attente. La réponse est ce que "
+"le produit a maintenant, tel que `get-product-themes` le donne ; ses états "
+"suivent le changement une fois les thèmes du produit recalculés."
 
-#: src/Abilities/SetProductThemes.php:91
+#: src/Abilities/SetProductThemes.php:94
 msgid ""
 "Themes are sold by the product, not by one of its variations: give the "
 "product's id."
 msgstr ""
 "Les thèmes sont vendus par le produit, pas par l’une de ses variations : "
 "indiquez l’ID du produit."
+
+#. translators: 1: the setting, order; 2: the page keys, comma separated.
+#: src/Abilities/SetProductThemes.php:106
+#, php-format
+msgid ""
+"The product has no page %2$s, named in %1$s: use the page keys `get-product-"
+"themes` lists under `cards`."
+msgstr ""
+"Le produit n'a pas de page %2$s, indiquée dans %1$s : utilisez les clés de "
+"page que `get-product-themes` liste sous `cards`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/SetProductValues.php:75
@@ -6856,37 +6890,37 @@ msgid "%s (prints only on a blank)"
 msgstr "%s (imprime uniquement sur un produit vierge)"
 
 #. translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab.
-#: src/Admin/ProductThemesField.php:106
+#: src/Admin/ProductThemesField.php:126
 msgid "Retired in Pixonaut: only reorders of designs made in it"
 msgstr ""
 "Retiré dans Pixonaut : seulement les nouvelles commandes de créations faites "
 "dans ce thème"
 
 #. translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab.
-#: src/Admin/ProductThemesField.php:108
+#: src/Admin/ProductThemesField.php:128
 msgid "Not ready in Pixonaut yet"
 msgstr "Pas encore prêt dans Pixonaut"
 
 #. translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab.
-#: src/Admin/ProductThemesField.php:110
+#: src/Admin/ProductThemesField.php:130
 msgid "Not on every printed side"
 msgstr "Pas sur toutes les faces imprimées"
 
 #. translators: %s: a theme's name, such as Havet. Part of the notice on a product held on an older template version: "the new version has no theme Havet".
-#: src/Admin/ProductThemesField.php:174
+#: src/Admin/ProductThemesField.php:230
 #, php-format
 msgid "theme %s"
 msgstr "thème %s"
 
 #
 #. translators: %s: a layout's name, such as Stående. Part of the notice on a product held on an older template version: "the new version has no layout Stående".
-#: src/Admin/ProductThemesField.php:176
+#: src/Admin/ProductThemesField.php:232
 #, php-format
 msgid "layout %s"
 msgstr "mise en page %s"
 
 #. translators: 1: the template's name, such as Födelsetavla. 2: what the new version lacks, such as "theme Havet". 3: the names of the missing themes or layouts, such as Havet. Notice in the product's Pixonaut tab.
-#: src/Admin/ProductThemesField.php:180
+#: src/Admin/ProductThemesField.php:236
 #, php-format
 msgid ""
 "Still on the previous version of %1$s: the new version has no %2$s. Stop "
@@ -7026,23 +7060,32 @@ msgstr "Choix du rendu de l'image de la variation"
 msgid "%1$s, photo %2$d"
 msgstr "%1$s, photo %2$d"
 
+#. translators: Note under the "Cards in the shop" menu of an attribute set to a card per value, on a product with a page per theme.
+#: src/Admin/SplitListingFields.php:149
+msgid ""
+"This product is listed as a card per theme, not per value: a value makes its "
+"own card only while a filter chooses it."
+msgstr ""
+"Ce produit est listé avec une carte par thème, et non par valeur : une "
+"valeur n'a sa propre carte que lorsqu'un filtre la choisit."
+
 #. translators: Option of the "Cards in the shop" menu of a product attribute: the shop lists a product once, whatever this attribute's value.
-#: src/Admin/SplitListingFields.php:307
+#: src/Admin/SplitListingFields.php:323
 msgid "One card for all values"
 msgstr "Une carte pour toutes les valeurs"
 
 #. translators: Option of the "Cards in the shop" menu of a product attribute: the shop always lists each of the attribute's values as its own card.
-#: src/Admin/SplitListingFields.php:309
+#: src/Admin/SplitListingFields.php:325
 msgid "A card per value"
 msgstr "Une carte par valeur"
 
 #. translators: Option of the "Cards in the shop" menu of a product attribute: the shop lists each of the attribute's values as its own card only while a customer filters by the attribute.
-#: src/Admin/SplitListingFields.php:311
+#: src/Admin/SplitListingFields.php:327
 msgid "A card per value while filtered by it"
 msgstr "Une carte par valeur lors d’un filtrage par l’attribut"
 
 #. translators: Option of the "Cards in the shop" menu on an attribute's row in a product's Attributes tab, following the attribute's own setting. %s: that setting, such as "A card per value".
-#: src/Admin/SplitListingFields.php:325
+#: src/Admin/SplitListingFields.php:341
 #, php-format
 msgid "Auto: %s, as the attribute"
 msgstr "Auto : %s, comme l'attribut"
@@ -7566,7 +7609,7 @@ msgstr "La première vue de l'emplacement"
 #. translators: Column of the pricing rule's example on the settings page: the price the rule sets.
 #. translators: Column of the Prices table of the product edit page: the regular price in the store.
 #. translators: Column heading in the email to the merchant about prices below the lowest margin.
-#: src/Catalogue/ArchiveIndexBuild.php:319 templates/admin/price-example.php:26
+#: src/Catalogue/ArchiveIndexBuild.php:350 templates/admin/price-example.php:26
 #: templates/admin/product-prices.php:97 templates/admin/product-prices.php:114
 #: templates/emails/margin-floor.php:37
 msgid "Price"
@@ -14855,20 +14898,20 @@ msgid "As the product’s store settings say"
 msgstr "Selon les réglages de la boutique du produit"
 
 #. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the themes, such as Havet, the product's templates are drawn in.
-#: templates/admin/product-themes.php:52
+#: templates/admin/product-themes.php:54
 msgctxt "product section"
 msgid "Themes"
 msgstr "Thèmes"
 
 #. translators: %d: how many themes the product sells. Summary of the Themes section of the product edit page.
-#: templates/admin/product-themes.php:56
+#: templates/admin/product-themes.php:58
 #, php-format
 msgid "%d theme sold"
 msgid_plural "%d themes sold"
 msgstr[0] "%d thème vendu"
 msgstr[1] "%d thèmes vendus"
 
-#: templates/admin/product-themes.php:63
+#: templates/admin/product-themes.php:65
 msgid ""
 "Each theme the product’s templates are drawn in is a page of the product, "
 "listed under the product’s Theme attribute. Untick one to stop selling it "
@@ -14879,9 +14922,68 @@ msgstr ""
 "plus le vendre ici ; il reste dans Pixonaut."
 
 #. translators: Heading of the layouts, such as Stående, in the Themes section of the product edit page.
-#: templates/admin/product-themes.php:68
+#: templates/admin/product-themes.php:70
 msgid "Layouts"
 msgstr "Mises en page"
+
+#. translators: An order of a product's cards in the shop's listings. Product's Pixonaut tab.
+#: templates/admin/product-themes.php:77
+msgid "By name"
+msgstr "Par nom"
+
+#. translators: An order of a product's cards in the shop's listings. Product's Pixonaut tab.
+#: templates/admin/product-themes.php:79
+msgid "Best sellers first"
+msgstr "Meilleures ventes d'abord"
+
+#. translators: An order of a product's cards in the shop's listings, set through the store's AI tools. Product's Pixonaut tab.
+#: templates/admin/product-themes.php:81
+msgid "Your own order"
+msgstr "Votre propre ordre"
+
+#. translators: An order of a product's cards in the shop's listings. Product's Pixonaut tab.
+#: templates/admin/product-themes.php:83
+msgid "Newest first"
+msgstr "Les plus récents d'abord"
+
+#. translators: Heading of how a product's pages are shown in the shop's listings, in the Themes section of the product edit page.
+#. translators: Label of a menu on the screen that adds or edits a product attribute: whether the shop lists each of the attribute's values as its own card.
+#. translators: Label of a menu on an attribute's row in the product's Attributes tab: whether the shop lists each of the attribute's values as its own card.
+#: templates/admin/product-themes.php:86
+#: templates/admin/split-attribute-field.php:22
+#: templates/admin/split-listing-control.php:29
+msgid "Cards in the shop"
+msgstr "Cartes dans la boutique"
+
+#. translators: Heading of how a product's pages are shown in the shop's listings, in the Themes section of the product edit page.
+#: templates/admin/product-themes.php:87
+msgid ""
+"The shop lists a card for each page sold: each theme, or each layout of a "
+"product without themes. Its own category, a theme’s page and a filter by "
+"theme list them all; the shop page, tags and other categories list the first "
+"ones."
+msgstr ""
+"La boutique liste une carte pour chaque page vendue : chaque thème, ou "
+"chaque mise en page d'un produit sans thème. Sa propre catégorie, la page "
+"d'un thème et un filtre par thème les listent toutes ; la page boutique, les "
+"étiquettes et les autres catégories listent les premières."
+
+#: templates/admin/product-themes.php:89
+msgid "Cards listed elsewhere"
+msgstr "Cartes listées ailleurs"
+
+#. translators: Placeholder of an empty limit on a product's cards: every card is listed.
+#: templates/admin/product-themes.php:90
+msgid "All"
+msgstr "Toutes"
+
+#: templates/admin/product-themes.php:93
+msgid "Order of cards"
+msgstr "Ordre des cartes"
+
+#: templates/admin/product-themes.php:101
+msgid "Cards in product collections"
+msgstr "Cartes dans les collections de produits"
 
 #. translators: Label of the table pairing each variation with a variant of the blank. Admin product page.
 #: templates/admin/product-variant-pairing.php:26
@@ -15357,13 +15459,6 @@ msgstr "Arrêter"
 #: templates/admin/regenerate-now.php:66
 msgid "Close"
 msgstr "Fermer"
-
-#. translators: Label of a menu on the screen that adds or edits a product attribute: whether the shop lists each of the attribute's values as its own card.
-#. translators: Label of a menu on an attribute's row in the product's Attributes tab: whether the shop lists each of the attribute's values as its own card.
-#: templates/admin/split-attribute-field.php:22
-#: templates/admin/split-listing-control.php:28
-msgid "Cards in the shop"
-msgstr "Cartes dans la boutique"
 
 #. translators: Help under the "Cards in the shop" menu on the screen that adds or edits a product attribute.
 #: templates/admin/split-attribute-field.php:24
@@ -15981,6 +16076,57 @@ msgid "%s view"
 msgid_plural "%s views"
 msgstr[0] "%s vue"
 msgstr[1] "%s vues"
+
+#~ msgid ""
+#~ "Reads the themes (such as Havet) and layouts a product's Pixonaut "
+#~ "templates are drawn in, by theme key and layout handle. Each theme sold "
+#~ "is a page of the product, listed under its Theme attribute (`pa_tema`). "
+#~ "`state` is `sold`; `excluded`, which the product does not sell by the "
+#~ "store's choice; or `unavailable`, with `reason`: `retired` in Pixonaut "
+#~ "(only reorders of designs made in it), `not_ready`, or "
+#~ "`not_on_every_side` (a printed side has no such theme). `default_theme` "
+#~ "is the page a link naming none opens on. `held` says why the product "
+#~ "stays on its templates' previous versions: the newer version lacks a "
+#~ "theme or layout it sells; null when it does not. Change what it sells "
+#~ "with `set-product-themes`."
+#~ msgstr ""
+#~ "Lit les thèmes (comme Havet) et les mises en page dans lesquels les "
+#~ "modèles Pixonaut d'un produit sont dessinés, par clé de thème et "
+#~ "identifiant de mise en page. Chaque thème vendu est une page du produit, "
+#~ "listée sous son attribut Thème (`pa_tema`). `state` vaut `sold` ; "
+#~ "`excluded`, que le produit ne vend pas par choix de la boutique ; ou "
+#~ "`unavailable`, avec `reason` : `retired` dans Pixonaut (seulement les "
+#~ "nouvelles commandes de créations faites dans ce thème), `not_ready` ou "
+#~ "`not_on_every_side` (une face imprimée n'a pas ce thème). `default_theme` "
+#~ "est la page qu'ouvre un lien qui n'en nomme aucune. `held` indique "
+#~ "pourquoi le produit reste sur les versions précédentes de ses modèles : "
+#~ "la version plus récente n'a plus un thème ou une mise en page qu'il "
+#~ "vend ; null sinon. Modifiez ce qu'il vend avec `set-product-themes`."
+
+#~ msgid ""
+#~ "Sets the themes, by theme key, and layouts, by handle, a product does not "
+#~ "sell, as `get-product-themes` lists them: `excluded_themes` and "
+#~ "`excluded_layouts` replace the product's lists; one left out keeps its "
+#~ "list. Every theme and layout of its templates not excluded is sold once "
+#~ "Pixonaut has it ready on every printed side. The product's Theme "
+#~ "attribute follows within a minute. Excluding a theme or layout a newer "
+#~ "template version lacks (`held`) lets the product move to that version at "
+#~ "its next check, which is queued. The answer is what the product has now, "
+#~ "as `get-product-themes` gives it; its states follow the change once the "
+#~ "product's themes are worked out again."
+#~ msgstr ""
+#~ "Définit les thèmes, par clé de thème, et les mises en page, par "
+#~ "identifiant, qu'un produit ne vend pas, tels que `get-product-themes` les "
+#~ "liste : `excluded_themes` et `excluded_layouts` remplacent les listes du "
+#~ "produit ; une liste omise est conservée. Chaque thème et chaque mise en "
+#~ "page de ses modèles non exclus est vendu dès que Pixonaut l'a prêt sur "
+#~ "chaque face imprimée. L'attribut Thème du produit suit en moins d'une "
+#~ "minute. Exclure un thème ou une mise en page qui manque à une version "
+#~ "plus récente du modèle (`held`) permet au produit de passer à cette "
+#~ "version lors de sa prochaine vérification, mise en file d'attente. La "
+#~ "réponse est ce que le produit a maintenant, tel que `get-product-themes` "
+#~ "le donne ; ses états suivent le changement une fois les thèmes du produit "
+#~ "recalculés."
 
 #, php-format
 #~ msgid ""

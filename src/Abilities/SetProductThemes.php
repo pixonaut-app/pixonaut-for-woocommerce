@@ -11,6 +11,8 @@ namespace Pixonaut\WooCommerce\Abilities;
 
 use Closure;
 use Pixonaut\WooCommerce\Admin\ProductThemesField;
+use Pixonaut\WooCommerce\Pages\CardSettings;
+use Pixonaut\WooCommerce\Pages\PageTable;
 use Pixonaut\WooCommerce\Themes\ProductThemes;
 use WC_Product;
 use WP_Error;
@@ -53,7 +55,7 @@ final class SetProductThemes implements Ability {
 		return array(
 			/* translators: Name of an ability an AI assistant or an MCP client can use on the store. */
 			'label'               => __( 'Set the themes a product does not sell', 'pixonaut-for-woocommerce' ),
-			'description'         => __( 'Sets the themes, by theme key, and layouts, by handle, a product does not sell, as `get-product-themes` lists them: `excluded_themes` and `excluded_layouts` replace the product\'s lists; one left out keeps its list. Every theme and layout of its templates not excluded is sold once Pixonaut has it ready on every printed side. The product\'s Theme attribute follows within a minute. Excluding a theme or layout a newer template version lacks (`held`) lets the product move to that version at its next check, which is queued. The answer is what the product has now, as `get-product-themes` gives it; its states follow the change once the product\'s themes are worked out again.', 'pixonaut-for-woocommerce' ),
+			'description'         => __( 'Sets the themes, by theme key, and layouts, by handle, a product does not sell, as `get-product-themes` lists them: `excluded_themes` and `excluded_layouts` replace the product\'s lists; one left out keeps its list. `listing` sets how the product is listed, as `get-product-themes` describes it under `cards`: each setting given replaces the product\'s, one left out is kept; the manual order names the product\'s page keys. Every theme and layout of its templates not excluded is sold once Pixonaut has it ready on every printed side. The product\'s Theme attribute follows within a minute. Excluding a theme or layout a newer template version lacks (`held`) lets the product move to that version at its next check, which is queued. The answer is what the product has now, as `get-product-themes` gives it; its states follow the change once the product\'s themes are worked out again.', 'pixonaut-for-woocommerce' ),
 			'input_schema'        => array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -63,6 +65,7 @@ final class SetProductThemes implements Ability {
 					),
 					'excluded_themes'  => $keys,
 					'excluded_layouts' => $keys,
+					'listing'          => GetProductThemes::listing_schema(),
 				),
 				'required'             => array( 'product_id' ),
 				'additionalProperties' => false,
@@ -93,6 +96,19 @@ final class SetProductThemes implements Ability {
 		$record  = ProductThemes::of( $product );
 		$themes  = self::keys( $input, 'excluded_themes' ) ?? $record->excluded_themes;
 		$layouts = self::keys( $input, 'excluded_layouts' ) ?? $record->excluded_layouts;
+		if ( is_array( $input['listing'] ?? null ) ) {
+			$listing = $input['listing'];
+			foreach ( array( 'order' ) as $field ) {
+				if ( is_array( $listing[ $field ] ?? null ) ) {
+					$unknown = array_values( array_filter( $listing[ $field ], static fn ( mixed $key ): bool => ! is_string( $key ) || null === PageTable::page( $product->get_id(), $key ) ) );
+					if ( array() !== $unknown ) {
+						/* translators: 1: the setting, order; 2: the page keys, comma separated. */
+						return new WP_Error( 'pixonaut_wc_unknown_page', sprintf( __( 'The product has no page %2$s, named in %1$s: use the page keys `get-product-themes` lists under `cards`.', 'pixonaut-for-woocommerce' ), $field, implode( ', ', array_map( 'strval', $unknown ) ) ), array( 'status' => WP_Http::BAD_REQUEST ) );
+					}
+				}
+			}
+			( $this->field )()->list_as( $product, CardSettings::of( $product->get_id() )->with( $listing ) );
+		}
 		( $this->field )()->exclude( $product, $themes, $layouts );
 		return GetProductThemes::answer( $product );
 	}

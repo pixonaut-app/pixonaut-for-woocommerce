@@ -18,6 +18,8 @@
  * @var string $held          Why the product stays on its templates' previous versions; empty when it does not.
  * @var int    $sold          How many themes the product sells.
  * @var array<string, string> $reasons What each reason a look is not sold says, by reason.
+ * @var \Pixonaut\WooCommerce\Pages\CardSettings|null $cards How the product's pages are listed as cards; null for a product without pages.
+ * @var array{cap: string, sort: string, collection: string} $card_fields The posted fields of the card settings.
  *
  * The themes, or the layouts, that are the product's pages are left out of
  * `$themes` and `$layouts`: the Pages section after this one lists them.
@@ -67,5 +69,37 @@ $pixonaut_list    = static function ( string $kind, array $looks, string $field,
 	<?php if ( array() !== $layouts ) : ?>
 		<h4><?php /* translators: Heading of the layouts, such as Stående, in the Themes section of the product edit page. */ esc_html_e( 'Layouts', 'pixonaut-for-woocommerce' ); ?></h4>
 		<?php $pixonaut_list( 'layouts', $layouts, $layouts_field, $listed_field ); ?>
+	<?php endif; ?>
+	<?php if ( null !== $cards ) : ?>
+		<?php
+		$pixonaut_sorts = array(
+			/* translators: An order of a product's cards in the shop's listings. Product's Pixonaut tab. */
+			\Pixonaut\WooCommerce\Pages\CardSettings::ALPHABETICAL => __( 'By name', 'pixonaut-for-woocommerce' ),
+			/* translators: An order of a product's cards in the shop's listings. Product's Pixonaut tab. */
+			\Pixonaut\WooCommerce\Pages\CardSettings::POPULAR      => __( 'Best sellers first', 'pixonaut-for-woocommerce' ),
+			/* translators: An order of a product's cards in the shop's listings, set through the store's AI tools. Product's Pixonaut tab. */
+			\Pixonaut\WooCommerce\Pages\CardSettings::MANUAL       => __( 'Your own order', 'pixonaut-for-woocommerce' ),
+			/* translators: An order of a product's cards in the shop's listings. Product's Pixonaut tab. */
+			\Pixonaut\WooCommerce\Pages\CardSettings::NEWEST       => __( 'Newest first', 'pixonaut-for-woocommerce' ),
+		);
+		?>
+		<h4><?php /* translators: Heading of how a product's pages are shown in the shop's listings, in the Themes section of the product edit page. */ esc_html_e( 'Cards in the shop', 'pixonaut-for-woocommerce' ); ?></h4>
+		<p class="pixonaut-group__intro"><?php esc_html_e( 'The shop lists a card for each page sold: each theme, or each layout of a product without themes. Its own category, a theme’s page and a filter by theme list them all; the shop page, tags and other categories list the first ones.', 'pixonaut-for-woocommerce' ); ?></p>
+		<p class="form-field">
+			<label for="<?php echo esc_attr( $card_fields['cap'] ); ?>"><?php esc_html_e( 'Cards listed elsewhere', 'pixonaut-for-woocommerce' ); ?></label>
+			<input type="number" min="1" step="1" class="short" id="<?php echo esc_attr( $card_fields['cap'] ); ?>" name="<?php echo esc_attr( $card_fields['cap'] ); ?>" value="<?php echo esc_attr( null === $cards->cap ? '' : (string) $cards->cap ); ?>" placeholder="<?php /* translators: Placeholder of an empty limit on a product's cards: every card is listed. */ esc_attr_e( 'All', 'pixonaut-for-woocommerce' ); ?>" />
+		</p>
+		<p class="form-field">
+			<label for="<?php echo esc_attr( $card_fields['sort'] ); ?>"><?php esc_html_e( 'Order of cards', 'pixonaut-for-woocommerce' ); ?></label>
+			<select id="<?php echo esc_attr( $card_fields['sort'] ); ?>" name="<?php echo esc_attr( $card_fields['sort'] ); ?>">
+				<?php foreach ( $pixonaut_sorts as $pixonaut_sort => $pixonaut_label ) : ?>
+					<option value="<?php echo esc_attr( $pixonaut_sort ); ?>" <?php selected( $cards->sort, $pixonaut_sort ); ?>><?php echo esc_html( $pixonaut_label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</p>
+		<p class="form-field">
+			<label for="<?php echo esc_attr( $card_fields['collection'] ); ?>"><?php esc_html_e( 'Cards in product collections', 'pixonaut-for-woocommerce' ); ?></label>
+			<input type="number" min="1" step="1" class="short" id="<?php echo esc_attr( $card_fields['collection'] ); ?>" name="<?php echo esc_attr( $card_fields['collection'] ); ?>" value="<?php echo esc_attr( (string) $cards->collection ); ?>" />
+		</p>
 	<?php endif; ?>
 </details>

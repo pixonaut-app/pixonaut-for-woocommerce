@@ -11,13 +11,15 @@ namespace Pixonaut\WooCommerce\Pages;
 
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Themes\ProductThemes;
+use WC_Product;
 
 /**
  * A merchant pins the pages a product leads with, in order (`card_pins`):
  * the first pinned page sold is the product's default page, the one its
  * own address and a link naming no page open, ahead of the first in the
- * order the pages' names read. A pinned page that is not sold is passed
- * over until it is.
+ * order the pages' names read. Pinned pages lead the product's cards and
+ * show in every listing (`PageCards`). A pinned page that is not sold is
+ * passed over until it is.
  */
 final class PagePins {
 
@@ -56,6 +58,15 @@ final class PagePins {
 			update_post_meta( $product_id, Schema::PRODUCT_PAGE_PINS_META, wp_slash( (string) wp_json_encode( $keys ) ) );
 		}
 		PageTable::forget( $product_id );
+		// Pins come first among the product's cards.
+		$product = wc_get_product( $product_id );
+		if ( $product instanceof WC_Product ) {
+			try {
+				PageCards::rank( $product );
+			} catch ( PageWriteFailed ) {
+				PageCards::queue( $product_id );
+			}
+		}
 		// The default page, and so where the product's address goes, may have changed.
 		PagePurge::product( $product_id );
 		return true;

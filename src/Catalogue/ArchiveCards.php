@@ -9,6 +9,13 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\Pages\ListingPlace;
+use Pixonaut\WooCommerce\Pages\OwnCategory;
+use Pixonaut\WooCommerce\Pages\PageKey;
+use Pixonaut\WooCommerce\Pages\PageNames;
+use Pixonaut\WooCommerce\Pages\PageTable;
+use Pixonaut\WooCommerce\Pages\PageUrls;
+use Pixonaut\WooCommerce\Themes\ThemeAttribute;
 use WC_Product;
 use WC_Product_Variable;
 
@@ -28,6 +35,13 @@ use WC_Product_Variable;
  * A card's variations come in the order a filtered listing prefers to open
  * the card on (`FilteredOpening`): those agreeing with most of the
  * product's defaults first, then the cheapest, then the product's order.
+ *
+ * A product with pages (`PageCards`) is one card per page it lists, in
+ * the order it lists them, each with its `page` key: a theme's page holds
+ * its theme and is listed by the Theme attribute, so a filter by theme
+ * keeps only that theme's cards. Which of them an archive shows unfiltered
+ * depends on the archive (`ListingPlace`), so `ArchiveIndexBuild` marks the
+ * others `onlyFiltered` by theme, or leaves them out.
  *
  * Each product's cards are worked out once a build, whichever archives
  * list it.
@@ -133,6 +147,10 @@ final class ArchiveCards {
 		$permalink = (string) get_permalink( $product->get_id() );
 		$summary   = $this->summary( $product );
 		$choices   = $this->choices( $product );
+		// A product whose pages are not ranked yet is listed once, as the shop lists it.
+		if ( PageUrls::has_pages( $product->get_id() ) && ListingPlace::ranked( PageTable::pages_of( $product->get_id() ) ) ) {
+			return $this->pages( $product, $rows, $choices );
+		}
 		if ( array() === $sold ) {
 			$card = array(
 				'id'           => (string) $product->get_id(),
@@ -179,6 +197,69 @@ final class ArchiveCards {
 					'onlyFiltered' => array_values( array_intersect( array_keys( $holds ), $only ) ),
 					'choices'      => $choices,
 					'variations'   => array_values( $this->ordered( $product, $rows, $ids, SplitCards::link_values( $product, $key ), $this->fixed( $product, $key, $own['image'], $variations ) ? $image : 0 ) ),
+				),
+				$product
+			);
+		}
+		return $cards;
+	}
+
+	/**
+	 * A product's cards of its pages, in the order the product lists them.
+	 * Each also carries, until `ArchiveIndexBuild` places it in an archive,
+	 * whether a capped listing shows it (`capped`) and the categories that
+	 * are the product's own (`own`).
+	 *
+	 * @param WC_Product                       $product A product with pages.
+	 * @param array<int, array<string, mixed>> $rows    Its rows by offer id.
+	 * @param string[]                         $choices The attributes its page lets a shopper choose.
+	 * @phpstan-param list<string> $choices
+	 * @return list<array<string, mixed>>
+	 */
+	private function pages( WC_Product $product, array $rows, array $choices ): array {
+		$listed = array();
+		foreach ( PageTable::pages_of( $product->get_id() ) as $page ) {
+			if ( $page->is_listed() ) {
+				$listed[ $page->card_rank ] = $page;
+			}
+		}
+		ksort( $listed );
+		$theme      = $this->terms->key( ThemeAttribute::TAXONOMY );
+		$own        = OwnCategory::with_ancestors( $product->get_id() );
+		$summary    = $this->summary( $product );
+		$image      = self::image( (int) $product->get_image_id(), $this->size );
+		$variations = array_values( $this->ordered( $product, $rows, array_keys( $rows ), array(), null ) );
+		$cards      = array();
+		foreach ( $listed as $page ) {
+			$key    = (string) $page->page_key;
+			$parsed = PageKey::parse( $key );
+			if ( null === $parsed ) {
+				continue;
+			}
+			$themed = PageKey::THEME === $parsed['axis'];
+			$rows   = $variations;
+			if ( $themed ) {
+				// Each row is sold in the page's theme, as a filter by theme reads it.
+				foreach ( $rows as $place => $row ) {
+					$rows[ $place ]['values'] = (object) ( array( $theme => array( $parsed['value'] ) ) + (array) $row['values'] );
+				}
+			}
+			$cards[] = $this->filtered(
+				array(
+					'id'           => $product->get_id() . self::ID_SEPARATOR . $parsed['value'],
+					'productId'    => $product->get_id(),
+					'title'        => PageNames::name( $product, $key ),
+					'url'          => (string) PageUrls::of_row( $page ),
+					'summary'      => $summary,
+					'image'        => $image,
+					'holds'        => (object) ( $themed ? array( $theme => array( $parsed['value'] ) ) : array() ),
+					'listedBy'     => $themed ? array( $theme ) : array(),
+					'onlyFiltered' => array(),
+					'choices'      => $choices,
+					'variations'   => $rows,
+					'page'         => $key,
+					'capped'       => $page->in_cap,
+					'own'          => $own,
 				),
 				$product
 			);
@@ -239,7 +320,7 @@ final class ArchiveCards {
 		 *
 		 * @since 1.18.0
 		 *
-		 * @param array<string, mixed> $card    The card: `id`, `productId`, `title`, `url`, `summary`, `image`, `holds`, `listedBy`, `onlyFiltered`, `choices`, `variations` (whose `image` and `openImage` are attachment ids here, listed in the index's `images` after).
+		 * @param array<string, mixed> $card    The card: `id`, `productId`, `title`, `url`, `summary`, `image`, `holds`, `listedBy`, `onlyFiltered`, `choices`, `variations` (whose `image` and `openImage` are attachment ids here, listed in the index's `images` after), and for a page of a product, `page`, with `capped` and `own`, which the index leaves out.
 		 * @param WC_Product           $product The card's product.
 		 *
 		 * @example

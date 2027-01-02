@@ -213,6 +213,17 @@ final class ArchiveIndexes {
 	}
 
 	/**
+	 * The term an archive's name names, when of a taxonomy; 0 for another.
+	 *
+	 * @param string $archive  An archive's name.
+	 * @param string $taxonomy The taxonomy.
+	 */
+	public static function term_id( string $archive, string $taxonomy ): int {
+		$prefix = $taxonomy . self::NAME_SEPARATOR;
+		return str_starts_with( $archive, $prefix ) && self::is_name( $archive ) ? (int) substr( $archive, strlen( $prefix ) ) : 0;
+	}
+
+	/**
 	 * Whether a string names an archive.
 	 *
 	 * @param string $archive A name.

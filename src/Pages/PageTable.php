@@ -94,6 +94,11 @@ final class PageTable {
 	/**
 	 * The language of the site's own addresses.
 	 */
+	/**
+	 * The columns `PageCards` ranks a page's card in, which listings read.
+	 */
+	private const CARD_COLUMNS = array( 'card_rank', 'in_cap', 'in_collection' );
+
 	public const SITE_LANG = '';
 
 	public static function table(): string {
@@ -104,19 +109,20 @@ final class PageTable {
 	/**
 	 * Creates the table, or brings its columns up to date.
 	 *
-	 * @throws RuntimeException When the table, or one of its unique keys, is not there afterwards, so the migration runs again.
+	 * @throws RuntimeException When the table, one of its unique keys or one of its card columns is not there afterwards, so the migration runs again.
 	 */
 	public static function create(): void {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-		$table   = self::table();
-		$charset = $wpdb->get_charset_collate();
-		$slug    = self::MAX_SLUG_LENGTH;
-		$key     = self::MAX_KEY_LENGTH;
-		$lang    = self::MAX_LANG_LENGTH;
-		$state   = self::MAX_STATE_LENGTH;
-		$reason  = self::MAX_REASON_LENGTH;
-		$hash    = self::HASH_LENGTH;
+		$table    = self::table();
+		$charset  = $wpdb->get_charset_collate();
+		$slug     = self::MAX_SLUG_LENGTH;
+		$key      = self::MAX_KEY_LENGTH;
+		$lang     = self::MAX_LANG_LENGTH;
+		$state    = self::MAX_STATE_LENGTH;
+		$reason   = self::MAX_REASON_LENGTH;
+		$hash     = self::HASH_LENGTH;
+		$unranked = PageRow::UNRANKED;
 		// dbDelta's format: two spaces after PRIMARY KEY, one column per line.
 		dbDelta(
 			"CREATE TABLE {$table} (
@@ -134,10 +140,14 @@ popularity int(11) NOT NULL DEFAULT 0,
 indexable tinyint(1) NOT NULL DEFAULT 0,
 text_post_id bigint(20) unsigned NOT NULL DEFAULT 0,
 source_hash char({$hash}) NOT NULL DEFAULT '',
+card_rank int(11) NOT NULL DEFAULT {$unranked},
+in_cap tinyint(1) NOT NULL DEFAULT 0,
+in_collection tinyint(1) NOT NULL DEFAULT 0,
 PRIMARY KEY  (id),
 UNIQUE KEY lang_slug (lang,slug),
 UNIQUE KEY product_page (product_id,lang,page_key),
-KEY target_id (target_id)
+KEY target_id (target_id),
+KEY product_card (product_id,card_rank)
 ) {$charset};"
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check in a migration.
@@ -148,6 +158,12 @@ KEY target_id (target_id)
 		$missing = array_diff( self::UNIQUE_KEYS, self::unique_keys() );
 		if ( array() !== $missing ) {
 			throw new RuntimeException( sprintf( 'The table %1$s lacks its unique keys %2$s: %3$s', $table, implode( ', ', $missing ), $wpdb->last_error ) );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema check in a migration.
+		$columns = $wpdb->get_col( "SHOW COLUMNS FROM {$table}" );
+		$missing = array_diff( self::CARD_COLUMNS, is_array( $columns ) ? $columns : array() );
+		if ( array() !== $missing ) {
+			throw new RuntimeException( sprintf( 'The table %1$s lacks its columns %2$s: %3$s', $table, implode( ', ', $missing ), $wpdb->last_error ) );
 		}
 	}
 
@@ -506,6 +522,34 @@ KEY target_id (target_id)
 			),
 			array( 'id' => $page->id ),
 			array( '%s', '%s', '%d', '%d', '%d', '%s' ),
+			array( '%d' )
+		);
+		$wpdb->suppress_errors( $suppressed );
+		self::forget( $page->product_id );
+		return $written;
+	}
+
+	/**
+	 * Writes where a page is listed as a card (`PageCards`).
+	 *
+	 * @param PageRow                                                                   $page   The page.
+	 * @param array{popularity: int, card_rank: int, in_cap: bool, in_collection: bool} $listed How it is listed now.
+	 * @return bool Whether it was written; `last_error()` says why not.
+	 */
+	public static function rank( PageRow $page, array $listed ): bool {
+		global $wpdb;
+		$suppressed = $wpdb->suppress_errors();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- the product's rows are forgotten below.
+		$written = false !== $wpdb->update(
+			self::table(),
+			array(
+				'popularity'    => $listed['popularity'],
+				'card_rank'     => $listed['card_rank'],
+				'in_cap'        => $listed['in_cap'] ? 1 : 0,
+				'in_collection' => $listed['in_collection'] ? 1 : 0,
+			),
+			array( 'id' => $page->id ),
+			array( '%d', '%d', '%d', '%d' ),
 			array( '%d' )
 		);
 		$wpdb->suppress_errors( $suppressed );

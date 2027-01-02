@@ -8,12 +8,13 @@
  * Override by copying to yourtheme/woocommerce/pixonaut/admin/split-listing-control.php.
  *
  * @package Pixonaut\WooCommerce
- * @version 1.12.0
+ * @version 1.53.0
  *
  * @var string                $field       The posted choice's name.
  * @var string                $id          The control's id.
  * @var string                $choice      The product's choice: `auto`, `on`, `filtered` or `off`.
  * @var array<string, string> $options     What each choice reads as, by choice, in order.
+ * @var string                $note        Why a choice is not what the shop shows; empty for none.
  * @var string                $nonce_field The control's nonce field.
  */
 
@@ -33,6 +34,9 @@ defined( 'ABSPATH' ) || exit;
 					<option value="<?php echo esc_attr( $pixonaut_choice ); ?>" <?php selected( $choice, $pixonaut_choice ); ?>><?php echo esc_html( $pixonaut_text ); ?></option>
 				<?php endforeach; ?>
 			</select>
+			<?php if ( '' !== ( $note ?? '' ) ) : ?>
+				<p class="description pixonaut-split-listing__note"><?php echo esc_html( $note ); ?></p>
+			<?php endif; ?>
 			<?php echo $nonce_field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_nonce_field() output. ?>
 		</div>
 	</td>

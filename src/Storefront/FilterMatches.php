@@ -14,6 +14,8 @@ use Pixonaut\WooCommerce\Catalogue\FilterIndex;
 use Pixonaut\WooCommerce\Catalogue\FilterOffers;
 use Pixonaut\WooCommerce\Catalogue\NotLiveProducts;
 use Pixonaut\WooCommerce\Catalogue\SplitCards;
+use Pixonaut\WooCommerce\Pages\ListingPlace;
+use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Schema;
 use WC_Cache_Helper;
 use WC_Product;
@@ -39,7 +41,8 @@ use WP_Term;
  * The Product Filters block's counts follow the same rule: each value's
  * count is what the listing would show with that value chosen on top of
  * the current filters, its own attribute's chosen values included,
- * counting a product once per card it would be listed as. WooCommerce asks for them through `woocommerce_pre_product_filter_data`,
+ * counting a product once per card it would be listed as, a product with
+ * pages once per page the listing's place admits. WooCommerce asks for them through `woocommerce_pre_product_filter_data`,
  * which takes the query its listing runs.
  */
 final class FilterMatches {
@@ -475,9 +478,9 @@ final class FilterMatches {
 			$base = null;
 			foreach ( $with as $term_id => $filters ) {
 				if ( in_array( $term_id, $held, true ) || isset( $exempt[ $term_id ][ $taxonomy ] ) ) {
-					$shown = self::holds_all( $product, $filters, $all ) ? self::shown( $product, $filters, $range[0], $range[1], $exempt[ $term_id ] ) : 0;
+					$shown = self::holds_all( $product, $filters, $all ) ? self::shown( $product, $filters, $range[0], $range[1], $exempt[ $term_id ], $query_vars ) : 0;
 				} elseif ( $widens ) {
-					$base ??= self::holds_all( $product, $chosen, $all ) ? self::shown( $product, $chosen, $range[0], $range[1], self::exempt( $chosen ) ) : 0;
+					$base ??= self::holds_all( $product, $chosen, $all ) ? self::shown( $product, $chosen, $range[0], $range[1], self::exempt( $chosen ), $query_vars ) : 0;
 					$shown = $base;
 				} else {
 					continue;
@@ -511,17 +514,22 @@ final class FilterMatches {
 
 	/**
 	 * How many times a filtered listing shows a product: once per design
-	 * of the cards it keeps (`CardDesigns`), or once when the product is
-	 * listed once.
+	 * of the cards it keeps (`CardDesigns`), once per page the listing's
+	 * place admits of a product with pages (`ListingPlace`), or once when
+	 * the product is listed once.
 	 *
-	 * @param WC_Product               $product A product.
-	 * @param array<string, list<int>> $chosen  Chosen term ids by taxonomy.
-	 * @param float|null               $min     The lowest price chosen, as stored.
-	 * @param float|null               $max     The highest price chosen, as stored.
-	 * @param array<string, list<int>> $exempt  The values each filter is waived under (`exempt()`).
+	 * @param WC_Product               $product    A product.
+	 * @param array<string, list<int>> $chosen     Chosen term ids by taxonomy.
+	 * @param float|null               $min        The lowest price chosen, as stored.
+	 * @param float|null               $max        The highest price chosen, as stored.
+	 * @param array<string, list<int>> $exempt     The values each filter is waived under (`exempt()`).
+	 * @param array<array-key, mixed>  $query_vars The listing's query.
 	 */
-	private static function shown( WC_Product $product, array $chosen, ?float $min, ?float $max, array $exempt ): int {
+	private static function shown( WC_Product $product, array $chosen, ?float $min, ?float $max, array $exempt, array $query_vars ): int {
 		$keys = self::shown_cards( $product, $chosen, $min, $max, $exempt );
+		if ( null === $keys && PageUrls::has_pages( $product->get_id() ) ) {
+			return ListingPlace::of_vars( $query_vars, $chosen )->count( $product->get_id() );
+		}
 		return null === $keys ? 1 : count( CardDesigns::of( $product, $keys ) );
 	}
 

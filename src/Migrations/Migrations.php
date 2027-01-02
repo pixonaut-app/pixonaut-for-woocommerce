@@ -43,6 +43,7 @@ final class Migrations {
 			new CheckLinkedProducts(),
 			new ProjectProductThemes(),
 			new CreatePagesTable(),
+			new AddPageCardColumns(),
 		);
 	}
 }

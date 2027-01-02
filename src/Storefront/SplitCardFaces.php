@@ -16,6 +16,7 @@ use Pixonaut\WooCommerce\Catalogue\ProductMeta;
 use Pixonaut\WooCommerce\Catalogue\RequestCache;
 use Pixonaut\WooCommerce\Catalogue\SplitCardLooks;
 use Pixonaut\WooCommerce\Catalogue\SplitCards;
+use Pixonaut\WooCommerce\Pages\PageNames;
 use WC_Product;
 use WC_Product_Attribute;
 use WC_Product_Variable;
@@ -24,7 +25,8 @@ use WC_Product_Variable;
  * While the shop's loop shows a split product's card (`SplitCardListings`),
  * the product's title, image and price are the card's:
  *
- * - its own title (`SplitCardLooks`), else the product's;
+ * - its own title (`SplitCardLooks`), else the product's; a page's card,
+ *   the page's name (`PageNames`);
  * - when the filters pick a value the card holds none of, a frame's
  *   colour on a card of a framing, say, the picture of the variation the
  *   filters open it on (`FilteredOpening`) on its blank's photo: the whole
@@ -125,6 +127,11 @@ final class SplitCardFaces {
 	 * @return mixed
 	 */
 	public function title( mixed $title, mixed $post_id = 0 ): mixed {
+		$page = $this->listings->current_page();
+		if ( null !== $page && is_numeric( $post_id ) && $page[0] === (int) $post_id ) {
+			$product = wc_get_product( $page[0] );
+			return $product instanceof WC_Product ? esc_html( PageNames::name( $product, $page[1] ) ) : $title;
+		}
 		$key = is_numeric( $post_id ) ? $this->card_of( (int) $post_id ) : null;
 		if ( null === $key ) {
 			return $title;

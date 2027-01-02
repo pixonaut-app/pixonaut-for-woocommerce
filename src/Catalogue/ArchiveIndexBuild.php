@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Pixonaut\WooCommerce\Catalogue;
 
+use Pixonaut\WooCommerce\Pages\OwnCategory;
 use Pixonaut\WooCommerce\Schema;
 use Pixonaut\WooCommerce\Storefront\AttributeDependencies;
 use WC_Product;
@@ -122,7 +123,10 @@ final class ArchiveIndexBuild {
 					$sort[ $key ] = $places[ $key ][ $product_id ] ?? count( $places[ $key ] );
 				}
 				foreach ( $this->cards->of( $product ) as $card ) {
-					$cards[] = array_slice( $card, 0, 6, true ) + array( 'sort' => $sort ) + $card;
+					$card = self::placed( $card, $archive );
+					if ( null !== $card ) {
+						$cards[] = array_slice( $card, 0, 6, true ) + array( 'sort' => $sort ) + $card;
+					}
 				}
 			}
 			// What a batch read is kept for the next build, and let go of: a large archive would hold it all.
@@ -142,6 +146,33 @@ final class ArchiveIndexBuild {
 			),
 			'count' => $count,
 		);
+	}
+
+	/**
+	 * A card as an archive lists it. A page of a product is shown unfiltered
+	 * where `ListingPlace` admits it: in its capped set, or everywhere in an
+	 * archive of one of its own categories. Elsewhere a theme's page waits
+	 * for a filter by its theme, and a layout's page is not listed.
+	 *
+	 * @param array<string, mixed> $card    A card (`ArchiveCards::of()`).
+	 * @param string               $archive The archive's name.
+	 * @return array<string, mixed>|null Null for a card the archive does not list.
+	 */
+	private static function placed( array $card, string $archive ): ?array {
+		if ( ! isset( $card['page'] ) ) {
+			return $card;
+		}
+		$own = (array) $card['own'];
+		$all = (bool) $card['capped'];
+		unset( $card['capped'], $card['own'] );
+		if ( $all || in_array( ArchiveIndexes::term_id( $archive, OwnCategory::TAXONOMY ), $own, true ) ) {
+			return $card;
+		}
+		if ( array() === $card['listedBy'] ) {
+			return null;
+		}
+		$card['onlyFiltered'] = $card['listedBy'];
+		return $card;
 	}
 
 	/**
@@ -256,7 +287,7 @@ final class ArchiveIndexBuild {
 
 	/**
 	 * The filters of an archive's cards: each attribute their variations
-	 * hold, in the store's order of attributes, with the values they hold,
+	 * hold (a page's theme among them), in the store's order of attributes, with the values they hold,
 	 * in the attribute's order of values; then the price.
 	 *
 	 * @param list<array<string, mixed>> $cards The archive's cards.
