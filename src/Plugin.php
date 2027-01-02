@@ -590,7 +590,7 @@ final class Plugin {
 		( new InvalidProductNotice( $this->notices() ) )->register();
 		$this->connection()->register();
 		$this->store_access()->register();
-		( new ShopToolRoute( $this->store_access(), new ShopTools( fn (): ProductLinks => $this->product_links(), fn (): ProductVariants => $this->product_variants(), fn (): ShowcaseField => $this->showcase_field(), fn (): GetProductPictureViews => $this->picture_views(), fn (): SetVariationPrintSize => $this->variation_print_size(), fn (): array => $this->setup_abilities(), fn (): array => $this->pricing_abilities(), fn (): array => $this->settings_abilities(), fn (): array => $this->form_abilities(), fn (): array => $this->variation_abilities(), fn (): RegenerateProductPictures => new RegenerateProductPictures( $this->regenerate_pictures() ), fn (): array => $this->theme_abilities() ), new WcLogger() ) )->register();
+		( new ShopToolRoute( $this->store_access(), new ShopTools( fn (): ProductLinks => $this->product_links(), fn (): ProductVariants => $this->product_variants(), fn (): ShowcaseField => $this->showcase_field(), fn (): GetProductPictureViews => $this->picture_views(), fn (): SetVariationPrintSize => $this->variation_print_size(), fn (): array => $this->setup_abilities(), fn (): array => $this->pricing_abilities(), fn (): array => $this->settings_abilities(), fn (): array => $this->form_abilities(), fn (): array => $this->variation_abilities(), fn (): RegenerateProductPictures => new RegenerateProductPictures( $this->regenerate_pictures() ), fn (): array => $this->theme_abilities( true ) ), new WcLogger() ) )->register();
 		$this->workspace_settings()->register();
 		$this->webhook_processor()->register();
 		( new Receiver( $this->connection(), $this->intake(), new WcLogger() ) )->register();
@@ -922,16 +922,17 @@ final class Plugin {
 	 * The abilities that read and set the themes a product sells, and its
 	 * pages' texts and settings.
 	 *
+	 * @param bool $for_store Whether they are the store credential's shop tools rather than a user's abilities.
 	 * @return list<Ability>
 	 */
-	private function theme_abilities(): array {
+	private function theme_abilities( bool $for_store = false ): array {
 		return array(
 			new GetProductThemes(),
 			new SetProductThemes( fn (): ProductThemesField => $this->product_themes_field() ),
 			new GetProductPages(),
 			new GetPageTexts(),
 			new SetPageTexts(),
-			new ApprovePageTexts(),
+			new ApprovePageTexts( $for_store ),
 			new SetPageSettings(),
 			new GetThemePages(),
 			new RebuildProductPages( fn (): Projection => $this->theme_projection() ),

@@ -323,7 +323,11 @@ final class PageTexts {
 				Schema::PAGE_TEXT_GALLERY_META    => wp_slash( (string) wp_json_encode( $texts['approved']->gallery ) ),
 			);
 		}
-		$id = wp_insert_post( wp_slash( $post ), true );
+		// A page's settings are held on a draft before it has any text, which WordPress would refuse as empty.
+		$held_empty = static fn ( bool $is_empty, array $data ): bool => $is_empty && self::POST_TYPE !== ( $data['post_type'] ?? '' );
+		add_filter( 'wp_insert_post_empty_content', $held_empty, 10, 2 );
+		$id         = wp_insert_post( wp_slash( $post ), true );
+		remove_filter( 'wp_insert_post_empty_content', $held_empty, 10 );
 		self::forget();
 		if ( $id instanceof WP_Error ) {
 			return $id;
