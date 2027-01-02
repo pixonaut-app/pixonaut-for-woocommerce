@@ -31,7 +31,14 @@ use Pixonaut\WooCommerce\Abilities\GetProductForm;
 use Pixonaut\WooCommerce\Abilities\GetProductPictureViews;
 use Pixonaut\WooCommerce\Abilities\GetProductPrices;
 use Pixonaut\WooCommerce\Abilities\GetProductSplitListing;
+use Pixonaut\WooCommerce\Abilities\ApprovePageTexts;
+use Pixonaut\WooCommerce\Abilities\GetPageTexts;
+use Pixonaut\WooCommerce\Abilities\GetProductPages;
 use Pixonaut\WooCommerce\Abilities\GetProductThemes;
+use Pixonaut\WooCommerce\Abilities\GetThemePages;
+use Pixonaut\WooCommerce\Abilities\RebuildProductPages;
+use Pixonaut\WooCommerce\Abilities\SetPageSettings;
+use Pixonaut\WooCommerce\Abilities\SetPageTexts;
 use Pixonaut\WooCommerce\Abilities\LinkProduct;
 use Pixonaut\WooCommerce\Abilities\ListProducts;
 use Pixonaut\WooCommerce\Abilities\LineView;
@@ -299,6 +306,9 @@ use Pixonaut\WooCommerce\Themes\Adoption;
 use Pixonaut\WooCommerce\Themes\LineNames;
 use Pixonaut\WooCommerce\Themes\PageCheck;
 use Pixonaut\WooCommerce\Pages\PageAudit;
+use Pixonaut\WooCommerce\Pages\PageContent;
+use Pixonaut\WooCommerce\Pages\PageGallery;
+use Pixonaut\WooCommerce\Pages\PageTexts;
 use Pixonaut\WooCommerce\Pages\PageField;
 use Pixonaut\WooCommerce\Pages\PageHeading;
 use Pixonaut\WooCommerce\Pages\PagePurge;
@@ -311,6 +321,8 @@ use Pixonaut\WooCommerce\Pages\PageSlugs;
 use Pixonaut\WooCommerce\Pages\PageUrls;
 use Pixonaut\WooCommerce\Themes\Projection;
 use Pixonaut\WooCommerce\Themes\UsageReport;
+use Pixonaut\WooCommerce\Admin\PageTextBox;
+use Pixonaut\WooCommerce\Admin\ProductPagesField;
 use Pixonaut\WooCommerce\Admin\ProductThemesField;
 use Pixonaut\WooCommerce\Admin\ThemeScreen;
 use Pixonaut\WooCommerce\Webhooks\EventStore;
@@ -393,6 +405,8 @@ final class Plugin {
 	private ?UsageReport $usage_report = null;
 
 	private ?ProductThemesField $product_themes_field = null;
+
+	private ?ProductPagesField $product_pages_field = null;
 
 	private ?ProductPricing $product_pricing = null;
 
@@ -661,6 +675,11 @@ final class Plugin {
 		( new PageAudit( new WcLogger() ) )->register();
 		( new PagePictures( $this->connection_store(), new PagePictureFiles() ) )->register();
 		( new PagePictureRoute( new Pictures( $this->pixonaut() ), $this->connection_store(), new PagePictureFiles(), new WcLogger() ) )->register();
+		( new PageTexts() )->register();
+		( new PageContent() )->register();
+		( new PageGallery() )->register();
+		( new PageTextBox( $this->templates() ) )->register();
+		$this->product_pages_field()->register();
 		( new ThemeScreen( $this->templates(), $this->file ) )->register();
 		$this->product_themes_field()->register();
 		// The runners' admin-ajax action is registered once Action Scheduler, which ships the request class, is loaded.
@@ -887,12 +906,23 @@ final class Plugin {
 	}
 
 	/**
-	 * The abilities that read and set the themes a product sells.
+	 * The abilities that read and set the themes a product sells, and its
+	 * pages' texts and settings.
 	 *
 	 * @return list<Ability>
 	 */
 	private function theme_abilities(): array {
-		return array( new GetProductThemes(), new SetProductThemes( fn (): ProductThemesField => $this->product_themes_field() ) );
+		return array(
+			new GetProductThemes(),
+			new SetProductThemes( fn (): ProductThemesField => $this->product_themes_field() ),
+			new GetProductPages(),
+			new GetPageTexts(),
+			new SetPageTexts(),
+			new ApprovePageTexts(),
+			new SetPageSettings(),
+			new GetThemePages(),
+			new RebuildProductPages( fn (): Projection => $this->theme_projection() ),
+		);
 	}
 
 	private function variation_print_size(): SetVariationPrintSize {
@@ -1205,8 +1235,16 @@ final class Plugin {
 	 * The Themes section of a product's Pixonaut tab.
 	 */
 	public function product_themes_field(): ProductThemesField {
-		$this->product_themes_field ??= new ProductThemesField( $this->templates(), $this->theme_projection() );
+		$this->product_themes_field ??= new ProductThemesField( $this->templates(), $this->theme_projection(), $this->product_pages_field() );
 		return $this->product_themes_field;
+	}
+
+	/**
+	 * The Pages section of a product's Pixonaut tab.
+	 */
+	public function product_pages_field(): ProductPagesField {
+		$this->product_pages_field ??= new ProductPagesField( $this->templates() );
+		return $this->product_pages_field;
 	}
 
 	/**

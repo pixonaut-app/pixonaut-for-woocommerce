@@ -45,7 +45,8 @@ theme and layout of its templates:
 - **Not on every printed side**: one side's template has no such theme.
 
 A link that names no theme, such as `?add-to-cart=<id>`, buys the product's
-first theme sold, in the order their names read.
+default page: the first page you pinned that is sold, or else the first
+theme sold in the order their names read.
 
 ## Page addresses
 
@@ -57,14 +58,13 @@ changes by itself: a theme renamed later keeps it. A product whose templates
 have no themes but several layouts has a page per layout instead.
 
 The product's own address, `/produkt/personlig-fodelsetavla/`, sends the
-shopper on to its default page, the first theme sold in the order their
-names read. Every link to the product goes to a page: listings, related
+shopper on to its default page. Every link to the product goes to a page: listings, related
 products and sitemaps to the default page, a cart line and an order item to
 the page it was bought on.
 
 | The page's theme | The address answers |
 |---|---|
-| Sold | The product page, as any product's |
+| Sold | The product page, as any product's; search engines list it once it has a text of its own ([Page texts](#page-texts)) |
 | Not ready, or not on every printed side | The product page, which cannot be bought there and which search engines leave out |
 | Retired in Pixonaut, or unticked here | Moved to the product's default page |
 | Gone from the templates, or the product deleted | Gone (410) |
@@ -89,6 +89,45 @@ media library per page: the store keeps each page's pictures as files of
 its own, drawn the first time a page shows them. A picture of a product set
 up before this came stays in the template's own look until the product's
 pictures are drawn again ([**Regenerate in background**](../linking-products/#regenerating-a-products-image) on the product).
+
+## Page texts
+
+Until you write one, a page shows the product's own description and short
+description, then **About the theme** with the theme's **Description**. A
+page approved with a text of its own shows that instead: its name (the
+browser tab, the heading and listings; the address never changes with it),
+its heading, its description and its short description. A cart line and
+an order item keep the name the page had when it was bought.
+
+The **Pages** section of the product's Pixonaut tab lists each page with
+its address, whether search engines list it and why not, and its text:
+
+- **Write text** opens a new text for the page; **Edit text** opens the one
+  it has.
+  Saving the text leaves it a draft, which shows nowhere. Publishing it
+  approves it, as does ticking **Approve the draft** and updating the product.
+- A text written over an approved one is a draft of its own: the page keeps
+  the approved text until the new one is approved in its place, and the
+  one before stays among its revisions.
+- **Pin** puts pages first in listings. The first pinned page that is sold
+  is the product's default page.
+- **Slug** changes the page's address; the old one moves to the new one.
+- **Sold** is the Themes section's box: untick it to stop selling the page.
+
+In each text's sidebar, **Search engines** keeps the page out whatever its
+text (**Never list it**), or lets it in once it qualifies (**List it once it
+qualifies**).
+A page qualifies when it is sold, its template has a picture of its own in
+its theme, and its approved text has at least 120 words and is unlike the
+product's description and every sibling page approved before it (less than
+half of their three-word runs in common). Approving a text that does not
+qualify succeeds; the page then stays out of search engines and says why.
+A page that is out still shows to shoppers and can be bought: search
+engines are told not to list it, but to follow its links, and its
+canonical address is its own.
+
+With WPML or Polylang, a page's text is translated as any post: a page in
+another language shows its translation and qualifies on its own.
 
 ## Carts and orders
 

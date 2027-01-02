@@ -16,23 +16,18 @@
  * @var string $layouts_field The posted field holding the layout handles sold.
  * @var string $listed_field  The posted field holding the looks listed, as `[themes][]` and `[layouts][]`.
  * @var string $held          Why the product stays on its templates' previous versions; empty when it does not.
+ * @var int    $sold          How many themes the product sells.
+ * @var array<string, string> $reasons What each reason a look is not sold says, by reason.
+ *
+ * The themes, or the layouts, that are the product's pages are left out of
+ * `$themes` and `$layouts`: the Pages section after this one lists them.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$pixonaut_reasons = array(
-	/* translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab. */
-	\Pixonaut\WooCommerce\Themes\ProductThemes::RETIRED   => __( 'Retired in Pixonaut: only reorders of designs made in it', 'pixonaut-for-woocommerce' ),
-	/* translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab. */
-	\Pixonaut\WooCommerce\Themes\ProductThemes::NOT_READY => __( 'Not ready in Pixonaut yet', 'pixonaut-for-woocommerce' ),
-	/* translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab. */
-	\Pixonaut\WooCommerce\Themes\ProductThemes::NOT_ON_EVERY_SIDE => __( 'Not on every printed side', 'pixonaut-for-woocommerce' ),
-);
-$pixonaut_sold    = 0;
-foreach ( $themes as $pixonaut_theme ) {
-	$pixonaut_sold += \Pixonaut\WooCommerce\Themes\ProductThemes::SOLD === $pixonaut_theme['state'] ? 1 : 0;
-}
-$pixonaut_list = static function ( string $kind, array $looks, string $field, string $listed_field ) use ( $pixonaut_reasons ): void {
+$pixonaut_reasons = $reasons ?? array();
+$pixonaut_sold    = $sold ?? 0;
+$pixonaut_list    = static function ( string $kind, array $looks, string $field, string $listed_field ) use ( $pixonaut_reasons ): void {
 	?>
 	<ul class="pixonaut-themes__list">
 		<?php foreach ( $looks as $pixonaut_key => $pixonaut_look ) : ?>

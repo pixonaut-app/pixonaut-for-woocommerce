@@ -1,0 +1,15 @@
+<wpml-config>
+	<!-- A product page's text is translated as a post; which product and page it belongs to, and its settings, are copied. -->
+	<custom-types>
+		<custom-type translate="1">pixonaut_page</custom-type>
+	</custom-types>
+	<custom-fields>
+		<custom-field action="copy">_pixonaut_page_product</custom-field>
+		<custom-field action="copy">_pixonaut_page_key</custom-field>
+		<custom-field action="translate">_pixonaut_page_heading</custom-field>
+		<custom-field action="copy">_pixonaut_page_index</custom-field>
+		<custom-field action="copy">_pixonaut_page_gallery</custom-field>
+		<custom-field action="ignore">_pixonaut_page_rewrite_of</custom-field>
+		<custom-field action="copy">_pixonaut_card_pins</custom-field>
+	</custom-fields>
+</wpml-config>

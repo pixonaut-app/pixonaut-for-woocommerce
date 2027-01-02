@@ -196,16 +196,22 @@ KEY target_id (target_id)
 	}
 
 	/**
-	 * The page a shopper lands on when none is named: the first page sold,
-	 * in the order pages are listed, else the first not checked yet. Null
-	 * when no page of the product shows.
+	 * The page a shopper lands on when none is named: the first page pinned
+	 * that is sold (`PagePins`), else the first page sold, in the order
+	 * pages are listed, else the first not checked yet. Null when no page
+	 * of the product shows.
 	 *
 	 * @param int    $product_id The product.
 	 * @param string $lang       The language.
 	 */
 	public static function default_page( int $product_id, string $lang = self::SITE_LANG ): ?PageRow {
+		$pages  = self::pages_of( $product_id, $lang );
+		$pinned = PagePins::first_sold( $product_id, $pages );
+		if ( null !== $pinned ) {
+			return $pinned;
+		}
 		$unchecked = null;
-		foreach ( self::pages_of( $product_id, $lang ) as $row ) {
+		foreach ( $pages as $row ) {
 			if ( PageRow::SOLD === $row->state ) {
 				return $row;
 			}
@@ -297,6 +303,27 @@ KEY target_id (target_id)
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; a unique index answers it.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE lang = %s AND slug = %s", $lang, $slug ) );
 		return is_object( $row ) ? PageRow::from_db( $row ) : null;
+	}
+
+	/**
+	 * The pages of a key, of every product, in a language, by product.
+	 *
+	 * @param string $page_key The pages' key.
+	 * @param int    $limit    The most read.
+	 * @param int    $offset   How many to pass over first.
+	 * @param string $lang     The language.
+	 * @return list<PageRow>
+	 */
+	public static function with_key( string $page_key, int $limit, int $offset = 0, string $lang = self::SITE_LANG ): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- the table's name is the plugin's own; read for an ability, paged.
+		$found = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE kind = %s AND lang = %s AND page_key = %s ORDER BY product_id LIMIT %d OFFSET %d", PageRow::PAGE, $lang, $page_key, $limit, $offset ) );
+		$rows  = array();
+		foreach ( is_array( $found ) ? $found : array() as $row ) {
+			$rows[] = PageRow::from_db( $row );
+		}
+		return $rows;
 	}
 
 	/**
@@ -459,8 +486,8 @@ KEY target_id (target_id)
 	/**
 	 * Writes what the projection worked out for a page.
 	 *
-	 * @param PageRow                                                                       $page   The page.
-	 * @param array{state: string, reason: string|null, position: int, source_hash: string} $worked What it is now.
+	 * @param PageRow                                                                                                           $page   The page.
+	 * @param array{state: string, reason: string|null, position: int, indexable: bool, text_post_id: int, source_hash: string} $worked What it is now.
 	 * @return bool Whether it was written; `last_error()` says why not.
 	 */
 	public static function project( PageRow $page, array $worked ): bool {
@@ -470,13 +497,15 @@ KEY target_id (target_id)
 		$written = false !== $wpdb->update(
 			self::table(),
 			array(
-				'state'       => $worked['state'],
-				'reason'      => (string) $worked['reason'],
-				'position'    => $worked['position'],
-				'source_hash' => $worked['source_hash'],
+				'state'        => $worked['state'],
+				'reason'       => (string) $worked['reason'],
+				'position'     => $worked['position'],
+				'indexable'    => $worked['indexable'] ? 1 : 0,
+				'text_post_id' => $worked['text_post_id'],
+				'source_hash'  => $worked['source_hash'],
 			),
 			array( 'id' => $page->id ),
-			array( '%s', '%s', '%d', '%s' ),
+			array( '%s', '%s', '%d', '%d', '%d', '%s' ),
 			array( '%d' )
 		);
 		$wpdb->suppress_errors( $suppressed );

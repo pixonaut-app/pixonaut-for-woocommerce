@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Pixonaut\WooCommerce\Storefront;
 
 use Pixonaut\WooCommerce\Catalogue\CardPages;
+use Pixonaut\WooCommerce\Pages\PageGate;
+use Pixonaut\WooCommerce\Pages\PageLanguages;
 use Pixonaut\WooCommerce\Pages\PageNames;
 use Pixonaut\WooCommerce\Pages\PageRequest;
 use Pixonaut\WooCommerce\Pages\PageRow;
@@ -31,8 +33,9 @@ use WP_Post;
  * product's own address is left as it is.
  *
  * A product's page (`PageRequest`) is titled by its name (`PageNames`),
- * and a card on it by the page's name and the card's values. A page whose
- * look is not checked yet is `noindex, follow`.
+ * and a card on it by the page's name and the card's values. A page that
+ * does not pass the gate (`PageGate`: its own approved text and pictures)
+ * is `noindex, follow`, its canonical address its own.
  */
 final class CardPageHead {
 
@@ -166,14 +169,14 @@ final class CardPageHead {
 	}
 
 	/**
-	 * What search engines are told of the request's page: a page whose
-	 * look is not checked yet is left out, its links still followed.
+	 * What search engines are told of the request's page: a page that does
+	 * not pass the gate (`PageGate`) is left out, its links still followed.
 	 *
 	 * @param mixed $robots The directives, by name (WordPress's and Rank Math's).
 	 * @return mixed
 	 */
 	public function robots( mixed $robots ): mixed {
-		if ( ! is_array( $robots ) || ! $this->unchecked_page() ) {
+		if ( ! is_array( $robots ) || ! $this->kept_out() ) {
 			return $robots;
 		}
 		// Rank Math names each directive by itself; WordPress sets it true.
@@ -191,7 +194,7 @@ final class CardPageHead {
 	 * @return mixed
 	 */
 	public function robots_text( mixed $robots ): mixed {
-		if ( ! is_string( $robots ) || ! $this->unchecked_page() ) {
+		if ( ! is_string( $robots ) || ! $this->kept_out() ) {
 			return $robots;
 		}
 		$kept = array_diff( array_map( 'trim', explode( ',', $robots ) ), array( 'index', 'noindex', 'follow', 'nofollow', '' ) );
@@ -315,11 +318,12 @@ final class CardPageHead {
 	}
 
 	/**
-	 * Whether the request shows a page whose look is not checked yet.
+	 * Whether the request shows a page search engines may not list, in the
+	 * request's language.
 	 */
-	private function unchecked_page(): bool {
+	private function kept_out(): bool {
 		$page = $this->page();
-		return null !== $page && PageRow::UNCHECKED === $page[1]->state;
+		return null !== $page && ! PageGate::of_page( $page[1], PageLanguages::current() )->indexable;
 	}
 
 	/**

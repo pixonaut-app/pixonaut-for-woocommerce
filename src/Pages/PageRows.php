@@ -31,6 +31,10 @@ use WC_Product;
  * the database refuses is reported (`PageWriteFailed`) once the others
  * are written, and `Themes\Projection` runs the product again later.
  *
+ * Each page's `indexable` is what `PageGate` makes of it in the site's
+ * language, and `text_post_id` its approved text there; both are worked
+ * out again whenever a text of the product changes (`judge()`).
+ *
  * A product in the trash keeps its pages as they are, so they come back
  * with it; one deleted leaves them gone.
  */
@@ -88,15 +92,20 @@ final class PageRows {
 		}
 		$record  = $record ?? ProductThemes::of( $product );
 		$axis    = self::axis( $record );
+		$texts   = PageTexts::of_product( $product->get_id() );
+		$own     = self::own_text( $product );
 		$changed = false;
 		$failed  = array();
 		$seen    = array();
 		$place   = 0;
 		foreach ( $axis as $page_key => $look ) {
+			$state  = self::state( $look );
 			$worked = array(
-				'state'    => self::state( $look ),
-				'reason'   => $look['reason'],
-				'position' => $place++,
+				'state'        => $state,
+				'reason'       => $look['reason'],
+				'position'     => $place++,
+				'indexable'    => PageGate::judge( (string) $page_key, $state, $texts, $own, $record )->indexable,
+				'text_post_id' => $texts[ $page_key ]['approved']->post_id ?? 0,
 			);
 			try {
 				$page = PageTable::page( $product->get_id(), $page_key ) ?? self::make( $product, $page_key );
@@ -117,9 +126,11 @@ final class PageRows {
 				$changed = self::write(
 					$page,
 					array(
-						'state'    => PageRow::GONE,
-						'reason'   => null,
-						'position' => $page->position,
+						'state'        => PageRow::GONE,
+						'reason'       => null,
+						'position'     => $page->position,
+						'indexable'    => false,
+						'text_post_id' => $page->text_post_id,
 					)
 				) || $changed;
 			} catch ( PageWriteFailed $e ) {
@@ -130,6 +141,34 @@ final class PageRows {
 			throw new PageWriteFailed( implode( ' ', $failed ) );
 		}
 		return $changed;
+	}
+
+	/**
+	 * Judges a product's pages again, as after a change to one of their
+	 * texts or to the product's own description; a write the database
+	 * refuses is left to the product's next projection.
+	 *
+	 * @param int $product_id The product.
+	 */
+	public static function judge( int $product_id ): void {
+		$product = wc_get_product( $product_id );
+		if ( ! $product instanceof WC_Product || $product->get_parent_id() > 0 ) {
+			return;
+		}
+		try {
+			self::project( $product );
+		} catch ( PageWriteFailed ) {
+			return;
+		}
+	}
+
+	/**
+	 * The product's own description, which no page's text may copy.
+	 *
+	 * @param WC_Product $product The product.
+	 */
+	public static function own_text( WC_Product $product ): string {
+		return trim( $product->get_description() . "\n" . $product->get_short_description() );
 	}
 
 	/**
@@ -153,7 +192,7 @@ final class PageRows {
 	 * @throws PageWriteFailed When the database refused it.
 	 */
 	private static function make( WC_Product $product, string $page_key ): ?PageRow {
-		$name = PageNames::name( $product, $page_key );
+		$name = PageNames::made( $product, $page_key );
 		$id   = PageTable::add_page( $product->get_id(), PageTable::SITE_LANG, $page_key, PageSlugs::generate( $name ) );
 		if ( 0 === $id ) {
 			// Its slug was taken in between, or the page made by another request.
@@ -165,8 +204,8 @@ final class PageRows {
 	/**
 	 * Writes what was worked out for a page, when it changed.
 	 *
-	 * @param PageRow                                                  $page   The page.
-	 * @param array{state: string, reason: string|null, position: int} $worked What it is now.
+	 * @param PageRow                                                                                      $page   The page.
+	 * @param array{state: string, reason: string|null, position: int, indexable: bool, text_post_id: int} $worked What it is now.
 	 * @throws PageWriteFailed When the database refused the write.
 	 */
 	private static function write( PageRow $page, array $worked ): bool {

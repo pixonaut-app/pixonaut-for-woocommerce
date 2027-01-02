@@ -718,6 +718,51 @@ final class Schema {
 	const PAGES_TABLE = 'pixonaut_pages';
 
 	/**
+	 * Post type of a page's own text (`Pages\PageTexts`): one post per page
+	 * and language only where the merchant wrote something, a draft until
+	 * it is published (approved).
+	 */
+	const PAGE_TEXT_POST_TYPE = 'pixonaut_page';
+
+	/**
+	 * Meta of a page's text: the product it is a page of.
+	 */
+	const PAGE_TEXT_PRODUCT_META = '_pixonaut_page_product';
+
+	/**
+	 * Meta of a page's text: the page's key (`Pages\PageKey`).
+	 */
+	const PAGE_TEXT_KEY_META = '_pixonaut_page_key';
+
+	/**
+	 * Meta of a page's text: the page's own heading; empty for its name.
+	 */
+	const PAGE_TEXT_HEADING_META = '_pixonaut_page_heading';
+
+	/**
+	 * Meta of a page's text: whether search engines may list it when it
+	 * passes (`auto`) or never (`noindex`).
+	 */
+	const PAGE_TEXT_INDEX_META = '_pixonaut_page_index';
+
+	/**
+	 * Meta of a page's text: the order of the page's gallery, as picture keys.
+	 */
+	const PAGE_TEXT_GALLERY_META = '_pixonaut_page_gallery';
+
+	/**
+	 * Meta of a draft written over an approved text: the approved post it
+	 * replaces once approved itself.
+	 */
+	const PAGE_TEXT_REWRITE_OF_META = '_pixonaut_page_rewrite_of';
+
+	/**
+	 * Product meta holding the page keys the merchant pinned, in order: the
+	 * first that shows is the default page, and listings show them first.
+	 */
+	const PRODUCT_PAGE_PINS_META = '_pixonaut_card_pins';
+
+	/**
 	 * Option holding the event stream's cursor:
 	 * `array( 'after' => ?string, 'connection' => string )`, the id of the
 	 * last event pulled, null for the stream's start, and the `connection_id`

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Pixonaut for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/pixonaut-app/pixonaut-for-"
 "woocommerce/issues\n"
-"POT-Creation-Date: 2027-01-02T00:13:32+00:00\n"
+"POT-Creation-Date: 2027-01-02T01:06:00+00:00\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -281,6 +281,42 @@ msgstr ""
 #, php-format
 msgid "Pixonaut refused it with \"%s\". Nothing was changed."
 msgstr "Pixonaut lo ha rechazado con «%s». No se ha cambiado nada."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/ApprovePageTexts.php:37
+msgid "Approve drafts of a product’s page texts"
+msgstr "Aprobar borradores de los textos de las páginas de un producto"
+
+#. translators: %d: the most pages one call approves.
+#: src/Abilities/ApprovePageTexts.php:40
+#, php-format
+msgid ""
+"Approves the drafts waiting on up to %d of a product's pages, by page `key`: "
+"each shows in the shop at once, in place of what the page showed. Only "
+"approve a text the merchant has read and accepted. `results` gives, per "
+"page, whether it was `approved` (or the `error`), and `index`: whether "
+"search engines now list the page, or why not (`too_short`, `too_similar` "
+"with `similar_to`, …), as `get-product-pages` reads it."
+msgstr ""
+"Aprueba los borradores pendientes en hasta %d páginas de un producto, por "
+"`key` de página: cada uno se muestra al instante en la tienda, en lugar de "
+"lo que mostraba la página. Aprueba solo un texto que el comerciante haya "
+"leído y aceptado. `results` indica, por página, si ha quedado `approved` (o "
+"el `error`), e `index`: si los buscadores muestran ahora la página, o por "
+"qué no (`too_short`, `too_similar` con `similar_to`, …), tal como lo lee "
+"`get-product-pages`."
+
+#: src/Abilities/ApprovePageTexts.php:94
+msgid "Give at least one page key."
+msgstr "Indica al menos una clave de página."
+
+#: src/Abilities/ApprovePageTexts.php:101
+msgid "The page has no draft waiting."
+msgstr "La página no tiene ningún borrador pendiente."
+
+#: src/Abilities/ApprovePageTexts.php:105
+msgid "You may not approve this text."
+msgstr "No puedes aprobar este texto."
 
 #: src/Abilities/AttributeQueryNames.php:63
 msgid ""
@@ -795,6 +831,32 @@ msgstr ""
 "`set-attribute-query-name`."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/GetPageTexts.php:41
+msgid "Read the texts of a product’s pages"
+msgstr "Leer los textos de las páginas de un producto"
+
+#: src/Abilities/GetPageTexts.php:42
+msgid ""
+"Reads the own texts of a product's pages (one page per theme, by `key` such "
+"as `theme:hav`, as `get-product-pages` lists them), all of them or the "
+"`page_keys` given. Each page has its `approved` text and the `draft` waiting "
+"for approval, each null for none, with `title` (the page's name; empty for "
+"the one made for it), `heading` (empty for its name), `body` (the "
+"description, in block markup), `excerpt` (the short description) and, for an "
+"approved text, `approved_at` (GMT). Only an approved text shows in the shop "
+"and counts for search engines. The texts are in the shop's own language."
+msgstr ""
+"Lee los textos propios de las páginas de un producto (una página por tema, "
+"por `key` como `theme:hav`, tal como las lista `get-product-pages`), todas o "
+"las `page_keys` indicadas. Cada página tiene su texto `approved` y el "
+"`draft` pendiente de aprobación, cada uno null si no hay, con `title` (el "
+"nombre de la página; vacío para el que se creó para ella), `heading` (vacío "
+"para su nombre), `body` (la descripción, en marcado de bloques), `excerpt` "
+"(la descripción corta) y, para un texto aprobado, `approved_at` (GMT). Solo "
+"un texto aprobado se muestra en la tienda y cuenta para los buscadores. Los "
+"textos están en el idioma propio de la tienda."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetProductForm.php:56
 msgid "Read how a product's designer form is arranged"
 msgstr ""
@@ -923,6 +985,53 @@ msgid ""
 msgstr ""
 "Los grupos de la plantilla en su orden, cada uno con sus campos; null sin "
 "plantilla o cuando no se ha podido consultar a Pixonaut."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/GetProductPages.php:45
+msgid "Read a product’s pages"
+msgstr "Leer las páginas de un producto"
+
+#. translators: 1: the fewest words of a page's own text. 2: the tool that writes drafts. 3: the tool that approves them. 4: the tool that changes pages' settings.
+#: src/Abilities/GetProductPages.php:48
+#, php-format
+msgid ""
+"Reads the pages of a product that sells its templates' themes (one page per "
+"theme, such as Havet) or layouts: each page's `key` (`theme:<theme key>` or "
+"`layout:<handle>`), `name`, `url`, `slug`, `state` (`sold`, `unchecked`: "
+"shown but not sold yet, `retired`, `excluded`, `gone`), `pinned`, and "
+"`index`: whether search engines list it (`indexable`) and, when not, "
+"`reason`: `not_sold`, `turned_off`, `no_text`, `too_short` (fewer than %1$d "
+"words), `too_similar` (with `similar_to`, the page key or `product` whose "
+"text it is too like; the page approved first keeps its place), or "
+"`no_picture`. `text` is `none` (the page shows the product's own text), "
+"`draft`, `approved`, or `rewrite` (approved, with a new draft waiting). "
+"`settings` has `index` (`auto` or `noindex`) and `gallery`, the gallery's "
+"order by picture key. `default_page` is the page the product's address "
+"opens. Write drafts with `%2$s`, approve them with `%3$s`, and pin, rename "
+"or turn listing off with `%4$s`."
+msgstr ""
+"Lee las páginas de un producto que vende los temas (una página por tema, "
+"como Havet) o las presentaciones de sus plantillas: la `key` de cada página "
+"(`theme:<theme key>` o `layout:<handle>`), `name`, `url`, `slug`, `state` "
+"(`sold`, `unchecked`: se muestra pero aún no se vende, `retired`, "
+"`excluded`, `gone`), `pinned` e `index`: si los buscadores la muestran "
+"(`indexable`) y, cuando no, `reason`: `not_sold`, `turned_off`, `no_text`, "
+"`too_short` (menos de %1$d palabras), `too_similar` (con `similar_to`, la "
+"clave de página o `product` a cuyo texto se parece demasiado; la página "
+"aprobada primero conserva su lugar) o `no_picture`. `text` es `none` (la "
+"página muestra el texto propio del producto), `draft`, `approved` o "
+"`rewrite` (aprobado, con un nuevo borrador pendiente). `settings` tiene "
+"`index` (`auto` o `noindex`) y `gallery`, el orden de la galería por clave "
+"de imagen. `default_page` es la página que abre la dirección del producto. "
+"Escribe borradores con `%2$s`, apruébalos con `%3$s`, y fija páginas, "
+"cámbiales el nombre o desactiva su indexación con `%4$s`."
+
+#: src/Abilities/GetProductPages.php:93
+msgid ""
+"Pages are the product's, not one of its variations': give the product's id."
+msgstr ""
+"Las páginas son del producto, no de una de sus variaciones: indica el ID del "
+"producto."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetProductPictureViews.php:46
@@ -1408,6 +1517,34 @@ msgid ""
 msgstr ""
 "Indica si los precios de la tienda se introducen con impuestos incluidos. Un "
 "coste de envío se guarda sin impuestos en cualquier caso."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/GetThemePages.php:47
+msgid "Read the pages of every product in a theme"
+msgstr "Leer las páginas de todos los productos de un tema"
+
+#: src/Abilities/GetThemePages.php:48
+msgid ""
+"Reads the pages of one `key` across the shop's products: `theme:<theme key>` "
+"for every product's page in a theme (such as `theme:hav` for Havet), or "
+"`layout:<handle>`. Each page has its `product_id`, `product` (the product's "
+"name), `name`, `url`, `state` and `indexable` (whether search engines list "
+"it). Paged by `per_page` and `page` (from 1); `more` says whether a later "
+"page has more. Read and change one product's pages with `get-product-pages` "
+"and the tools it names."
+msgstr ""
+"Lee las páginas de una misma `key` en todos los productos de la tienda: "
+"`theme:<theme key>` para la página de cada producto en un tema (como "
+"`theme:hav` para Havet), o `layout:<handle>`. Cada página tiene su "
+"`product_id`, `product` (el nombre del producto), `name`, `url`, `state` e "
+"`indexable` (si los buscadores la muestran). Paginado por `per_page` y "
+"`page` (desde 1); `more` indica si una página posterior tiene más. Lee y "
+"cambia las páginas de un solo producto con `get-product-pages` y las "
+"herramientas que nombra."
+
+#: src/Abilities/GetThemePages.php:107
+msgid "Give a page key: theme:<theme key> or layout:<handle>."
+msgstr "Indica una clave de página: theme:<theme key> o layout:<handle>."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/GetThemeSettings.php:47
@@ -2796,6 +2933,32 @@ msgstr ""
 "de atributos de la tienda."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/RebuildProductPages.php:46
+msgid "Work out products’ pages again"
+msgstr "Volver a calcular las páginas de productos"
+
+#. translators: %d: the most products one call queues.
+#: src/Abilities/RebuildProductPages.php:49
+#, php-format
+msgid ""
+"Queues working out the pages of up to %d products again from their Pixonaut "
+"templates' themes and layouts: the pages made, their states, and whether "
+"search engines list them. It happens by itself after every change; use this "
+"when a product's pages look out of date. It answers at once with the "
+"products `queued`; read the result with `get-product-pages` a minute later."
+msgstr ""
+"Pone en cola volver a calcular las páginas de hasta %d productos a partir de "
+"los temas y presentaciones de sus plantillas de Pixonaut: las páginas "
+"creadas, sus estados y si los buscadores las muestran. Ocurre por sí solo "
+"después de cada cambio; usa esto cuando las páginas de un producto parezcan "
+"desactualizadas. Responde al instante con los productos en cola en `queued`; "
+"lee el resultado con `get-product-pages` un minuto después."
+
+#: src/Abilities/RebuildProductPages.php:116
+msgid "No product has these ids."
+msgstr "Ningún producto tiene estos ID."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/RecheckProducts.php:45
 msgid "Recheck products against Pixonaut"
 msgstr "Volver a comprobar los productos con Pixonaut"
@@ -3117,6 +3280,83 @@ msgstr ""
 #: src/Abilities/SetAttributeSplitListing.php:95
 msgid "The mode is not one of on, filtered or off."
 msgstr "El modo no es on, filtered ni off."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/SetPageSettings.php:36
+msgid "Change the settings of a product’s pages"
+msgstr "Cambiar los ajustes de las páginas de un producto"
+
+#. translators: 1: the most pages one product pins. 2: the tool that stops selling a page.
+#: src/Abilities/SetPageSettings.php:39
+#, php-format
+msgid ""
+"Changes the settings of a product's pages. `pins` replaces the pages pinned, "
+"by page key, in order (at most %1$d): listings show them first, and the "
+"first one sold is the page the product's address opens. `pages` changes "
+"pages by `key`: `slug`, the last part of the page's address (its old address "
+"then moves to the new one); `index`, `auto` to let search engines list the "
+"page once it qualifies, or `noindex` to keep it out (nothing lets a page in "
+"that does not qualify); `gallery`, the order of the page's pictures by "
+"picture key (`attachment:<id>` for one from the media library). The answer "
+"is the product's pages as `get-product-pages` reads them, and `errors` for "
+"what was refused. To stop selling a page, use `%2$s`."
+msgstr ""
+"Cambia los ajustes de las páginas de un producto. `pins` sustituye las "
+"páginas fijadas, por clave de página, en orden (como máximo %1$d): los "
+"listados las muestran primero, y la primera que se vende es la página que "
+"abre la dirección del producto. `pages` cambia páginas por `key`: `slug`, la "
+"última parte de la dirección de la página (su dirección anterior pasa "
+"entonces a llevar a la nueva); `index`, `auto` para dejar que los buscadores "
+"muestren la página en cuanto cumpla los requisitos, o `noindex` para dejarla "
+"fuera (nada hace entrar una página que no los cumpla); `gallery`, el orden "
+"de las imágenes de la página por clave de imagen (`attachment:<id>` para una "
+"de la biblioteca de medios). La respuesta son las páginas del producto tal "
+"como las lee `get-product-pages`, y `errors` para lo que se rechazó. Para "
+"dejar de vender una página, usa `%2$s`."
+
+#: src/Abilities/SetPageSettings.php:136 src/Abilities/SetPageTexts.php:107
+#: src/Pages/PageSlugs.php:143
+msgid "The product has no such page."
+msgstr "El producto no tiene esa página."
+
+#. translators: Name of an ability an AI assistant or an MCP client can use on the store.
+#: src/Abilities/SetPageTexts.php:35
+msgid "Draft the texts of a product’s pages"
+msgstr "Escribir borradores de los textos de las páginas de un producto"
+
+#. translators: 1: the most pages one call drafts. 2: the tool that approves drafts.
+#: src/Abilities/SetPageTexts.php:38
+#, php-format
+msgid ""
+"Writes drafts of the own texts of up to %1$d of a product's pages, by page "
+"`key` (`theme:hav`, as `get-product-pages` lists them), in the shop's own "
+"language. Each text may give `title` (the page's name, such as \"Havet – "
+"Personlig födelsetavla\"; empty for the one made for it), `heading`, `body` "
+"(the description, as HTML or block markup) and `excerpt` (the short "
+"description); a field left out keeps what the draft, or else the approved "
+"text, says. A draft changes nothing in the shop: the page shows its approved "
+"text, or the product's, until the merchant approves the draft, or `%2$s` "
+"does. Write each page's own text: search engines list a page only when its "
+"approved text is unlike the product's description and the other pages' "
+"texts. `results` says, per page, the draft written or why not."
+msgstr ""
+"Escribe borradores de los textos propios de hasta %1$d páginas de un "
+"producto, por `key` de página (`theme:hav`, tal como las lista `get-product-"
+"pages`), en el idioma propio de la tienda. Cada texto puede indicar `title` "
+"(el nombre de la página, como \"Havet – Personlig födelsetavla\"; vacío para "
+"el que se creó para ella), `heading`, `body` (la descripción, en HTML o "
+"marcado de bloques) y `excerpt` (la descripción corta); un campo omitido "
+"conserva lo que dice el borrador o, si no, el texto aprobado. Un borrador no "
+"cambia nada en la tienda: la página muestra su texto aprobado, o el del "
+"producto, hasta que el comerciante apruebe el borrador o lo haga `%2$s`. "
+"Escribe un texto propio para cada página: los buscadores muestran una página "
+"solo cuando su texto aprobado es distinto de la descripción del producto y "
+"de los textos de las demás páginas. `results` indica, por página, el "
+"borrador escrito o por qué no."
+
+#: src/Abilities/SetPageTexts.php:101
+msgid "Give at least one text."
+msgstr "Indica al menos un texto."
 
 #. translators: Name of an ability an AI assistant or an MCP client can use on the store.
 #: src/Abilities/SetProductForm.php:67
@@ -6181,6 +6421,11 @@ msgstr ""
 "Nueva dirección de envío: rechazada por la imprenta. El pedido se envía a la "
 "dirección que tenía."
 
+#. translators: Heading of the box, in the editor of a product page's text, naming the page and whether search engines list it.
+#: src/Admin/PageTextBox.php:83
+msgid "Product page"
+msgstr "Página del producto"
+
 #. translators: Link on the Plugins screen to the plugin's settings.
 #. translators: Item in the admin menu under Pixonaut, opening the plugin's settings.
 #: src/Admin/PluginLinks.php:40 src/Settings/SettingsPage.php:291
@@ -6566,21 +6811,36 @@ msgstr "La imprenta elegida antes"
 msgid "%s (prints only on a blank)"
 msgstr "%s (solo imprime sobre un producto base)"
 
+#. translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab.
+#: src/Admin/ProductThemesField.php:106
+msgid "Retired in Pixonaut: only reorders of designs made in it"
+msgstr "Retirado en Pixonaut: solo nuevos pedidos de diseños hechos en él"
+
+#. translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab.
+#: src/Admin/ProductThemesField.php:108
+msgid "Not ready in Pixonaut yet"
+msgstr "Aún no está listo en Pixonaut"
+
+#. translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab.
+#: src/Admin/ProductThemesField.php:110
+msgid "Not on every printed side"
+msgstr "No está en todas las caras impresas"
+
 #. translators: %s: a theme's name, such as Havet. Part of the notice on a product held on an older template version: "the new version has no theme Havet".
-#: src/Admin/ProductThemesField.php:135
+#: src/Admin/ProductThemesField.php:174
 #, php-format
 msgid "theme %s"
 msgstr "el tema %s"
 
 #
 #. translators: %s: a layout's name, such as Stående. Part of the notice on a product held on an older template version: "the new version has no layout Stående".
-#: src/Admin/ProductThemesField.php:137
+#: src/Admin/ProductThemesField.php:176
 #, php-format
 msgid "layout %s"
 msgstr "la presentación %s"
 
 #. translators: 1: the template's name, such as Födelsetavla. 2: what the new version lacks, such as "theme Havet". 3: the names of the missing themes or layouts, such as Havet. Notice in the product's Pixonaut tab.
-#: src/Admin/ProductThemesField.php:141
+#: src/Admin/ProductThemesField.php:180
 #, php-format
 msgid ""
 "Still on the previous version of %1$s: the new version has no %2$s. Stop "
@@ -10353,9 +10613,57 @@ msgctxt "place of the option groups"
 msgid "Last"
 msgstr "Al final"
 
-#: src/Pages/PageSlugs.php:143
-msgid "The product has no such page."
-msgstr "El producto no tiene esa página."
+#. translators: %s: a theme's name, such as Havet. Heading of the theme's own description on the product's page in the theme.
+#: src/Pages/PageContent.php:150
+#, php-format
+msgid "About the theme %s"
+msgstr "Sobre el tema %s"
+
+#: src/Pages/PageIndex.php:49
+msgid "Shown in search engines"
+msgstr "Visible en los buscadores"
+
+#: src/Pages/PageIndex.php:50
+msgid "Not in search engines: the page is not sold"
+msgstr "No está en los buscadores: la página no se vende"
+
+#: src/Pages/PageIndex.php:51
+msgid "Not in search engines: turned off for this page"
+msgstr "No está en los buscadores: desactivado para esta página"
+
+#: src/Pages/PageIndex.php:52
+msgid "Not in search engines: the page has no approved text of its own"
+msgstr "No está en los buscadores: la página no tiene un texto propio aprobado"
+
+#. translators: 1: how many words the page's approved text has. 2: how many it needs. Why a product's page is kept out of search engines, in the product's Pages section.
+#: src/Pages/PageIndex.php:54
+#, php-format
+msgid "Not in search engines: its text has %1$d words, and needs at least %2$d"
+msgstr ""
+"No está en los buscadores: su texto tiene %1$d palabras y necesita al menos "
+"%2$d"
+
+#: src/Pages/PageIndex.php:56
+msgid ""
+"Not in search engines: its text is too like the product’s own description"
+msgstr ""
+"No está en los buscadores: su texto se parece demasiado a la descripción "
+"propia del producto"
+
+#. translators: %s: the name of another page of the product, such as "Arktis – Personal birth poster". Why a product's page is kept out of search engines.
+#: src/Pages/PageIndex.php:58
+#, php-format
+msgid "Not in search engines: its text is too like the text of %s"
+msgstr "No está en los buscadores: su texto se parece demasiado al texto de %s"
+
+#: src/Pages/PageIndex.php:59
+msgid "Not in search engines: no picture is drawn in its theme yet"
+msgstr ""
+"No está en los buscadores: aún no hay ninguna imagen dibujada en su tema"
+
+#: src/Pages/PageIndex.php:60
+msgid "Not in search engines"
+msgstr "No está en los buscadores"
 
 #: src/Pages/PageSlugs.php:203
 msgid "Give the page an address."
@@ -10370,6 +10678,32 @@ msgstr "WordPress usa «%s» para otra cosa. Elige otra dirección."
 #: src/Pages/PageSlugs.php:226
 msgid "Another product or page has this address. Choose another."
 msgstr "Otro producto u otra página tiene esta dirección. Elige otra."
+
+#
+#. translators: Name of the post type holding the texts of products' pages (one page per theme, such as Havet), in the admin.
+#: src/Pages/PageTexts.php:80
+msgid "Page texts"
+msgstr "Textos de página"
+
+#. translators: Name of one text of a product's page (the page of a theme, such as Havet), in the admin's editor.
+#: src/Pages/PageTexts.php:82
+msgid "Page text"
+msgstr "Texto de página"
+
+#. translators: Title of the editor writing a new text for a product's page.
+#: src/Pages/PageTexts.php:84
+msgid "Write the page’s text"
+msgstr "Escribir el texto de la página"
+
+#. translators: Title of the editor changing the text of a product's page.
+#: src/Pages/PageTexts.php:86
+msgid "Edit the page’s text"
+msgstr "Editar el texto de la página"
+
+#
+#: src/Pages/PageTexts.php:255 src/Pages/PageTexts.php:291
+msgid "The page’s text could not be saved."
+msgstr "No se ha podido guardar el texto de la página."
 
 #. translators: %s: product name of the order line.
 #: src/Privacy/LineErasure.php:175
@@ -11802,13 +12136,13 @@ msgstr ""
 "producto a una ubicación."
 
 #. translators: %s: the product's name. Notice in the cart or on the product page when none of the product's themes, such as Havet, can be bought now.
-#: src/Themes/PageAvailability.php:141
+#: src/Themes/PageAvailability.php:142
 #, php-format
 msgid "%s cannot be bought right now."
 msgstr "%s no se puede comprar en este momento."
 
 #. translators: %s: the product's name. Notice in the cart or on the product page when the theme chosen, such as Havet, is not sold any more.
-#: src/Themes/PageAvailability.php:144
+#: src/Themes/PageAvailability.php:145
 #, php-format
 msgid "%s is not sold in this theme. Choose another theme."
 msgstr "%s no se vende en este tema. Elige otro tema."
@@ -13224,6 +13558,55 @@ msgstr "¿Qué te ha dicho la imprenta?"
 msgid "The printshop's order reference, if it gave one"
 msgstr "La referencia del pedido de la imprenta, si te ha dado una"
 
+#: templates/admin/page-text-box.php:35
+msgid ""
+"This text is of no product page. Write a page’s text from the Pages section "
+"of its product’s Pixonaut tab."
+msgstr ""
+"Este texto no pertenece a ninguna página de producto. Escribe el texto de "
+"una página desde la sección Páginas de la pestaña Pixonaut de su producto."
+
+#. translators: Link from a product page's text back to the product's edit screen.
+#: templates/admin/page-text-box.php:44
+msgid "Edit the product"
+msgstr "Editar el producto"
+
+#: templates/admin/page-text-box.php:48
+msgid ""
+"The title is the page’s name, the text its description and the excerpt its "
+"short description. Shoppers see them once the text is published; until then "
+"the page shows the product’s own."
+msgstr ""
+"El título es el nombre de la página, el texto su descripción y el extracto "
+"su descripción corta. Los clientes los ven en cuanto el texto se publica; "
+"hasta entonces, la página muestra los del producto."
+
+#: templates/admin/page-text-box.php:50
+msgid "This draft replaces the page’s approved text once it is published."
+msgstr ""
+"Este borrador sustituye el texto aprobado de la página en cuanto se publique."
+
+#. translators: Field in the editor of a product page's text: the page's main heading, when it is to differ from its name.
+#: templates/admin/page-text-box.php:54
+msgid "Heading"
+msgstr "Encabezado"
+
+#. translators: Field in the editor of a product page's text: whether search engines such as Google may list the page.
+#. translators: Column heading in the Pages section of a product: whether search engines such as Google list the page.
+#: templates/admin/page-text-box.php:58 templates/admin/product-pages.php:42
+msgid "Search engines"
+msgstr "Buscadores"
+
+#. translators: Choice: search engines list the product page once it has its own approved text and pictures.
+#: templates/admin/page-text-box.php:60
+msgid "List it once it qualifies"
+msgstr "Mostrarla cuando cumpla los requisitos"
+
+#. translators: Choice: search engines never list the product page.
+#: templates/admin/page-text-box.php:61
+msgid "Never list it"
+msgstr "No mostrarla nunca"
+
 #. translators: Title of the example on the Prices tab of the Pixonaut settings page: what the pricing rule prices a few costs at.
 #: templates/admin/price-example.php:20
 msgid "Example"
@@ -13473,6 +13856,99 @@ msgstr "Conectar la tienda"
 #: templates/admin/product-not-connected.php:21
 msgid "How linking products works"
 msgstr "Cómo vincular productos"
+
+#. translators: A product's page has no text of its own: it shows the product's own. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:26
+msgid "The product’s own text"
+msgstr "El texto propio del producto"
+
+#. translators: A product's page has a draft of its own text waiting for approval. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:28
+msgid "Draft waiting for approval"
+msgstr "Borrador pendiente de aprobación"
+
+#. translators: A product's page shows its own approved text. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:30
+msgid "Own text, approved"
+msgstr "Texto propio, aprobado"
+
+#. translators: A product's page shows its own approved text, and a new draft of it waits for approval. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:32
+msgid "Own text, approved; a new draft waits"
+msgstr "Texto propio, aprobado; hay un nuevo borrador pendiente"
+
+#. translators: Column heading in the Pages section of a product: whether the product sells the page.
+#: templates/admin/product-pages.php:38
+msgid "Sold"
+msgstr "A la venta"
+
+#. translators: Column heading in the Pages section of a product: whether the page is pinned first in listings and is the product's default page.
+#: templates/admin/product-pages.php:39
+msgctxt "pin a page first"
+msgid "Pin"
+msgstr "Fijar"
+
+#. translators: Column heading in the Pages section of a product: the page's name and address.
+#: templates/admin/product-pages.php:40
+msgctxt "a product page"
+msgid "Page"
+msgstr "Página"
+
+#. translators: Column heading in the Pages section of a product: the last part of the page's address, as WordPress calls it.
+#: templates/admin/product-pages.php:41
+msgid "Slug"
+msgstr "Slug"
+
+#. translators: Column heading in the Pages section of a product: the page's own text.
+#: templates/admin/product-pages.php:43
+msgctxt "a page text"
+msgid "Text"
+msgstr "Texto"
+
+#. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the product's pages, one per theme such as Havet.
+#: templates/admin/product-pages.php:47
+msgctxt "product section"
+msgid "Pages"
+msgstr "Páginas"
+
+#. translators: 1: how many of the product's pages search engines list. 2: how many pages it has. Summary of the Pages section of the product edit page.
+#: templates/admin/product-pages.php:51
+#, php-format
+msgid "%1$d of %2$d page in search engines"
+msgid_plural "%1$d of %2$d pages in search engines"
+msgstr[0] "%1$d de %2$d página en los buscadores"
+msgstr[1] "%1$d de %2$d páginas en los buscadores"
+
+#. translators: %d: the fewest words of a page's own text search engines list it with. Intro of the Pages section of the product edit page.
+#: templates/admin/product-pages.php:61
+#, php-format
+msgid ""
+"Each page is sold and linked. Search engines list a page only once it has an "
+"approved text of its own of at least %d words, unlike the product’s and the "
+"other pages’, and a picture drawn in its theme. A pinned page leads the "
+"listings, and the first pinned page sold is where the product’s address "
+"opens."
+msgstr ""
+"Cada página se vende y se enlaza. Los buscadores muestran una página solo "
+"cuando tiene un texto propio aprobado de al menos %d palabras, distinto del "
+"del producto y de los de las demás páginas, y una imagen dibujada en su "
+"tema. Una página fijada encabeza los listados, y la primera página fijada "
+"que se vende es donde abre la dirección del producto."
+
+#. translators: Link opening the editor to write a product page's own text. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:111
+msgid "Write text"
+msgstr "Escribir texto"
+
+#. translators: Link opening the editor of a product page's own text. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:113
+msgid "Edit text"
+msgstr "Editar texto"
+
+#. translators: Checkbox approving a product page's draft text when the product is saved. Pages section of the product's Pixonaut tab.
+#: templates/admin/product-pages.php:120
+msgid "Approve the draft"
+msgstr "Aprobar el borrador"
 
 #: templates/admin/product-picture.php:22
 msgid "Use the Pixonaut picture"
@@ -14230,36 +14706,21 @@ msgstr ""
 msgid "As the product’s store settings say"
 msgstr "Según los ajustes de la tienda del producto"
 
-#. translators: Why a product does not sell a theme or layout: Pixonaut retired it from the template. Product's Pixonaut tab.
-#: templates/admin/product-themes.php:25
-msgid "Retired in Pixonaut: only reorders of designs made in it"
-msgstr "Retirado en Pixonaut: solo nuevos pedidos de diseños hechos en él"
-
-#. translators: Why a product does not sell a theme or layout: Pixonaut has not finished it yet. Product's Pixonaut tab.
-#: templates/admin/product-themes.php:27
-msgid "Not ready in Pixonaut yet"
-msgstr "Aún no está listo en Pixonaut"
-
-#. translators: Why a product does not sell a theme: one of its printed sides has no such theme. Product's Pixonaut tab.
-#: templates/admin/product-themes.php:29
-msgid "Not on every printed side"
-msgstr "No está en todas las caras impresas"
-
 #. translators: Heading of a closed section in the Pixonaut tab of the product edit page: the themes, such as Havet, the product's templates are drawn in.
-#: templates/admin/product-themes.php:57
+#: templates/admin/product-themes.php:52
 msgctxt "product section"
 msgid "Themes"
 msgstr "Temas"
 
 #. translators: %d: how many themes the product sells. Summary of the Themes section of the product edit page.
-#: templates/admin/product-themes.php:61
+#: templates/admin/product-themes.php:56
 #, php-format
 msgid "%d theme sold"
 msgid_plural "%d themes sold"
 msgstr[0] "%d tema a la venta"
 msgstr[1] "%d temas a la venta"
 
-#: templates/admin/product-themes.php:68
+#: templates/admin/product-themes.php:63
 msgid ""
 "Each theme the product’s templates are drawn in is a page of the product, "
 "listed under the product’s Theme attribute. Untick one to stop selling it "
@@ -14270,7 +14731,7 @@ msgstr ""
 "dejar de venderlo aquí; sigue en Pixonaut."
 
 #. translators: Heading of the layouts, such as Stående, in the Themes section of the product edit page.
-#: templates/admin/product-themes.php:73
+#: templates/admin/product-themes.php:68
 msgid "Layouts"
 msgstr "Presentaciones"
 
