@@ -20,8 +20,8 @@ use WC_Product;
  *
  * - it is sold (`PageRow::SOLD`), and the merchant did not turn listing off;
  * - it has an approved text of its own with at least `MIN_WORDS` words;
- * - that text is less alike than `MAX_SIMILARITY` to the product's own
- *   description and to each sibling page's text approved before it, so of
+ * - less than `MAX_SIMILARITY` of that text is found in the product's own
+ *   description or in any sibling page's text approved before it, so of
  *   two near copies the one approved first keeps its place;
  * - it has a picture drawn in its own look (`PagePictures`).
  *
@@ -36,7 +36,7 @@ final class PageGate {
 	public const MIN_WORDS = 120;
 
 	/**
-	 * How alike a page's text may be to its product's or an earlier sibling's, at most (`TextMeasure::similarity`).
+	 * The share of a page's text its product's or an earlier sibling's may have too, below which it counts as its own (`TextMeasure::similarity`).
 	 */
 	public const MAX_SIMILARITY = 0.5;
 

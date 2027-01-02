@@ -14,10 +14,12 @@ namespace Pixonaut\WooCommerce\Pages;
  * shortcodes left out, its words in lower case. A word is a run of letters
  * and digits in any script, so "födelsetavla" and "30x40" count once.
  *
- * Two texts are as alike as the share of their three-word runs they have
- * in common (the Jaccard similarity of their shingles): 1 for the same
+ * A text is as alike another as the share of its own three-word runs
+ * (shingles) the other has too: 1 for a copy, even of a part of a longer
  * text, 0 for none in common. Changing words here and there keeps a copy
- * close to 1; a text written anew lands near 0.
+ * close to 1; a text written anew lands near 0. It is measured from the
+ * text being judged, so a short page copied out of a long description
+ * counts as the copy it is.
  */
 final class TextMeasure {
 
@@ -53,19 +55,18 @@ final class TextMeasure {
 	}
 
 	/**
-	 * How alike two texts are, from 0 to 1.
+	 * How much of a text another has too, from 0 to 1.
 	 *
-	 * @param string $a A text.
-	 * @param string $b Another.
+	 * @param string $text  The text judged.
+	 * @param string $other The text it may copy.
 	 */
-	public static function similarity( string $a, string $b ): float {
-		$first  = self::shingles( $a );
-		$second = self::shingles( $b );
-		if ( array() === $first || array() === $second ) {
+	public static function similarity( string $text, string $other ): float {
+		$own    = self::shingles( $text );
+		$theirs = self::shingles( $other );
+		if ( array() === $own || array() === $theirs ) {
 			return 0.0;
 		}
-		$shared = count( array_intersect_key( $first, $second ) );
-		return $shared / count( $first + $second );
+		return count( array_intersect_key( $own, $theirs ) ) / count( $own );
 	}
 
 	/**

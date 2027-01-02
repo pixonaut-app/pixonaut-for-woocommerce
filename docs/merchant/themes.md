@@ -102,13 +102,15 @@ an order item keep the name the page had when it was bought.
 The **Pages** section of the product's Pixonaut tab lists each page with
 its address, whether search engines list it and why not, and its text:
 
-- **Write text** opens a new text for the page; **Edit text** opens the one
-  it has.
+- **Write text** opens a new text for the page; **Edit text** opens its
+  draft, or, over an approved text, a new draft made from it.
   Saving the text leaves it a draft, which shows nowhere. Publishing it
   approves it, as does ticking **Approve the draft** and updating the product.
 - A text written over an approved one is a draft of its own: the page keeps
-  the approved text until the new one is approved in its place, and the
-  one before stays among its revisions.
+  the approved text until the new one is approved in its place, with the
+  page's settings. Approved from the Pages section or by an assistant, the
+  text before stays among its revisions; published in the editor, it goes
+  to the trash.
 - **Pin** puts pages first in listings. The first pinned page that is sold
   is the product's default page.
 - **Slug** changes the page's address; the old one moves to the new one.
@@ -119,8 +121,9 @@ text (**Never list it**), or lets it in once it qualifies (**List it once it
 qualifies**).
 A page qualifies when it is sold, its template has a picture of its own in
 its theme, and its approved text has at least 120 words and is unlike the
-product's description and every sibling page approved before it (less than
-half of their three-word runs in common). Approving a text that does not
+product's description and every sibling page approved before it: less than
+half of its three-word runs may be found in any of them, so a text copied
+out of a longer one does not qualify. Approving a text that does not
 qualify succeeds; the page then stays out of search engines and says why.
 A page that is out still shows to shoppers and can be bought: search
 engines are told not to list it, but to follow its links, and its
